@@ -199,18 +199,15 @@
       getSql().then(function (SQL) {
         var db = new SQL.Database();
         try { if (x.schema) db.run(x.schema); } catch (e) { showOut("Erreur de schéma", String(e.message || e), true); db.close(); done(); return; }
-        var studentErr = null;
-        try { db.run(code); } catch (e) { studentErr = String(e.message || e); }
-        // Affiche le résultat de la requête de l'élève (dernier SELECT)
+        // UNE SEULE exécution : db.exec() applique déjà toutes les instructions ET renvoie les résultats.
+        // (Enchaîner db.run(code) puis db.exec(code) rejouait le code une 2e fois : erreur « already exists »
+        //  sur les CREATE, « UNIQUE constraint failed » sur les INSERT, et effet doublé sur les UPDATE.)
+        var studentErr = null, res = null;
+        try { res = db.exec(code); } catch (e) { studentErr = String(e.message || e); }
         out.className = "runout show"; out.innerHTML = ""; out.appendChild(el("div", "ro-head", "Résultat de ta requête"));
         if (studentErr) { var pe = el("pre", "err"); pe.textContent = studentErr; out.appendChild(pe); }
-        else {
-          try {
-            var res = db.exec(code);
-            if (res && res.length) { out.appendChild(renderSqlTable(res[res.length - 1])); }
-            else { var pn = el("pre"); pn.textContent = "(requête exécutée — aucune ligne renvoyée)"; out.appendChild(pn); }
-          } catch (e) { var pe2 = el("pre", "err"); pe2.textContent = String(e.message || e); out.appendChild(pe2); }
-        }
+        else if (res && res.length) { out.appendChild(renderSqlTable(res[res.length - 1])); }
+        else { var pn = el("pre"); pn.textContent = "(requête exécutée — aucune ligne renvoyée)"; out.appendChild(pn); }
         if (x.sqlnote) out.appendChild(el("div", "sqlnote", "ℹ️ " + x.sqlnote));
         var tests = x.tests || [];
         if (tests.length && !studentErr) {
