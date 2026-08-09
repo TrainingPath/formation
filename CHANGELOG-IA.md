@@ -4250,3 +4250,81 @@ Les quatre mini-séries du cours sont complètes (4/4 × 4).
 leçons 21 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
 présents, le registre des langages exécutables peut donc être étendu comme il
 l'a été pour Java et PHP) et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-php, leçons 17 à 20
+
+**Ajouté.** 12 exercices d'application (3 par leçon), sur les leçons 17
+(constructeurs, visibilité, héritage), 18 (PDO et SELECT), 19 (requêtes
+préparées) et 20 (namespaces, Composer, autoload). Chaque exercice porte son
+énoncé, ses 5 indices gradués, sa liste d'auto-relecture et son corrigé
+commenté ligne à ligne.
+
+**Sujets.** 17 : parc de conteneurs · troupe de théâtre · ludothèque 1/4.
+18 : catalogue des sentiers · statistiques de la déchetterie · ludothèque 2/4.
+19 : inscriptions au stage · messagerie du conseil · ludothèque 3/4.
+20 : outils de la régie · moteur de facturation · ludothèque 4/4.
+
+**Mini-série.** « La ludothèque communale », 4 jours, close. Elle part d'un
+tableau d'objets (17), passe à une base interrogée en SELECT (18), écrit par
+requêtes préparées (19) et finit rangée en trois namespaces avec un autoloader
+PSR-4 (20). Chaque jour reprend le fichier de la veille par un lien `hier`.
+
+**Exécution.** Les douze corrigés tournent sous
+`php -d display_errors=1 -d error_reporting=E_ALL` sans avertissement. Les
+leçons web tournent en ligne de commande : superglobales affectées
+explicitement avant chaque scénario (marquées `// ICI`), `session_start()` et
+`setcookie()` posés avant toute sortie, `header()` jamais appelé mais modélisé
+par une fonction qui renvoie la ligne d'en-tête sous forme de texte. Les
+leçons 18 à 20 se connectent à `sqlite::memory:`, le DSN MySQL réel restant en
+commentaire d'en-tête ; les tables sont créées et remplies par le programme, si
+bien qu'aucun serveur n'est requis pour rejouer un corrigé.
+
+**Aucun artefact d'exécution.** Le corrigé 20.2 fabrique une vraie arborescence
+`src/` pour montrer l'autoload PSR-4 : elle est créée sous
+`sys_get_temp_dir()`, listée à l'écran, puis effacée fichier par fichier avant
+la fin du programme.
+
+**Constructions non enseignées, écartées.** `clone`, `static`, les types
+nullables `?Type`, `strcmp`, `JOIN`, `IS NULL`, `LIKE`, `COUNT(DISTINCT)` et
+`prepare` employé avant la leçon 19 : chacun remplacé par un équivalent déjà
+vu. Le sentinelle privé `private const PAS_RENDU = 0` remplace le type
+nullable ; deux requêtes successives remplacent le `JOIN` ; un intervalle de
+dates `>= AND <=` remplace `LIKE`.
+
+**Une erreur de fond réparée.** La section « Tout revient en texte » du corrigé
+18.1 était fausse pour le pilote SQLite, qui rend des entiers là où MySQL rend
+des chaînes. Réécrite en « Le type de ce qui revient ne se devine pas » : le
+programme ouvre une seconde connexion avec
+`PDO::ATTR_STRINGIFY_FETCHES => true` et montre honnêtement les deux
+comportements plutôt que d'en affirmer un seul.
+
+**Défauts plantés dans les exercices 2.** 17.2 : redéfinition qui n'appelle pas
+`parent::`, aiguillage sur le type, hiérarchie fondée sur une ressemblance —
+écart de 450,00 € sur la masse salariale. 18.2 : comptage fait en PHP,
+limitation posée du mauvais côté, regroupement sur un jeu déjà rapatrié —
+écart de 103,0 kg sur Namur. 19.2 : nom de colonne de tri collé dans la
+requête, requête préparée mais donnée non validée, deux écritures dont une qui
+touche 0 ligne. 20.2 : fichier mal nommé (casse), préfixe non retiré du chemin,
+`require_once` manuel devenu inutile — et la variante `require` qui provoque
+un « Cannot redeclare class », gardée comme point d'enseignement.
+
+**Vingt-neuf tests corrigés après première exécution.** Même cause qu'au lot
+précédent, et je m'y suis repris de la même façon : les assertions supposaient
+l'apostrophe échappée alors que la prose du corrigé sort telle quelle. Vingt-deux
+ont été réparées mécaniquement, sept à la main — dont deux qui ne relevaient pas
+de l'apostrophe : un alignement de colonnes à une espace près, et surtout un
+`Disponibles pour un enfant de 10 ans : 6` alors que la base en compte 7.
+Celui-là était une vraie erreur de ma part, pas un problème d'échappement : le
+test affirmait un nombre que je n'avais pas recompté.
+
+**Anti-fuite.** Les violations de l'indice ⑤ relevées par `checkindice5.py` ont
+été masquées par `…` ; le vérificateur n'en a trouvé aucune de plus.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 677 tests PHP couverts sur les vingt leçons
+équipées. Les cinq mini-séries du cours sont complètes (4/4 × 5).
+
+**Reste à faire.** Prochain lot : **leçons 21 à 24** de cours-php. Puis les
+leçons 25 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
+présents, le registre des langages exécutables peut donc être étendu comme il
+l'a été pour Java et PHP) et cours-asm (NASM absent).
