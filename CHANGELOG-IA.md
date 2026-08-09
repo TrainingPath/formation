@@ -3330,3 +3330,121 @@ sur les 12 items.
 pas d'interpréteur → règle d'honnêteté), cours-c, cours-cpp-bas, cours-cpp-moderne
 (gcc et g++ présents → le registre `EXECUTABLES` peut être étendu comme pour Java)
 et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-csharp, lot 7 (leçons 25 à 28)
+
+**Contenu.** 12 exercices, 60 indices, 12 corrigés C#. Leçon 25 *Records, struct
+et pattern matching* — le jeu de fléchettes, la salle des ventes ; leçon 26
+*Expressions régulières* — le formulaire du service population, les journaux du
+serveur ; leçon 27 *Collections avancées et IEnumerable* — la cafétéria du
+personnel, le service d'urgence ; leçon 28 *Tests unitaires avec xUnit* — le
+convertisseur de devises, le calcul des heures supplémentaires. Mini-série
+**« La friperie solidaire »**, 1/4 → 4/4, sur les quatre leçons.
+
+**Le fil du lot : une friperie qui apprend à se relire.** Lundi, la friperie
+range son stock avec un record et décide ses prix par correspondance de motifs.
+Mardi, elle contrôle la *forme* de ses références par expressions régulières —
+et accepte encore « ABC » comme taille, ce que la réflexion fait remarquer.
+Mercredi, elle refuse les *doublons* par un ensemble, organise sa cabine
+d'essayage en file et connaît ses emplacements libres sans construire son plan.
+Vendredi, tout cela est rassemblé dans une classe unique et **relu par une
+machine** : les tests de la leçon 28 sont groupés par jour de la semaine, chaque
+groupe vérifiant ce que l'élève lisait à l'œil les jours précédents. La note
+finale du jour 4 le dit sans détour : « Rien de ce que tu as écrit lundi n'a
+changé de comportement : la différence tient entièrement à ce que tu sais
+désormais de ce comportement. »
+
+**Le problème de l'exécution, traité comme le hasard au lot 5 et le temps au
+lot 6.** La leçon 28 produit des fichiers qui **ne se lancent pas avec
+`dotnet run`** : un projet de tests n'a pas de point d'entrée. Les trois énoncés
+du jour 28 s'ouvrent donc sur un avertissement donnant la manœuvre exacte
+(`dotnet new xunit -o …`, remplacement de `UnitTest1.cs`, `dotnet test`) et
+rappelant que le site, lui, n'exécute aucun C#. Les trois corrigés portent le
+même avertissement en en-tête de fichier. Aurélia dispose du SDK .NET sur sa
+machine ; la vérification du site, non — et le lot préfère l'écrire que le
+laisser deviner.
+
+**Décisions pédagogiques.**
+- 25.1 oppose une `struct` et une `class` sur le **même geste** : un impact copié
+  puis modifié laisse l'original intact, un marqueur copié puis modifié ne le
+  laisse pas. La démonstration tient en six lignes et ne demande aucun
+  vocabulaire nouveau.
+- 25.2 fait juger chaque lot par une cascade de correspondances de motifs sur
+  ses propriétés, dont un rattrapage à 62,00 € qui bascule le verdict en
+  « bradé » — l'ordre des branches est ce qui décide, et l'indice ④ le dit.
+- 26.1 fait écrire quatre motifs sur des données réelles de guichet, et compte
+  les rejets plutôt que les succès : 4 codes sur 6, 2 numéros sur 4, 2 plaques
+  sur 5, 3 courriels sur 5. Un motif qui accepte tout ne se remarque que là.
+- 26.3 laisse volontairement passer « ABC » comme taille : le motif est
+  syntaxiquement correct et sémantiquement faux, et la réflexion demande à
+  l'élève de trouver lui-même ce que son motif accepte à tort.
+- 27.2 refuse un doublon par le **booléen rendu par l'ajout** dans un ensemble,
+  en une ligne, sans interroger d'abord puis ajouter ensuite. La remarque
+  explique pourquoi les deux opérations en une valent mieux que deux opérations
+  successives.
+- 27.3 impose l'ordre des deux contrôles — forme d'abord, unicité ensuite — et
+  l'indice ④ montre ce que l'ordre inverse fabrique : des chiffres cohérents et
+  un diagnostic faux, « fr-1013 » comptée comme doublon plutôt que comme seconde
+  ligne mal formée.
+- 28.1 se termine par un test qui **constate une limite** plutôt qu'une réussite
+  (un centime en francs suisses vaut 0), et la note explique qu'un tel test
+  signale un changement de comportement même voulu.
+- 28.2 fait tester les **bornes** 37/38/39 et 43/44/45 plutôt que des valeurs
+  rondes, puis demande en (c) de remplacer un `<=` par un `<` et de compter les
+  échecs. Réponse : trois tests tombent, et aucun ne serait tombé avec 20 et 50
+  heures — 7,50 € d'erreur par mois et par employé à 38 heures pile.
+- 28.2 ajoute un test qui n'affirme **aucune valeur**, seulement une relation
+  (le supplément croît avec les heures, pour trois taux), et la réflexion demande
+  ce que ce genre de test attrape que les tests chiffrés laissent passer.
+- 28.3 vérifie qu'un article **refusé ne laisse aucune trace** : l'exception ne
+  suffit pas, l'effectif et la recherche sont contrôlés ensuite. La remarque
+  décrit le bug que cela seul attrape — une référence déjà entrée dans l'ensemble
+  avant que le refus ne soit levé.
+
+**Pièges certifiés (valeurs recalculées en Python).**
+25.1 : 155 points d'essais, Ilse 185, Bruno 162, Nadia 240, total 587.
+25.2 : estimation 4 680,00 €, adjugé 5 145,00 €, commission 617,40 €, 2 invendus,
+6 lots sur 8 dans la fourchette. 25.3 : stock 109,70 €, répartition 2/1/6/3,
+démarque 30 % → 93,20 €, recette 91,50 €. 26.1 : 4 codes sur 6, 2 numéros sur 4,
+2 plaques sur 5, 3 courriels sur 5. 26.2 : 8 lignes analysées, 2 rejetées,
+260 282 octets, moyenne 32 535,25, 3 adresses, 2 erreurs. 26.3 : 7 acceptés,
+5 refusés, stock 47,70 €, portants 2/3/3/3. 27.1 : ensemble 5 contre liste 7 puis
+4, file 6 → 3, pile 5 → 3, 9 créneaux pour 7 020 minutes. 27.2 : 10 admis,
+1 doublon, 2/4/4, ordre P-003 P-006 P-001 P-005 P-008 P-010, 6 dossiers empilés.
+27.3 : 9 en stock, 2 doublons, 1 mal formée, 68,90 €, 5 emplacements libres.
+28.1 : 10 800, 2 375 et 2 100 centimes, 1 centime en CHF → 0, refixation du
+dollar → 11 000 sans changer le nombre de devises. 28.2 : suppléments 0, 1 500,
+4 500, 10 500 et 28 500 centimes ; bornes 0, 0, 750, 3 750, 4 500, 6 000 ;
+salaire 40 h = 61 500 ; 39 h à 1 501 → 750. 28.3 : stock de trois articles
+= 2 480 centimes, démarque 30 % → 1 260 et stock à 1 940, 5 emplacements libres
+sur 9.
+
+**Vocabulaire vérifié avant écriture.** La théorie de la leçon 28 enseigne sept
+affirmations : `Equal`, `True`, `False`, `Null`, `NotNull`, `Contains` et
+`Throws<T>`. Trois affirmations écrites d'abord — `NotEqual`, `Empty`,
+`DoesNotContain` — n'y figurent pas et ont été remplacées par des équivalents
+enseignés (`Assert.False(avant == apres)`, `Assert.Equal(0, ….Count)`,
+`Assert.False(libres.Contains(…))`). Le premier remplacement a l'avantage de
+réutiliser l'égalité de valeur des records vue à la leçon 25.
+
+**Outillage.** `cslint.py` a reçu deux règles pour ce lot : un attribut seul sur
+sa ligne (`[Fact]`, `[Theory]`, `[InlineData(...)]`) n'est pas une ligne sans
+terminaison, et une tête de propriété ou d'accesseur dont la ligne suivante ouvre
+un bloc non plus. Les lots 4 à 6 ont été relintés après ces ajouts : aucune
+régression.
+
+**Anti-fuite.** 13 violations de l'indice ⑤ prises sur la seule leçon 28, toutes
+masquées par `…`. Cas nouveau : dans un corrigé de tests, `Assert.Throws<Argument
+Exception>(` se retrouve **seul sur sa ligne** quand l'appel testé passe à la
+ligne suivante — il devient alors une ligne de solution de 32 caractères, donc
+une fuite, alors que la même affirmation écrite sur une seule ligne n'en est pas
+une.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **99 leçons équipées, 297 exercices, 0 problème**. Aucun champ `tests`
+sur les 12 items.
+
+**Reste à faire.** cours-csharp : lot 29-31. Puis cours-php (31 leçons, pas
+d'interpréteur → règle d'honnêteté), cours-c, cours-cpp-bas, cours-cpp-moderne
+(gcc et g++ présents → le registre `EXECUTABLES` peut être étendu comme pour Java)
+et cours-asm (NASM absent).
