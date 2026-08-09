@@ -50,6 +50,7 @@ const ROOT = __dirname;
 const EXECUTABLES = {
   python: { outil: "python3", sonde: ["python3", ["-c", "pass"]] },
   java:   { outil: "javac",   sonde: ["java", ["-version"]], versionMin: 21 },
+  php:    { outil: "php",     sonde: ["php", ["-v"]] },
 };
 
 /* Version majeure de l'outil, ou null si on ne sait pas la lire.
@@ -191,6 +192,17 @@ function lignesCode(solution) {
     // tout programme Java serait une « fuite » dans chaque leçon.
     .filter(l => !/^(def |class )/.test(l))
     .filter(l => !/^(public|private|protected|static|final|abstract|synchronized|class|interface|enum|record|@\w+)\b/.test(l))
+    // Les lignes de BALISAGE STATIQUE d'un fichier PHP (ou de tout fichier
+    // melant HTML et code) sont exclues pour la meme raison que les
+    // declarations : elles ne contiennent aucune logique, seulement le texte
+    // de la page — texte que l'enonce est justement oblige de dicter. Sans
+    // cette exclusion, « le cafe s'appelle Le Cafe des Halles » dans l'enonce
+    // serait denonce comme fuite de la ligne <h1>Le Cafe des Halles</h1>, ce
+    // qui pousserait a ecrire des enonces qui ne nomment pas leur sujet. Est
+    // consideree comme balisage statique une ligne qui commence par « < » et
+    // ne contient ni ouverture PHP, ni variable, ni mot-cle d'affichage.
+    .filter(l => !(/^</.test(l) && !/<\?/.test(l) && l.indexOf("$") === -1
+                   && !/\b(echo|print)\b/.test(l)))
     .filter(l => {
       // Dédoublonnage : une ligne répétée dans la solution ne doit pas produire
       // deux fois le même reproche.
@@ -315,7 +327,73 @@ for x, d, sortie, echec in resultats:
 print(json.dumps(echecs))
 `;
 
-const RUNNERS = { python: RUNNER, java: RUNNER_JAVA };
+/* PHP : interprete, donc pas de compilation — mais la meme discipline que Java.
+   Chaque corrige est ecrit dans un dossier temporaire et lance par `php`, sa
+   sortie standard est exposee aux tests sous le nom __output__, et les
+   assertions restent ecrites en Python pour que les trois langages se
+   verifient exactement de la meme facon. Le dossier temporaire evite qu'un
+   corrige ecrivant un fichier ne salisse le depot. */
+const RUNNER_PHP = `
+import json, sys, os, subprocess, tempfile, concurrent.futures
+lot = json.load(open(sys.argv[1], encoding="utf-8"))
+
+def joue(x):
+    d = tempfile.mkdtemp(prefix="entr-php-")
+    src = os.path.join(d, "prog.php")
+    open(src, "w", encoding="utf-8").write(x["solution"])
+    entree = "".join(l + "\\n" for l in (x.get("stdin") or []))
+    try:
+        # -d display_errors=1 : une notice silencieuse est une faute qu'on veut voir.
+        # -d error_reporting=E_ALL : PHP se tait par defaut sur trop de choses.
+        r = subprocess.run(["php", "-d", "display_errors=1",
+                            "-d", "error_reporting=E_ALL", src],
+                           input=entree, capture_output=True,
+                           text=True, encoding="utf-8", timeout=90, cwd=d)
+    except subprocess.TimeoutExpired:
+        return (x, d, None, "la solution de reference ne termine pas (90 s)")
+    if r.returncode != 0:
+        lignes = [l for l in (r.stderr or r.stdout or "").strip().splitlines() if l.strip()]
+        detail = lignes[0] if lignes else ("code de retour %d" % r.returncode)
+        return (x, d, None, "la solution de reference plante : " + detail)
+    # PHP ecrit ses avertissements sur la sortie standard quand display_errors
+    # est actif : un corrige qui declenche un Warning ou une Deprecation n'est
+    # pas un corrige propre, et on le refuse plutot que de le laisser passer.
+    for marque in ("Warning:", "Deprecated:", "Notice:", "Fatal error:", "Parse error:"):
+        if marque in r.stdout or marque in (r.stderr or ""):
+            ligne = ""
+            for l in (r.stdout + "\\n" + (r.stderr or "")).splitlines():
+                if marque in l:
+                    ligne = l.strip()
+                    break
+            return (x, d, None, "la solution de reference declenche un " + marque + " " + ligne)
+    return (x, d, r.stdout, None)
+
+resultats = []
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+    for res in ex.map(joue, lot):
+        resultats.append(res)
+
+echecs = []
+depart = os.getcwd()
+for x, d, sortie, echec in resultats:
+    if echec is not None:
+        echecs.append([x["ref"], echec])
+        continue
+    ns = {"__output__": sortie, "__dossier__": d}
+    os.chdir(d)
+    try:
+        for t in x["tests"]:
+            try:
+                exec(t["code"], ns)
+            except Exception as e:
+                echecs.append([x["ref"], "test refuse par la solution de reference : %s (%s)"
+                                          % (t["label"], type(e).__name__)])
+    finally:
+        os.chdir(depart)
+print(json.dumps(echecs))
+`;
+
+const RUNNERS = { python: RUNNER, java: RUNNER_JAVA, php: RUNNER_PHP };
 
 function executerLot(lang, lot) {
   if (!lot.length) return [];
@@ -601,15 +679,20 @@ notes.push("Seuils : paraphrase >= " + Math.round(SEUIL_PARAPHRASE * 100) +
 console.log("=== _verify_entrainement.js — rapport ===");
 for (const n of notes) console.log("· " + n);
 console.log("");
+/* L'avertissement de couverture s'affiche AVANT le verdict, et dans les deux cas.
+   Il ne le faisait que sur le vert : une exécution rouge masquait donc le fait
+   qu'un langage entier n'avait pas été rejoué, et l'on pouvait corriger le
+   problème visible en croyant avoir tout vérifié. Un trou de couverture n'est
+   pas moins vrai parce qu'un autre défaut l'accompagne. */
+if (nonRejoues.length) {
+  console.log("⚠  Le verdict ci-dessous NE COUVRE PAS les corrigés suivants, faute d'outil ici :");
+  for (const n of nonRejoues) console.log("   - " + n);
+  console.log("   Installe l'outil manquant puis relance pour obtenir une couverture complète.");
+  console.log("");
+}
 if (!problemes.length) {
   console.log("✅ Entraînements conformes : structure, indices gradués, aucune fuite de solution, " +
               "tests honnêtes et rejoués.");
-  if (nonRejoues.length) {
-    console.log("");
-    console.log("⚠  Le vert ci-dessus NE COUVRE PAS les corrigés suivants, faute d'outil ici :");
-    for (const n of nonRejoues) console.log("   - " + n);
-    console.log("   Installe l'outil manquant puis relance pour obtenir un vert complet.");
-  }
   process.exit(0);
 }
 console.log("❌ " + problemes.length + " problème(s) :");

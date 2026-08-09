@@ -3574,3 +3574,172 @@ sur les 9 items — C# n'est pas dans le registre `EXECUTABLES`.
 cours-php (31 leçons, pas d'interpréteur → règle d'honnêteté), cours-c,
 cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents → le registre `EXECUTABLES`
 peut être étendu comme pour Java) et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-php, lot 9 (leçons 1 à 4) — et PHP entre dans le vérificateur
+
+**Contenu.** 12 exercices, 60 indices, 12 corrigés PHP, **103 tests réellement
+exécutés**. Leçon 1 *PHP, premier script* — la carte du café, le panneau de la
+piscine communale ; leçon 2 *Variables et types* — la fiche d'inscription au
+club, l'étiquette de rayon ; leçon 3 *Opérateurs et comparaisons* — le ticket de
+caisse, le contrôle des billets ; leçon 4 *Chaînes de caractères* — la plaque
+d'immatriculation, le formulaire de contact. Mini-série **« Le kiosque à
+journaux »**, 1/4 → 4/4, sur les quatre leçons.
+
+**PHP rejoint le registre des langages exécutés.** `php` 8.4 est présent dans
+l'environnement de vérification. `_verify_entrainement.js` a donc reçu une entrée
+`php` dans `EXECUTABLES` et un `RUNNER_PHP` calqué sur celui de Java : chaque
+corrigé est écrit dans un dossier temporaire, lancé par `php`, et sa sortie
+standard exposée aux tests sous le nom `__output__`. Deux durcissements
+supplémentaires par rapport au runner Java : `display_errors=1` et
+`error_reporting=E_ALL` sont forcés, et **tout `Warning`, `Deprecated`, `Notice`,
+`Fatal error` ou `Parse error` fait échouer le corrigé** — un corrigé qui
+déclenche un avertissement n'est pas un corrigé propre. Conséquence de contrat :
+tout item PHP doit désormais porter un champ `tests`, comme Python et Java.
+Sur une machine sans PHP, le vérificateur ne rejoue pas et **le dit dans son
+rapport**, au lieu d'afficher un vert complet.
+
+**Une exclusion ajoutée à la règle anti-fuite, et pourquoi.** Le contrôle
+anti-fuite comparait les lignes du corrigé au texte de l'énoncé. Dans un fichier
+mêlant HTML et PHP, la ligne `<h1>Le Café des Halles</h1>` est une ligne de
+corrigé — et l'énoncé est bien obligé de dire que le café s'appelle Le Café des
+Halles. Six fuites de ce genre ont été signalées sur la seule leçon 1. Plutôt que
+d'écrire des énoncés qui ne nomment pas leur sujet, `lignesCode` exclut désormais
+le **balisage statique** : une ligne qui commence par `<`, sans ouverture PHP,
+sans variable et sans mot-clé d'affichage. C'est la même justification que
+l'exclusion déjà en place pour les lignes de déclaration : ce qui doit rester
+caché, c'est la logique, pas le texte de la page. `checkindice5.py` a reçu la
+même règle.
+
+**Le fil du lot : un prix écrit cinq fois.** Jour 1, la vitrine du kiosque est
+écrite entièrement à la main et le prix du quotidien régional y figure **cinq
+fois** ; la page est correcte et ne résiste à aucun changement. Jour 2, chaque
+information reçoit un nom : le prix n'est plus écrit qu'une fois, la page
+produite est identique, et le progrès est **entièrement invisible pour le
+visiteur**. Jour 3, le prix devient un nombre de centimes et se met à se
+calculer — mais 3900 centimes s'affichent « 39,0 € », et la dette est nommée au
+lieu d'être cachée. Jour 4, la dette est remboursée **sans une seule
+condition** : on colle un « 0 » devant les centimes et on ne garde que les deux
+derniers caractères. La note finale constate que le procédé est désormais écrit
+neuf fois — le problème du jour 1, revenu à l'identique, mais portant cette fois
+sur un geste et non sur une valeur : ce sera la leçon 6.
+
+**La contrainte « aucune condition ».** Les leçons 1 à 4 n'enseignent pas `if` —
+la théorie ne l'introduit qu'à la leçon 5. Les douze énoncés l'interdisent donc
+explicitement, et toutes les comparaisons sont **affichées** par `var_dump` au
+lieu d'être utilisées pour décider. C'est plus qu'une contrainte de vocabulaire :
+elle oblige à lire les réponses de PHP une par une, ce qui est exactement le
+sujet de la leçon 3. Les corrigés sont, de fait, dépourvus de `if`. La boucle
+`for` est autorisée à partir de la leçon 4, où la théorie la montre.
+
+**Décisions pédagogiques.**
+- 1.1 met un commentaire PHP et un commentaire HTML côte à côte, et un test
+  vérifie que ni `echo` ni `<?php` n'apparaît dans la page produite : la
+  frontière serveur/visiteur est contrôlée, pas seulement affirmée.
+- 1.2 écrit **deux fois la même phrase**, une fois en HTML pur et une fois
+  produite par PHP, et un test compte deux occurrences identiques. La réponse (b)
+  en tire la seule règle qui vaille : on produit ce qui doit varier, on écrit ce
+  qui ne varie pas.
+- 1.3 fait compter à l'élève les cinq apparitions du prix **avant** de lancer le
+  test, et la note nomme le défaut : une page correcte peut être irrécupérable.
+- 2.1 fait constater `string(4) "Léa"` — trois lettres, quatre octets — et
+  `float(84.5)` pour une cotisation rangée à 84.50 : le zéro final n'existe pas
+  dans un nombre.
+- 2.2 aligne cinq façons de ne presque rien contenir — zéro, texte vide, faux,
+  valeur nulle, variable absente — et fait constater que `isset` en compte trois
+  comme pleines. La réponse (c) explique pourquoi c'est le bon choix.
+- 2.2 range le code-barres en **texte** malgré ses treize chiffres, et la réponse
+  (a) donne la règle : le type se choisit d'après l'usage, pas d'après
+  l'apparence — un zéro de tête doit survivre.
+- 3.1 compte tout l'argent **en centimes entiers** et termine par
+  `0.1 + 0.2` pour dire pourquoi. La TVA du savon est calculée en vraie division
+  (88,2) et en division entière (88), avec plancher et plafond affichés : la
+  décision est explicite.
+- 3.1 fait afficher 305 centimes comme « 3,5 € » — un calcul juste, un affichage
+  faux, et rien qui le signale. Le défaut est daté (leçon 5) plutôt que corrigé
+  en catimini.
+- 3.1 tire un dé et **n'affirme que ses bornes**, comme le lot 5 de C# l'avait
+  fait pour `Random`.
+- 3.2 fait comparer « 0012 » à 12 : la comparaison souple ouvre la porte à quatre
+  écritures du même billet. La réponse (a) chiffre la conséquence.
+- 3.2 s'appuie sur un changement réel entre PHP 7 et PHP 8 (`"" == 0`) pour
+  formuler la règle : un opérateur dont la réponse dépend de la version du
+  langage n'est pas un opérateur sur lequel on fonde un contrôle d'accès.
+- 4.1 démontre le piège de `strpos` en quatre lignes — un caractère présent en
+  position zéro déclaré absent par la comparaison souple — et fait compter les
+  séparateurs **sans boucle**, en mesurant ce qui disparaît quand on les retire.
+- 4.2 laisse le nettoyage **abîmer** un prénom accentué : `strtolower("LÉA")`
+  donne « lÉa », puis `ucfirst` donne « LÉa ». Une section entière y est
+  consacrée, et la remarque annonce l'existence d'une autre famille de fonctions
+  sans l'employer.
+- 4.2 traite l'adresse « @skynet.be » : l'arobase est en position zéro, la
+  comparaison souple la déclare absente, la conclusion « adresse invalide » est
+  juste pour une mauvaise raison.
+- 4.3 rembourse la dette du jour 3 avec les seuls outils du jour :
+  `substr("0" . ($m % 100), -2)`. Aucune condition, aucun cas particulier — et un
+  départ négatif, seule écriture qui vaille aussi bien pour « 00 » que pour
+  « 052 ».
+
+**Pièges certifiés (valeurs vérifiées par exécution réelle).**
+1.1 : 5 boissons, aucun mot-clé PHP dans la page. 1.2 : 10 paragraphes dont 4
+écrits à la main, 8 lignes de tableau, la phrase du bonnet deux fois à
+l'identique. 1.3 : 8 articles, 9 paragraphes, 4 lignes de tableau, 5 occurrences
+de « 1,80 € ». 2.1 : `string(4) "Léa"`, `float(84.5)`, deux réponses fausses sur
+les questions d'existence. 2.2 : `string(13)` pour le code-barres, `AB12X`,
+`AB12-370`, trois vrais et trois faux. 2.3 : mêmes 8 articles et 5 occurrences du
+prix qu'au jour 1, `string(4) "1,80"` contre `float(1.8)`. 3.1 : hors taxe
+3270 c, TTC 3529 c, TVA 88,2 → 88 (plafond 89), 305 c affiché « 3,5 », rendu
+1471 c, 13 articles pour 3 sacs. 3.2 : place 137 au rang 6 siège 17, places 24 et
+25 comme témoins, recette 287 280 c, `float(0.30000000000000004)`, 27
+diagnostics. 3.3 : panier 2420 c hors taxe et 2752 c TTC, rendu 248 c en
+1+2+1+3 pièces, abonnement affiché « 39,0 € », hausse à 195 c → 8 % et 30 c de
+plus sur le panier. 4.1 : longueur 9, positions 1/2/0, piège vrai-faux-vrai-vrai,
+4 chiffres 2 tirets 3 lettres sans boucle, modèle 17 octets pour 16 lettres.
+4.2 : nom 18 → 12 octets, message 52 → 46, arobase en 16, « LÉa », référence
+« VAN-6543 ». 4.3 : « 39,00 € », « 14,00 € », « 0,15 € », panier
+24,20 / 3,32 / 27,52 / 30,00 / 2,48, prix extrait « 0180 », 5 articles.
+
+**Anti-fuite.** 30 violations de l'indice ⑤ prises pendant l'écriture, toutes
+masquées par `…`. Nouveauté PHP : une ligne comme
+`$morceaux = explode(".", $domaine);` fait 34 caractères — les affectations PHP
+franchissent le seuil beaucoup plus vite que les lignes Java ou C#, parce que le
+`$` et les guillemets s'ajoutent à tout.
+
+**Déploiement.** `cours-php/entrainement.js` n'existait pas : le moteur commun
+(identique dans les quatre autres cours) y a été copié. Le bouton ▶ n'apparaît
+pas — il est réservé à Python, seul langage exécutable dans le navigateur — donc
+aucun bouton mort n'est affiché malgré la présence des tests.
+
+**Un point de transparence à revoir plus tard.** La page d'accueil de cours-php
+porte un encadré disant que les sorties attendues des encadrés « À toi de jouer »
+n'ont pas été certifiées par une exécution réelle, PHP n'étant pas disponible.
+Cet encadré reste vrai pour la théorie et il a été conservé tel quel ; le nouvel
+encadré d'entraînement précise que les corrigés d'application, eux, sont
+exécutés. Maintenant que PHP est installé, **les sorties de la théorie
+pourraient être certifiées à leur tour** — c'est un chantier distinct de
+celui-ci, et il vaut la peine.
+
+**Une régression rattrapée avant qu'elle ne dorme.** La première version déployée
+de `_verify_entrainement.js` écrasait la copie du dépôt par une copie locale plus
+ANCIENNE, qui ne contenait pas le garde-fou `versionMin` sur le JDK. Résultat
+immédiat : le message clair « version 11 détectée, 21 exigée par le cours » était
+remplacé par quinze « cannot find symbol » renvoyant l'élève vers son propre code.
+Le vérificateur a été reconstruit à partir de la version du dépôt — récupérée par
+`git show HEAD:_verify_entrainement.js` — sur laquelle les trois modifications de
+ce lot ont été réappliquées une à une. Leçon retenue : le dépôt est la référence,
+jamais la copie de travail, y compris pour l'outillage.
+
+**Un second trou, trouvé en vérifiant le premier.** L'avertissement « le vert
+ci-dessus ne couvre pas ces corrigés, faute d'outil ici » n'était affiché que
+lorsque le rapport était vert. Sur la machine d'aurélia, où PHP n'est pas
+installé et où le JDK 11 fait échouer le contrôle de version, le rapport est
+rouge : les douze corrigés PHP non rejoués n'étaient donc signalés nulle part.
+On pouvait corriger le défaut visible en croyant avoir tout vérifié. L'avertis-
+sement s'affiche désormais **avant le verdict et dans les deux cas** — un trou de
+couverture n'est pas moins vrai parce qu'un autre défaut l'accompagne.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 103 tests PHP exécutés et passés.
+
+**Reste à faire.** cours-php : lots 5-8, 9-12, … jusqu'à 31. Puis cours-c,
+cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents → le registre `EXECUTABLES`
+peut être étendu comme pour Java et PHP) et cours-asm (NASM absent).
