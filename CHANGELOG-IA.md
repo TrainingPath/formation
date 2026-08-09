@@ -3886,3 +3886,83 @@ peut être étendu comme pour Java et PHP) et cours-asm (NASM absent). Chantier
 distinct toujours ouvert : maintenant que PHP est installé, les sorties attendues
 des encadrés « À toi de jouer » de la théorie pourraient être certifiées à leur
 tour.
+
+## Entraînement du jour — cours-php, lot 11 première partie (leçon 9)
+
+**Lot volontairement scindé, et pourquoi.** Ce lot devait couvrir les leçons 9 à
+12 avec la mini-série **« La chorale communale »** sur quatre jours. La session
+n'a pas eu la longueur nécessaire pour écrire et vérifier les douze exercices.
+Plutôt que de livrer un lot à moitié écrit ou de perdre le travail fait, la
+leçon 9 est déployée seule et **complète** : la mini-série est déclarée 1/4 et
+sera achevée par le lot suivant, qui couvrira les leçons 10, 11 et 12. Le
+vérificateur signale l'état de la série en note (« 1/4 jour(s) écrit(s) ») et ne
+la refuse pas : une série incomplète n'est pas une série cassée.
+
+**Contenu.** 3 exercices, 15 indices, 3 corrigés PHP, **29 tests réellement
+exécutés** (242 au total sur le cours). Leçon 9 *Les fonctions* — le calcul des
+remises, l'atelier de réparation, et le premier jour de la chorale communale.
+
+**Une dette réglée.** Depuis la leçon 3, chaque page recopiait le même procédé
+d'affichage d'un montant : `intdiv($c, 100) . "," . substr("0" . ($c % 100), -2)`.
+La série du kiosque l'écrivait neuf fois dans un seul fichier, et la note du
+jour 4 annonçait que « nommer un geste, ce sera pour la leçon 9 ». C'est fait :
+les trois corrigés du jour ouvrent par une fonction `euros()` de deux lignes,
+appelée plus de vingt fois chacun.
+
+**Décisions pédagogiques.**
+- Les trois énoncés imposent `declare(strict_types=1)` et le typage complet de
+  chaque paramètre et de chaque retour. Les types sont facultatifs en PHP ; les
+  rendre obligatoires ici transforme une faute silencieuse en refus immédiat.
+- 9.1 fait écrire trois fonctions de remise **en cascade** plutôt qu'une seule à
+  trois arguments : le pourcentage s'essaie alors sur huit quantités sans qu'il
+  soit question d'argent.
+- 9.1 démontre la portée en **constatant** l'invisibilité (`isset` dans la
+  fonction) au lieu de provoquer un avertissement en lisant la variable absente.
+- 9.2 fait facturer à la demi-heure entamée avec un minimum de trente minutes, et
+  la réponse (a) situe la marche d'escalier : 30 min → 21,00 €, 31 min → 42,00 €,
+  une minute qui double la facture.
+- 9.2 rencontre pour de bon le piège de la leçon 4 : `substr("Kaïro", 0, 3)` coupe
+  le tréma en deux et produit un caractère invalide dans une référence de
+  dossier. Le corrigé écrit une fonction de normalisation, l'emploie, et consacre
+  une section entière à expliquer pourquoi — sans jamais imprimer les octets
+  cassés.
+- 9.2 (d) énumère un avantage et deux inconvénients du passage par référence,
+  dont celui qui compte : une fonction qui rend une valeur peut toujours être
+  essayée, une fonction qui modifie ne le peut jamais.
+- 9.3 fait appliquer **deux réductions successives** (40 % jeune, puis 10 % second
+  membre) et la remarque précise qu'elles ne s'additionnent pas : 46 %, pas 50 %.
+  La réflexion demande ce que donnerait l'ordre inverse et qui devrait trancher.
+- 9.3 fait écrire une fonction qui modifie **deux** variables du dehors par
+  référence, et fait afficher l'effectif et la caisse avant et après un appel.
+
+**Pièges certifiés (valeurs vérifiées par exécution réelle).**
+9.1 : paliers 0/6/12/20 %, sous-total 96,33 €, remises 7,67 €, client fidèle
+91,52 €, prix doublés 24/16/680/1780. 9.2 : 29 et 30 min → 21,00 €, 31 min →
+42,00 €, temps réel 8 h 45, caisse 1013,24 €, TVA 24,88 € au taux courant contre
+7,11 € au taux réduit, référence KAI-004, « Kaïro » 6 octets pour 5 lettres.
+9.3 : cotisations 45,00 / 27,00 / 24,30 / 40,50 €, bord du tarif jeune entre 25
+et 26 ans, effectif 8 pour 300,60 € puis 9 pour 345,60 €, 3 choristes au tarif
+jeune, 2 seniors.
+
+**Un quatrième défaut du vérificateur, corrigé.** Les lignes de **déclaration**
+sont exclues du contrôle anti-fuite depuis longtemps — « une signature n'est pas
+la réponse, c'est l'interface, et l'énoncé la donne déjà lui-même ». Le filtre
+couvrait `public`, `private`, `class`, `record` et leurs semblables, c'est-à-dire
+Java, C# et le pseudocode, mais pas PHP, qui déclare avec `function`. La leçon 9
+en compte quinze : sans exclusion, tout indice montrant la signature d'une
+fonction — que l'énoncé impose pourtant, paramètres et type de retour compris —
+était dénoncé comme fuite. `function ` rejoint donc le filtre, dans le
+vérificateur et dans `checkindice5.py`.
+
+**Anti-fuite.** 23 violations de l'indice ⑤ prises pendant l'écriture, dont 21
+étaient des signatures de fonction — devenues sans objet après la correction
+ci-dessus. Les deux vraies ont été masquées par `…`.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 242 tests PHP exécutés et passés sur les neuf leçons
+équipées.
+
+**Reste à faire.** Prochain lot : **leçons 10 à 12** de cours-php, qui achèvera
+la mini-série « La chorale communale » (2/4, 3/4 et 4/4). Puis les leçons 13 et
+suivantes, cours-c, cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents) et
+cours-asm (NASM absent).

@@ -192,6 +192,12 @@ function lignesCode(solution) {
     // tout programme Java serait une « fuite » dans chaque leçon.
     .filter(l => !/^(def |class )/.test(l))
     .filter(l => !/^(public|private|protected|static|final|abstract|synchronized|class|interface|enum|record|@\w+)\b/.test(l))
+    // PHP declare ses fonctions avec `function`, exactement comme Java et C#
+    // les declarent avec un modificateur : meme raisonnement, meme exclusion.
+    // Sans elle, un indice qui montre la SIGNATURE d'une fonction — ce que
+    // l'enonce dicte deja, puisqu'il impose les parametres et le type de
+    // retour — serait denonce comme fuite, et la lecon 9 en compte quinze.
+    .filter(l => !/^function\s/.test(l))
     // Les lignes de BALISAGE STATIQUE d'un fichier PHP (ou de tout fichier
     // melant HTML et code) sont exclues pour la meme raison que les
     // declarations : elles ne contiennent aucune logique, seulement le texte
