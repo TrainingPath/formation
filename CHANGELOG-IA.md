@@ -4092,3 +4092,161 @@ Les trois mini-séries du cours sont complètes (4/4, 4/4, 4/4).
 leçons 17 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
 présents, le registre des langages exécutables peut donc être étendu comme il
 l'a été pour Java et PHP) et cours-asm (NASM absent).
+
+---
+
+## Entraînement du jour — cours-php, lot 12 (leçons 13 à 16)
+
+**Contenu.** 4 leçons, 12 exercices, 60 indices, 12 corrigés PHP, **156 tests
+réellement exécutés** (521 au total sur les seize leçons équipées du cours).
+Leçon 13 *Valider et sécuriser les entrées* — le livre d'or, l'annonce de
+covoiturage, bibliothèque 1/4. Leçon 14 *Sessions et cookies* — les préférences
+du site, le panier de la coopérative, bibliothèque 2/4. Leçon 15 *Fichiers et
+JSON* — le relevé de compteur, l'historique des scores, bibliothèque 3/4.
+Leçon 16 *POO : classes et objets* — le distributeur de boissons, la flotte de
+véhicules, bibliothèque 4/4.
+
+**Nouvelle mini-série : « La bibliothèque de quartier » (4/4).** C'est la
+seconde série du cours à porter une continuité de code, et la première où les
+quatre leçons couvrent quatre *couches* du même programme :
+
+- Jour 1 (leçon 13) — la porte. Validation à l'entrée, échappement à la sortie,
+  identité normalisée, doublon refusé. Rien de spectaculaire : le fichier
+  refuse. C'est aussi le seul des quatre qui ne pourra pas être rattrapé.
+- Jour 2 (leçon 14) — la mémoire d'une visite. Connexion en session, préférences
+  en cookie, page réservée gardée par `header` + arrêt. À la déconnexion, les
+  trois prêts disparaissent : le problème du lendemain est posé, sans solution
+  avec les outils du jour.
+- Jour 3 (leçon 15) — le fichier survit au programme. Lecture prudente, écriture
+  par fichier provisoire renommé, journal en ajout. Un problème neuf apparaît :
+  quatre sortes de tableaux associatifs, et rien ne dit ce que chacun contient.
+- Jour 4 (leçon 16) — les données prennent une forme. La normalisation du jour 1
+  devient un constructeur, la recherche de doublon une méthode d'inscription, la
+  lecture prudente du jour 3 une garantie de classe. **Aucune règle des trois
+  premiers jours n'a été récrite** : elles ont changé de place, et c'est tout ce
+  qui s'est passé.
+
+**Contraintes d'exécution nouvelles, et comment elles ont été tenues.** Les
+corrigés doivent tourner en ligne de commande sans serveur ni navigateur.
+
+- `session_start()` et `setcookie()` fonctionnent en CLI **à condition d'être
+  appelés avant tout affichage** : ils sont donc en tête de fichier, ce qui est
+  exactement la contrainte réelle de la leçon 14. Le fichier enseigne la règle
+  en la subissant.
+- `header()` après affichage lève un avertissement en CLI. Les corrigés
+  n'appellent donc pas la fonction : une fonction `rediriger()` marquée « ICI »
+  rend la ligne d'en-tête sous forme de texte, et les scénarios comparent le
+  **nombre de lignes réellement émises** — une contre quatre. C'est plus
+  démonstratif qu'un appel réel.
+- Un second `session_start()` en milieu de page a été supprimé de 15.3 après
+  avoir déclenché l'avertissement attendu : la « seconde visite » se simule en
+  réaffectant `$_SESSION`.
+- Les corrigés de la leçon 15 **écrivent réellement sur le disque**, dans un
+  dossier fabriqué par le programme sous le répertoire temporaire du système et
+  effacé à la fin. Le vérificateur ne voit donc jamais d'artefact, et l'énoncé
+  fait de ce rangement une exigence.
+- `journaliser()` reçoit le jour **en paramètre** : lu de l'horloge, le journal
+  aurait changé à chaque exécution. Troisième fois du cours qu'une source
+  non déterministe est neutralisée, après le hasard et les dates.
+
+**Défauts pédagogiques installés, montrés puis réparés.** Onze au total, aucun
+ne lève d'erreur.
+
+- 13.1 — une attaque **sans balise `<script>`** (`<img src=x onerror=…>`) passe
+  tous les contrôles de validation. Elle prouve que chercher le mot « script »
+  ne protège de rien.
+- 13.2 — l'échappement fait **au rangement** : compteur de longueur faussé (225
+  octets tapés contre 246 mesurés, la même annonce refusée d'un côté et acceptée
+  de l'autre), double échappement mesuré sur trois enregistrements
+  (19 → 28 → 36 → 44 octets), et ligne de fichier à colonnes rendue illisible
+  pour un tableur. Et le point qui fait mal : ce rangement fautif **protège
+  correctement contre l'attaque** — il réussit l'examen qu'on lui fait passer et
+  rate tout le reste.
+- 13.2 — `FILTER_VALIDATE_URL` accepte `ftp://serveur.be/annonces` et refuse
+  `covoit.namur.be`. Elle juge la forme, pas le protocole : d'où un second
+  contrôle par liste d'autorisation.
+- 14.2 — le droit d'accès rangé dans un **cookie** : le portier ouvre à un
+  visiteur qui ne s'est jamais connecté. Et la redirection **sans arrêt** :
+  quatre lignes émises au lieu d'une, dont le chiffre d'affaires réservé.
+- 14.2 — le total du panier rangé dans un cookie, réécrit à 0,01 € contre
+  34,00 € recalculés. C'est le champ caché de la leçon 12 sous un autre
+  déguisement, et le fichier le dit.
+- 15.1 — `file_put_contents` **sans `FILE_APPEND`** détruit cinq relevés en une
+  ligne, sans erreur ni retour possible.
+- 15.2 — trois défauts d'un coup : l'écriture qui remplace (4 parties perdues),
+  le fichier tronqué relu puis réécrit (l'incident devient une perte), et
+  **deux joueurs qui enregistrent en même temps** — la partie d'Amina disparaît,
+  et le fichier montre bien 6 parties là où 7 étaient attendues.
+- 16.2 — l'accesseur qui rend le tableau interne : le tableau est copié, **les
+  objets qu'il contient ne le sont pas**. Une méthode de correction « ajoutée
+  juste pour un cas » suffit à faire perdre 184,99 € d'historique au véhicule,
+  sans qu'une ligne de sa classe ait changé.
+- 16.2 — le même véhicule affecté à deux services : 4 véhicules comptés 5 fois,
+  53 810 km additionnés contre 38 810 réels — l'écart vaut exactement le
+  kilométrage du véhicule partagé.
+- 16.2 — la règle de révision recopiée hors de la classe, avec le seuil par
+  défaut en dur : 2 véhicules signalés contre 1. La balayeuse (seuil 20 000) est
+  dénoncée à tort, le tracteur (seuil 1 000) serait oublié.
+
+**Ce que le lot fait travailler de neuf.**
+
+- 13.1 montre ce qu'un affichage non protégé enverrait **sans jamais l'écrire** :
+  l'échappement est appliqué deux fois, la première pour neutraliser, la seconde
+  pour rendre les entités affichables. Aucun exemple dangereux ne traîne dans le
+  fichier.
+- 13.1 certifie sept écritures d'entier par exécution : `" 12 "` est accepté et
+  vaut 12, `"0012"` est refusé, `"1e2"` aussi, et `"0"` est accepté et vaut 0 —
+  d'où la comparaison stricte au refus.
+- 14.1 affiche la **longueur** de l'identifiant de session et jamais sa valeur,
+  pour la même raison qu'on n'affirmait pas un tirage au sort à la leçon 10.
+- 14.1 construit un tableau de décision à cinq lignes, dont une où la réponse
+  est « aucun des deux ».
+- 15.1 fait la lecture d'un même fichier de trois façons — chaîne entière,
+  tableau de lignes, flux — et fait remarquer que la fin de fichier vaut FAUX et
+  non chaîne vide.
+- 15.3 met côte à côte le format structuré et le format à colonnes : `null`
+  contre `string(0) ""`, et « pas encore rendu » qui cesse d'être distinguable.
+- 16.1 met la copie d'un tableau et la non-copie d'un objet dans la même
+  section : deux règles opposées du même langage, à cinq lignes d'écart.
+- 16.3 s'interdit `static` et les types nullables : « pas encore rendu » devient
+  une **constante privée sentinelle**, comparée strictement — exactement la
+  convention d'absence de la leçon 11.
+
+**Pièges certifiés (valeurs vérifiées par exécution réelle).**
+13.1 : attaque 75 octets bruts / 97 protégés, `« é »` inchangé, 3 erreurs
+accumulées dont un message de 239 octets. 13.2 : 225/246 octets, 5 caractères
+remplacés, 19→28→36→44, protocole `ftp` accepté puis refusé. 13.3 : 6 lecteurs
+pour 60,00 €, doublon reconnu malgré casse et apostrophe, âge 5 refusé / 6
+accepté / 0 refusé par la borne. 14.1 : 3 cookies, clés de panier 0 · 2 après
+retrait, 4 clés en session. 14.2 : total cookie 0,01 € contre 34,00 €, 4 lignes
+émises contre 1, portiers opposés après déconnexion. 14.3 : échéance 28/10/2026,
+amende 6,30 € au 12/11. 15.1 : 17 octets écrasés, cumul 2195 kWh égal à l'écart
+des index, plus forte consommation 595 kWh, facture 623,38 €. 15.2 : 4 parties
+perdues, fichier tronqué à 237/475 octets, 6 parties au lieu de 7, moyenne
+1307 pts, `int(1720)` contre `string(4) "1720"`. 15.3 : amendes 12,00 € au
+01/12/2026, 4 fichiers produits puis effacés. 16.1 : prix -250 → 0, stock 18
+après deux services, monnaie 30 centimes, caisse du parc 48,00 €. 16.2 : perte
+de 184,99 €, écart de 15 000 km, 2 véhicules signalés contre 1. 16.3 : 5
+lecteurs, quota 5 atteint, amendes 21,90 € identiques après rechargement,
+fichier tronqué → 0 prêt sans vider l'état.
+
+**Anti-fuite.** 36 violations de l'indice ⑤ prises par `checkindice5.py` et
+masquées par `…`. Le vérificateur n'en a trouvé aucune de plus : le
+pré-contrôle et lui étaient d'accord cette fois, contrairement au lot
+précédent.
+
+**Onze tests corrigés après première exécution.** Tous pour la même raison : les
+assertions supposaient l'apostrophe échappée (`&#039;`) alors que la prose du
+corrigé — écrite par le programme, pas par un usager — sort telle quelle. La
+distinction est exactement celle que la leçon 13 enseigne, et l'auteur des tests
+s'y est laissé prendre le premier. Corrigé en écrivant ces assertions entre
+guillemets doubles.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 521 tests PHP couverts sur les seize leçons équipées.
+Les quatre mini-séries du cours sont complètes (4/4 × 4).
+
+**Reste à faire.** Prochain lot : **leçons 17 à 20** de cours-php. Puis les
+leçons 21 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
+présents, le registre des langages exécutables peut donc être étendu comme il
+l'a été pour Java et PHP) et cours-asm (NASM absent).
