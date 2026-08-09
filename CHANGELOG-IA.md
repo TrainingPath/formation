@@ -4328,3 +4328,96 @@ injectés : **0 problème**, 677 tests PHP couverts sur les vingt leçons
 leçons 25 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
 présents, le registre des langages exécutables peut donc être étendu comme il
 l'a été pour Java et PHP) et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-php, leçons 21 à 24
+
+**Ajouté.** 12 exercices d'application (3 par leçon), sur les leçons 21
+(interfaces et traits), 22 (exceptions), 23 (expressions régulières) et 24
+(dates et heures). Chaque exercice porte son énoncé, ses 5 indices gradués, sa
+liste d'auto-relecture et son corrigé commenté ligne à ligne.
+
+**Sujets.** 21 : la ressourcerie · le marché hebdomadaire · potager 1/4.
+22 : la centrale de réservation du gîte · la caisse de la cantine scolaire ·
+potager 2/4. 23 : le registre des permis d'urbanisme · le nettoyage du fichier
+des donateurs · potager 3/4. 24 : le planning des gardes de la pharmacie · le
+suivi des congés de l'équipe communale · potager 4/4.
+
+**Mini-série.** « Le potager collectif », 4 jours, close. Elle part de deux
+contrats et deux traits (21), reçoit un guichet qui refuse en lançant des
+incidents nommés (22), distingue « mal écrite » de « inconnue » grâce à des
+motifs (23), et finit bornée par une saison, avec cotisations à échéance et dû
+proratisé (24). Chaque jour reprend le fichier de la veille par un lien `hier`,
+et aucun jour n'a récrit une ligne du précédent — seule la cotisation de
+l'adhérent a changé de nature, de drapeau posé à la main à date d'échéance.
+
+**Exécution.** Les douze corrigés tournent sous
+`php -d display_errors=1 -d error_reporting=E_ALL` sans un avertissement. Les
+deux leçons qui touchent au temps fixent le fuseau en tête de fichier et
+prennent leur jour de référence dans une constante : aucun corrigé n'appelle
+l'instant présent pour un affichage, faute de quoi le résultat changerait à
+minuit et ne serait plus vérifiable. La leçon 24 affiche bien `time()`, mais
+seulement son NOMBRE DE CHIFFRES, et le dit.
+
+**Aucun artefact d'exécution.** Les deux corrigés qui journalisent (22.1 et
+22.3) écrivent dans `sys_get_temp_dir()`, affichent la taille ou le nombre de
+lignes du journal, puis l'effacent et vérifient qu'il a disparu. Le nom du
+fichier contient le numéro du processus : il n'est jamais affiché, précisément
+parce qu'il change à chaque exécution.
+
+**Constructions non enseignées, écartées.** Les classes anonymes
+(`new class … implements …`), écrites d'abord en 21.1, ont été remplacées par
+une classe nommée déclarée normalement : rien dans le cours ne les introduit.
+La capture multiple `catch (A | B $e)`, écrite d'abord en 22.3, a été remplacée
+par deux blocs distincts — la leçon 22 enseigne plusieurs `catch` successifs,
+pas la barre verticale. `global` a disparu de la fonction de journal de 22.1 au
+profit d'un paramètre.
+
+**Alignement des colonnes.** `str_pad` compte des octets ; « adhérent »,
+« équipement » et « vélo 54 cm » en contiennent plus qu'ils n'ont de lettres.
+Une petite fonction `colonne()` s'appuyant sur `mb_strlen` remplace `str_pad`
+partout où la valeur peut porter un accent. C'est la suite directe de la
+leçon 10, et le commentaire du code le dit.
+
+**Défauts plantés dans les exercices 2.** 21.2 : une filiation inventée pour
+partager du code — la buvette, qui n'est pas un emplacement de marché, a recopié
+deux méthodes dont une a vieilli (1,55 EUR de remise jamais appliquée) ; une
+recette qui aiguille sur le type et oublie le rémouleur (6,30 EUR) ; un trait
+qui LIT une propriété qu'aucun contrat ne garantit. 22.2 : le filet général
+écrit AVANT les filets précis, qui deviennent du code mort ; un filet vide qui
+avale un versement de 10,00 EUR sans laisser de trace, pendant qu'un compteur
+placé après le bloc annonce quatre lignes traitées ; un ticket de caisse fermé
+seulement sur le chemin du succès — cinq tickets restés ouverts, exactement le
+nombre de refus. 23.2 : deux motifs sans ancres (un code postal noyé dans une
+adresse, un montant précédé d'un mot) ; un point de domaine non protégé qui
+accepte une adresse sans point ; un nettoyage de nom qui supprime accents et
+traits d'union au lieu de les normaliser — 135,00 EUR d'écart de collecte et
+deux noms abîmés. 24.2 : `add()` sur un objet modifiable, qui décale la date de
+départ ; `PT1M` écrit pour `P1M`, soit une minute au lieu d'un mois (30 jours
+d'écart) ; un tri et une comparaison faits sur le texte au format d'affichage —
+sept lignes sur huit mal rangées, et un agent compté présent alors qu'il est en
+congé.
+
+**Trois erreurs de ma part, corrigées avant livraison.** La démonstration de
+l'alternative sans parenthèses (23.1) avait été écrite avec un exemple qui ne
+prouvait rien : le motif rendait 0 alors que mon texte annonçait 1. Exemple
+remplacé, et le contre-exemple affiché à côté. La section « défaut n° 3 » de
+23.2 affirmait que deux donateurs distincts fusionnaient sous une même clé,
+ce qui est faux — la suppression de l'accent produit deux clés différentes,
+pas une seule. Réécrite autour de ce qui est réellement démontrable : deux
+noms sur huit sont modifiés, et l'un perd sa lettre initiale. Enfin, l'écart
+du défaut n° 2 de 22.2 sortait négatif parce que je comparais une somme
+signée à une somme filtrée ; la ligne encaissée au comptoir est maintenant
+prise en valeur absolue, et l'écart vaut les 10,00 EUR annoncés.
+
+**Anti-fuite.** Trois violations de l'indice ⑤ relevées par `checkindice5.py`
+et masquées par `…`. Le vérificateur n'en a trouvé aucune de plus.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème** du premier coup, 787 tests PHP couverts sur les
+vingt-quatre leçons équipées. Les six mini-séries du cours sont complètes
+(4/4 × 6).
+
+**Reste à faire.** Prochain lot : **leçons 25 à 28** de cours-php. Puis les
+leçons 29 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
+présents, le registre des langages exécutables peut donc être étendu comme il
+l'a été pour Java et PHP) et cours-asm (NASM absent).
