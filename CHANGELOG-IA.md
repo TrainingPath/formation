@@ -3743,3 +3743,146 @@ injectés : **0 problème**, 103 tests PHP exécutés et passés.
 **Reste à faire.** cours-php : lots 5-8, 9-12, … jusqu'à 31. Puis cours-c,
 cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents → le registre `EXECUTABLES`
 peut être étendu comme pour Java et PHP) et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-php, lot 10 (leçons 5 à 8)
+
+**Contenu.** 12 exercices, 60 indices, 12 corrigés PHP, **110 tests réellement
+exécutés** (213 au total sur le cours). Leçon 5 *Conditions : if, elseif,
+match* — la borne de recharge électrique, le bulletin scolaire ; leçon 6
+*Boucles : while, for, foreach* — la salle de cinéma, la tournée du facteur ;
+leçon 7 *Tableaux indexés* — le relevé de températures, l'épreuve de natation ;
+leçon 8 *Tableaux associatifs* — le carnet de bord du minibus, le magasin de
+sport. Mini-série **« Le tournoi de pétanque »**, 1/4 → 4/4, sur les quatre
+leçons.
+
+**Le fil du lot : une feuille de match qui devient un classement.** Jour 1, une
+seule partie et quatre décisions écrites à la main — validité du score,
+vainqueur, qualification, catégorie. Jour 2, dix lignes et **pas une décision de
+plus** : la boucle applique la feuille d'hier telle quelle, et un marqueur
+« FORFAIT » cache deux parties dont un score impossible. Jour 3, les résultats se
+**rangent** dans quatre tableaux parallèles ; le classement obtenu par tri
+affiche une équipe trois fois et en fait disparaître deux, et le corrigé
+**l'affiche sans le corriger** avant de construire un second classement par
+extraction du maximum. Jour 4, une équipe n'est plus une position mais une
+**clé** : le dépouillement perd toutes ses recherches de position, le tri
+conserve les noms, et le problème du jour 3 disparaît sans qu'on l'ait traité.
+
+**Les contraintes de vocabulaire, imposées lot par lot.** Les leçons 1 à 4
+interdisaient toute condition ; la leçon 5 les introduit, et les énoncés 5.x
+n'emploient donc rien d'autre. La leçon 6 introduit les boucles mais **pas**
+`count()` — cette fonction n'apparaît qu'à la leçon 7 : les trois énoncés de la
+leçon 6 l'interdisent explicitement et font compter les effectifs dans la boucle,
+ce qui est précisément le motif du compteur que la leçon enseigne. La leçon 8
+n'enseigne que `ksort` et `asort` : le classement du jour 4 emploie donc `asort`
+suivi d'un **parcours des clés à l'envers** plutôt que la variante décroissante
+non enseignée — trois lignes de plus, et rien d'invisible.
+
+**Décisions pédagogiques.**
+- 5.1 fait tomber le total exactement sur le seuil de 10,00 €, et le panneau le
+  range du côté « ou moins » : le corrigé nomme le bord au lieu de le contourner.
+- 5.1 teste le relevé de compteur « 0 » de deux façons et obtient deux réponses
+  opposées — le piège falsy de la leçon 3, remis en situation.
+- 5.2 écrit d'abord la cascade des mentions **à l'envers**, produit « insuffisant »
+  pour un 16 sur 20, et constate qu'aucune erreur n'est signalée. La réponse (a)
+  précise que cette cascade fautive n'est juste que pour les élèves en échec.
+- 5.2 place l'échec grave **avant** la distinction dans l'aiguillage du conseil :
+  sans cette priorité, 18-18-18-4 obtiendrait sa distinction.
+- 5.2 oppose une mention nulle, qui déclenche la valeur de repli, et une option
+  au texte vide, qui ne la déclenche pas.
+- 5.3 teste la fanny **avant** l'écart net, parce qu'une fanny est aussi un écart
+  net : la remarque explique qu'une branche particulière doit précéder la branche
+  générale, sans quoi elle n'existe jamais.
+- 5.3 écrit la même qualification deux fois — cascade et aiguillage — et fait
+  vérifier au programme que les deux s'accordent.
+- 6.1 impose cinq sortes de boucles et deux interruptions ; l'indice ④ chiffre ce
+  que coûte l'inversion de `break` et `continue` : la caisse ferme au premier code
+  vide, sans le moindre message.
+- 6.2 fait parcourir la **même** tournée deux fois, une fois en s'arrêtant au
+  marqueur et une fois en l'ignorant : 4 étapes contre 6, 480 m contre 720 m. La
+  réponse (b) refuse de trancher et dit ce qu'il faudrait savoir pour le faire.
+- 6.2 (c) fait constater ce que produisent trois tableaux parallèles
+  désynchronisés : un avertissement que personne ne lit et un poids sous-évalué.
+- 6.3 impose trois interruptions à leur place exacte — sortie, abandon, refus
+  compté — et l'indice ④ décrit ce que produit chaque interversion.
+- 7.1 fait refaire à la main une somme que la fonction native donne, puis une
+  somme conditionnelle qu'aucune native ne donne : la frontière est montrée, pas
+  affirmée.
+- 7.1 fait trier une **copie** et vérifier explicitement que l'original n'a pas
+  bougé — le tri modifie sur place, et le tableau des jours en dépend.
+- 7.2 met deux nageuses au même temps et fait reconstituer le podium par
+  recherche : les rangs 2 et 3 donnent la même personne, la troisième disparaît.
+  Le corrigé affiche le résultat faux et l'explique.
+- 7.2 (d) fait remarquer qu'**aucune nageuse n'est exactement au seuil** de
+  qualification : le jeu de données ne teste donc pas le bord de la règle.
+- 7.3 construit le classement deux fois, par tri puis par extraction du maximum,
+  et laisse le premier afficher Boulets trois fois. La remarque signale que
+  neutraliser une case avec −1 ne marche que parce qu'un nombre de victoires ne
+  peut pas être négatif.
+- 7.3 vérifie trois invariants qui ne dépendent d'aucune donnée : autant de
+  victoires que de défaites, points pour égaux aux points contre, somme des
+  différences nulle.
+- 8.1 oppose une clé qui **existe et vaut rien** à une clé **supprimée** : les
+  deux répondent non à « contient-elle quelque chose ? » et se distinguent par
+  l'autre question.
+- 8.2 construit un **index** référence → position et fait constater que SP-101,
+  en position 0, ne déclenche plus le piège des leçons 4 et 7 : c'est la première
+  structure du cours qui y échappe.
+- 8.2 (d) explique pourquoi retirer une référence d'une liste de commande ne la
+  retire pas de l'inventaire — et ce qu'il faudrait faire pour l'y retirer
+  vraiment.
+- 8.3 fait ajouter deux champs calculés **dans le tableau par sa clé**, et
+  l'indice ④ prévient de l'erreur classique : écrire dans la variable de parcours,
+  qui n'est qu'une copie, sans qu'aucune erreur ne soit levée.
+- 8.3 se termine sur un aveu : trois équipes sont à six points et le classement
+  les départage par leur ordre de rangement, c'est-à-dire par hasard. La structure
+  a réglé le problème des noms perdus ; celui des égalités attend une décision
+  humaine.
+
+**Pièges certifiés (valeurs vérifiées par exécution réelle).**
+5.1 : 925 c d'énergie + 75 c de pénalité = 1000 c pile ; batterie 18 % critique
+et 92 % presque plein. 5.2 : cascade fautive « insuffisant » pour 16/20 ; total
+47/80, moyenne 11 en entier et 11,75 au centième ; décision « délibération ».
+5.3 : écart 9, victoire nette, seniors, 3 points, rythme 2,7 min/point.
+6.1 : rangs 1→12 et 85→96, 13 groupes de 7 pour 91 places et 5 perdues, recette
+25,50 € avec deux codes jamais lus, 12 cases imbriquées. 6.2 : 4 étapes contre 6,
+480 m contre 720 m, 15 boîtes, 68 marches, 8 poignées et 370 g de fond de sac.
+6.3 : 6 parties jouées, 1 fanny, 121 points, moyenne 20,1 ; second dépouillement
+7 valides et 1 refusé. 7.1 : somme 697, max 205 en position 5, min −34 en
+position 6, 3 alertes gel, valeurs centrales 58 et 71. 7.2 : meilleur temps 6730
+en position 7, deux nageuses à 6842, 5 qualifiées, podium reconstitué faux aux
+rangs 2 et 3. 7.3 : 10 victoires et 10 défaites, somme des différences nulle,
+Triplette 3 V et +20, classement par tri donnant Boulets trois fois. 8.1 : 9
+champs puis 10 puis 9, 567 km, 44 passagers, Ndiaye 3 trajets et 190 km.
+8.2 : 946,60 € de stock, 198,78 € de TVA, 4 rayons retombant sur le total,
+SP-301 en position 4, 1 rupture et 4 réassorts. 8.3 : 6 champs par fiche puis 8,
+Triplette championne à 9 points, trois clés de tri donnant trois ordres, 5
+communes pour 10 victoires.
+
+**Correction du lot 9.** Trois textes de la leçon 4 annonçaient que « la leçon 6
+apprendra à ne l'écrire qu'une fois » à propos des fonctions. Les fonctions sont
+enseignées à la **leçon 9** ; la leçon 6 traite des boucles. Les trois mentions
+ont été corrigées dans `ex3.php` et dans la remarque et la note de 4.3.
+
+**Un troisième défaut du vérificateur, trouvé par ce lot.** Le seuil anti-fuite de
+26 caractères se mesurait sur la ligne **brute** du corrigé. Dans un fichier
+mêlant HTML et PHP, `<?php echo min($a, $b); ?>.</p>` fait 40 caractères bruts et
+se réduit à `.` une fois les balises retirées : cherchée telle quelle, cette
+aiguille se trouve dans tous les énoncés du site, et le lot 5 a produit quatre
+fausses fuites de ce genre. Le seuil se mesure désormais sur la ligne
+**normalisée** — 26 caractères *utiles*, seule formulation qui ait un sens.
+
+**Anti-fuite.** 62 violations de l'indice ⑤ prises pendant l'écriture, toutes
+masquées par `…`. Les en-têtes de boucle PHP franchissent le seuil presque
+systématiquement : `foreach ($temperatures as $t) {` fait 31 caractères, et un
+indice qui montre la forme d'une boucle la reproduit forcément.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 213 tests PHP exécutés et passés sur les huit leçons
+équipées.
+
+**Reste à faire.** cours-php : lots 9-12, 13-16, … jusqu'à 31. Puis cours-c,
+cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents → le registre `EXECUTABLES`
+peut être étendu comme pour Java et PHP) et cours-asm (NASM absent). Chantier
+distinct toujours ouvert : maintenant que PHP est installé, les sorties attendues
+des encadrés « À toi de jouer » de la théorie pourraient être certifiées à leur
+tour.

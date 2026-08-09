@@ -506,7 +506,13 @@ function verifierLecon(fichier, E) {
     (x.checklist || []).forEach((c, k) => zones.push(["checklist " + (k + 1), c]));
     lignesCode(x.solution).forEach(ligne => {
       const cible = norm(ligne);
-      if (!cible) return;
+      // Le seuil se mesure sur la ligne NORMALISEE, pas sur la ligne brute.
+      // Dans un fichier melant HTML et code, « <?php echo min($a, $b); ?>.</p> »
+      // fait 40 caracteres bruts et se reduit a « . » une fois les balises
+      // retirees : cherchee telle quelle, cette aiguille se trouve dans tous
+      // les enonces du site. Un besoin de 26 caracteres UTILES est la seule
+      // formulation qui ait un sens.
+      if (!cible || cible.length < MIN_LIGNE_FUITE) return;
       zones.forEach(([nom, texte]) => {
         if (!texte) return;
         if (norm(texte).indexOf(cible) !== -1) {
