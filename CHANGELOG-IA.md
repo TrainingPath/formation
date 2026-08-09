@@ -3966,3 +3966,129 @@ injectés : **0 problème**, 242 tests PHP exécutés et passés sur les neuf le
 la mini-série « La chorale communale » (2/4, 3/4 et 4/4). Puis les leçons 13 et
 suivantes, cours-c, cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents) et
 cours-asm (NASM absent).
+
+---
+
+## Entraînement du jour — cours-php, lot 11 seconde partie (leçons 10 à 12)
+
+**Contenu.** 3 leçons, 9 exercices, 45 indices, 9 corrigés PHP, **123 tests
+réellement exécutés** (365 au total sur les douze leçons équipées du cours).
+Leçon 10 *Fonctions natives incontournables* — l'affiche du festival, le relevé
+bancaire, chorale 2/4. Leçon 11 *Traduire ses algorithmes en PHP* — l'annuaire du
+personnel, le classement des dossards, chorale 3/4. Leçon 12 *Formulaires :
+$_GET et $_POST* — la réservation de salle, la commande de repas, chorale 4/4.
+
+**La mini-série « La chorale communale » est close (4/4).** C'est la première
+série du cours à porter une **continuité de code** et non seulement de sujet :
+
+- Jour 1 (leçon 9) — les gestes reçoivent un nom. `euros()`, `pupitre()`,
+  `cotisation()` sont écrites.
+- Jour 2 (leçon 10) — la moitié de ces gestes existaient déjà dans PHP. Cinq
+  boucles deviennent cinq appels ; `euros()` est récrite en une ligne sur
+  `number_format`. La normalisation des noms naît ce jour-là, et avec elle le
+  premier défaut : `strtolower("LÉA")` rend `lÉa`, parce que les fonctions de
+  casse comptent des octets.
+- Jour 3 (leçon 11) — on rouvre les appels. La recherche séquentielle, le tri
+  apparié et la dichotomie sont écrits à la main. La normalisation de la veille
+  devient un **obstacle** : chercher « Amina Ben Ali » échoue, parce que le
+  fichier range « Amina BEN ALI ». La question est posée et laissée ouverte.
+- Jour 4 (leçon 12) — le fichier s'alimente par formulaire. La question de la
+  veille reçoit sa réponse : une fonction `identite()` de trois lignes normalise
+  **ce qu'on reçoit** avant de chercher. Le doublon qui traînait sur la feuille
+  papier depuis le jour 2 est refusé à la porte par la recherche du jour 3
+  appliquée à la saisie normalisée du jour 4. Aucune ligne des trois premiers
+  jours n'a dû être récrite.
+
+**Une contrainte nouvelle : la leçon 12 doit s'exécuter sans serveur.** Les
+corrigés lisent `$_POST`, `$_GET` et `$_SERVER` exactement comme sur un vrai
+serveur, mais remplissent eux-mêmes les superglobales juste avant chaque
+scénario, avec un commentaire `// ICI` sur la ligne concernée — la seule que la
+version web n'aurait pas. La fonction de traitement de 12.1 ne reçoit **aucun
+paramètre** et lit pourtant les données du formulaire : c'est ce que veut dire
+« superglobale », et l'écrire ainsi le démontre au lieu de l'affirmer.
+
+**Défauts pédagogiques installés, montrés, puis réparés.** Chacun s'exécute
+jusqu'au bout sans lever la moindre erreur.
+
+- 10.3 — `ucwords(strtolower("LÉA"))` rend `LÉa`. Section dédiée qui mesure
+  4 octets pour 3 lettres et nomme la famille `mb_*` sans l'employer.
+- 11.2 — le tri appliqué à **un seul** de deux tableaux parallèles : le podium
+  annonce Ndiaye au lieu de Ben Ali. Réparé deux fois, par tri apparié puis par
+  tableau de fiches, avec la distinction entre rendre la faute *improbable* et
+  la rendre *impossible*.
+- 11.2 — la dichotomie sur un tableau **non trié** : le dossard 41, en tête de
+  liste, est déclaré absent ; le dossard 8, qui tombe par hasard pile au milieu,
+  est trouvé. C'est le pire comportement possible, et le fichier le dit : un
+  essai sur le dossard 8 aurait conclu que tout allait bien.
+- 11.3 — le tri des noms range « Élodie Hendrickx » **après** « Yves
+  Vermeulen ». `ord("É")` vaut 195, `ord("Y")` vaut 89. Le tri natif range
+  exactement pareil : ce n'est pas le tri qui se trompe, c'est la comparaison
+  qui ne connaît pas le français.
+- 12.2 — le formulaire envoie les **prix** dans des champs cachés. Deux
+  scénarios : une page laissée ouverte pendant que la carte changeait (écart de
+  0,90 €, personne n'a triché), puis des champs cachés modifiés (trente repas
+  facturés **0,30 € au lieu de 193,00 €**, avec **zéro erreur** relevée par les
+  sept contrôles). Le formulaire est ensuite récrit sans champ caché.
+
+**Ce que le lot fait travailler de neuf.**
+
+- 10.2 consacre trois sections à des faits qui ne calculent rien : l'ordre des
+  arguments opposé entre `strpos` et `array_search`, la **position zéro**
+  (`array_search` du premier libellé rend `0`, un test relâché répond « pas
+  trouvé »), et les colonnes décalées par `str_pad` qui compte des octets.
+- 11.1 écrit le tri à bulles en **trois versions** — variable auxiliaire,
+  échange par destructuration, et par référence — et démontre le passage par
+  **copie** en appelant la fonction sans récupérer son résultat.
+- 11.2 compte comparaisons et échanges par paramètres passés en référence : 28
+  comparaisons dans les trois cas, 0 puis 14 puis 27 échanges. Le fichier en
+  déduit qu'un drapeau de sortie anticipée changerait le meilleur cas et pas le
+  pire.
+- 12.2 distingue **convertir** et **valider** : `(int)"sept"` rend 0 et
+  `(int)"3 plats"` rend 3, sans avertissement. Le contrôle fait l'aller-retour
+  conversion/reconversion et refuse « 3 plats » — accepter une saisie devinée
+  revient à décider à la place du parent.
+- 12.1 et 12.3 montrent qu'un champ texte vide **est envoyé** (contenu vide)
+  alors qu'une case décochée **n'est pas envoyée du tout** : deux champs vides
+  pour l'utilisateur, deux comportements opposés pour le programme.
+- 12.2 fait constater qu'une commande dont les cinq quantités valent zéro est
+  invalide sans qu'aucun champ ne le soit : il existe des propriétés d'un
+  formulaire qui ne sont la propriété d'aucun de ses champs.
+
+**Pièges certifiés (valeurs vérifiées par exécution réelle).**
+10.1 : 7 lignes / 5 groupes / 2 doublons, clés conservées 0·1·2·3·4, total
+3 860,00 €, `sprintf("%08.2f")` → `03860.00`, 15 rangées pleines et 10 places en
+trop pour 370/24. 10.2 : 3 crédits pour 4 919,00 €, 7 débits pour −557,00 €,
+solde 4 362,00 €, `strpos` 6 contre `array_search` 2, « dépense courante » 17
+octets pour 16 lettres, `int(436200)` / `float(436.2)`. 10.3 : 9 lignes,
+8 identités, total 300,60 €, moyenne d'âge 37.375, 103 jours avant le concert.
+11.1 : dichotomie de 5342 en 3 étapes (milieux 3, 5, 6), 8 comparaisons
+séquentielles contre 4, clés trouées 0·1·2·4·5·6·7. 11.2 : podium faux annonçant
+Ndiaye, dichotomie du dossard 41 → −1 et du dossard 8 → 3, 28 comparaisons et
+0/14/27 échanges, 319 600 comparaisons pour 800 coureurs. 11.3 : 12 lignes pour
+11 membres, 413,10 €, `ord("É")` = 195, tri à bulles 55 comparaisons.
+12.1 : total 280,00 €, 5 erreurs accumulées, `string(3) "   "` pour un champ
+« vide ». 12.2 : 51,90 € contre 51,90 € puis 0,30 € contre 193,00 €, écart
+192,70 €. 12.3 : 12 membres et 458,10 € de caisse après une inscription acceptée
+et quatre demandes refusées.
+
+**Anti-fuite.** 38 violations de l'indice ⑤ prises par `checkindice5.py` pendant
+l'écriture et masquées par `…`. Une trente-neuvième a échappé au pré-contrôle et
+a été prise par le vérificateur : `$nom     = trim($_POST["nom"] ?? "");`, dont
+les espaces d'alignement disparaissent à la normalisation. Le pré-contrôle
+compare des lignes brutes là où le vérificateur compare des lignes normalisées —
+c'est un écart connu, et c'est pourquoi le vérificateur reste l'autorité.
+
+**Une correction d'énoncé signalée.** Les préambules des trois leçons exigeaient
+`date_default_timezone_set("Europe/Brussels");` en toutes lettres, ce qui est
+une ligne de solution de 42 caractères. Elle est désormais écrite
+`"Europe/Bru…"` dans les énoncés : la consigne reste lisible, la ligne n'est
+plus donnée.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 365 tests PHP couverts sur les douze leçons équipées.
+Les trois mini-séries du cours sont complètes (4/4, 4/4, 4/4).
+
+**Reste à faire.** Prochain lot : **leçons 13 à 16** de cours-php. Puis les
+leçons 17 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
+présents, le registre des langages exécutables peut donc être étendu comme il
+l'a été pour Java et PHP) et cours-asm (NASM absent).
