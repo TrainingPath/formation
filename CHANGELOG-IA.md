@@ -3448,3 +3448,129 @@ sur les 12 items.
 d'interpréteur → règle d'honnêteté), cours-c, cours-cpp-bas, cours-cpp-moderne
 (gcc et g++ présents → le registre `EXECUTABLES` peut être étendu comme pour Java)
 et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-csharp, lot 8 (leçons 29 à 31) — cours terminé
+
+**Contenu.** 9 exercices, 45 indices, 9 corrigés C#. Leçon 29 *Sérialisation
+JSON* — le carnet de plongée, le fichier des licences sportives ; leçon 30
+*Projet guidé : le gestionnaire de tâches* — le carnet d'adresses de l'asbl, le
+planning des gardes de la pharmacie ; leçon 31 *Examen final C#* — le
+distributeur de boissons, la coopérative laitière. Mini-série
+**« La bricothèque »**, 1/3 → 3/3, sur les trois leçons. Avec ce lot,
+**cours-csharp est équipé de la leçon 1 à la leçon 31**.
+
+**Le fil du lot : un catalogue qui apprend à se relire.** Jour 1, la bricothèque
+écrit son catalogue en JSON et prouve qu'il survit à l'extinction — dix outils,
+511,00 € de cautions, sept libres. Jour 2, elle devient une application à menu :
+un outil n'a plus deux états mais trois, ce qui rend le fichier de la veille
+**inexploitable en l'état** — et la leçon du jour est là. Jour 3, deux familles
+d'articles qui n'ont rien en commun cohabitent dans une seule liste grâce à une
+interface, et le programme se termine par les cinq décisions que trois jours ont
+prises sans jamais les écrire.
+
+**La migration silencieuse, cœur pédagogique du lot.** Le jour 2 commence par
+relire *naïvement* le fichier du jour 1 avec la classe du jour : aucune erreur
+n'est levée, aucun outil n'est perdu, et trois outils sortis redeviennent
+empruntables. La clé `Disponible` ne correspond à aucune propriété — ignorée ; la
+propriété `Etat` n'a pas de clé — valeur par défaut, c'est-à-dire la
+**première** valeur de l'énumération, qui se trouve être `Libre`. Les deux règles
+avaient été énoncées à la leçon 29 ; elles se combinent ici pour produire un
+fichier parfaitement valide et faux. Le corrigé montre le piège, puis écrit la
+reprise honnête.
+
+**Le clavier, remplacé par un scénario.** Les trois exercices de la leçon 30 sont
+des applications à menu, donc normalement non reproductibles. Les corrigés
+lisent un **tableau de commandes écrit en dur** au lieu de `Console.ReadLine()`,
+avec la ligne concernée marquée d'un commentaire « ICI » : une seule ligne sépare
+la version vérifiable de la version interactive. C'est la même honnêteté que pour
+`Random` au lot 5, `async` au lot 6 et xUnit au lot 7 — dire ce qui n'est pas
+observable plutôt que faire semblant.
+
+**Décisions pédagogiques.**
+- 29.1 fait afficher le JSON **compacté puis indenté** mais ne compare que les
+  longueurs, jamais leurs valeurs : le saut de ligne dépend de la machine, et le
+  corrigé le dit.
+- 29.1 reconstruit un objet à partir d'un texte portant une clé **en trop**, puis
+  d'un texte auquel il **manque deux clés** : ni l'un ni l'autre ne lève quoi que
+  ce soit. La note oppose la faute de format, signalée, à la faute de contenu,
+  jamais signalée.
+- 29.2 fait modifier le nom du premier élément relu pour montrer que la relecture
+  fabrique de **nouveaux objets**. La réponse (c) explique ce qu'une simple
+  affectation entre listes aurait donné : une comparaison avant/après toujours
+  vraie et ne prouvant rien.
+- 29.2 (d) distingue « 45O0 » avec la lettre O — erreur de format attrapée — de
+  « judo » écrit à la place de « natation » — erreur de contenu invisible.
+- 29.3 écrit l'index par catégorie dans un **second fichier** alors qu'il se
+  recalcule en une ligne ; la remarque dit que c'est pour voir un dictionnaire
+  sérialisé, et la réflexion demande pourquoi cela deviendra un problème dès le
+  jour 2.
+- 30.1 fait constater que l'énumération est écrite dans le fichier sous forme de
+  **nombre** : compact, relisible, et fragile le jour où l'on insère une valeur au
+  milieu de l'énumération.
+- 30.2 part d'une rotation **parfaitement équitable** — quatre gardes par
+  pharmacie — et la fait dériver par trois échanges de bonne foi et une
+  annulation : 5/5/4/3/3 gardes, et du Marché touche 2,7 fois Saint-Roch. Le
+  total, lui, ne bouge jamais d'un centime, ce qui est précisément pourquoi
+  personne ne s'en aperçoit.
+- 30.2 (d) compare deux façons de rater une annulation : montant stocké au lieu
+  de calculé, ou taux mis à zéro au lieu des heures. La seconde donne le bon
+  chiffre et la mauvaise histoire.
+- 30.3 fait rendre aux trois opérations faillibles **le motif du refus** plutôt
+  qu'un booléen : l'emprunt peut échouer pour deux raisons et le comptoir a besoin
+  de savoir laquelle.
+- 31.1 vérifie que la **baisse de la valeur du stock égale exactement la
+  recette** — un invariant d'une ligne qui attrape aussi bien une vente comptée
+  sans stock retiré que l'inverse.
+- 31.2 place le supplément de qualité dans la classe de base et la prime bio dans
+  l'héritière, puis fait refacturer toute la collecte à travers l'**interface**
+  sans jamais savoir à quelle classe on s'adresse. L'indice ④ chiffre le piège de
+  l'oubli du mot `virtual` : 1 039 800 centimes de moins, sans un seul message.
+- 31.2 (c) précise ce que l'égalité des deux totaux prouve — la liaison
+  dynamique — et ce qu'elle ne prouve pas : la justesse des montants.
+- 31.3 fait répondre à un outil « non » à la question du réapprovisionnement
+  **depuis sa propre classe**, et la remarque énonce la règle générale : quand une
+  boucle demande « de quelle sorte es-tu ? », c'est qu'une méthode manque.
+- 31.3 se termine par les cinq décisions implicites de la série, et la réflexion
+  demande à l'élève d'en trouver une sixième dans son propre code.
+
+**Pièges certifiés (valeurs recalculées en Python).**
+29.1 : 6 plongées, 269 minutes, 31 m au plus profond, 18,17 m de moyenne, 3 sites.
+29.2 : 8 licences retenues, 2 mal formées, 2 doublons, 404,00 € ; 2 poussins,
+2 cadets, 1 junior, 3 seniors ; natation 3, judo 2, escalade 2, athlétisme 1.
+29.3 : 10 outils, 511,00 €, moyenne 51,10 €, 7 libres, 5 catégories, 378,00 €
+immobilisables ; électroportatif 4 pour 163,00 €, gros œuvre 2 pour 210,00 €.
+30.1 : 5 ajouts, 2 refus, 4 contacts, 3 actifs, 1 administrateur / 2 bénévoles /
+1 membre. 30.2 : 20 gardes, 300 heures, 10 752,00 € ; 16 assurées, 3 échangées,
+1 annulée ; week-end 6 gardes (30 %), 144 heures, 5 760,00 € (53,6 %) ; du Marché
+5/84 h/3 072,00 €, Centrale 5/72 h/2 496,00 €, du Parc 4/60 h/2 304,00 €, des
+Tilleuls 3/48 h/1 728,00 €, Saint-Roch 3/36 h/1 152,00 €. 30.3 : relecture naïve
+10 libres sur 10 ; reprise honnête 7 libres / 3 sortis ; 8 acceptées, 3 refusées,
+8 mouvements ; 11 outils, 563,00 €, 183,00 € dehors, 18,00 € à l'atelier,
+362,00 € disponibles. 31.1 : stock 29,30 € puis 24,20 €, 5 ventes, 3 refus,
+5,10 € de recette, baisse égale à la recette, moyenne 113 contre 113,33.
+31.2 : prix au litre 42/57/45/54/45/54, 56 300 litres, 26 901,00 €, moyenne
+47,78 c/L contre 47 en entiers, bio 33,4 % du lait et 38,7 % de l'argent.
+31.3 : 563,00 € + 310,20 € = 873,20 € pour 16 articles ; 40,00 € consommés ;
+270,20 € restants ; 2 alertes ; 27,3 % de taux de sortie contre 27 % en entiers ;
+12 emprunts, 5 emprunteurs, Dhondt en tête avec 4.
+
+**Vocabulaire vérifié avant écriture.** `abstract`, `protected`, `First()`,
+`Last()`, `OrderByDescending` et `string.Join` figurent bien dans les leçons 9,
+14, 15, 18 et 21 — vérifié par recherche dans les fichiers du cours avant usage.
+Une implémentation explicite d'interface (`string IInventoriable.Reference()`),
+écrite d'abord en 31.3 pour contourner le conflit entre la méthode de l'interface
+et la propriété `Reference` de la classe, n'est enseignée nulle part : les membres
+de l'interface ont été renommés (`Identifiant()`), et l'indice ④ prévient l'élève
+du conflit de noms plutôt que de lui faire découvrir une syntaxe hors programme.
+
+**Anti-fuite.** 25 violations de l'indice ⑤ sur les trois leçons, toutes masquées
+par `…`.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **102 leçons équipées, 306 exercices, 0 problème**. Aucun champ `tests`
+sur les 9 items — C# n'est pas dans le registre `EXECUTABLES`.
+
+**Reste à faire.** cours-csharp est terminé (31 leçons sur 31). Restent
+cours-php (31 leçons, pas d'interpréteur → règle d'honnêteté), cours-c,
+cours-cpp-bas, cours-cpp-moderne (gcc et g++ présents → le registre `EXECUTABLES`
+peut être étendu comme pour Java) et cours-asm (NASM absent).
