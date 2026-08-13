@@ -4421,3 +4421,1061 @@ vingt-quatre leçons équipées. Les six mini-séries du cours sont complètes
 leçons 29 à 31, cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
 présents, le registre des langages exécutables peut donc être étendu comme il
 l'a été pour Java et PHP) et cours-asm (NASM absent).
+
+## Entraînement du jour — cours-php, leçons 25 à 28
+
+**Ajouté.** 12 exercices d'application (3 par leçon), sur les leçons 25
+(fonctions de tableau), 26 (transactions et jointures), 27 (mini-API REST JSON)
+et 28 (sécurité web). Chaque exercice porte son énoncé, ses 5 indices gradués,
+sa liste d'auto-relecture et son corrigé commenté ligne à ligne.
+
+**Sujets.** 25 : les mesures de qualité de l'air · le budget participatif ·
+bourse 1/4. 26 : la billetterie du théâtre de verdure · l'entrepôt des
+fournitures scolaires · bourse 2/4. 27 : l'API des événements de la commune ·
+le tableau de bord des travaux · bourse 3/4. 28 : les comptes du portail
+citoyen · le livre d'or de l'office du tourisme · bourse 4/4.
+
+**Mini-série.** « La bourse aux vélos », 4 jours, close. Le catalogue vit
+d'abord dans une constante et se résume par des règles nommées (25), passe en
+base où une vente devient trois écritures indivisibles (26), s'expose à
+d'autres programmes derrière trois chemins et six codes de statut (27), et
+finit protégé par les six couches de la leçon 28 — comptes, jeton, échappement.
+Aucun jour n'a récrit le précédent : les règles du jour 1 calculent encore la
+commission de la feuille de clôture du jour 4.
+
+**Exécution.** Les douze corrigés tournent sous
+`php -d display_errors=1 -d error_reporting=E_ALL` sans un avertissement. Les
+leçons 26 à 28 ouvrent une base `sqlite::memory:`, le DSN MySQL réel restant en
+commentaire d'en-tête ; les tables sont créées et remplies par le programme,
+si bien qu'aucun serveur n'est requis pour rejouer un corrigé. La leçon 26
+active explicitement les clés étrangères, que ce pilote-là ignore par défaut —
+et le corrigé le dit, parce que c'est exactement le genre de particularité qui
+fait croire à un code correct.
+
+**Non-déterminisme, traité honnêtement pour la neuvième fois.** La leçon 28
+repose sur deux valeurs aléatoires : le sel d'une empreinte et un jeton. Aucune
+n'est affichée. Le corrigé montre leur longueur, le préfixe d'algorithme, et le
+fait que deux tirages diffèrent — ce qui est précisément ce qu'il fallait
+démontrer. Le premier essai de 28.1 comportait d'ailleurs un test qui échouait
+une fois sur seize : le jeton « faux à un caractère près » était fabriqué en
+remplaçant le dernier caractère par un zéro, ce qui ne change rien quand le
+jeton finit déjà par un zéro. Corrigé, et commenté dans le fichier.
+
+**Ce qui ne pouvait pas être appelé en ligne de commande.** `header()` et
+`http_response_code()` ne s'emploient plus une fois la page commencée : les
+trois corrigés de la leçon 27 modélisent donc la réponse — un code, des
+en-têtes, un corps — au lieu d'en poser une vraie, et affichent les trois. Même
+raison en leçon 28 : les inscriptions, les connexions et la régénération de
+l'identifiant de session sont écrites AVANT la première balise, et l'affichage
+ne fait que relire ce qui a été calculé. Le premier jet de 28.1 produisait
+quatre avertissements sur ce point ; ils ont été supprimés par déplacement, pas
+par masquage.
+
+**Défauts plantés dans les exercices 2.** 25.2 : un tamis dont les clés n'ont
+pas été remises à plat, suivi d'un tri qui les conserve — le podium publie une
+case vide et aucun projet au bon rang ; un tri qui sépare les montants de leurs
+quartiers puis les recolle dans l'ordre d'origine — 4 lignes sur 4 mal
+attribuées ; un total calculé avant le tamis — 6 150,00 EUR de trop, et un
+dépassement d'enveloppe annoncé à 8 700,00 EUR au lieu de 2 550,00 EUR.
+26.2 : deux écritures sans transaction, dont la seconde est refusée par une clé
+étrangère — 60 pièces sorties de l'entrepôt sans aucun bon ; une liaison
+ordinaire là où il fallait une liaison à gauche — une école sur cinq disparaît
+du rapport ; un comptage sur les lignes après une liaison à gauche — l'école
+sans commande est comptée pour une. 27.2 : toutes les réponses portent le code
+du succès, y compris deux échecs ; le message du moteur, nommant une colonne,
+est renvoyé au client ; le filtre est collé dans la requête — 6 chantiers
+sortis au lieu de 2. 28.2 : une empreinte rapide et sans sel — 4 valeurs
+distinctes pour 5 comptes, 3 mots de passe retrouvés par un dictionnaire de
+cinq mots ; un affichage sans échappement — 3 sorties interprétables sur 6 ;
+une suppression sans jeton — une demande forgée efface un message.
+
+**Une correction honnête sur le troisième défaut de 28.2.** Le critère
+« la sortie contient-elle un script ? » ne valait rien : après échappement, le
+mot « onmouseover » figure toujours dans la page, en texte inoffensif. Le
+critère a été refait — dans la partie qui vient de l'usager, il ne doit rester
+ni chevron ni guillemet — et appliqué aux deux versions. Il compte trois
+sorties fautives au lieu de deux, dont une balise de mise en gras qui n'est pas
+une attaque : le corrigé le dit, et explique pourquoi un échappement qui
+trierait le bon balisage du mauvais serait un filtre, donc contournable.
+
+**Anti-fuite.** Dix violations de l'indice ⑤ relevées par `checkindice5.py` et
+masquées par `…` — surtout des conditions de jointure, qui sont courtes et
+identiques d'un corrigé à l'autre. Le vérificateur n'en a trouvé aucune de plus.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème** du premier coup, 898 tests PHP couverts sur les
+vingt-huit leçons équipées. Les sept mini-séries du cours sont complètes
+(4/4 × 7).
+
+**Reste à faire.** Prochain lot : **leçons 29 à 31** de cours-php, qui closent
+le cours. Puis cours-c, cours-cpp-bas et cours-cpp-moderne (gcc et g++ sont
+présents, le registre des langages exécutables peut donc être étendu comme il
+l'a été pour Java et PHP) et cours-asm (NASM absent).
+
+---
+
+## Lot 16 — cours-php, leçons 29 à 31 (le cours PHP est complet)
+
+**Ce qui a été ajouté.** 9 exercices d'application (3 par leçon), soit
+81 tests exécutés, tous verts. Chaque exercice porte son énoncé, son principe,
+sa remarque, ses 5 indices gradués, sa liste de contrôle, son corrigé commenté
+et ses tests rejoués par la vérification du site.
+
+- **Leçon 29 — tests unitaires.** 29.1 *Les points du championnat de futsal*
+  (niveau 1) · 29.2 *Le barème des primes énergie* (niveau 2) ·
+  29.3 *Le troc de plantes 1/3* (niveau 3).
+- **Leçon 30 — projet guidé.** 30.1 *Le mur des annonces de l'école* ·
+  30.2 *Le registre des visiteurs du musée* · 30.3 *Le troc de plantes 2/3*.
+- **Leçon 31 — examen final.** 31.1 *La fiche de synthèse de la maison de
+  quartier* · 31.2 *L'audit du site de la commune* · 31.3 *Le troc de
+  plantes 3/3*.
+
+**La mini-série filée.** « Le troc de plantes », 3 jours : les règles pures et
+prouvées (J1), l'application web qui les APPELLE sans les rouvrir (J2), la
+carte du cours et les affirmations rejouées (J3). Les onze affirmations du
+jour 1 repassent au vert le jour 2 sans un mot de changement, et le jour 3 les
+rejoue une dernière fois — c'est la démonstration, et non la promesse, qu'une
+règle qui ne connaît ni base ni page traverse une application sans bouger.
+
+**PHPUnit n'est pas installé, et un corrigé ne demande l'installation de rien.**
+La leçon 29 porte sur l'outil de test standard, qui s'installe en dépendance de
+développement. Plutôt que de faire semblant, chaque corrigé de la leçon ouvre
+sur une classe `BancEssai` d'une vingtaine de lignes qui en reprend le strict
+nécessaire — `cas()`, `assertEquals`, `assertTrue`, `assertCount`,
+`expectException`, un rapport VERT/ROUGE — avec la vraie commande d'installation
+citée en commentaire d'en-tête. L'élève voit ce que l'outil fait, et pourquoi
+ce qui s'apprend aujourd'hui (préparer/agir/vérifier, une affirmation par chose,
+des tests indépendants) ne dépend d'aucun outil.
+
+**Les défauts des exercices de niveau 2, mesurés et non décrits.**
+29.2 : trois défauts de TEST — un attendu recalculé par la fonction testée
+(démontré en rejouant le cas contre une règle absurde qui rend toujours zéro :
+elle passe), un état partagé (la même suite, rejouée, vire au rouge sans qu'une
+ligne ait changé), et aucune valeur près des bornes — 2 bornes divergentes,
+2 dossiers mal calculés, 1 400,00 EUR de manque à verser.
+30.2 : trois façons de faire confiance au client — validation vivant dans le
+formulaire (3 lignes invalides sur 5 en base), pas de redirection après écriture
+(« Famille Gilson » 3 fois), contrôle du rôle placé à l'affichage (le bouton
+n'est pas dessiné, et la suppression réussit quand même).
+31.2 : trois réflexes venus d'un autre langage — le trio piégeux (« 0 » lu comme
+un champ vide : 2 demandes écartées à tort, plus le même piège à l'envers sur la
+position zéro), le `+` employé pour assembler du texte, et un tableau passé par
+copie (0,00 EUR de recette au lieu de 103,00 EUR).
+
+**Une correction honnête sur 31.2.** J'avais écrit ce défaut comme PHP 5 se
+comportait : `"a" + "b"` rendait 0 en silence. En PHP 8, le langage lève une
+`TypeError` sur du texte non numérique — la faute est bruyante, donc peu
+coûteuse. Le défaut a été restructuré autour du cas qui coûte vraiment cher :
+deux champs contenant des chiffres, « 12 » + « 3 » = 15, un nombre parfaitement
+plausible qu'aucune relecture n'arrête. Même remarque pour `"0" != ""`, qui est
+VRAI en PHP 8 : le corrigé emploie `(bool) $code`, qui vaut toujours faux
+pour « 0 ».
+
+**Deux corrections repérées à l'exécution.** Dans 31.3, la quatrième plante
+refusée ne l'était pas : l'adhérent visé n'avait que deux dépôts sur trois. La
+section montre désormais la borne des DEUX côtés — le dépôt n° 3 passe, le n° 4
+non. Et trois tableaux alignés à la main débordaient d'une colonne sur l'autre
+(`colonne()` compte en caractères, mais la ligne la plus longue faisait
+exactement la largeur demandée) : largeurs élargies et lignes passées en `<pre>`.
+
+**Anti-fuite.** Onze violations de l'indice ⑤ masquées par `…` — huit relevées
+par `checkindice5.py`, trois de plus par le vérificateur, qui normalise les
+accents et voyait donc des lignes que le pré-contrôle laissait passer
+(`$jetons = CATEGORIES[$categorie];`, la fermeture de `array_map`, la boucle
+`foreach` des manques).
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 979 tests PHP couverts sur les trente et une leçons
+équipées. Les huit mini-séries du cours sont complètes (7 × 4/4 + 1 × 3/3).
+
+**Reste à faire.** Le cours PHP est terminé. Prochain lot : **cours-c**,
+leçons 1 à 3 ou 1 à 4 selon le découpage des mini-séries. gcc est présent :
+le registre des langages exécutables du vérificateur peut être étendu à C comme
+il l'a été pour Java et PHP. Puis cours-cpp-bas, cours-cpp-moderne (g++ présent)
+et cours-asm (NASM absent).
+
+---
+
+## Lot 17 — cours-c, leçons 1 à 3 (ouverture du cours C)
+
+**Ce qui a été ajouté.** 9 exercices d'application (3 par leçon), soit
+81 tests **compilés et exécutés**, tous verts. Chaque exercice porte son
+énoncé, son principe, sa remarque, ses 5 indices gradués, sa liste de contrôle,
+son corrigé commenté et ses tests rejoués par la vérification du site.
+
+- **Leçon 1 — premier programme.** 1.1 *Le panneau de la salle des
+  professeurs* (niveau 1) · 1.2 *L'affiche du club de plongée* (niveau 2) ·
+  1.3 *La borne de comptage du parc naturel 1/3* (niveau 3).
+- **Leçon 2 — variables et types.** 2.1 *La fiche technique du vélo
+  électrique* · 2.2 *Le bon de commande de la quincaillerie* ·
+  2.3 *La borne de comptage 2/3*.
+- **Leçon 3 — opérateurs, conversions et math.h.** 3.1 *Le devis du
+  menuisier* · 3.2 *Les tarifs de la piscine communale* ·
+  3.3 *La borne de comptage 3/3*.
+
+**Le vérificateur exécute désormais le C.** `gcc` est présent dans
+l'environnement : le registre des langages exécutables du vérificateur a été
+étendu à C, comme il l'avait été pour Java puis PHP. Trois choix, tous
+défendables à haute voix :
+
+- compilation avec `-std=c17 -Wall -Wextra` — les avertissements du
+  compilateur sont la matière même du cours ; **un corrigé qui en déclenche un
+  seul est refusé**, exactement comme un corrigé PHP qui déclenche un `Warning` ;
+- `-lm` toujours passé, puisque la bibliothèque mathématique est enseignée dès
+  la leçon 3 et que son oubli produit une erreur d'édition de liens qui envoie
+  chercher la faute dans le code alors qu'elle est dans la commande ;
+- compilation et exécution séparées, pour que le message d'échec dise **lequel
+  des deux** a échoué.
+
+**Une correction de l'anti-fuite, imposée par le C.** Le vérificateur écartait
+les commentaires de bloc à l'aide d'un filtre de forme : une ligne commençant
+par `/*`, `*/` ou `*`. C'est la mise en forme des commentaires Javadoc. Les
+corrigés C emploient massivement l'autre mise en forme, celle du bandeau — une
+ligne d'ouverture, du texte ordinaire indenté, une ligne de fermeture — dont
+les lignes intérieures étaient comptées comme du **code**. Conséquence : la
+commande de compilation citée dans un commentaire d'en-tête était dénoncée
+comme fuite de solution parce que l'énoncé la cite aussi. Le filtre de forme a
+été remplacé par un vrai suivi d'état d'une ligne à l'autre, qui ignore ce qui
+est entre guillemets pour ne pas ouvrir un commentaire sur un texte affiché.
+`checkindice5.py` a reçu la même correction, mot pour mot, pour que le
+pré-contrôle local continue de dire la même chose que le vérificateur.
+
+**La mini-série filée.** « La borne de comptage du parc naturel », 3 jours, et
+c'est le seul fil possible sur ces trois leçons : le jour 1 n'a que `printf`.
+Jour 1 — tous les chiffres sont écrits dans le texte, et le programme consacre
+une section entière à **ce qu'il ne sait pas faire** (le total de la semaine
+peut devenir faux sans que rien ne le signale, les places libres devraient être
+une différence, les colonnes sont réécrites sept fois). Jour 2 — les mêmes
+chiffres, pas un seul modifié, deviennent des variables typées ; le total et
+les places libres restent saisis, et les lignes concernées portent la mention
+« écrit à la main » à l'écran pour que personne ne s'y trompe. Jour 3 — les
+valeurs déduites remplacent les valeurs saisies, la mention disparaît, et le
+total calculé concorde avec celui d'hier — désormais vérifiable à chaque
+exécution plutôt qu'une fois, le jour de la saisie.
+
+**Les défauts des exercices de niveau 2 : trois, et tous COMPILENT.** C'est la
+contrainte particulière de ce cours — un défaut qui empêche la compilation
+n'enseigne rien, et un défaut qui déclenche un avertissement serait refusé par
+le vérificateur lui-même.
+1.2 : un saut de ligne oublié (deux renseignements collés), un antislash de trop
+(le saut de ligne s'affiche au lieu d'agir), un commentaire ouvert qui avale
+l'instruction du numéro de contact — 4 lignes affichées contre 7, zéro
+avertissement dans les deux versions.
+2.2 : trois prix à virgule rangés dans des entiers (2,15 EUR d'écart sur trois
+articles, toujours dans le même sens), la même remise écrite à deux endroits
+dont un seul mis à jour (1,68 EUR d'écart entre le bon et le récapitulatif),
+et `total` / `Total` — deux cases que seule une majuscule distingue, si bien
+que le bon imprime 1 article au lieu de 3.
+3.2 : la moyenne calculée entre deux entiers (122 au lieu de 122,58 ; 15
+entrées perdues sur le mois), la conversion posée après la division au lieu
+d'avant (taux de remplissage annoncé à 0 % au lieu de 80,83 %, sur lequel un
+créneau du samedi a été refusé), et le tarif converti en entier avant d'être
+multiplié (1 115,45 EUR de manque à encaisser sur le mois).
+
+**Une leçon tirée en écrivant 3.2.** Le troisième défaut devait montrer qu'un
+cast tronque au lieu d'arrondir. Or sur ce tarif, l'arrondi correct donne
+exactement le même résultat que la troncature — 4,35 s'arrondit à 4. Plutôt que
+de changer le tarif pour sauver la démonstration, le corrigé garde la
+coïncidence et en fait le point : le débat entre tronquer et arrondir n'avait
+pas lieu d'être, puisque la conversion elle-même n'avait rien à faire dans ce
+calcul. Un montant se convertit à l'affichage, jamais avant d'être multiplié.
+
+**Trois constructions retirées après relecture**, parce qu'elles ne sont pas
+encore enseignées : l'opérateur conditionnel à trois membres dans 3.3 (remplacé
+par l'arrondi vers le haut de la bibliothèque mathématique, qui répond dès
+aujourd'hui à un besoin que la condition n'expliquera qu'à la leçon 5) ; le
+caractère pour cent dans un texte affiché en leçon 1, où il n'a pas encore de
+sens ; et la largeur dans un spécificateur, conservée mais **signalée en
+commentaire** aux deux endroits où elle apparaît, puisqu'elle n'est pas au
+programme du jour.
+
+**Trois défauts d'alignement corrigés à l'exécution**, dans les tableaux
+alignés à la main : une colonne dont la valeur la plus longue faisait
+exactement la largeur demandée débordait sur la suivante. Largeurs élargies.
+
+**Anti-fuite.** Seize violations de l'indice ⑤ masquées par `…` — quinze
+relevées par `checkindice5.py` après sa correction, une de plus par le
+vérificateur. Les déclarations C ne sont pas exclues par le filtre des
+signatures (qui vise les modificateurs Java et C#), et c'est justifié : en
+leçon 2, la déclaration EST la réponse.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 81 tests C couverts sur les trois leçons équipées,
+979 tests PHP et 249 tests Python inchangés. Le site compte désormais
+50 leçons équipées et 150 exercices.
+
+**Déploiement.** `entrainement.js` — le moteur partagé, identique dans les
+quatre cours qui le portent déjà — a été déposé dans `cours-c/`, et le bandeau
+« 🏋️ Nouveau » ajouté à l'index du cours.
+
+**Reste à faire.** Prochain lot : **cours-c, leçons 4 à 6** (scanf ; conditions ;
+boucles). Puis les leçons 7 à 21 du même cours, cours-cpp-bas et
+cours-cpp-moderne (g++ est présent, le registre pourra être étendu de la même
+façon), et cours-asm (NASM absent — les corrigés ne pourront pas être exécutés,
+et il faudra le dire plutôt que d'afficher des tests qui ne tournent jamais).
+
+---
+
+## Lot 18 — cours-c, leçons 4 à 6
+
+**Ce qui a été ajouté.** 9 exercices d'application (3 par leçon), soit
+81 tests **compilés et exécutés**, tous verts. Le cours C compte désormais
+6 leçons équipées, 18 exercices et 162 tests.
+
+- **Leçon 4 — lire au clavier.** 4.1 *L'inscription au tournoi de badminton*
+  (niveau 1) · 4.2 *Le formulaire du refuge animalier* (niveau 2) ·
+  4.3 *Le pesage de la déchetterie communale 1/3* (niveau 3).
+- **Leçon 5 — conditions.** 5.1 *Le barème du parking souterrain* ·
+  5.2 *Le contrôle d'accès de la salle de sport* · 5.3 *Le pesage 2/3*.
+- **Leçon 6 — boucles.** 6.1 *Le tableau de la fête de l'école* ·
+  6.2 *Le carnet du club de course* · 6.3 *Le pesage 3/3*.
+
+**Premier lot du site à employer l'entrée standard en C.** Le vérificateur
+sait déjà alimenter un corrigé par un champ `stdin` (Java et PHP s'en servent
+depuis longtemps) ; le lanceur C ajouté au lot précédent le transmettait déjà.
+Rien n'a donc été écrit pour cela — les quatre corrigés qui lisent au clavier
+déclarent simplement leurs saisies, et la sortie reste identique à chaque
+exécution.
+
+**La mini-série filée.** « Le pesage de la déchetterie communale », 3 jours,
+un par verbe. Jour 1 — la borne **lit** : cinq saisies, un ticket, et une
+section entière consacrée à ce qu'elle ne sait pas faire (une matière « Z »
+produit un ticket, un dépôt de 40 kg produit un montant de −7,80 EUR, chiffré
+en appliquant la même formule). Jour 2 — la borne **décide** : un barème par
+matière, huit contrôles écrits du plus précis au plus général, et un ticket
+imprimé seulement si le dépôt est accepté ; le comparatif des quatre matières
+chiffre à 42,80 EUR ce qu'un dépôt de déchets verts payait de trop au tarif
+unique d'hier. Jour 3 — la borne **répète** : les mêmes contrôles, écrits une
+seule fois, appliqués à toute une journée, avec une matière redemandée au lieu
+d'être refusée et le relevé du soir par matière.
+
+**La contrainte propre à ce cours : un défaut doit COMPILER sans
+avertissement.** Le vérificateur refuse tout corrigé qui déclenche le moindre
+avertissement — c'est la règle posée au lot 17, et elle s'applique aussi aux
+versions fautives. Trois défauts classiques ont donc dû être écartés ou
+reformulés :
+
+- le `&` oublié devant une adresse et le mauvais marqueur pour un réel : tous
+  deux **signalés** par `-Wall`, donc bruyants, donc sans intérêt pédagogique
+  ici ;
+- le `case` qui ne se ferme pas : `-Wextra` le signale (`-Wimplicit-fallthrough`).
+  La note de 5.2 le dit explicitement plutôt que de faire semblant ;
+- l'affectation prise pour une comparaison : signalée elle aussi — **sauf**
+  si l'on ajoute une paire de parenthèses. Le corrigé garde le défaut avec ses
+  parenthèses et en fait le sujet : le geste qui fait taire un avertissement
+  au lieu de le lire est exactement celui qui coûte le plus cher.
+
+Les défauts retenus sont donc tous silencieux : marqueur de caractère sans
+espace devant, résultat de lecture jamais regardé, prompt écrit après la
+lecture ; négation composée développée de travers, cas large écrit avant un cas
+étroit ; borne d'un cran trop loin, accumulateur jamais remis à zéro, compteur
+partagé par deux boucles.
+
+**Trois corrections faites à l'exécution.**
+
+1. **4.2 — le flux ne se remet pas d'un refus.** J'avais écrit la version
+   fautive avant la version corrigée. Or une lecture refusée ne consomme pas
+   ce qu'elle refuse : « douze » restait dans le flux et faisait dérailler
+   toutes les lectures suivantes, y compris celles de la version corrigée qui
+   venait après. Le fichier a été réordonné — version correcte, puis défaut du
+   caractère isolé, puis version fautive — et **l'ordre est devenu une partie
+   de la démonstration** : l'énoncé demande de dire pourquoi il ne peut pas
+   être inversé. Le défaut du caractère, du coup, est démontré sur deux
+   lectures propres, avec le code du caractère lu affiché à côté de celui du
+   saut de ligne.
+2. **6.2 — le troisième défaut ne se terminait pas.** Un compteur partagé
+   entre deux boucles imbriquées produit une boucle infinie dès que la boucle
+   intérieure ramène le compteur en dessous de la borne extérieure. Les bornes
+   ont été choisies dans l'autre sens — l'intérieure laisse le compteur
+   au-dessus — si bien que la boucle extérieure ne fait qu'un tour et que le
+   programme se termine. L'indice ④ explique ce choix, et la note signale que
+   la variante infinie existe et qu'elle est, paradoxalement, moins coûteuse :
+   un programme figé se remarque.
+3. **5.2 — un dossier incomplet de plus que je ne l'avais écrit.** Ma prose
+   annonçait deux dossiers laissés passer par la négation fautive ; il y en a
+   trois, le sixième membre ayant à la fois un certificat manquant et des
+   jours restants. Le texte a été refait autour du compte réel.
+
+**Deux ajustements de forme.** Le tableau du relevé du soir de 6.3 débordait
+d'une colonne (les bordures ont été portées à 52 caractères, comme les lignes) ;
+et l'opérateur à trois parties, que la leçon 5 enseigne, remplace dans 5.3 la
+condition qui aurait été plus lisible mais que la leçon 4 ne connaissait pas
+encore.
+
+**Anti-fuite.** Seize violations de l'indice ⑤ masquées par `…` — quinze
+relevées par `checkindice5.py`, une de plus par le vérificateur, sur l'indice ④
+cette fois. Les lignes de contrôle en C sont courtes et se ressemblent d'un
+corrigé à l'autre : c'est le cours où l'indice ⑤ demande le plus de
+précautions.
+
+**Vérification.** `node _verify_entrainement.js` sur les fichiers réellement
+injectés : **0 problème**, 162 tests C couverts sur six leçons, 979 tests PHP
+et 249 tests Python inchangés. Le site compte 53 leçons équipées et
+159 exercices.
+
+**Reste à faire.** Prochain lot : **cours-c, leçons 7 à 9** (les tableaux ; les
+fonctions ; les chaînes de caractères). La leçon 8 permettra enfin d'extraire
+les contrôles de la boucle du jour 3, et la leçon 7 de remplacer les douze
+variables du relevé du soir par trois tableaux. Puis les leçons 10 à 21 du même
+cours, cours-cpp-bas et cours-cpp-moderne (g++ présent), et cours-asm (NASM
+absent).
+
+---
+
+## Lot 19 — cours-c, leçons 7 à 9 · mini-série « Le relevé du verger conservatoire » (3/3)
+
+> ⚠️ **Lot écrit sans exécution. Rien de ce qui suit n'est vérifié.** Voir la
+> section « Vérification » en fin d'entrée avant de faire quoi que ce soit de ces
+> fichiers. Cette entrée est déposée en même temps que le code parce qu'un lot
+> non consigné disparaît ; elle n'est pas un certificat.
+
+**Ce qui a été ajouté.** 9 exercices d'application (3 par leçon), portant
+94 assertions. Le cours C compte désormais 9 leçons équipées sur 21 et
+27 exercices.
+
+- **Leçon 7 — les tableaux.** 7.1 *Le carnet de récolte du rucher communal*
+  (niveau 1, domaine rucher communal) · 7.2 *Le contrôle de marche de l'atelier
+  d'horlogerie* (niveau 2, horlogerie) · 7.3 *Le relevé du verger
+  conservatoire 1/3* (niveau 3).
+- **Leçon 8 — les fonctions.** 8.1 *Le carnet de brassin de la brasserie
+  artisanale* · 8.2 *Le profil d'étape du bureau de cartographie* ·
+  8.3 *Le relevé du verger 2/3*.
+- **Leçon 9 — les chaînes.** 9.1 *Le programme de salle du théâtre* ·
+  9.2 *Le bulletin de la station de météorologie marine* ·
+  9.3 *Le relevé du verger 3/3*.
+
+**La mini-série filée.** « Le relevé du verger conservatoire », 3 jours, un
+verbe par jour, sur des données strictement identiques d'un bout à l'autre —
+cinq variétés, quatre parcelles, vingt pesées, 5 010 kg.
+
+| Jour | Verbe | Ce qui s'ajoute | Ce que la leçon permet |
+|---|---|---|---|
+| 1 (leçon 7) | **RANGER** | la grille remplace les douze variables séparées sur lesquelles la leçon 6 s'était arrêtée ; neuf cumuls tiennent dans deux tableaux ; les deux dimensions sont déduites de la grille | tableau, indice, parcours, mesure, deux dimensions |
+| 2 (leçon 8) | **NOMMER** | les trois formules recopiées deviennent trois fonctions gardées ; la ligne de pied applique les mêmes aux cumuls du verger | prototype, `return`, `void`, passage par valeur |
+| 3 (leçon 9) | **APPELER PAR SON NOM** | les variétés cessent d'être des lettres ; alignement sur une largeur mesurée, recherche au clavier, étiquette composée | `strlen`, `strcmp`, `strcpy`/`strcat`, parcours jusqu'au `'\0'` |
+
+La série est **autonome** : elle démarre page blanche au jour 1 et se clôt au
+jour 3. Les jours 2 et 3 portent `hier` et rappellent en une phrase ce que la
+veille a produit.
+
+**Le fichier `plan-domaines.md` ne contenait aucune section pour `cours-c`.**
+Les six premières leçons du cours avaient donc été écrites sans que le plan de
+rotation soit consigné — le vérificateur contrôlait la règle mécaniquement, mais
+rien ne la documentait. La section a été créée rétroactivement : les trois
+mini-séries du cours, et le tableau des domaines déjà servis leçon par leçon.
+C'est ce tableau qui a servi à choisir les six domaines de ce lot.
+
+**Cinq fuites d'indice ⑤ relevées et corrigées avant dépôt.** Le contrôle
+anti-fuite compare la ligne de solution *normalisée* au texte de l'indice ; une
+signature de fonction en C n'étant exclue par aucun des filtres du vérificateur
+(contrairement à `def`, `function` ou aux modificateurs Java), elle compte comme
+une ligne de code à part entière dès 26 caractères. Trois prototypes et deux
+conditions reproduisaient donc mot pour mot une ligne du corrigé :
+
+- `char difficulte(double pente);` (8.2) et `char mention(double rendement_par_arbre);` (8.3) — prototypes complets, masqués en `(double …)` ;
+- `if (rendement_par_arbre >= 32.0) { return …; }` (8.3) — le début de l'indice était *exactement* la ligne du corrigé, le `…` arrivant trop tard ;
+- `printf("%9d%8d%11.2f%9c%8.2f\n", …);` (8.3) — même défaut, le format entier était donné ;
+- `if (strcmp(nom[v], cherchee) == 0) { rang = …; }` (9.3) — idem.
+
+**La leçon à en tirer** : placer le `…` *avant* la fin de la partie signifiante,
+pas après. Un indice qui masque le dernier argument d'une ligne de 40 caractères
+n'a rien masqué du tout.
+
+**Trois défauts trouvés à la relecture du corrigé, tous corrigés.**
+
+1. **9.2 employait des pointeurs.** Les deux verdicts d'ordre étaient tenus dans
+   des `const char *`. Les pointeurs sont la **leçon 10** : le corrigé aurait
+   employé une construction que l'élève n'a pas vue, ce qui est exactement la
+   faute que la règle « les 3 exercices n'appliquent que ce que cette leçon
+   vient d'enseigner » interdit. Remplacés par deux tableaux de caractères et
+   `strcpy`, qui sont, eux, la leçon du jour.
+2. **9.2 comptait une divergence de trop.** La divergence entre les deux
+   méthodes d'ordre était mesurée en comparant les deux *mots* affichés. Sur la
+   paire de noms identiques, la méthode par initiale dit « equivalents » et la
+   comparaison de contenu « identiques » : deux mots différents pour le même
+   verdict, donc une fausse divergence, et le compte annoncé serait passé de 1 à
+   2. L'ordre est désormais mesuré numériquement (−1, 0, 1) et les mots restent
+   distincts, ce qui préserve la nuance.
+3. **8.3 annonçait un décompte d'appels faux.** `part_pourcent` était comptée
+   pour `varietes + 1` appels alors qu'elle en compte `varietes + 2` — la garde
+   de la section « Les gardes » n'avait pas été comptée. Un décompte faux dans
+   une section qui s'intitule « ce que les fonctions ont supprimé » aurait été
+   particulièrement mal venu.
+
+**Un défaut pédagogique écarté parce qu'il ne compile pas.** La démonstration
+naturelle du premier défaut de 9.2 — une grille de noms trop étroite d'une case
+— consiste à déclarer réellement `char station[6][10]` et à y initialiser
+« Bol van Heist ». Le compilateur refuse : *initializer-string for array of
+chars is too long*, avertissement actif par défaut, donc corrigé rejeté par le
+vérificateur. Le défaut est donc démontré **en comparant des nombres** :
+longueur mesurée, place nécessaire, verdict, et le compte des noms qui ne
+tiennent pas. La note de l'exercice dit pourquoi, et en tire le vrai
+enseignement : le compilateur protège du cas visible et laisse passer celui qui
+arrive à l'exécution.
+
+**Aucun débordement n'est provoqué dans les trois leçons.** Le préambule de la
+leçon 7 l'impose explicitement, et les trois corrigés concernés (7.1 section 7,
+9.2 défauts 1 et 2) démontrent par le comptage. Motif : un débordement réel est
+un comportement indéfini, donc une démonstration dont le résultat diffère d'une
+machine à l'autre — c'est-à-dire une démonstration qui ne démontre rien, et un
+corrigé que la CI ne peut pas garantir.
+
+**Une contrainte de l'énoncé reformulée après coup.** Le préambule de la leçon 7
+interdisait d'écrire une taille en chiffres à deux endroits. Or la section 3 de
+7.1 écrit délibérément `8` en clair pour que la section 4 le remplace par le
+calcul — c'est le cœur de la démonstration. Le préambule contredisait donc le
+corrigé. Il a été reformulé pour tolérer explicitement cette exception, et
+seulement elle.
+
+**Deux assertions réécrites parce qu'elles reposaient sur un comptage de
+caractères.** L'histogramme de 8.2 et les traits de séparation de 8.3 étaient
+testés par des chaînes de `#` et de `-` recopiées à la main — invérifiables à
+l'œil et fausses à un caractère près. Elles passent par `count("#")` et par un
+`set` des lignes de tirets. Même raison pour les lignes de tableau de 9.2 et
+9.3, alignées sur une largeur *calculée* : elles sont testées par `split()`
+plutôt que par des espaces comptés.
+
+### Vérification — statut honnête
+
+**Aucune vérification n'a pu être exécutée.** L'environnement Linux de la
+session n'a pas démarré (*VM service not running*) pendant toute la durée du
+lot, et n'a pas redémarré aux trois tentatives faites en cours de route. Par
+conséquent :
+
+- `node _verify_entrainement.js` : **non exécuté**.
+- `node _coherence.js` : **non exécuté**.
+- Les 9 corrigés C : **jamais compilés**, donc jamais confrontés à
+  `-Wall -Wextra`.
+- Les 94 assertions : **jamais jouées**. Les sorties attendues ont été calculées
+  à la main, y compris les largeurs de colonnes et les arrondis à deux
+  décimales.
+- **Aucun commit n'a été fait**, faute de shell. Les fichiers sont écrits sur
+  disque, rien de plus.
+
+**Ce qui a été fait à la place**, et qui ne remplace pas l'exécution : une
+relecture manuelle des sept familles de contrôles du vérificateur (structure,
+5 indices, anti-paraphrase, anti-fuite, contrat de style, honnêteté des tests,
+unicité), le contrôle que les trois blocs se terminent bien par un `};` en début
+de ligne et qu'aucun n'en contient un plus tôt, et la vérification qu'aucun
+guillemet non échappé ne subsiste dans les blocs insérés.
+
+**Les valeurs numériques ont été choisies pour éviter les arrondis à mi-chemin**
+(aucun résultat ne tombe sur un `.xx5` exact, où la règle d'arrondi au pair le
+plus proche pourrait surprendre), mais cela reste un raisonnement, pas une
+mesure.
+
+**À faire avant toute confiance, dans cet ordre :**
+
+```powershell
+cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
+node _verify_entrainement.js
+node _coherence.js
+```
+
+Les points les plus susceptibles d'échouer, par ordre de probabilité
+décroissante : les largeurs de colonnes des tableaux de 7.1, 7.3, 8.1, 8.2 et
+8.3, dont les espaces ont été comptés à la main ; les arrondis à deux décimales
+des rendements et des parts ; un avertissement de compilation non anticipé ; un
+recouvrement de vocabulaire entre deux indices dépassant 72 %.
+
+**Reste à faire.** Faire tourner la vérification ci-dessus et corriger ce qu'elle
+signale, puis committer le lot. Ensuite seulement : **cours-c, leçons 10 à 13**
+(pointeurs ; tableaux et fonctions ; allocation dynamique ; structures) — la
+leçon 11 lèvera la limite que les trois jours du verger ont dû assumer, et la
+leçon 10 réglera les deux fonctions sans effet écrites à dessein dans 8.1 et
+8.3. Puis les leçons 14 à 21, cours-cpp-bas et cours-cpp-moderne (g++ présent,
+`RUNNER_CPP` toujours à brancher), et cours-asm (NASM absent).
+
+---
+
+## Lot 20 — cours-c, leçons 10 à 12 · mini-série « Le poste de contrôle des écluses » (3/3)
+
+> ⚠️ **Lot écrit sans exécution, comme le lot 19, et pour la même raison.** Le
+> shell de la session n'a jamais démarré. Voir « Vérification » en fin d'entrée.
+> **Le lot 19 n'est toujours pas vérifié non plus** — les deux lots attendent la
+> même commande, et il faut les traiter ensemble.
+
+**Ce qui a été ajouté.** 9 exercices (3 par leçon), portant 100 assertions. Le
+cours C compte désormais 12 leçons équipées sur 21 et 36 exercices.
+
+- **Leçon 10 — les pointeurs.** 10.1 *La balance du fournil* (boulangerie) ·
+  10.2 *Le carnet de fouille du chantier archéologique* (archéologie) ·
+  10.3 *Le poste de contrôle des écluses 1/3*.
+- **Leçon 11 — pointeurs, tableaux, passage par adresse.** 11.1 *Le laboratoire
+  de tirage* (photographie argentique) · 11.2 *Le bassin d'alevinage*
+  (pisciculture) · 11.3 *Le poste de contrôle des écluses 2/3*.
+- **Leçon 12 — allocation dynamique.** 12.1 *L'atelier du luthier* (lutherie) ·
+  12.2 *Le registre de l'observatoire astronomique* (observatoire astronomique) ·
+  12.3 *Le poste de contrôle des écluses 3/3*.
+
+**La mini-série filée.** Trois jours, un verbe par jour, et une continuité qui
+n'est pas seulement thématique : le jour 3 **reprend les six fonctions du jour 2
+sans en modifier une ligne**, et le fait constater à l'écran. C'est le seul point
+de la leçon 12 qui mérite d'être appris par cœur — une zone réservée à
+l'exécution et un tableau déclaré donnent la même chose une fois transmis, parce
+qu'aucun des deux n'est jamais transmis : c'est une adresse qui passe.
+
+| Jour | Verbe | Ce qui s'ajoute | Ce que la leçon permet |
+|---|---|---|---|
+| 1 (leçon 10) | **AGIR À DISTANCE** | les fonctions modifient enfin les niveaux ; trois refus distincts, un code par motif ; le contrôle de conservation apparaît | `&`, `*`, paramètre-adresse, `NULL` |
+| 2 (leçon 11) | **CONFIER LE CANAL** | six écluses dans deux tableaux, les parcours sortis du programme principal, `const` sur tout ce qui est lu | tableau = adresse, taille à part, `*(t+i)` |
+| 3 (leçon 12) | **OUVRIR LA SAISON** | le nombre d'écluses est saisi, la crue en ajoute deux par redimensionnement, tout est rendu | `malloc`, garde, `realloc` par temporaire, `free` |
+
+**Le fil conducteur de sûreté de ces trois leçons.** Elles enseignent trois des
+familles de fautes les plus dangereuses du langage — déréférencement invalide,
+débordement, mémoire mal rendue — et aucune n'est démontrée en la commettant.
+Sept démonstrations passent donc par le comptage ou le calcul :
+
+| Défaut | Pourquoi il n'est pas exécuté | Ce qui est montré à la place |
+|---|---|---|
+| déréférencement d'un pointeur nul (10.1, 10.2, 10.3) | arrête le programme, sans rien apprendre | la garde, et le code de refus qu'elle rend |
+| taille passée en octets au lieu d'éléments (11.2) | sort du tableau, résultat propre à la machine | octets, éléments, cases visitées au-delà |
+| fuite mémoire (12.2) | s'exécute parfaitement et n'affiche rien de différent | deux compteurs et le solde d'une version fautive |
+| redimensionnement qui écrase le pointeur (12.2) | l'échec n'est pas provoquable de façon reproductible | les octets qui deviendraient irrécupérables |
+| place demandée en éléments (12.2) | la réservation **réussit** ; c'est l'usage qui déborde | nécessaires, obtenus, logeables, verdict |
+
+La règle générale, écrite ici une bonne fois : **une démonstration qui ne se
+reproduit pas ne démontre rien.** Un corrigé dont la sortie dépend de la machine
+n'est pas seulement invérifiable par la CI — il est invérifiable par l'élève, qui
+est la seule personne à qui il s'adressait.
+
+**Deux fuites d'indice ⑤ relevées avant dépôt**, dans 10.2 et 10.3 : `if (source
+== destination) {` et `if (*amont_m < volume_m) {`, reproduits mot pour mot parce
+que le `…` était placé après la partie signifiante. Même faute qu'au lot 19,
+troisième fois qu'elle se produit ; la ligne de 10.3 fait exactement 26
+caractères une fois normalisée, soit le seuil au caractère près.
+
+**Trois défauts trouvés à la relecture, tous corrigés.**
+
+1. **11.3 comptait mal.** Le comptage des biefs amont sous 8,00 m annonçait 5 sur
+   6 ; après les deux transvasements, les six sont sous le seuil. L'assertion
+   disait 5 et aurait échoué. Le chiffre corrigé est en outre plus parlant — tout
+   le canal est passé sous le seuil d'alerte.
+2. **11.2 contenait une réponse de référence qui se contredisait.** La réponse (a)
+   affirmait que la moyenne montait, se corrigeait en cours de phrase, et
+   concluait juste. Une réponse de référence qui hésite à voix haute n'apprend
+   rien à qui la lit après coup. Elle a été réécrite, et la sous-question — qui
+   affirme délibérément quelque chose de faux — est désormais assumée comme telle
+   dans la note : vérifier l'affirmation avant de l'expliquer est l'exercice.
+3. **Quatre assertions de 11.2 comptaient des espaces.** Les lignes du tableau
+   comparatif étaient testées par des chaînes alignées à la main. Passées par
+   `split()`, comme celles des lots précédents.
+
+**Deux choix pédagogiques écartés parce qu'ils devançaient la leçon.**
+
+- **9.2 employait des pointeurs** — corrigé au lot 19, mais la même tentation
+  s'est représentée en 11.3, où il aurait été commode de manipuler des adresses
+  de cases avant que la leçon ne les ait introduites. Elle y arrive après, et
+  l'exercice le fait remarquer.
+- **12.1 aurait pu passer les tableaux à des fonctions dès la leçon 8** : non. La
+  contrainte « un tableau ne se transmet pas encore » a été portée explicitement
+  dans les énoncés des leçons 8 et 9, et c'est ce qui donne son sens à la leçon 11.
+
+**Un avertissement de compilation anticipé et contourné.** La démonstration
+naturelle de « la taille ne survit pas à l'appel » consiste à mesurer le
+paramètre à l'intérieur de la fonction. `gcc -Wall` le refuse
+(`-Wsizeof-array-argument`), et le corrigé serait rejeté. La démonstration passe
+donc entièrement par le programme principal : mesure du tableau, mesure d'une
+adresse, verdict de coïncidence, nombre d'éléments déductible ici — et
+l'affirmation, non calculée, qu'aucune fonction ne pourra le déduire.
+
+### Vérification — statut honnête
+
+**Aucune vérification n'a pu être exécutée.** L'environnement Linux n'a pas
+démarré (*VM service not running*), six tentatives sur l'ensemble de la session.
+
+- `node _verify_entrainement.js` : **non exécuté**.
+- `node _coherence.js` : **non exécuté**.
+- Les 9 corrigés C : **jamais compilés**, donc jamais confrontés à `-Wall -Wextra`.
+- Les 100 assertions : **jamais jouées**.
+- **Aucun commit.** Les lots 19 et 20 sont tous deux sur disque, non commités.
+
+**Ce qui a été fait à la place** : relecture manuelle contre les sept familles de
+contrôles ; vérification que les trois blocs se terminent par un `};` en début de
+ligne et n'en contiennent aucun plus tôt ; vérification qu'aucun guillemet non
+échappé ne subsiste dans les blocs insérés ; et un choix délibéré de valeurs
+numériques **exactement représentables en binaire** pour la mini-série — les
+niveaux progressent de 1,25 et 0,50 m, si bien qu'aucune somme ni moyenne du
+jour 3 ne dépend d'un arrondi.
+
+**Points les plus susceptibles d'échouer**, par probabilité décroissante : les
+alignements de colonnes testés par chaîne exacte dans 10.2, 11.3 et 12.2 ; un
+avertissement de compilation non anticipé, en particulier autour de `sizeof` et
+des conversions vers `size_t` ; le comportement de `realloc` sur les deux zones
+de 12.3 ; un recouvrement de vocabulaire entre deux indices dépassant 72 %.
+
+```powershell
+cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
+node _verify_entrainement.js
+node _coherence.js
+```
+
+**Reste à faire.** Vérifier **les lots 19 et 20 ensemble**, corriger, puis deux
+commits distincts — un par lot, comme le veut la règle. Ensuite : **cours-c,
+leçons 13 à 16** (structures ; entrées-sorties ; compilation séparée ; fichiers).
+La leçon 13 lève le reproche laissé ouvert par les deux mini-séries — les
+tableaux parallèles que rien ne relie sauf la discipline — et la leçon 16 celui
+que les cinq dernières laissent : rien n'est jamais écrit sur disque. Puis les
+leçons 17 à 21, cours-cpp-bas et cours-cpp-moderne (g++ présent, `RUNNER_CPP`
+toujours à brancher), et cours-asm (NASM absent).
+
+---
+
+## Lot 21 — cours-c, leçons 13 à 15 · mini-série « Le registre des refuges de montagne » (3/3)
+
+> ⚠️ **Troisième lot consécutif écrit sans exécution.** Le shell n'a jamais
+> démarré de toute la session. **Les lots 19, 20 et 21 attendent tous les trois
+> la même commande** — 27 exercices, aucun compilé, aucun commité. Rien de neuf
+> ne devrait être écrit avant que `_verify_entrainement.js` ait tourné.
+
+**Ce qui a été ajouté.** 9 exercices, 102 assertions. Le cours C compte
+désormais 15 leçons équipées sur 21 et 45 exercices.
+
+- **Leçon 13 — les structures.** 13.1 *La fiche de meule de la fromagerie* ·
+  13.2 *Le carnet de l'atelier de reliure* · 13.3 *Le registre 1/3*.
+- **Leçon 14 — traduire ses algorithmes.** 14.1 *Le carnet de coulée de la
+  verrerie* · 14.2 *Le carnet de débit de la scierie* · 14.3 *Le registre 2/3*.
+- **Leçon 15 — préprocesseur et compilation séparée.** 15.1 *La grille des
+  forfaits de la station de ski* · 15.2 *Le devis de l'atelier d'imprimerie* ·
+  15.3 *Le registre 3/3*.
+
+**Le lot a été borné à 3 leçons, pas 4.** L'arc *structurer → traduire →
+modulariser* se ferme à la leçon 15 ; la leçon 16 (fichiers) ouvre naturellement
+la série suivante. Aligner le lot sur la mini-série plutôt que l'inverse.
+
+### Décision structurelle — la leçon 15 ne peut pas être découpée
+
+`RUNNER_C` écrit `x.solution` dans **un seul** `prog.c` et le compile. Une leçon
+qui enseigne la compilation séparée ne peut donc pas avoir de corrigé
+multi-fichiers. Deux issues étaient possibles :
+
+1. **Brancher un lanceur multi-fichiers** dans `_verify_entrainement.js` —
+   rejeté. Le fichier compte déjà quatre lanceurs qui se ressemblent, et
+   `_regles-ajout.md` § 5 interdit d'en ajouter un cinquième divergent pour un
+   seul usage.
+2. **Garder un fichier unique** — retenu. Le corrigé démontre réellement tout ce
+   qui est démontrable en un fichier (macros, parenthèses de paramètre,
+   parenthèse de résultat, évaluation multiple, constante sans type, compilation
+   conditionnelle) et **imprime** le contenu des trois fichiers `.h`/`.c` avec
+   leur commande d'assemblage, en annonçant explicitement à l'écran que le
+   découpage n'est pas appliqué et pourquoi.
+
+**Zéro ligne ajoutée au vérificateur.** C'est la même discipline que la décision
+NASM du lot 7 : quand l'outil ne peut pas exécuter quelque chose honnêtement, le
+site le dit au lieu de faire semblant.
+
+### La démonstration de l'évaluation multiple, et pourquoi pas avec un incrément
+
+La forme que tout le monde connaît — une macro appelée avec `i++` — n'a pas été
+employée. Un incrément recopié deux fois dans la même expression est un cas que
+le langage **ne définit pas** : le résultat pourrait varier d'un compilateur à
+l'autre, ce qui ferait de la démonstration un jeu de hasard et d'une assertion un
+pari. La démonstration passe donc par un **appel de fonction** recopié deux fois,
+parfaitement défini — deux appels, dans un ordre garanti par l'opérateur
+conditionnel — et observable par un compteur qui survit entre eux. Même défaut,
+même leçon, résultat identique sur toutes les machines.
+
+### Ce que la relecture a rattrapé
+
+**Quatre erreurs de calcul, dont trois auraient fait échouer un test.**
+
+1. **13.2 — écart total faux.** J'avais écrit 501,30 EUR ; la somme des cinq
+   écarts vaut 397,80. Assertion corrigée.
+2. **13.2 — montant total faux.** 1 565,30 EUR annoncé, 1 462,30 réel. Assertion
+   corrigée.
+3. **15.3 — précédence d'opérateurs mal évaluée.** La macro sans parenthèse
+   extérieure `3 * (r).altitude_m > SEUIL` se lit `(3 × 3120) > 2000`, donc **1**,
+   et non 2810 comme je l'avais écrit — la multiplication passe avant la
+   comparaison, pas après. L'erreur est instructive : c'est exactement le
+   raisonnement que l'exercice demande à l'élève de faire, et je l'ai raté en
+   l'écrivant.
+4. **11.3 (lot 20) — comptage sous seuil**, déjà corrigé dans son lot.
+
+**Deux fuites d'indice ⑤**, dans 14.2 (`for (int i = 1; i <= n; i++) {`) et 15.2
+(`int numero = bon_suivant();`, 27 caractères). Cinquième et sixième occurrences
+de la même faute sur trois lots.
+
+**La parade adoptée n'est pas un outil mais une règle d'écriture.** Avant ce lot,
+j'ai vérifié si `checkindice5.py` — mentionné au CHANGELOG du lot 18 — existait
+encore : non, c'était un script jetable non commité, et c'est le bon choix. En
+écrire un second dupliquerait la logique du contrôle n°4 de
+`_verify_entrainement.js`, seuil de 26 caractères compris, et les deux
+implémentations divergeraient. **Règle retenue à la place, sans une ligne de
+code : dans tout fragment d'indice ⑤, le `…` se place immédiatement après le
+premier jeton, jamais après un préfixe complet.** Les deux fuites de ce lot
+violaient précisément cette règle.
+
+**Une réponse de référence réécrite.** 14.2 (a) et 11.2 (a) posent des questions
+dont l'affirmation est délibérément fausse — la moyenne « plus élevée » ne l'est
+pas. C'est assumé et dit dans la note : vérifier une affirmation avant de
+l'expliquer est l'exercice. Mais la réponse de référence, elle, doit être nette,
+et celle du lot 20 hésitait à voix haute ; elle a été refaite.
+
+### Vérification — statut honnête
+
+- `node _verify_entrainement.js` : **non exécuté** (*VM service not running*, une
+  dizaine de tentatives sur l'ensemble de la session).
+- `node _coherence.js` : **non exécuté**.
+- Les 9 corrigés : **jamais compilés**. Les 102 assertions : **jamais jouées**.
+- **Aucun commit**, pour aucun des trois lots.
+
+**Ce qui a été fait à la place** : relecture manuelle contre les sept familles de
+contrôles ; vérification que les trois blocs se terminent par un `};` en début de
+ligne sans en contenir plus tôt ; vérification qu'aucun guillemet non échappé ne
+subsiste dans les blocs insérés ; recalcul à la main de chaque total asserté —
+c'est ce recalcul qui a trouvé les trois erreurs ci-dessus, ce qui donne une idée
+du taux d'erreur restant sur ce qui n'a pas été recalculé deux fois.
+
+**Points les plus susceptibles d'échouer**, par probabilité décroissante : les
+totaux et alignements testés par chaîne exacte ; la taille de structure de 13.2,
+qui suppose un remplissage (l'assertion porte sur le verdict « non » et sur une
+inégalité stricte, pas sur les valeurs, donc elle devrait tenir partout) ; un
+avertissement de compilation autour des macros de 15.2 et 15.3 ; le fait que
+`3 * MACRO_SANS_PARENTHESE(x)` ne déclenche pas `-Wparentheses`.
+
+```powershell
+cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
+node _verify_entrainement.js
+node _coherence.js
+```
+
+**Reste à faire.** Vérifier **les lots 19, 20 et 21 ensemble**, corriger, puis
+trois commits distincts. Ensuite seulement : **cours-c, leçons 16 à 18**
+(fichiers ; puis la suite du programme), la leçon 16 levant le reproche commun
+aux trois mini-séries — rien n'est jamais écrit sur disque. Puis 19 à 21,
+cours-cpp-bas et cours-cpp-moderne (`RUNNER_CPP` toujours à brancher), et
+cours-asm (NASM absent).
+
+---
+
+## Vérification des lots 19 à 21 — résultat réel
+
+Les trois entrées ci-dessus ont été écrites en annonçant « non exécuté ». La
+vérification a depuis été lancée sur la machine de travail. Voici ce qu'elle
+donne, et surtout ce qu'elle ne donne pas.
+
+### Ce qui est établi
+
+**`node _verify_entrainement.js` — les sept familles de contrôles STATIQUES
+passent, zéro problème** sur les 45 exercices du cours C, donc sur les 27 de ces
+trois lots. Sont ainsi établis : la structure (3 exercices, niveaux 1/2/3, champs
+requis), les 5 indices non vides et distincts, l'**anti-paraphrase** (aucune
+paire d'indices au-dessus de 72 % de recouvrement), l'**anti-fuite** (aucune
+ligne de corrigé ne transparaît dans un énoncé, un principe, une remarque, un
+indice ou une checklist), le contrat de style (sous-questions, question de
+réflexion, longueur des énoncés), l'honnêteté des tests (présence d'un champ
+`tests` sur un langage exécutable) et l'unicité des numéros et des clés
+`localStorage`.
+
+**Le décompte confirme qu'aucun bloc n'a été perdu :**
+
+| | attendu | relevé |
+|---|---|---|
+| corrigés C collectés | 15 leçons × 3 = **45** | 45 |
+| tests C collectés | 162 (lot 18) + 94 + 100 + 102 = **458** | 458 |
+
+Les trois blocs `ENTRAINEMENT` parsent, `entrainement.js` est chargé dans les
+quinze leçons — le vérificateur signale l'oubli, et n'a rien signalé — et chaque
+assertion écrite a bien été ramassée.
+
+**`node _coherence.js` — vert.** 811 liens `.html` vérifiés, 82 cours atteignables
+sur 82, 82/82 sommaires équipés, 0 lien GitHub résiduel, formulaire configuré.
+
+### Ce qui est établi — seconde passe, gcc installé
+
+`gcc` manquait à la première tentative. Il a été installé (MSYS2, paquet
+`mingw-w64-ucrt-x86_64-gcc`), et le vérificateur relancé. Résultat :
+
+```
+· c : 45 solution(s) de référence exécutées · 458 test(s) couverts
+```
+
+**Les 45 corrigés C ont été compilés sous `-Wall -Wextra -O0`, exécutés, et leurs
+458 assertions passent toutes.** Aucun n'a été refusé. Ce que cela prouve
+précisément, et qui va bien au-delà du contrôle statique :
+
+- **aucun avertissement de compilation** — le lanceur C refuse tout corrigé qui en
+  déclenche un, y compris les versions volontairement fautives ;
+- **aucun plantage à l'exécution**, sur les 27 corrigés de ces lots comme sur les
+  18 antérieurs ;
+- **les 296 assertions écrites pour ces trois lots sont exactes** : alignements de
+  colonnes comptés à la main, arrondis à deux décimales, totaux arithmétiques,
+  sorties de saisies bornées, tout tombe juste.
+
+Les trois mini-séries sont reconnues complètes et continues :
+`c/Le releve du verger conservatoire` 3/3 · `c/Le poste de controle des ecluses`
+3/3 · `c/Le registre des refuges de montagne` 3/3. Le site compte 160 leçons
+équipées et 480 exercices.
+
+### Pourquoi ça a tenu, et pourquoi ce n'est pas une méthode
+
+Vingt-sept exercices écrits sans compilateur, zéro échec : le résultat mérite
+d'être expliqué plutôt que célébré, parce qu'il tient à des précautions précises
+et qu'il aurait pu tomber autrement.
+
+- **Chaque total asserté a été recalculé à la main, deux fois.** Ce recalcul a
+  trouvé quatre erreurs — l'écart total et le montant total de 13.2, le comptage
+  sous seuil de 11.3, et la précédence d'opérateurs de 15.3. Sans lui, ces
+  quatre-là auraient échoué. Le zéro final est donc le résultat du recalcul, pas
+  de la chance.
+- **Les valeurs numériques ont été choisies exactement représentables en
+  binaire** là où c'était possible — les niveaux d'écluses progressent de 1,25 et
+  0,50 m — et systématiquement écartées des frontières en `.xx5`, où la règle
+  d'arrondi au pair le plus proche fait diverger l'intuition et la machine.
+- **Les assertions portant sur un alignement calculé passent par `split()`**
+  plutôt que par des espaces comptés : partout où la largeur d'une colonne était
+  déduite du contenu, compter les espaces à la main aurait été un pari.
+- **Aucun comportement indéfini n'est provoqué**, ce qui supprime d'un coup toute
+  une classe de résultats non reproductibles — donc d'assertions invérifiables.
+
+Ce qui ne se généralise pas : la relecture manuelle a laissé passer zéro erreur
+*après* recalcul, mais elle en avait laissé passer quatre avant. Écrire sans
+compilateur reste plus cher et plus lent, et n'est défendable que lorsque
+l'alternative est de ne rien écrire du tout.
+
+### Ce qui reste non couvert, et n'appartient pas à ces lots
+
+```
+java (javac absent de cette machine) : 93 corrigé(s), 465 test(s)
+php  (php absent de cette machine)   : 93 corrigé(s), 979 test(s)
+[java] version 20 detectee, 21 exigee par le cours.
+```
+
+Le seul problème qui fait sortir le vérificateur en erreur est le contrôle de
+version du JDK, ajouté au correctif `cours-csharp` n° 3. Il porte sur
+`cours-java` et constate l'état du JDK **local**. Le workflow épingle déjà
+`java-version: "21"` et `ubuntu-latest` fournit `gcc`, `g++` et `php` : la CI
+couvre les deux langages absents ici. Pour un vert franc en local :
+`winget install -e --id EclipseAdoptium.Temurin.21.JDK`.
+
+**Verdict pour les lots 19, 20 et 21 : écrits, statiquement conformes, compilés,
+exécutés, et tous les tests passent.** Ils peuvent être commités.
+
+---
+
+## Lot 22 — cours-c, leçons 16 à 18 · mini-série « Le journal de bord de la capitainerie » (3/3)
+
+**Ce qui a été ajouté.** 9 exercices, 105 assertions. Le cours C compte
+désormais 18 leçons équipées sur 21 et 54 exercices.
+
+- **Leçon 16 — les fichiers.** 16.1 *Le carnet de semis de la graineterie* ·
+  16.2 *Le registre de l'atelier de cordonnerie* · 16.3 *Le journal 1/3*.
+- **Leçon 17 — enum, union, typedef.** 17.1 *Le tableau de bord du téléphérique* ·
+  17.2 *La chaîne de la conserverie* · 17.3 *Le journal 2/3*.
+- **Leçon 18 — pointeurs de fonctions.** 18.1 *Le catalogue de la salle des
+  ventes* · 18.2 *Le carnet de la pépinière* · 18.3 *Le journal 3/3*.
+
+**La mini-série referme trois reproches ouverts depuis longtemps.** Le verger, le
+canal et les refuges s'étaient tous fermés sur « rien n'est écrit sur disque » :
+le jour 1 y répond. La leçon 15 avait signalé que les lettres de saison n'étaient
+pas contraintes : le jour 2 y répond par le type énuméré. Et le jour 3 rend le
+critère de classement configurable au lieu de le dupliquer.
+
+**Deux tests d'un genre nouveau pour ce site.** Le lanceur C exécute chaque
+corrigé dans un dossier temporaire et **y exécute aussi les assertions**. Les
+tests de la leçon 16 rouvrent donc les fichiers que le corrigé vient d'écrire et
+vérifient leur contenu — la persistance est prouvée, pas affirmée. Aucun artefact
+n'atteint le dépôt, le dossier étant hors de lui.
+
+### Quatre défauts trouvés à la relecture, dont trois auraient fait échouer un test
+
+1. **`%[^;]` ne s'arrête pas au saut de ligne.** C'est un vrai défaut de
+   conception, pas une coquille : un ensemble de caractères exclus ne s'arrête
+   qu'aux caractères listés, et le saut de ligne n'y était pas. Sur le fichier
+   volontairement abîmé de 16.2, la lecture traversait donc la ligne suivante
+   jusqu'au point-virgule d'après, et le résultat n'avait plus rien à voir avec
+   la démonstration prévue. Corrigé en `%[^;\n]` dans les trois exercices, et les
+   comptes recalculés : 3 enregistrements stricts contre 4 laxistes, 145,75 EUR
+   contre 217,00.
+2. **18.2 — le plus haut plant n'est pas celui que j'avais écrit.** À hauteur
+   égale, une recherche de maximum par `>` garde le **premier** rencontré : après
+   tri, c'est le Chêne et non le Frêne. L'erreur est instructive — c'est
+   exactement le sujet de l'exercice, qui porte sur les ex æquo.
+3. **17.2 — `traiter_avec_defaut` sans retour final.** Ajouté par précaution,
+   faute de pouvoir vérifier si gcc prouve que toutes les branches rendent.
+4. **Huit assertions comptaient des espaces** — les quatre classements de 18.3,
+   la ligne du Zephyr en 17.3, deux totaux de 16.2. Passées par `split()`.
+
+### Les démonstrations qui ne s'exécutent pas, et pourquoi
+
+Trois défauts de ce lot ne pouvaient pas être joués :
+
+| Défaut | Raison | Ce qui est montré |
+|---|---|---|
+| lire le mauvais champ d'une union (17.2) | valeur sans signification, propre à la machine | les adresses coïncident, et le compte des étiquettes mensongères |
+| taille d'élément fausse passée au tri (18.2) | le tri sortirait du tableau | tailles, octets parcourus, fiches réellement couvertes |
+| fermeture oubliée (16.2) | le résultat dépend du tampon du système | l'assertion porte sur `avant <= après`, jamais sur une valeur |
+
+**Un choix de conception assumé en 17.2 :** la structure de relevé porte *deux*
+étiquettes — celle qui est annoncée et celle qui a réellement été écrite. C'est
+artificiel, et c'est le seul moyen de compter les incohérences sans jamais lire
+un champ non écrit. La note de l'exercice le dit.
+
+**Une contrainte de `qsort` qui a dicté toutes les données.** Le tri de la
+bibliothèque n'est pas stable : deux éléments qu'une comparaison déclare
+équivalents sortent dans un ordre non spécifié, donc non testable. Toutes les
+clés de tri de la mini-série sont distinctes, et les quatre comparaisons de 18.3
+départagent quand même leurs égalités — pour des journaux à venir où deux
+navires de même longueur se présenteront. 18.2 fait de cette contrainte son
+sujet : ses deux paires d'ex æquo rendent le tri irreproductible tant que la
+comparaison n'est pas totale, et c'est ce qui autorise ensuite un test sur
+l'ordre obtenu.
+
+### Vérification — exécutée, et son seul reproche
+
+```
+· c : 54 corrigé(s) · 561 test(s) couverts
+❌ cours-c\lecon18.html [18.1] : FUITE — la ligne de solution
+   « typedef int (*Comparateur)(const void *, const void *); »
+   apparaît dans « indice 5 ».
+```
+
+**Les 9 corrigés de ce lot compilent sous `-Wall -Wextra`, s'exécutent, et leurs
+103 assertions passent.** Le seul défaut relevé est statique, et c'est le même
+que les six fois précédentes : un fragment d'indice ⑤ reproduisant une ligne de
+corrigé mot pour mot. Corrigé en `typedef int (*Comparateur)(const void …);`.
+
+Les six mini-séries de `cours-c` sont reconnues complètes, dont
+`c/Le journal de bord de la capitainerie` 3/3. Le site atteint 163 leçons
+équipées et 489 exercices.
+
+**Deux constats qui valent d'être notés.**
+
+Le comportement de `fscanf` sur la ligne amputée de 16.2 — le point que
+j'annonçais comme le plus incertain de tout le lot — était juste. Les quatre
+nombres tiennent : 3 enregistrements stricts contre 4 laxistes, 145,75 EUR contre
+217,00. La correction de `%[^;]` en `%[^;\n]`, faite à la relecture, était bien
+la bonne.
+
+Et le décompte annoncé était faux : j'avais prédit 563 tests, il y en a 561. Je
+m'étais trompé en comptant mes propres assertions (103 et non 105). Sans
+importance pratique, mais c'est exactement le genre de chiffre qu'il ne faut pas
+annoncer avec assurance quand on ne l'a pas compté deux fois.
+
+### La faute qui revient, et ce qu'elle apprend
+
+Sept lots, sept occurrences de la même fuite d'indice ⑤ — et **aucune autre
+famille d'erreur** n'a été relevée par le vérificateur sur les 36 exercices des
+lots 19 à 22. Le tableau est net :
+
+| Famille de contrôle | Défauts relevés sur les lots 19-22 |
+|---|---|
+| structure, style, unicité | 0 |
+| anti-paraphrase des indices | 0 |
+| tests honnêtes | 0 |
+| compilation `-Wall -Wextra` | 0 |
+| exécution des 399 assertions | 0 |
+| **anti-fuite, indice ⑤** | **7** |
+
+La règle énoncée au lot 21 — placer le `…` juste après le premier jeton — n'a pas
+suffi, parce qu'elle demande de se souvenir d'une règle au moment précis où l'on
+recopie une ligne. La règle qui la remplace est plus mécanique et ne demande
+rien : **ne jamais coller une ligne de corrigé dans un indice.** Un fragment
+d'indice ⑤ s'écrit de mémoire, en partant du nom de la construction, et s'arrête
+dès que la forme est reconnaissable. S'il ressemble assez au corrigé pour qu'on
+ait envie de vérifier qu'il est exact, il en dit déjà trop.
+
+**Reste à faire.** Relancer la vérification après cette correction, puis
+committer. Puis **cours-c, leçons 19 à 21** — gestion mémoire et outils, puis la
+fin du cours. Ensuite cours-cpp-bas et cours-cpp-moderne (`RUNNER_CPP` toujours à
+brancher) et cours-asm (NASM absent).
