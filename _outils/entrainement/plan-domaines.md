@@ -49,6 +49,30 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 10 → 12 | **Le poste de contrôle des écluses** | des fonctions qui manœuvrent vraiment, le canal confié en bloc, le nombre d'écluses saisi au lancement | pointeurs, tableaux et fonctions, allocation dynamique |
 | 13 → 15 | **Le registre des refuges de montagne** | un type pour ce que les tableaux ne savaient pas dire, six algorithmes traduits, les décisions nommées | structures, traduction du pseudocode, préprocesseur |
 | 16 → 18 | **Le journal de bord de la capitainerie** | les données survivent enfin à l'arrêt du programme, le mouvement devient un type, le classement devient une donnée | fichiers, enum/union/typedef, pointeurs de fonctions |
+| 19 → 21 | **Le registre du service technique** | le squelette mémoire et ses compteurs, le programme piloté au clavier, le cycle complet mémoire-disque-mémoire | discipline mémoire, projet guidé, examen |
+
+**`cours-c` est complet : 21 leçons sur 21, sept mini-séries.**
+
+## Mini-séries de l'exercice 3 — `cours-cpp-bas` (21 leçons)
+
+| Jours | Série | Ce qu'on construit | Notions couvertes |
+|---|---|---|---|
+| 1 → 3 | **Le tableau de la halle aux grains** | le panneau affiche, puis se saisit, puis se laisse modifier | flux de sortie, types et saisie, pointeurs bruts |
+
+L'arc est **AFFICHER → LIRE → DÉSIGNER**. Le jour 1 se passe entièrement de variables — la
+leçon ne les a pas encore introduites — et se ferme en nommant précisément les deux manques
+que cela crée : chaque quantité apparaît deux fois dans le fichier (leçon 2), et rien ne peut
+la modifier (leçon 3).
+
+### Domaines déjà servis dans `cours-cpp-bas` (exercices 1 et 2)
+
+| Leçon | Exercice 1 | Exercice 2 |
+|---|---|---|
+| 1 | fanfare municipale | atelier de poterie |
+
+Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
+grains**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées
 et un aiguillage à quatre cas pour les relire. Jour 1, la grille et les tableaux d'accumulateurs les
@@ -78,6 +102,13 @@ de repartir de sa solution.
 | 16 | graineterie | atelier de cordonnerie |
 | 17 | téléphérique | conserverie |
 | 18 | salle des ventes | pépinière |
+| 19 | chocolaterie | atelier de vitrail |
+| 20 | auberge de jeunesse | coopérative de pêcheurs |
+| 21 | cave à vin | atelier de couture |
+
+Domaines ajoutés par le lot 23 : **chocolaterie**, **atelier de vitrail**, **auberge de
+jeunesse**, **coopérative de pêcheurs**, **cave à vin**, **atelier de couture**, **service
+technique**.
 
 Domaines ajoutés par le lot 22 : **graineterie**, **atelier de cordonnerie**, **téléphérique**,
 **conserverie**, **salle des ventes**, **pépinière**, **capitainerie du port**.

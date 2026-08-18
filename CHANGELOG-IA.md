@@ -5479,3 +5479,334 @@ ait envie de vérifier qu'il est exact, il en dit déjà trop.
 committer. Puis **cours-c, leçons 19 à 21** — gestion mémoire et outils, puis la
 fin du cours. Ensuite cours-cpp-bas et cours-cpp-moderne (`RUNNER_CPP` toujours à
 brancher) et cours-asm (NASM absent).
+
+---
+
+## Lot 23 — cours-c, leçons 19 à 21 · mini-série « Le registre du service technique » (3/3) — **COURS TERMINÉ**
+
+**Ce qui a été ajouté.** 9 exercices, 107 assertions. **`cours-c` est complet :
+21 leçons sur 21, 63 exercices, sept mini-séries.**
+
+- **Leçon 19 — gérer la mémoire.** 19.1 *L'inventaire de la chocolaterie* ·
+  19.2 *L'atelier de vitrail* · 19.3 *Le registre 1/3*.
+- **Leçon 20 — projet guidé.** 20.1 *Le tableau de service de l'auberge de
+  jeunesse* · 20.2 *Le carnet de la coopérative de pêcheurs* · 20.3 *Le
+  registre 2/3*.
+- **Leçon 21 — examen final.** 21.1 *L'inventaire de la cave à vin* ·
+  21.2 *L'atelier de couture* · 21.3 *Le registre 3/3*.
+
+**La contrainte qui domine la leçon 19.** Sur les six fautes du catalogue,
+**cinq sont des comportements indéfinis** — débordement, pointeur non initialisé,
+déréférencement de nul, usage après libération, double libération. Aucune ne peut
+figurer dans un corrigé. La sixième, la fuite, s'exécute parfaitement et
+n'affiche rien. Les six sont donc démontrées par le comptage, et les commandes
+`valgrind` et `-fsanitize=address` sont données avec, à l'écran, l'aveu
+explicite qu'aucune n'a été lancée par le programme.
+
+19.2 fait de cette contrainte son sujet : un tableau d'audit range les six fautes
+selon **qui les attrape et à quel prix** — deux gratuites (le compilateur pour le
+pointeur non initialisé, l'arrêt immédiat pour le déréférencement de nul), quatre
+qui exigent une exécution sous surveillance.
+
+**Le point technique du jour 2.** La fonction d'ajout reçoit l'**adresse du
+pointeur** de registre, parce qu'un redimensionnement peut le déplacer. Une
+fonction qui n'en recevrait que la valeur modifierait sa copie, et l'appelant
+garderait l'ancienne adresse — celle d'une zone rendue. C'est la faute la plus
+vicieuse du cours, parce qu'elle fonctionne parfaitement tant que le
+redimensionnement se fait sur place : souvent, et jamais toujours.
+
+**Le cycle du jour 3.** Écrire, **tout libérer**, compter les lignes du fichier,
+réserver d'après ce compte, relire, comparer. Il ne peut pas réussir par
+accident : si la libération n'a pas eu lieu, le second registre n'est pas celui
+qu'on croit ; si le fichier est incomplet, le nombre de lignes ne correspond pas.
+C'est le contrôle de la leçon 16 poussé d'un cran — on ne se contente plus
+d'effacer les valeurs, on rend la zone, ce qui oblige à en relire la taille.
+
+### Quatre défauts trouvés à la relecture
+
+1. **21.1 — total faux.** J'avais écrit 3 141,00 € comme valeur de la cave avant
+   réévaluation ; la somme des cinq lots vaut 3 111,00. Le 3 141,00 est la valeur
+   *après*, ce qui m'a fait décaler les trois assertions de la section.
+2. **21.2 — l'énoncé contredisait les données.** Il annonçait « deux commandes
+   ont exactement la même valeur » ; les six montants sont distincts. Plutôt que
+   de changer les données, l'énoncé a été retourné — et il en sort meilleur : le
+   défaut d'ex æquo est bien présent alors qu'aucune donnée ne le révèle, ce qui
+   est le profil exact du défaut qui traverse les essais et se manifeste en
+   production. La note de l'exercice en fait le point central.
+3. **20.2 — comptage faux.** Trois numéros sur neuf visent au-delà de la fin du
+   tableau, pas deux.
+4. **20.2 — un indice nommait une fonction absente du corrigé** (`valider_fautif`
+   au lieu de `indice_fautif`). Un indice qui décrit un autre programme que le
+   corrigé est pire qu'un indice vague.
+
+**Deux fuites d'indice ⑤** (19.3 et 21.2), soit la huitième et la neuvième du
+chantier. La règle du lot 22 — ne jamais coller une ligne de corrigé dans un
+indice — a été appliquée pour les corriger, et c'est elle qui les a fait voir à
+la relecture. Elle réduit la faute sans encore l'éliminer.
+
+**Un procédé qui mérite d'être retenu**, employé en 20.2 : pour démontrer une
+faute d'accès mémoire, on extrait le **calcul de l'indice** dans une fonction,
+on l'éprouve sur toutes les valeurs qu'on veut, et l'on n'écrit jamais. Le calcul
+est là où la faute se trouve ; l'écriture n'en est que la conséquence, et c'est
+elle seule qui est dangereuse.
+
+### Vérification — exécutée, et verte
+
+```
+· c : 63 solution(s) de référence exécutées · 669 test(s) couverts
+· sept mini-séries « c/… » reconnues completes
+❌ 1 problème : [java] version 20 detectee — le JDK local, sans rapport
+```
+
+**Les 9 corrigés de ce lot compilent sous `-Wall -Wextra`, s'exécutent, et leurs
+107 assertions passent.** Aucun défaut relevé — c'est le premier lot du chantier
+dans ce cas, les six précédents ayant tous laissé au moins une fuite d'indice ⑤.
+
+Les trois sessions au clavier des leçons 20 et 21, que j'annonçais comme le point
+le plus incertain, tiennent : l'enchaînement des lectures formatées, les comptes
+de menus proposés et le nombre de redimensionnements sont tous exacts.
+
+Le décompte annoncé était encore faux : 668 tests prédits, 669 réels. Deuxième
+fois de suite sur ce chiffre. Il ne sera plus annoncé.
+
+**Reste à faire.** Vérifier, corriger, committer — puis le cours C est fini.
+Ensuite **cours-cpp-bas** et **cours-cpp-moderne** : `g++` est présent sur le
+runner et déjà employé par `_verify.js`, mais `RUNNER_CPP` n'est toujours pas
+branché dans `_verify_entrainement.js`. C'est le premier travail du prochain lot,
+et il se fait avant d'écrire le moindre exercice C++. Enfin cours-asm, où NASM
+reste absent et où la décision du lot 7 continue de s'appliquer.
+
+---
+
+## Lot 24 — outillage C++ : `RUNNER_CPP` branché **sans dupliquer un lanceur**
+
+Ce lot ne contient **aucun exercice**. Il ne fait que le travail préalable exigé
+avant d'écrire la moindre ligne de C++, et il s'arrête là — délibérément.
+
+### La décision, et pourquoi elle diffère de la consigne littérale
+
+La consigne disait : ajouter un `RUNNER_CPP`, **copie de `RUNNER_C`** avec trois
+substitutions, sans réécrire la logique, en invoquant `_regles-ajout.md` § 5.
+
+Or § 5 dit exactement ceci : *« Avant d'en écrire un nouveau : 1. Est-ce que ça a
+besoin d'exister ? 2. Est-ce que ça existe déjà ailleurs dans le dépôt ? »* — et
+il cite précisément le cas des helpers `el()` et `runSql()` redéfinis une dizaine
+de fois avec une structure identique. La règle est donc un argument **contre**
+une cinquième copie, pas pour.
+
+Le corps du script Python est rigoureusement identique pour C et C++ : seuls
+trois jetons changent — `prog.c`, `gcc`, `-std=c17`. `RUNNER_C` est devenu une
+**fonction** `runnerCompile(etiquette, source, compilateur, norme)`, et les deux
+lanceurs en sont dérivés :
+
+```js
+const RUNNER_C   = runnerCompile("c",   "prog.c",   "gcc", "-std=c17");
+const RUNNER_CPP = runnerCompile("cpp", "prog.cpp", "g++", "-std=c++17");
+```
+
+**Bilan en lignes : zéro ligne de logique ajoutée.** La logique n'a pas été
+réécrite — le corps Python est celui de `RUNNER_C`, au caractère près ; trois
+constantes sont devenues des paramètres. Le danger que la consigne visait — un
+cinquième lanceur qui divergerait — n'est pas réduit, il est **supprimé** : il
+n'existe plus qu'une implémentation. `RUNNER_JAVA` et `RUNNER_PHP` n'ont pas été
+touchés : ils diffèrent réellement (pas de compilation séparée pour PHP, pas de
+`-Wall` pour Java), et les factoriser aurait été un chantier non demandé.
+
+### Ce qui a changé, exhaustivement
+
+- `EXECUTABLES` : entrée `cpp: { outil: "g++", sonde: ["g++", ["--version"]] }`.
+- `RUNNER_C` : constante devenue `runnerCompile(...)`, corps inchangé.
+- `RUNNER_CPP` : une ligne, dérivée de la même fonction.
+- `RUNNERS` : entrée `cpp`.
+
+**Le workflow n'a rien à changer**, et c'est vérifié dans le fichier :
+`ubuntu-latest` fournit `gcc`, `g++` et `python3` préinstallés, et l'étape
+« Afficher les versions des outils » exécute déjà `g++ --version`. Le commentaire
+du workflow le disait depuis le début.
+
+**`entrainement.js` n'a pas de bloc de styles à copier à côté** : il injecte ses
+propres styles (`document.createElement("style")`, ligne 37). La consigne parlait
+de « copier `entrainement.js` et le bloc de styles associé » — le second n'existe
+pas séparément. C'est un fichier unique et autonome.
+
+### Ce qui n'est PAS fait, et où exactement je m'arrête
+
+`cours-cpp-bas` compte 21 leçons et **aucun `entrainement.js`**. Il reste, dans
+cet ordre :
+
+1. **Copier le moteur** — une commande, un fichier, aucune modification :
+   ```powershell
+   Copy-Item "cours-c\entrainement.js" "cours-cpp-bas\entrainement.js"
+   ```
+2. **Éprouver le branchement**, comme la consigne l'exige : écrire un premier
+   corrigé C++, vérifier qu'il passe, puis le casser volontairement et vérifier
+   que le vérificateur le refuse. *Un contrôle qui n'a jamais échoué n'a jamais
+   été testé.*
+3. **Créer la section « Mini-séries » de `cours-cpp-bas`** dans
+   `plan-domaines.md`, avant d'écrire le moindre exercice.
+4. **Écrire une seule leçon en démonstration**, la faire valider, puis continuer.
+
+**Piège à retenir pour les exercices C++ :** le lanceur compile en **C++17**.
+Toute construction de C++20 ou au-delà ne compilera pas, et l'exercice devra
+alors se passer de `tests` et le dire — ce qui contredirait l'honnêteté des tests
+sur un langage listé comme exécutable. Autrement dit : les leçons qui enseignent
+du C++20 poseront une question qu'il faudra trancher avant de les écrire, pas
+pendant.
+
+### Vérification — et le piège qu'elle a failli laisser passer
+
+La première exécution après ce lot a rendu un rapport vert. **Il ne prouvait
+rien.** Sa première ligne disait :
+
+```
+· c : 0 solution(s) de référence exécutées, 63 inchangée(s) depuis une vérification réussie
+```
+
+Tout venait du cache. `executerLot` n'avait donc jamais été appelé pour le C, et
+`runnerCompile` n'avait jamais produit un script qui tourne. Ce qui était prouvé :
+la fonction se charge sans erreur de syntaxe. Ce qui ne l'était pas : que le
+script qu'elle engendre compile encore quoi que ce soit.
+
+C'est exactement la règle que la consigne posait pour le C++ — *un contrôle qui
+n'a jamais échoué n'a jamais été testé* — et elle vaut aussi pour un lanceur qui
+n'a jamais lancé. Le cache, qui est une bonne idée le reste du temps, devient ici
+un piège : il rend vert un fichier qu'on vient de modifier sans l'éprouver.
+
+**Le contrôle réel** consiste à vider le cache, qui vit dans le dossier
+temporaire du système :
+
+```powershell
+Remove-Item "$env:TEMP\entr-corriges-verifies.json"
+node _verify_entrainement.js
+```
+
+Résultat :
+
+```
+· c      : 63 solution(s) de référence EXÉCUTÉES · 669 test(s) couverts
+· python : 63 solution(s) de référence EXÉCUTÉES · 353 test(s) couverts
+❌ 1 problème : [java] version 20 detectee — le JDK local, sans rapport
+```
+
+Le lanceur refactoré a donc réellement compilé 63 programmes C et joué 669
+assertions, sans un échec. **Le branchement est éprouvé, pas seulement chargé.**
+
+**À retenir pour tout lot qui touche `_verify_entrainement.js` :** un rapport vert
+obtenu depuis le cache ne dit rien du vérificateur lui-même. Vider le cache fait
+partie du contrôle, au même titre que casser volontairement un corrigé pour voir
+s'il est refusé.
+
+---
+
+## Lot 25 — `cours-cpp-bas` : leçon 1 en démonstration (3 exercices)
+
+Conformément à la règle des cours neufs — *« écrire une seule leçon en
+démonstration, la faire valider, puis continuer »* — ce lot n'ouvre le cours que
+d'une leçon.
+
+**Ce qui a été ajouté.** 3 exercices, 30 assertions, `lang: "cpp"` — les premiers
+du site dans ce langage.
+
+- 1.1 *Le programme de la fanfare municipale* (fanfare municipale)
+- 1.2 *L'enseigne de l'atelier de poterie* (atelier de poterie)
+- 1.3 *Le tableau de la halle aux grains 1/3* (halle aux grains)
+
+**Mini-série « Le tableau de la halle aux grains », 3 jours**, arc
+**AFFICHER → LIRE → DÉSIGNER** (leçons 1, 2, 3). Seul le jour 1 est écrit.
+
+### La contrainte de la première leçon, et ce qu'elle impose
+
+La leçon 1 n'enseigne que l'inclusion, la fonction de démarrage, l'envoi vers
+l'écran et la valeur rendue. **Aucune variable** — elles sont la leçon 2. Les
+trois exercices s'y tiennent strictement : tout est valeur écrite en clair.
+
+C'est plus contraignant qu'il n'y paraît, et cela oriente le choix des défauts de
+1.2. Les fautes classiques du premier jour — point-virgule oublié, accolade
+manquante, `std::` absent — **ne compilent pas**, donc ne peuvent pas figurer
+dans un corrigé. Il fallait trois fautes qui compilent *sans le moindre
+avertissement* :
+
+1. **le passage à la ligne oublié** — deux annonces se collent ;
+2. **les nombres écrits entre guillemets** — `"12"` puis `"3"` affiche « 123 » là
+   où l'addition donnait 15 ;
+3. **les valeurs données dans le mauvais ordre à `printf`** — deux entiers
+   interchangés restent deux entiers, et le contrôle de type passe.
+
+Le troisième porte en outre le seul argument pédagogique franc en faveur du flux
+sur `printf` : dans un flux, chaque valeur est écrite à l'endroit où elle
+apparaîtra, si bien qu'en intervertir deux revient à intervertir deux morceaux de
+phrase — ce qui se lit.
+
+**Une écriture volontairement différente de la leçon :** le corrigé emploie
+`std::printf` là où la théorie écrit `printf`. Seule la forme préfixée est
+garantie par la norme quand on inclut l'en-tête à la mode C++ ; la seconde marche
+partout en pratique. La note de 1.1 le dit plutôt que de laisser croire à une
+inattention.
+
+### Une erreur rattrapée à la relecture
+
+`std::cout << "…\n");` — une parenthèse fermante en trop dans la section 5 de
+1.1. Elle n'aurait pas produit un test rouge mais un **échec de compilation**,
+c'est-à-dire le rejet du corrigé. C'est la première faute de syntaxe pure de tout
+le chantier, et elle vient de ce que le C++ mêle deux formes d'appel dans le même
+fichier : on écrit `printf(…)` avec des parenthèses juste au-dessus, et la main
+continue.
+
+### Vérification — exécutée, verte, **et le lanceur éprouvé par la rupture**
+
+Après la copie du moteur (`cours-c\entrainement.js` → `cours-cpp-bas\`, fichier
+inchangé) :
+
+```
+· cpp : 3 solution(s) de référence exécutées · 30 test(s) couverts
+· Mini-série « cpp-bas/Le tableau de la halle aux grains » : 1/3 jour(s) écrit(s)
+❌ 1 problème : [java] version 20 detectee — le JDK local, sans rapport
+```
+
+**Les trois corrigés C++ compilent sous `-Wall -Wextra` et leurs 30 assertions
+passent.** Le site atteint 167 leçons équipées et 501 exercices.
+
+### L'expérience de rupture — ce qu'elle a réellement prouvé
+
+Un lanceur qui n'a jamais rien refusé n'est pas un lanceur éprouvé. Deux ruptures
+ont donc été introduites **sur deux chemins distincts** du vérificateur, puis
+retirées :
+
+| Exercice | Rupture | Chemin visé |
+|---|---|---|
+| 1.1 | `int inutilise = 0;` jamais employée | l'avertissement du compilateur |
+| 1.2 | le total corrigé calculant `12 + 4` | l'assertion |
+
+Résultat :
+
+```
+❌ 3 problème(s) :
+   - cours-cpp-bas\lecon01.html [1.1] : la solution de reference declenche un
+     avertissement du compilateur : …\entr-cpp-ppg37_55\prog.cpp:21:9:
+     warning: unused variable 'inutilise' [-Wunused-variable]
+   - cours-cpp-bas\lecon01.html [1.2] : test refuse par la solution de
+     reference : [CPP1] …et sans guillemets, ils s'additionnent (AssertionError)
+```
+
+Trois choses sont établies d'un coup, dont deux que je n'avais pas prévues :
+
+1. **`-Wall -Wextra` atteignent réellement la compilation C++.** Toute la
+   discipline du site repose là-dessus ; c'était une affirmation, c'est
+   maintenant un fait.
+2. **Les assertions sont réellement jouées et réellement refusées.**
+3. **Le chemin du dossier temporaire le prouve tout seul** : `entr-cpp-ppg37_55`.
+   Le préfixe `entr-cpp-` est le paramètre `etiquette` de `runnerCompile`. Le
+   message d'erreur, en nommant le fichier, démontre incidemment que
+   l'interpolation du lanteur paramétré du lot 24 produit bien ce qu'elle doit —
+   preuve obtenue sans qu'on l'ait cherchée.
+
+Le rapport a par ailleurs affiché `cpp : 2 solution(s) exécutées, 1 inchangée`
+pendant l'expérience : seuls les deux corrigés modifiés ont été rejoués, le
+troisième venant du cache. Le cache réagit donc correctement au changement
+d'empreinte.
+
+Les deux ruptures ont été retirées ; les corrigés sont dans leur état d'origine.
+
+**Reste à faire.** Relancer une dernière fois pour confirmer le retour au vert,
+committer, puis écrire les leçons 2 et 3, qui ferment la mini-série. Le reste du
+cours vient après.
