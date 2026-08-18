@@ -5797,7 +5797,7 @@ Trois choses sont établies d'un coup, dont deux que je n'avais pas prévues :
 3. **Le chemin du dossier temporaire le prouve tout seul** : `entr-cpp-ppg37_55`.
    Le préfixe `entr-cpp-` est le paramètre `etiquette` de `runnerCompile`. Le
    message d'erreur, en nommant le fichier, démontre incidemment que
-   l'interpolation du lanteur paramétré du lot 24 produit bien ce qu'elle doit —
+   l'interpolation du lanceur paramétré du lot 24 produit bien ce qu'elle doit —
    preuve obtenue sans qu'on l'ait cherchée.
 
 Le rapport a par ailleurs affiché `cpp : 2 solution(s) exécutées, 1 inchangée`
@@ -5810,3 +5810,144 @@ Les deux ruptures ont été retirées ; les corrigés sont dans leur état d'ori
 **Reste à faire.** Relancer une dernière fois pour confirmer le retour au vert,
 committer, puis écrire les leçons 2 et 3, qui ferment la mini-série. Le reste du
 cours vient après.
+
+---
+
+## Lot 26 — `cours-cpp-bas` : leçons 2 et 3 · mini-série « Le tableau de la halle aux grains » **close (3/3)**
+
+Six exercices, 92 assertions C++ au total sur les trois leçons. Le lot ferme la
+première mini-série du cours et donne à `cours-cpp-bas` un début complet :
+**AFFICHER → LIRE → DÉSIGNER**.
+
+### La mini-série, telle qu'elle s'est réellement construite
+
+| Jour | Leçon | Ce que le tableau gagne | Ce qu'il annonce ne pas savoir faire |
+|---|---|---|---|
+| 1 | 2.3 → non : leçon 1 | AFFICHER — un panneau complet sans une seule variable | chaque quantité écrite deux fois ; rien ne peut la modifier |
+| 2 | leçon 2 | LIRE — un nom par quantité, le stock du matin saisi au clavier | rien ne peut modifier une quantité depuis l'extérieur |
+| 3 | leçon 3 | DÉSIGNER — deux fonctions de manœuvre qui reçoivent une adresse | parcourir les grains ; relier un nom à une quantité ; faire respecter une règle hors de la fonction qui la porte |
+
+Le panneau garde exactement la même forme les trois jours — cinq lignes de
+tirets, mêmes colonnes. **Seule change la provenance des nombres**, et c'est tout
+le propos : l'élève voit que ce qui progresse n'est pas l'affichage mais ce qui
+l'alimente. Chaque jour se ferme en nommant la notion qui lèvera le manque
+suivant, ce qui donne leurs points d'accroche aux mini-séries à venir.
+
+### Les six exercices
+
+| N° | Titre | Domaine | Ce qu'il isole |
+|---|---|---|---|
+| 2.1 | Le carnet de la torréfaction artisanale | torréfaction artisanale | un type par variable, la saisie vérifiée, `std::fixed`/`setprecision`, `const` |
+| 2.2 | L'atelier de vannerie | atelier de vannerie | trois écarts silencieux : division entière, masquage, valeur écrite trois fois |
+| 2.3 | Le tableau de la halle aux grains — 2/3 | halle aux grains | le panneau du jour 1 alimenté par des variables et une saisie |
+| 3.1 | L'atelier de savonnerie | savonnerie | adresse, déréférencement, `nullptr`, pas d'un pointeur, référence, copie vs adresse |
+| 3.2 | L'école de voile | école de voile | trois manières de se tromper sur ce qu'un pointeur désigne |
+| 3.3 | Le tableau de la halle aux grains — 3/3 | halle aux grains | deux fonctions de manœuvre qui modifient par l'adresse, avec refus explicite |
+
+### Trois décisions qui méritent d'être écrites
+
+**1. La règle des pointeurs, portée en tête d'énoncé plutôt qu'en note de bas de
+page.** Les trois énoncés de la leçon 3 ouvrent sur la même contrainte : *aucun
+pointeur n'est suivi sans qu'on ait établi qu'il désigne quelque chose*. Elle
+n'est pas décorative — elle décide de la forme de l'exercice 3.2, dont le
+deuxième défaut est le seul des trois dont le fichier **ne montre pas le
+résultat**. Suivre un pointeur nul ne produit pas *un* comportement, il en
+produit un différent par machine ; montrer l'un des trois cas possibles
+laisserait croire que c'est celui-là qui arrive, ce qui est exactement l'idée
+fausse à éviter. On compte donc ce que la garde refuse — trois suivis qu'une
+version sans garde tenterait, deux autorisés, un refusé. Ces trois nombres sont
+les mêmes partout, et c'est ce qui en fait une démonstration.
+
+**2. Les tailles de types vérifiées par une relation, pas par une valeur.**
+L'exercice 3.1 mesure de combien d'octets un pointeur se déplace quand on avance
+d'un cran, pour un `int*` puis pour un `double*`. La tentation était d'écrire
+`assert "4 octets" in __output__`. Le test écrit compare le déplacement mesuré à
+`sizeof` du type visé, en extrayant les deux nombres de la sortie. La taille d'un
+`int` n'est pas fixée par le langage : un test qui attend 4 passerait ici et
+échouerait ailleurs **sans que rien ne soit faux**. La note de l'exercice le dit
+à l'élève, parce que c'est aussi la leçon.
+
+**3. Le troisième défaut de 3.2 — celui que rien ne signale.** `p = &places;` au
+lieu de `*p = 45;`. Aucune erreur, aucun avertissement, aucune valeur absurde :
+le pointeur désigne une variable parfaitement valide, simplement pas celle qu'on
+croyait, et toutes les lectures qui suivent réussissent en rendant un nombre
+plausible. C'est le profil exact d'un défaut qui survit aux tests, et la
+sous-question (c) demande à l'élève de le comparer au premier défaut sur ce seul
+critère : *ce qu'il faut faire pour le trouver*, et non les dégâts qu'il cause.
+
+Le bilan final de 3.2 affiche 45 inscrits pour 40 places. Ce n'est pas une
+inattention : aucun pointeur n'a rien à redire, 45 est un entier valide dans une
+case valide, et que l'école n'ait que 40 places est une contrainte du monde et
+non de la mémoire. La sous-question (d) porte là-dessus.
+
+### Ce qui n'a pas marché
+
+**Deux fuites en indice ⑤, à nouveau — sur six exercices écrits.**
+
+| Exercice | Ligne recopiée | Longueur |
+|---|---|---|
+| 3.2 | `if (liste[i] != nullptr) {` | 26 caractères — le seuil exact, à nouveau |
+| 3.3 | `ajouter_sacs(&ble, livraison);` | 30 caractères |
+
+Les deux ont été prises par le contrôle nº 4, pas par moi. C'est la même faute
+que les lots 19, 20, 22 et 23, et la règle que je m'étais donnée au lot 22 —
+*écrire le fragment de mémoire, ne jamais le copier depuis le corrigé* — n'a pas
+tenu : j'ai écrit les indices après le corrigé, avec le corrigé sous les yeux, ce
+qui rend la règle inapplicable par construction. Correction appliquée : le `…`
+remplace désormais **la partie qui décide**, pas la fin de ligne
+(`if (liste[i] != …)`, `ajouter_sacs(&ble, …)`). Ce qui reste dit la forme sans
+dire le contenu.
+
+Le fait que la ligne fautive de 3.2 fasse **exactement 26 caractères** — comme
+celle du lot 20 — n'est pas un hasard : c'est la longueur d'une ligne de garde ou
+de test typique en C++, et c'est donc précisément la zone où le seuil se joue.
+
+**Un test écrit n'importe comment.** Le cinquième test de 3.1 était, dans son
+premier jet, une expression régulière suivie de `assert True` — un contrôle qui
+ne pouvait pas échouer, donc un contrôle qui n'existait pas. Le septième
+référençait une variable définie dans un autre test, chaque assertion étant
+exécutée dans sa propre portée. Les deux ont été réécrits en trois tests
+autonomes : le pas d'un `int*` vaut `sizeof(int)`, celui d'un `double*` vaut
+`sizeof(double)`, et le second est strictement plus grand que le premier. Aucun
+n'a été détecté par le vérificateur — ils passaient. **Un `assert True` traverse
+tous les contrôles du site**, et rien dans l'outillage ne le voit.
+
+### Vérification — exécutée, verte
+
+Premier passage, cache vidé, les neuf corrigés C++ réellement compilés et joués :
+
+```
+· c   : 63 solution(s) de référence exécutées · 669 test(s) couverts
+· cpp : 9 solution(s) de référence exécutées · 92 test(s) couverts
+· python : 63 solution(s) de référence exécutées · 353 test(s) couverts
+· Mini-série « cpp-bas/Le tableau de la halle aux grains » : 3/3 jour(s) écrit(s)
+· 169 leçon(s) équipée(s) · 507 exercice(s)
+❌ 3 problème(s) : les deux fuites ci-dessus + [java] version du JDK local
+```
+
+Après correction des deux indices (les corrigés n'ayant pas changé, ils viennent
+légitimement du cache) :
+
+```
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** Le rapport le dit lui-même : `java` et `php`
+sont absents de la machine où la vérification a tourné (93 corrigés et 465 tests
+pour l'un, 93 et 979 pour l'autre). Ces corrigés n'ont pas été rejoués ici — ils
+l'ont été en intégration continue, où le JDK 21 est installé. L'unique `❌`
+restant est cette même absence, et il ne concerne aucune ligne écrite dans ce
+lot.
+
+**Ce que ce vert couvre réellement, et pourquoi on peut le croire.** Les 92
+assertions C++ ont été jouées sur des corrigés compilés à l'instant sous
+`-Wall -Wextra`, et le lanceur qui les compile a été éprouvé au lot 25 par deux
+ruptures délibérées — l'une sur le chemin de l'avertissement, l'autre sur celui
+de l'assertion — dont il a refusé les deux.
+
+**Reste à faire.** Committer. Puis les leçons 4 à 21 de `cours-cpp-bas`, dont la
+mini-série suivante a déjà ses trois points d'accroche, nommés à l'écran par le
+corrigé du jour 3.

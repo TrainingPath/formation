@@ -59,19 +59,30 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 |---|---|---|---|
 | 1 → 3 | **Le tableau de la halle aux grains** | le panneau affiche, puis se saisit, puis se laisse modifier | flux de sortie, types et saisie, pointeurs bruts |
 
-L'arc est **AFFICHER → LIRE → DÉSIGNER**. Le jour 1 se passe entièrement de variables — la
-leçon ne les a pas encore introduites — et se ferme en nommant précisément les deux manques
-que cela crée : chaque quantité apparaît deux fois dans le fichier (leçon 2), et rien ne peut
-la modifier (leçon 3).
+L'arc est **AFFICHER → LIRE → DÉSIGNER**, et la série est **close (3/3)**. Le jour 1 se passe
+entièrement de variables — la leçon ne les a pas encore introduites — et se ferme en nommant
+précisément les deux manques que cela crée : chaque quantité apparaît deux fois dans le fichier
+(leçon 2), et rien ne peut la modifier (leçon 3). Le jour 2 lève le premier en donnant un nom à
+chaque quantité et en lisant le stock du matin au clavier ; le jour 3 lève le second avec deux
+fonctions de manœuvre qui reçoivent l'adresse d'un stock. Le panneau garde exactement la même
+forme les trois jours : seule change la provenance des nombres.
+
+Chaque jour se ferme sur ce que le programme ne sait toujours pas faire, en nommant la notion
+qui le lèvera. Le jour 3 en laisse trois ouverts — parcourir les grains (tableaux), relier un
+nom à une quantité (structures), et faire respecter une règle ailleurs que dans la fonction qui
+la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séries suivantes.
 
 ### Domaines déjà servis dans `cours-cpp-bas` (exercices 1 et 2)
 
 | Leçon | Exercice 1 | Exercice 2 |
 |---|---|---|
 | 1 | fanfare municipale | atelier de poterie |
+| 2 | torréfaction artisanale | atelier de vannerie |
+| 3 | savonnerie | école de voile |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
-grains**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
+voile**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées
