@@ -51,6 +51,8 @@ const EXECUTABLES = {
   python: { outil: "python3", sonde: ["python3", ["-c", "pass"]] },
   java:   { outil: "javac",   sonde: ["java", ["-version"]], versionMin: 21 },
   php:    { outil: "php",     sonde: ["php", ["-v"]] },
+  c:      { outil: "gcc",     sonde: ["gcc", ["--version"]] },
+  cpp:    { outil: "g++",     sonde: ["g++", ["--version"]] },
 };
 
 /* Version majeure de l'outil, ou null si on ne sait pas la lire.
@@ -175,9 +177,43 @@ function sansCommentaire(l) {
 }
 /* Lignes de CODE d'une solution : commentaires et lignes vides écartés, car un
    commentaire repris dans un indice ne révèle pas la réponse. */
+/* Retire les commentaires de BLOC en suivant leur etat d'une ligne a l'autre.
+   L'ancien filtre ne reconnaissait qu'une ligne commencant par « /* », « *&#47; »
+   ou « * » — la mise en forme des commentaires Javadoc. Les corriges C et C++
+   emploient massivement l'autre mise en forme, celle du bandeau : une ligne
+   d'ouverture, puis du texte ordinaire indente, puis une ligne de fermeture.
+   Ces lignes de texte etaient comptees comme du CODE, si bien qu'une phrase
+   d'enonce recopiee dans un commentaire — la commande de compilation, par
+   exemple — etait denoncee comme fuite de solution. On suit donc l'etat reel,
+   en ignorant ce qui est entre guillemets pour ne pas ouvrir un commentaire
+   sur un texte affiche. */
+function sansBlocs(lignes) {
+  let dedans = false;
+  return lignes.map(ligne => {
+    let sortie = "", i = 0, guillemet = null;
+    while (i < ligne.length) {
+      const c = ligne[i];
+      if (dedans) {
+        if (c === "*" && ligne[i + 1] === "/") { dedans = false; i += 2; continue; }
+        i++; continue;
+      }
+      if (guillemet) {
+        sortie += c;
+        if (c === "\\") { if (i + 1 < ligne.length) sortie += ligne[i + 1]; i += 2; continue; }
+        if (c === guillemet) guillemet = null;
+        i++; continue;
+      }
+      if (c === "\"" || c === "'") { guillemet = c; sortie += c; i++; continue; }
+      if (c === "/" && ligne[i + 1] === "*") { dedans = true; i += 2; continue; }
+      sortie += c; i++;
+    }
+    return sortie;
+  });
+}
+
 function lignesCode(solution) {
   const vues = new Set();
-  return String(solution).split("\n")
+  return sansBlocs(String(solution).split("\n"))
     .map(l => sansCommentaire(l).trim())
     // Commentaires de bloc occupant leur propre ligne (/* … */, * … de Javadoc,
     // et les /* … */ du pseudocode) : même raisonnement que ci-dessus.
@@ -399,7 +435,103 @@ for x, d, sortie, echec in resultats:
 print(json.dumps(echecs))
 `;
 
-const RUNNERS = { python: RUNNER, java: RUNNER_JAVA, php: RUNNER_PHP };
+/* C et C++ : deux langages COMPILES, UN SEUL lanceur.
+   ---------------------------------------------------------------------------
+   Le corps de ce script est rigoureusement le meme pour les deux : seuls le
+   nom du fichier source, le compilateur et la norme changent. En ecrire deux
+   copies, c'est fabriquer exactement la duplication qui doit changer ensemble
+   — celle ou une correction faite dans l'une survit dans l'autre. La regle 5
+   de `_regles-ajout.md` demande de verifier si la chose existe avant d'en
+   ecrire une seconde : elle existe, on la parametre.
+
+   Trois choix, tous defendables a haute voix :
+   - `-Wall -Wextra` : les avertissements du compilateur sont la matiere meme
+     de ces cours. Un corrige qui en declenche un enseignerait precisement ce
+     qu'il faut ne pas faire — il est donc REFUSE, comme un Warning PHP l'est
+     plus haut.
+   - `-lm` toujours : la bibliotheque mathematique est enseignee des la
+     lecon 3 du cours C, et son oubli produit une erreur d'edition de liens
+     qui envoie chercher la faute dans le code alors qu'elle est dans la
+     commande. En C++ elle est inoffensive.
+   - compilation et execution separees, pour que le message dise LEQUEL des
+     deux a echoue. */
+function runnerCompile(etiquette, source, compilateur, norme) {
+  return `
+import json, sys, os, subprocess, tempfile, concurrent.futures
+lot = json.load(open(sys.argv[1], encoding="utf-8"))
+
+def joue(x):
+    d = tempfile.mkdtemp(prefix="entr-${etiquette}-")
+    src = os.path.join(d, "${source}")
+    exe = os.path.join(d, "prog")
+    open(src, "w", encoding="utf-8").write(x["solution"])
+    entree = "".join(l + "\\n" for l in (x.get("stdin") or []))
+    try:
+        c = subprocess.run(["${compilateur}", "${norme}", "-Wall", "-Wextra", "-O0",
+                            src, "-o", exe, "-lm"],
+                           capture_output=True, text=True, encoding="utf-8",
+                           timeout=90, cwd=d)
+    except subprocess.TimeoutExpired:
+        return (x, d, None, "la compilation de la solution de reference ne termine pas (90 s)")
+    if c.returncode != 0:
+        lignes = [l for l in (c.stderr or "").strip().splitlines() if l.strip()]
+        detail = lignes[0] if lignes else ("code de retour %d" % c.returncode)
+        return (x, d, None, "la solution de reference ne compile pas : " + detail)
+    if "warning:" in (c.stderr or ""):
+        ligne = ""
+        for l in (c.stderr or "").splitlines():
+            if "warning:" in l:
+                ligne = l.strip()
+                break
+        return (x, d, None, "la solution de reference declenche un avertissement du compilateur : " + ligne)
+    try:
+        r = subprocess.run([exe], input=entree, capture_output=True,
+                           text=True, encoding="utf-8", timeout=90, cwd=d)
+    except subprocess.TimeoutExpired:
+        return (x, d, None, "la solution de reference ne termine pas (90 s)")
+    if r.returncode != 0:
+        lignes = [l for l in (r.stderr or "").strip().splitlines() if l.strip()]
+        detail = lignes[0] if lignes else ("code de retour %d" % r.returncode)
+        return (x, d, None, "la solution de reference plante a l'execution : " + detail)
+    return (x, d, r.stdout, None)
+
+resultats = []
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+    for res in ex.map(joue, lot):
+        resultats.append(res)
+
+echecs = []
+depart = os.getcwd()
+for x, d, sortie, echec in resultats:
+    if echec is not None:
+        echecs.append([x["ref"], echec])
+        continue
+    ns = {"__output__": sortie, "__dossier__": d}
+    os.chdir(d)
+    try:
+        for t in x["tests"]:
+            try:
+                exec(t["code"], ns)
+            except Exception as e:
+                echecs.append([x["ref"], "test refuse par la solution de reference : %s (%s)"
+                                          % (t["label"], type(e).__name__)])
+    finally:
+        os.chdir(depart)
+print(json.dumps(echecs))
+`;
+}
+
+/* Les deux seules lignes qui separent le C du C++ dans ce fichier. */
+const RUNNER_C = runnerCompile("c", "prog.c", "gcc", "-std=c17");
+const RUNNER_CPP = runnerCompile("cpp", "prog.cpp", "g++", "-std=c++17");
+
+const RUNNERS = {
+  python: RUNNER,
+  java: RUNNER_JAVA,
+  php: RUNNER_PHP,
+  c: RUNNER_C,
+  cpp: RUNNER_CPP
+};
 
 function executerLot(lang, lot) {
   if (!lot.length) return [];
