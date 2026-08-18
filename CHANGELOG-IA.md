@@ -5951,3 +5951,133 @@ de l'assertion — dont il a refusé les deux.
 **Reste à faire.** Committer. Puis les leçons 4 à 21 de `cours-cpp-bas`, dont la
 mini-série suivante a déjà ses trois points d'accroche, nommés à l'écran par le
 corrigé du jour 3.
+
+---
+
+## Lot 27 — `cours-cpp-bas` : leçons 4 à 6 · mini-série « Le registre de la criée » **close (3/3)**
+
+Neuf exercices, 106 assertions C++ ; `cours-cpp-bas` passe de 3/21 à **6/21**, avec
+deux mini-séries closes. Le site atteint 172 leçons équipées et 516 exercices.
+
+### La mini-série
+
+Arc **ALIASER → RANGER → NOMMER**. Elle démarre d'une page blanche et
+reprend, en le nommant, le reproche que la halle aux grains laissait ouvert.
+
+| Jour | Leçon | Ce que le registre gagne | Ce qu'il annonce ne pas savoir faire |
+|---|---|---|---|
+| 1 | 4 — références | manœuvres sans étoile ni cas d'absence ; une lecture qui **prouve** qu'elle ne copie pas | quatre variables séparées ; les noms sont du texte |
+| 2 | 5 — tableaux | espèces rangées et parcourues, taille calculée, bornes gardées | le tableau n'affiche plus que des rangs |
+| 3 | 6 — chaînes | les noms sont des données : comparables, cherchables, mesurables | deux tableaux parallèles reliés par une convention non vérifiée |
+
+**Les trois jours produisent volontairement le même résultat** — mêmes ventes,
+total 107 caisses, invendu 2 621,50 €. C'est le seul moyen de faire porter
+l'attention sur ce qui change réellement : non pas ce que le programme calcule,
+mais le nombre d'endroits à retoucher pour ajouter une espèce.
+
+**Le jour 2 assume un recul.** Ranger les espèces dans un tableau leur fait perdre
+leur nom : le panneau affiche 0, 1, 2, 3, et il faut savoir de mémoire que le rang
+1 est la sardine. Le corrigé l'écrit à l'écran — « on a gagné le parcours et perdu
+la lisibilité » — au lieu de le passer sous silence. C'est ce qui justifie le jour
+3, et c'est plus honnête qu'une progression où chaque étape n'apporterait que des
+gains.
+
+### Trois décisions
+
+**1. La preuve par comparaison d'adresses, plutôt que par affirmation.** L'exercice
+4.1 devait établir qu'une référence désigne la même case que la variable. Montrer
+que les deux valeurs coïncident ne prouve rien — deux copies coïncident aussi. Le
+corrigé écrit donc deux fonctions recevant l'effectif, l'une par valeur et l'autre
+par référence constante, et recevant *en plus* l'adresse de l'original ; chacune
+compare et rend 0 ou 1. La sortie est `0` puis `1`. Ce n'est pas une convention du
+langage qu'il faudrait croire sur parole : c'est une comparaison d'emplacements,
+et elle rend le même résultat partout.
+
+**2. Le débordement compté, jamais commis — trois fois.** Trois exercices du lot
+devaient montrer un dépassement : la borne de boucle avec un signe de trop (5.2),
+l'indice hors bornes (5.1, 5.3), la copie de texte vers un tampon trop petit (6.1,
+6.2). Aucun n'est commis. Dans 5.2, la boucle qui compte les visites de la version
+fautive est **elle-même écrite avec la borne fautive** — elle va jusqu'à la taille
+incluse — mais ne lit aucune case : elle incrémente des compteurs. C'est la seule
+manière honnête de compter ce qu'une faute produirait sans la produire, et elle
+fait apparaître quelque chose d'utile : la borne fautive n'est pas dangereuse en
+soi, c'est l'accès qu'elle autorise qui l'est.
+
+**3. Un défaut entièrement absent du code fautif.** Le troisième défaut de 4.2 —
+deux paramètres référence recevant la même variable — n'existe ni dans la fonction
+ni dans l'appel pris séparément. La fonction, relue seule, est correcte : elle
+range une moitié dans son premier alias et le reste dans le second. L'appel est
+légal. Le résultat est faux (4 au lieu de 3 et 4) parce qu'une hypothèse — que les
+deux paramètres désignent deux objets distincts — n'est écrite nulle part. C'est
+le premier défaut du site dont le code fautif est introuvable, et la sous-question
+(c) demande à l'élève de décider s'il écrirait la garde.
+
+### Ce qui n'a pas marché
+
+**Cinq fuites en indice ⑤ sur neuf exercices.** Pire que le lot précédent, et sur
+les cinq paths du vérificateur c'est toujours le même contrôle qui prend :
+
+| Exercice | Ligne recopiée |
+|---|---|
+| 4.2 | `int& compteur = lave_rouleau;` |
+| 5.2 | `int total_taille_figee(const int* t)` |
+| 5.3 | `total = total + caisses[i];` |
+| 6.1 | `const char* vue = libelle.c_str();` |
+| 6.2 | `std::string sg = gauche[i];` |
+
+C'est la sixième fois (lots 19, 20, 22, 23, 26, 27). La règle que je m'étais donnée
+au lot 22 — *écrire le fragment de mémoire, ne jamais le copier* — ne tient pas,
+et le lot 26 avait déjà identifié pourquoi : **j'écris les indices après le
+corrigé, avec le corrigé sous les yeux**, ce qui rend la règle inapplicable par
+construction. Deux constats à verser au dossier :
+
+1. La règle a été reformulée deux fois et enfreinte les deux fois. Une règle qui
+   ne tient pas après deux reformulations n'est pas mal formulée, elle est mal
+   placée : elle demande une vigilance au moment précis où l'attention est
+   ailleurs.
+2. **Le contrôle nº 4 fonctionne, et c'est lui qui fait le travail.** Les cinq
+   fuites ont toutes été prises, y compris `int& compteur = lave_rouleau;` qui fait
+   29 caractères et que je n'aurais pas repérée à la relecture. Le seuil de 26
+   caractères est manifestement au bon endroit.
+
+La correction appliquée est la même que celle du lot 26 : le `…` remplace **la
+partie qui décide**, pas la fin de ligne — `int& compteur = …;`,
+`total = total + …;`, `std::string sg = …;`. Ce qui reste dit la forme sans dire le
+contenu.
+
+Rien n'a été ajouté à l'outillage pour cela : `_verify_entrainement.js` implémente
+déjà exactement ce contrôle, et une seconde implémentation du seuil finirait par
+diverger de la première.
+
+### Vérification — exécutée, verte
+
+Premier passage, les neuf corrigés C++ compilés et joués :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 198 test(s) couverts
+· Mini-série « cpp-bas/Le tableau de la halle aux grains » : 3/3
+· Mini-série « cpp-bas/Le registre de la criée » : 3/3
+· 172 leçon(s) équipée(s) · 516 exercice(s)
+❌ 6 problème(s) : les cinq fuites ci-dessus + [java] version du JDK local
+```
+
+**Les 106 assertions nouvelles sont passées dès le premier passage** : les six
+échecs étaient tous des contrôles statiques d'indices, aucun n'était une erreur de
+calcul ni de compilation. Après correction des cinq indices (les corrigés n'ayant
+pas changé) :
+
+```
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification (93 corrigés et 465 tests pour l'un, 93 et 979 pour l'autre) ; ils
+sont couverts par l'intégration continue, où le JDK 21 est installé. L'unique `❌`
+restant est cette absence, et ne concerne aucune ligne de ce lot.
+
+**Reste à faire.** Committer. Puis les leçons 7 à 21 de `cours-cpp-bas` — la
+mini-série suivante a son point d'accroche nommé à l'écran par le corrigé du jour
+3 : deux tableaux parallèles que rien ne synchronise.

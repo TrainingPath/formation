@@ -58,8 +58,20 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | Jours | Série | Ce qu'on construit | Notions couvertes |
 |---|---|---|---|
 | 1 → 3 | **Le tableau de la halle aux grains** | le panneau affiche, puis se saisit, puis se laisse modifier | flux de sortie, types et saisie, pointeurs bruts |
+| 4 → 6 | **Le registre de la criée** | les manœuvres deviennent lisibles, les espèces se rangent, les noms deviennent des données | références, tableaux et arithmétique de pointeurs, chaînes |
 
-L'arc est **AFFICHER → LIRE → DÉSIGNER**, et la série est **close (3/3)**. Le jour 1 se passe
+La série de la criée a pour arc **ALIASER → RANGER → NOMMER**, et elle est **close (3/3)**. Elle
+reprend en le nommant le reproche que la halle aux grains laissait ouvert : quatre variables
+séparées, et rien qui relie un nom à une quantité. Le jour 2 range les espèces mais fait perdre
+les noms — le tableau n'affiche plus que des rangs — et ce **recul est assumé à l'écran** plutôt
+que masqué : c'est ce qui justifie le jour 3. Les trois jours produisent **volontairement le même
+résultat** (mêmes ventes, total 107, invendu 2 621,50 €) : ce qui change n'est pas ce que le
+programme calcule mais le nombre d'endroits à retoucher pour ajouter une espèce.
+
+Le jour 3 se ferme sur deux tableaux parallèles reliés par la seule convention que le rang *i*
+désigne la même chose des deux côtés — point d'accroche direct des structures.
+
+L'arc de la halle aux grains est **AFFICHER → LIRE → DÉSIGNER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — la leçon ne les a pas encore introduites — et se ferme en nommant
 précisément les deux manques que cela crée : chaque quantité apparaît deux fois dans le fichier
 (leçon 2), et rien ne peut la modifier (leçon 3). Le jour 2 lève le premier en donnant un nom à
@@ -79,10 +91,14 @@ la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séri
 | 1 | fanfare municipale | atelier de poterie |
 | 2 | torréfaction artisanale | atelier de vannerie |
 | 3 | savonnerie | école de voile |
+| 4 | club d'aviron | station de lavage |
+| 5 | station de compostage | refuge à hérissons |
+| 6 | atelier de sérigraphie | marché aux fleurs |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
 grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
-voile**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+voile**, **club d'aviron**, **station de lavage**, **criée**, **station de compostage**,
+**refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées
