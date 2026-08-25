@@ -60,6 +60,19 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 1 → 3 | **Le tableau de la halle aux grains** | le panneau affiche, puis se saisit, puis se laisse modifier | flux de sortie, types et saisie, pointeurs bruts |
 | 4 → 6 | **Le registre de la criée** | les manœuvres deviennent lisibles, les espèces se rangent, les noms deviennent des données | références, tableaux et arithmétique de pointeurs, chaînes |
 | 7 → 9 | **Le registre du parc éolien** | le travail se découpe, le nom et la production se relient, les machines se fabriquent à la demande | modes de passage, struct/class et encapsulation, new et delete |
+| 10 → 12 | **Le relevé de la piste cyclable** | la taille vient du clavier, un type possède le tableau, la copie duplique vraiment | new[]/delete[], constructeur et destructeur, constructeur de copie |
+
+La série de la piste cyclable a pour arc **DIMENSIONNER → POSSÉDER → DUPLIQUER**, et elle est
+**close (3/3)**. Elle reprend les deux manques que le parc éolien laissait ouverts — le dernier
+nombre figé, et l'obligation de rendre qui pèse sur tous les chemins de sortie — et poursuit la
+méthode du chiffrage : jour 1, deux sorties sur deux doivent contenir une restitution ; jour 2,
+zéro sur deux, **et ce zéro tient pour les sorties futures** ; jour 3, la copie passe de un
+tableau partagé à deux tableaux distincts.
+
+Le jour 2 se ferme sur un aveu volontaire : il supprime une obligation en en réintroduisant une
+autre — l'interdiction de copier, c'est-à-dire une règle qu'il faut connaître. C'est le meilleur
+argument possible pour le jour 3, et cela évite la progression où chaque étape n'apporte que des
+gains.
 
 La série du parc éolien a pour arc **DÉCOUPER → RELIER → CONFIER**, et elle est **close (3/3)**.
 Elle reprend le manque que la criée laissait ouvert — deux tableaux parallèles que rien ne
@@ -111,13 +124,16 @@ la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séri
 | 7 | fournil du village | école de cirque |
 | 8 | ferme pédagogique | club d'échecs |
 | 9 | coopérative laitière | stand de tir à l'arc |
+| 10 | salle de concert | cidrerie |
+| 11 | forge du village | studio d'enregistrement |
+| 12 | boutique de cerfs-volants | glacier artisanal |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
 grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
 voile**, **club d'aviron**, **station de lavage**, **criée**, **station de compostage**,
 **refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**, **fournil du
 village**, **école de cirque**, **parc éolien**, **ferme pédagogique**, **club d'échecs**,
-**coopérative laitière**, **stand de tir à l'arc**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées

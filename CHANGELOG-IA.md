@@ -6215,3 +6215,131 @@ couverts par l'intégration continue. L'unique `❌` restant est cette absence.
 
 **Reste à faire.** Committer. Puis les leçons 10 à 21 de `cours-cpp-bas`. La leçon
 10 apporte `new[]`, c'est-à-dire exactement le manque que le jour 3 vient de nommer.
+
+---
+
+## Lot 29 — `cours-cpp-bas` : leçons 10 à 12 · mini-série « Le relevé de la piste cyclable » **close (3/3)**
+
+Neuf exercices, 108 assertions C++ ; `cours-cpp-bas` passe de 9/21 à **12/21**,
+avec quatre mini-séries closes. Le site atteint 178 leçons équipées et 534
+exercices.
+
+### La mini-série
+
+Arc **DIMENSIONNER → POSSÉDER → DUPLIQUER**. Elle reprend les deux manques que le
+parc éolien laissait ouverts, et poursuit la méthode du chiffrage.
+
+| Jour | Leçon | Ce que le relevé gagne | Le chiffre du jour |
+|---|---|---|---|
+| 1 | 10 — `new[]`/`delete[]` | la taille vient du clavier | **2 sorties sur 2** doivent contenir une restitution |
+| 2 | 11 — constructeur/destructeur | un type possède le tableau | **0 sortie sur 2** — et ce zéro tient pour les sorties futures |
+| 3 | 12 — constructeur de copie | la copie duplique vraiment | **1 tableau partagé → 2 tableaux distincts** |
+
+**Le jour 2 se ferme sur un aveu volontaire.** Il supprime une obligation — la
+restitution répartie sur toutes les sorties — en en réintroduisant une autre :
+l'interdiction de copier le relevé, c'est-à-dire une règle qu'il faut connaître.
+Le corrigé l'écrit à l'écran plutôt que de le taire. C'est le meilleur argument
+possible pour le jour 3, et cela évite la progression où chaque étape n'apporte
+que des gains.
+
+**L'archive comme usage qui justifie la copie.** Le jour 3 prend une copie du
+relevé *avant* les manœuvres, puis compare les deux totaux : 450 contre 440, écart
+de 10. Ce n'est pas un test artificiel — c'est le meilleur test possible de
+l'indépendance, puisque si les deux objets partageaient un tableau, l'archive
+porterait des manœuvres qu'elle n'a pas subies et l'écart serait nul.
+
+### Trois décisions
+
+**1. Les compteurs tenus par la classe, pas par la fonction de démarrage.** En
+11.1, le constructeur incrémente un compteur et le destructeur l'autre, tous deux
+reçus par adresse à la construction. C'est une bizarrerie qu'aucun programme réel
+n'écrirait — un lot de barres n'a aucune raison de savoir combien de lots ont
+existé — et elle est nécessaire : un compteur incrémenté à la main juste après
+l'accolade fermante prouverait seulement qu'on a bien deviné le moment, alors
+qu'incrémenté depuis le destructeur il prouve que le moment existe et qu'il est
+tenu sans nous. La difficulté à observer le destructeur est le revers exact de sa
+qualité.
+
+**2. La première faute du chantier montrée en la commettant.** Depuis le lot 19,
+aucune faute n'avait été commise pour de bon. Le premier défaut de 12.2 fait
+exception, à une condition précise : **la classe fautive n'a pas de destructeur**.
+Le partage d'un tableau entre deux objets est parfaitement défini — deux adresses
+égales, une zone valide, un effet identique partout ; c'est la *conjonction* du
+partage et de la destruction qui n'a pas de comportement prévu. Séparer les deux
+permet de montrer l'un sans courir l'autre, et le tableau est rendu une seule fois,
+à la main. Le principe vaut d'être retenu : beaucoup de comportements réputés
+indéfinis sont la conjonction de deux choses définies, et il arrive qu'on puisse en
+montrer une seule — encore faut-il savoir laquelle porte l'indéfini.
+
+**3. Un fait présenté comme un défaut.** La troisième section de 11.2 ne montre pas
+une faute mais une propriété : **réserver zéro élément réussit et rend une adresse
+valide, non nulle, qu'il faut rendre**. Elle figure parmi les défauts parce que
+c'est en la prenant pour l'absence de tableau qu'on fabrique une vraie faute — une
+restitution sautée « puisqu'il n'y avait rien ». Les surprises du langage ne sont
+pas dangereuses par elles-mêmes ; elles le deviennent quand on raisonne à partir de
+ce qu'on croit qu'elles sont.
+
+### Ce qui n'a pas marché
+
+**Sept fuites d'indice ⑤ sur neuf exercices**, réparties sur deux leçons — retour
+en arrière net après le lot 28 qui n'en avait aucune.
+
+| Exercice | Ligne recopiée |
+|---|---|
+| 10.1 | `if (!(std::cin >> rangees)) {` |
+| 10.2 | `int total_borne_figee(const int* t)` |
+| 10.3 | `comptages[i] = 40 + 25 * i;` et `if (!(std::cin >> tranche)) {` |
+| 12.3 | `Releve(const Releve& source)`, `: comptages_(new int[source.n_]),` et `comptages_[i] = source.comptages_[i];` |
+
+Le lot 28 avait conclu que la règle du lot 26 « tient quand elle est appliquée dès
+l'écriture ». Ce lot montre que cette conclusion était prématurée : elle a tenu une
+fois. Ce qui distingue la leçon 11 — zéro fuite — des leçons 10 et 12 est
+probablement que ses indices ⑤ portaient sur des constructions inhabituelles, donc
+écrites de mémoire faute de modèle sous la main, tandis que ceux des leçons 10 et
+12 portaient sur des lignes que je venais de taper. **Le contrôle nº 4 reste le
+seul mécanisme qui fasse le travail**, et il l'a fait sept fois sur sept.
+
+**Trois assertions fausses, dont une d'un genre nouveau.**
+
+| Exercice | Défaut | Cause |
+|---|---|---|
+| 10.1 | `__output__.count("etape ") == 4` | le mot apparaissait aussi dans le texte explicatif d'une autre section |
+| 10.2 | `solde apres la reaffectation : 2` | j'avais oublié le tableau des cuves dans le compte — c'était 3 |
+| 10.3 | `"la lecon 11" in __output__` | ma propre coupure de ligne séparait « la » de « lecon » |
+
+Le troisième est instructif : le corrigé affichait `c'est la\n  lecon 11.`, si bien
+que la chaîne cherchée n'existait pas dans la sortie alors que le texte était
+parfaitement correct à l'écran. Corrigé côté sortie plutôt que côté test — la
+phrase se lit mieux sur une seule ligne.
+
+**Et un vrai défaut de code**, en 12.2 : le constructeur de copie de la classe
+`BacTailleOubliee` réservait un tableau sans incrémenter le compteur de
+réservations, faute de recevoir le pointeur correspondant. Le bilan sortait donc
+déséquilibré — trois réservations comptées pour quatre faites. C'est exactement le
+genre de chose que cet exercice enseigne, arrivé dans l'exercice lui-même.
+
+### Vérification — exécutée, verte
+
+La vérification a été faite **leçon par leçon** plutôt qu'en une fois à la fin,
+pour la première fois de ce chantier. Bilan de la méthode : la leçon 10 a demandé
+un aller-retour, la leçon 11 est passée verte du premier coup, la leçon 12 en a
+demandé un. Trouver sept fuites et quatre défauts en trois passages courts vaut
+mieux qu'en un passage de onze.
+
+```
+· cpp : 36 corrigés couverts · 412 test(s)
+· cpp-bas : quatre mini-séries à 3/3
+· 178 leçon(s) équipée(s) · 534 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification (93 corrigés et 465 tests pour l'un, 93 et 979 pour l'autre) ; ils
+sont couverts par l'intégration continue. L'unique `❌` restant est cette absence.
+
+**Reste à faire.** Committer. Puis les leçons 13 à 21. La leçon 13 apporte
+l'opérateur d'affectation, c'est-à-dire la troisième des trois fonctions — et la
+dernière règle que le jour 3 s'impose encore.
