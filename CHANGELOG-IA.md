@@ -6343,3 +6343,113 @@ sont couverts par l'intégration continue. L'unique `❌` restant est cette abse
 **Reste à faire.** Committer. Puis les leçons 13 à 21. La leçon 13 apporte
 l'opérateur d'affectation, c'est-à-dire la troisième des trois fonctions — et la
 dernière règle que le jour 3 s'impose encore.
+
+---
+
+## Lot 30 — `cours-cpp-bas` : leçons 13 à 15 · mini-série « Le registre de la jardinerie » **close (3/3)**
+
+Neuf exercices, 108 assertions C++ ; `cours-cpp-bas` passe de 12/21 à **15/21**,
+avec cinq mini-séries closes. Le site atteint 181 leçons équipées et 543 exercices.
+
+### La mini-série
+
+Arc **AFFECTER → SPÉCIALISER → SÉPARER**.
+
+| Jour | Leçon | Ce que le registre gagne | Le chiffre du jour |
+|---|---|---|---|
+| 1 | 13 — `operator=` | la règle de trois est complète | **0 règle à connaître**, mais **3 aiguillages** sur un entier « sorte » |
+| 2 | 14 — héritage, virtuel | chaque sorte répond pour elle-même | aiguillages : **3 → 0** ; une sorte de plus demande **1** endroit |
+| 3 | 15 — `.h`/`.cpp` | l'interface se lit sans l'implémentation | **3 fichiers** que le découpage produirait, **1** réellement écrit |
+
+Le jour 1 achève ce que la piste cyclable laissait ouvert — la dernière règle
+qu'il fallait connaître disparaît — puis ouvre aussitôt une difficulté d'un autre
+ordre, et la compte. Le jour 2 ne *rassemble* pas les aiguillages, il les
+supprime, et le corrigé insiste sur la différence : rassembler demande encore de
+retoucher l'endroit où l'on a rassemblé. Le jour 2 chiffre aussi honnêtement ce
+qui **ne peut pas** disparaître — il faut bien dire quelque part ce que fait une
+sorte nouvelle.
+
+### Trois décisions
+
+**1. Les gardes d'inclusion se démontrent dans un fichier unique.** C'était la
+difficulté attendue de la leçon 15 : le lanceur compile exactement un `prog.cpp`,
+donc la compilation séparée est hors d'atteinte, comme au lot 21 pour `cours-c`.
+Mais le préprocesseur, lui, ne demande rien d'autre qu'un fichier. En écrivant le
+bloc gardé **deux fois à l'identique**, avec une macro compteur que le second
+passage remplacerait, on obtient deux preuves indépendantes : le compteur affiche
+`1`, et le fichier compile alors que le bloc contient une définition de classe —
+qui, traversée deux fois, l'aurait fait échouer. La réflexion de 15.1 demande
+justement à l'élève laquelle des deux preuves est la plus forte.
+
+**2. Deux fautes montrées en les commettant, ce qui n'était arrivé qu'une fois.**
+Les trois défauts de 15.2 relèvent tous du préprocesseur, c'est-à-dire d'un
+mécanisme purement textuel dont le résultat est identique partout. La macro sans
+parenthèses (`5` au lieu de `8`) et surtout **deux en-têtes portant le même nom de
+garde** — le second est entièrement sauté, et la classe qu'il apportait n'existe
+jamais — sont montrées pour de bon. Le troisième ne l'est pas, parce qu'il empêche
+la compilation : un fichier qui ne compile pas ne montre rien.
+
+**3. Le découpage organisé et imprimé, jamais simulé.** Le corrigé de 15.3
+structure le fichier en trois blocs — en-tête gardé sans un seul corps de méthode,
+implémentation avec `Classe::methode`, programme — imprime les trois noms de
+fichiers et la commande d'assemblage, puis dit à l'écran ce qui est **acquis**
+(l'organisation : quatre classes lisibles en une page) et ce qui est **perdu** (la
+recompilation partielle, qu'aucune mise en page ne remplace). La réflexion demande
+lequel des deux bénéfices compte le plus sur quatre classes et lequel sur quatre
+cents.
+
+### Ce qui n'a pas marché
+
+**Une seule fuite d'indice ⑤ sur neuf exercices** (`virtual double remise() const;`
+en 15.3) — le meilleur résultat depuis le lot 28.
+
+**En revanche, sept assertions fausses d'un coup en leçon 13**, toutes des chiffres
+que j'avais calculés à la main :
+
+| Exercice | Écrit | Réel |
+|---|---|---|
+| 13.1 | `reservations avant : 6 · apres : 7` | `9 · apres : 10` |
+| 13.1 | `restitutions avant : 0 · apres : 2` | `3 · apres : 4` |
+| 13.1 | bilan `7 / 7` | `10 / 10` |
+| 13.2 | `reservations : 4 puis 5` | `6 puis 7` |
+| 13.2 | `restitutions : 0 puis 0` | `4 puis 4` |
+| 13.2 | total d'un bloc de 4 : `780` | `810` |
+
+La cause est double : des compteurs **cumulatifs** que j'ai lus comme s'ils
+partaient de zéro à chaque section, et une somme arithmétique simple ratée
+(180+195+210+225). La note de 13.1 le dit maintenant à l'élève, en nommant l'erreur
+comme la mienne.
+
+**Ce lot a changé de méthode en cours de route, et cela a marché.** Après la
+leçon 13, j'ai écrit un petit extracteur (`/tmp/sortie.js`) qui sort chaque
+corrigé du bloc JSON, le compile sous `-Wall -Wextra` et l'exécute avec son
+`stdin`. Les leçons 14 et 15 ont donc été **relues sur leur sortie réelle avant
+d'être soumises au vérificateur**, ce qui a permis de corriger deux libellés
+ambigus — `destructions de partie de base` servait à la fois à une progression et
+à un bilan, `remise` à la fois à un pourcentage et à un montant — que le
+vérificateur n'aurait pas signalés puisque les assertions passaient. Résultat :
+leçon 14 verte au premier passage, leçon 15 avec une seule fuite.
+
+L'outil ne remplace pas le vérificateur — il ne contrôle ni fuite, ni paraphrase,
+ni honnêteté des tests. Il comble un trou différent : **il montre ce que l'élève
+verra**, ce qu'aucun contrôle automatique ne fait.
+
+### Vérification — exécutée, verte
+
+```
+· cpp : 45 corrigés couverts · 520 test(s)
+· cpp-bas : cinq mini-séries à 3/3
+· 181 leçon(s) équipée(s) · 543 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification (93 corrigés et 465 tests pour l'un, 93 et 979 pour l'autre) ; ils
+sont couverts par l'intégration continue. L'unique `❌` restant est cette absence.
+
+**Reste à faire.** Committer. Puis les leçons 16 à 21 — deux lots. La leçon 16
+apporte les templates, c'est-à-dire le manque que le jour 3 vient de nommer :
+quatre classes qui ne savent traiter que des réels.

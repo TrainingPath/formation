@@ -61,6 +61,21 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 4 → 6 | **Le registre de la criée** | les manœuvres deviennent lisibles, les espèces se rangent, les noms deviennent des données | références, tableaux et arithmétique de pointeurs, chaînes |
 | 7 → 9 | **Le registre du parc éolien** | le travail se découpe, le nom et la production se relient, les machines se fabriquent à la demande | modes de passage, struct/class et encapsulation, new et delete |
 | 10 → 12 | **Le relevé de la piste cyclable** | la taille vient du clavier, un type possède le tableau, la copie duplique vraiment | new[]/delete[], constructeur et destructeur, constructeur de copie |
+| 13 → 15 | **Le registre de la jardinerie** | la règle de trois s'achève, chaque sorte répond pour elle-même, l'interface se détache | opérateur d'affectation, héritage et fonctions virtuelles, .h/.cpp |
+
+La série de la jardinerie a pour arc **AFFECTER → SPÉCIALISER → SÉPARER**, et elle est **close
+(3/3)**. Le jour 1 achève la règle de trois — donc la dernière règle que la piste cyclable
+s'imposait encore — puis ouvre une difficulté d'un autre ordre en la comptant : **3 aiguillages**
+sur un entier « sorte ». Le jour 2 les fait tomber à **0**, et chiffre honnêtement ce qui reste :
+une sorte de plus demande **1** endroit, celui de la classe nouvelle, et celui-là ne peut pas
+disparaître.
+
+Le jour 3 se heurte à une contrainte de l'outillage — le lanceur compile exactement un fichier —
+et l'assume à l'écran : le découpage est **organisé et imprimé**, jamais simulé. Le corrigé dit
+ce qui est acquis (l'organisation) et ce qui est perdu (la recompilation partielle). Bonne
+surprise d'écriture : les **gardes d'inclusion se démontrent entièrement dans un fichier unique**,
+en écrivant le bloc gardé deux fois — le compteur de macro dit combien de passages ont eu lieu, et
+le fait que le fichier compile le prouve une seconde fois.
 
 La série de la piste cyclable a pour arc **DIMENSIONNER → POSSÉDER → DUPLIQUER**, et elle est
 **close (3/3)**. Elle reprend les deux manques que le parc éolien laissait ouverts — le dernier
@@ -127,13 +142,16 @@ la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séri
 | 10 | salle de concert | cidrerie |
 | 11 | forge du village | studio d'enregistrement |
 | 12 | boutique de cerfs-volants | glacier artisanal |
+| 13 | atelier de tapisserie | club de plongée |
+| 14 | conservatoire de musique | ligne de bus scolaire |
+| 15 | observatoire des marées | centre équestre |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
 grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
 voile**, **club d'aviron**, **station de lavage**, **criée**, **station de compostage**,
 **refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**, **fournil du
 village**, **école de cirque**, **parc éolien**, **ferme pédagogique**, **club d'échecs**,
-**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**, **atelier de tapisserie**, **club de plongée**, **jardinerie**, **conservatoire de musique**, **ligne de bus scolaire**, **observatoire des marées**, **centre équestre**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées
