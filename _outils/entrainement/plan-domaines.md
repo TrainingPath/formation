@@ -59,6 +59,20 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 |---|---|---|---|
 | 1 → 3 | **Le tableau de la halle aux grains** | le panneau affiche, puis se saisit, puis se laisse modifier | flux de sortie, types et saisie, pointeurs bruts |
 | 4 → 6 | **Le registre de la criée** | les manœuvres deviennent lisibles, les espèces se rangent, les noms deviennent des données | références, tableaux et arithmétique de pointeurs, chaînes |
+| 7 → 9 | **Le registre du parc éolien** | le travail se découpe, le nom et la production se relient, les machines se fabriquent à la demande | modes de passage, struct/class et encapsulation, new et delete |
+
+La série du parc éolien a pour arc **DÉCOUPER → RELIER → CONFIER**, et elle est **close (3/3)**.
+Elle reprend le manque que la criée laissait ouvert — deux tableaux parallèles que rien ne
+synchronise — et le **chiffre** au lieu de le décrire : le jour 1 affiche 12 appariements faux
+possibles sur 16, le jour 2 les fait tomber à 0. C'est le premier endroit du site où un manque
+est mesuré, et le nombre a une propriété qu'aucune recommandation de prudence n'a : il ne bouge
+pas quand on fait attention.
+
+Contrainte de calendrier notée à l'écriture : `new[]` appartient à la leçon 10, donc le jour 3
+ne dispose que de l'allocation d'un objet à la fois. L'arc ne pouvait pas être « dimensionner » —
+il est devenu « confier », c'est-à-dire donner aux fiches une durée de vie affranchie des blocs.
+Le manque restant est en conséquence le dernier nombre figé du programme : les quatre cases du
+tableau d'adresses.
 
 La série de la criée a pour arc **ALIASER → RANGER → NOMMER**, et elle est **close (3/3)**. Elle
 reprend en le nommant le reproche que la halle aux grains laissait ouvert : quatre variables
@@ -94,11 +108,16 @@ la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séri
 | 4 | club d'aviron | station de lavage |
 | 5 | station de compostage | refuge à hérissons |
 | 6 | atelier de sérigraphie | marché aux fleurs |
+| 7 | fournil du village | école de cirque |
+| 8 | ferme pédagogique | club d'échecs |
+| 9 | coopérative laitière | stand de tir à l'arc |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
 grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
 voile**, **club d'aviron**, **station de lavage**, **criée**, **station de compostage**,
-**refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+**refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**, **fournil du
+village**, **école de cirque**, **parc éolien**, **ferme pédagogique**, **club d'échecs**,
+**coopérative laitière**, **stand de tir à l'arc**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées

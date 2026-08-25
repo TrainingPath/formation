@@ -6081,3 +6081,137 @@ restant est cette absence, et ne concerne aucune ligne de ce lot.
 **Reste à faire.** Committer. Puis les leçons 7 à 21 de `cours-cpp-bas` — la
 mini-série suivante a son point d'accroche nommé à l'écran par le corrigé du jour
 3 : deux tableaux parallèles que rien ne synchronise.
+
+---
+
+## Lot 28 — `cours-cpp-bas` : leçons 7 à 9 · mini-série « Le registre du parc éolien » **close (3/3)**
+
+Neuf exercices, 106 assertions C++ ; `cours-cpp-bas` passe de 6/21 à **9/21**, avec
+trois mini-séries closes. Le site atteint 175 leçons équipées et 525 exercices.
+
+### La mini-série
+
+Arc **DÉCOUPER → RELIER → CONFIER**. Elle reprend le manque que la criée
+laissait ouvert et, pour la première fois sur ce site, le **chiffre**.
+
+| Jour | Leçon | Ce que le registre gagne | Ce qu'il annonce ne pas savoir faire |
+|---|---|---|---|
+| 1 | 7 — modes de passage | chaque fonction annonce par sa signature ce qu'elle peut faire | nom et production voyagent séparément : **12 appariements faux sur 16** |
+| 2 | 8 — struct/class | un type fermé les porte ensemble : **0 appariement faux, 0 écriture directe** | les machines naissent et meurent avec leur bloc |
+| 3 | 9 — new/delete | fabriquées à la demande, elles survivent à leur fonction | le tableau d'adresses a encore quatre cases écrites en dur |
+
+**Une contrainte de calendrier a changé l'arc prévu.** `new[]` appartient à la
+leçon 10 : la leçon 9 ne dispose que de l'allocation d'un objet à la fois. Le jour
+3 ne pouvait donc pas être « dimensionner » — le nombre de machines ne peut pas
+venir du clavier. Il est devenu « confier » : donner aux fiches une durée de vie
+affranchie des blocs. Le manque restant en découle directement, et il est honnête :
+les quatre cases du tableau d'adresses sont le dernier nombre figé du programme.
+
+### Trois décisions
+
+**1. Un manque mesuré plutôt que décrit.** La dernière section du jour 1 appelle la
+fonction descriptive deux fois — une fois correctement, une fois avec le nom d'une
+machine et la production d'une autre — puis calcule : seize appariements possibles,
+quatre corrects, douze faux. Le nombre a une propriété qu'aucune recommandation de
+prudence n'a : **il ne bouge pas quand on fait attention**. Renommer les paramètres,
+ajouter un commentaire, relire deux fois — il reste douze. Il ne tombe à zéro que
+si la forme des paramètres change. Le jour 2 affiche les quatre chiffres côte à
+côte, et le corrigé insiste : le nombre n'a pas diminué, il est devenu nul, *ce qui
+n'est pas la même chose*.
+
+**2. La fuite mémoire montrée par une concession assumée.** Des trois fautes de la
+leçon 9, la fuite est la seule entièrement définie — un programme qui perd de la
+mémoire fait exactement ce qu'il ferait sans cela. Elle est donc montrable, mais un
+corrigé qui fuit reste un corrigé qui fuit. Solution retenue en 9.2 : la fonction
+fautive **rend l'adresse qu'elle a oublié de libérer**, de sorte que le programme
+puisse la récupérer à la fin, et le fichier explique à l'écran qu'un vrai défaut ne
+le fait évidemment pas. Le détour dit mieux que la faute elle-même ce qu'est une
+fuite : *ce qui manque n'est pas la mémoire, c'est quelqu'un qui sache où elle
+est*. La place réservée est intacte, complète, utilisable — et inaccessible pour
+toujours. La sous-question (a) porte là-dessus.
+
+**3. La démonstration par l'absence d'une ligne.** En 8.2, la version fermée du
+deuxième défaut ne peut pas subir l'écriture directe : la ligne correspondante ne
+compile pas, donc elle n'est pas dans le fichier. C'est une démonstration d'un genre
+inhabituel — on montre qu'une ligne n'existe pas. Moins spectaculaire qu'un
+affichage, mais la seule qui vaille : une protection qui se contournerait avec un
+peu d'insistance n'en serait pas une.
+
+### Ce qui n'a pas marché
+
+**Zéro fuite d'indice ⑤ sur neuf exercices** — la première fois depuis le lot 18.
+La règle du lot 26 (masquer *la partie qui décide*, pas la fin de ligne) tient
+quand elle est appliquée dès l'écriture plutôt qu'en correction.
+
+**En revanche, cinq défauts réels, dont un que je n'avais jamais rencontré.**
+
+| Exercice | Défaut | Nature |
+|---|---|---|
+| 7.1, 7.2 | ligne de sortie coupée en deux | ordre d'évaluation |
+| 7.1 | `longueur de la fiche : 46` | comptage à la main, la chaîne en fait 47 |
+| 8.1 | `warning: self-comparison always evaluates to true` | `-Wtautological-compare` |
+| 9.2 | `reservations totales : 5` | arithmétique de compteurs, c'était 6 |
+
+**Le premier mérite d'être écrit en entier.** Les deux fonctions de mesure de 7.1
+affichent une ligne depuis leur intérieur, et j'ai écrit :
+
+```cpp
+std::cout << "longueur mesuree par valeur    : " << taille_copie(fiche, &fiche);
+```
+
+En C++17, l'opérande de gauche d'un envoi est évalué avant celui de droite. Le
+libellé part donc en premier, *puis* la fonction s'exécute et écrit sa propre ligne,
+*puis* le nombre arrive. La sortie est coupée en deux :
+
+```
+longueur mesuree par valeur    :    (recue par valeur — meme objet : 0)
+47
+```
+
+Le programme est parfaitement correct ; c'est la sortie qui ne l'est pas, et
+l'assertion l'a pris. Correction : appeler d'abord, ranger dans une variable,
+afficher ensuite. **Une fonction qui affiche et qui rend une valeur à la fois est
+un piège**, et la note de 7.1 le dit maintenant à l'élève — le vrai remède
+demanderait un type portant deux valeurs, ce qui est justement la leçon suivante.
+
+**Le troisième était évitable et instructif** : j'avais écrit
+`(p->animaux == (*p).animaux)` pour montrer que les deux écritures d'accès
+coïncident. Le compilateur y voit une auto-comparaison et le signale — à juste
+titre, puisque l'expression est vraie par construction. La démonstration passe
+désormais par deux variables intermédiaires, ce qui la rend d'ailleurs plus lisible.
+Une démonstration que le compilateur peut évaluer d'avance n'en est pas une.
+
+**Les deux autres sont des erreurs d'arithmétique manuelle**, dans les tests et non
+dans les corrigés — comptage de caractères et somme de compteurs. Le vérificateur
+les a prises toutes les deux. C'est le rôle qu'on attend de lui, mais cela confirme
+un point du lot 26 : **je ne peux pas garantir un chiffre écrit à la main**, et la
+seule parade qui tienne est que chaque chiffre asserté soit produit par le programme
+lui-même avant d'être écrit dans un test.
+
+### Vérification — exécutée, verte
+
+Premier passage, les neuf corrigés compilés et joués :
+
+```
+· cpp : 9 solution(s) exécutées, 18 inchangée(s) · 304 test(s) couverts
+· Mini-série « cpp-bas/Le registre du parc éolien » : 3/3
+· 175 leçon(s) équipée(s) · 525 exercice(s)
+❌ 6 problème(s) : les cinq défauts ci-dessus + [java] version du JDK local
+```
+
+Après correction, seuls les cinq exercices touchés ont été rejoués :
+
+```
+· cpp : 5 solution(s) exécutées, 22 inchangée(s) · 304 test(s) couverts
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification (93 corrigés et 465 tests pour l'un, 93 et 979 pour l'autre) ; ils sont
+couverts par l'intégration continue. L'unique `❌` restant est cette absence.
+
+**Reste à faire.** Committer. Puis les leçons 10 à 21 de `cours-cpp-bas`. La leçon
+10 apporte `new[]`, c'est-à-dire exactement le manque que le jour 3 vient de nommer.
