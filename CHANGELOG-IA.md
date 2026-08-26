@@ -6679,3 +6679,98 @@ chacun. Les cinq autres cours équipés — `algorithmes`, `csharp`, `java`, `ph
 `cours-cpp-moderne` (g++ déjà branché, rien à outiller), puis `cours-asm` — où la
 décision du lot 7 s'appliquera : pas de `tests`, et une note de transparence
 obligatoire, NASM étant absent du runner.
+
+---
+
+## Lot 33 — `cours-cpp-moderne` : leçon 1 en démonstration (3 exercices)
+
+Nouveau cours, ouvert selon la règle du chantier : moteur copié, section du plan
+créée, **une seule leçon écrite et soumise à validation avant de continuer**.
+
+### Mise en place
+
+`cours-c/entrainement.js` copié tel quel dans `cours-cpp-moderne/` — `diff` le
+confirme identique, aucune réécriture (`_regles-ajout.md` § 5). Le fichier injecte
+ses propres styles, il n'y a donc pas de bloc de style à copier. Aucun outillage à
+brancher : `g++` est déjà dans `EXECUTABLES` et `RUNNER_CPP` depuis le lot 24, et
+le vérificateur a reconnu `cours: "cpp-moderne"` sans modification.
+
+### Ce qui distingue ce cours de `cours-cpp-bas`
+
+La question se posait dès la première ligne : les deux cours ont une leçon 1 sur le
+premier programme C++, et écrire deux fois le même exercice n'aurait servi à rien.
+
+L'angle retenu est celui que la théorie de *ce* cours souligne : **ce que
+l'opérateur d'envoi fait que le format du C ne fait pas**. L'exercice 1.1 envoie
+cinq sortes de valeurs — entier, réel, texte, caractère, booléen — sans jamais dire
+de laquelle il s'agit, puis affiche :
+
+```
+sortes envoyees : 5
+indications de format ecrites : 0
+```
+
+Ce zéro est le cœur de l'exercice. Le format n'étant pas écrit, il ne peut pas être
+en désaccord avec ce qu'on envoie : toute une famille de fautes disparaît, non par
+attention mais parce qu'il n'y a plus rien à écrire où se tromper. **Compter une
+absence est le seul moyen de la rendre visible.**
+
+Les trois défauts de 1.2 n'ont aucun recoupement avec ceux de `cpp-bas` 1.2, et
+sont tous montrés :
+
+| Défaut | Effet |
+|---|---|
+| la fonction qui affiche au milieu d'un enchaînement d'envois | la ligne sort coupée en deux |
+| le texte auquel on ajoute un nombre | l'adresse avance : affiche du vide |
+| le caractère auquel on ajoute un nombre | le code devient un entier : affiche 54 |
+
+Les deux derniers s'écrivent à deux guillemets près et n'ont aucun mécanisme
+commun — c'est le sujet de la sous-question (d).
+
+**Le premier défaut est celui que j'ai commis moi-même au lot 30**, dans un
+exercice de `cours-cpp-bas` : une fonction de mesure qui affichait une ligne et
+rendait un nombre, employée au milieu d'un enchaînement. La note de 1.2 le dit
+explicitement. Le programme était correct, la sortie ne l'était pas, et c'est une
+assertion qui l'a signalé.
+
+### La mini-série
+
+**« L'ardoise du bistrot »**, arc **AFFICHER → NOMMER → PARTAGER**. Le jour 1 se
+passe entièrement de variables et se ferme en comptant ce que cela coûte : le prix
+du plat figure **cinq fois** dans le fichier, celui de l'entrée quatre, celui du
+café deux. Changer le prix du plat demande cinq corrections, et rien dans le
+fichier ne dit qu'elles sont cinq.
+
+### Ce qui n'a pas marché
+
+**J'avais compté quatre occurrences du prix du plat. Il y en a cinq.** J'avais
+oublié la formule « plat + dessert ». C'est exactement le genre de nombre que ce
+chantier reproche depuis dix lots — une mesure du code, comptée à la main, qu'aucun
+programme ne peut vérifier sur lui-même. Le corrigé le dit maintenant à l'élève :
+« je les avais moi-même comptées quatre en écrivant cet exercice. »
+
+**Et, pour la deuxième fois, une coupure de ligne qui casse une assertion** :
+`C'est la\n  lecon 3.` — la chaîne « la lecon 3 » n'existait donc pas dans la
+sortie, alors que le texte était correct à l'écran. Même faute qu'au lot 29.
+Corrigée côté sortie, la phrase se lisant mieux ainsi.
+
+Zéro fuite d'indice ⑤ sur trois exercices.
+
+### Vérification — exécutée, verte
+
+```
+· cpp : 66 corrigés couverts · 772 test(s)
+· Mini-série « cpp-moderne/L'ardoise du bistrot » : 1/3 jour(s) écrit(s)
+· 188 leçon(s) équipée(s) · 564 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification ; ils sont couverts par l'intégration continue.
+
+**Reste à faire.** Committer, puis **faire valider cette leçon avant d'écrire la
+suite** — c'est la règle pour un cours qu'on ouvre. Si elle convient, les leçons 2
+et 3 fermeront la mini-série de l'ardoise.

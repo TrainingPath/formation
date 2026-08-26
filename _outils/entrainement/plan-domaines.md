@@ -53,6 +53,34 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 
 **`cours-c` est complet : 21 leçons sur 21, sept mini-séries.**
 
+## Mini-séries de l'exercice 3 — `cours-cpp-moderne` (21 leçons)
+
+| Jours | Série | Ce qu'on construit | Notions couvertes |
+|---|---|---|---|
+| 1 → 3 | **L'ardoise du bistrot** | le panneau affiche, puis les prix portent un nom, puis ils se partagent sans copie | flux de sortie, variables et `auto`, références et `const` |
+
+L'arc est **AFFICHER → NOMMER → PARTAGER**. Le jour 1 se passe entièrement de variables — le
+cours ne les a pas encore introduites — et se ferme en **comptant** ce que cela coûte : le prix
+du plat figure **cinq fois** dans le fichier, celui de l'entrée quatre. Ces nombres sont écrits
+en clair et ne peuvent pas l'être autrement : un programme ne se relit pas lui-même.
+
+**Ce cours n'est pas le jumeau de `cours-cpp-bas`.** Sa leçon 1 traite du même sujet apparent —
+le premier programme — mais l'angle est celui que sa théorie souligne : ce que l'opérateur d'envoi
+fait *que le format du C ne fait pas*. L'exercice 1.1 envoie cinq sortes de valeurs et affiche
+« indications de format écrites : 0 », ce qui rend visible une absence. Les défauts de 1.2 sont
+propres au flux et n'ont aucun recoupement avec ceux de `cpp-bas` : la fonction qui affiche au
+milieu d'un enchaînement d'envois, le texte auquel on ajoute un nombre (l'adresse avance), et le
+caractère auquel on ajoute un nombre (le code devient un entier).
+
+### Domaines déjà servis dans `cours-cpp-moderne` (exercices 1 et 2)
+
+| Leçon | Exercice 1 | Exercice 2 |
+|---|---|---|
+| 1 | boutique de thés | bureau des guides |
+
+Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
+bistrot**.
+
 ## Mini-séries de l'exercice 3 — `cours-cpp-bas` (21 leçons)
 
 | Jours | Série | Ce qu'on construit | Notions couvertes |
