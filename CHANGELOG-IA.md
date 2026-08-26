@@ -6566,3 +6566,116 @@ sont couverts par l'intégration continue.
 
 **Reste à faire.** Committer. Puis les leçons 19 à 21, dernier lot de
 `cours-cpp-bas` : préprocesseur et `constexpr`, projet guidé, examen final.
+
+---
+
+## Lot 32 — `cours-cpp-bas` : leçons 19 à 21 · **COURS TERMINÉ (21/21)**
+
+Neuf exercices, 108 assertions C++. `cours-cpp-bas` passe de 18/21 à **21/21**,
+avec sept mini-séries closes. Le site atteint **187 leçons équipées et 561
+exercices**.
+
+### La mini-série
+
+Arc **FIGER → ASSEMBLER → ÉPROUVER** — « Le gestionnaire de l'atelier partagé ».
+
+| Jour | Leçon | Ce que l'atelier gagne | Le chiffre du jour |
+|---|---|---|---|
+| 1 | 19 — préprocesseur, `constexpr` | des réglages prouvés connus avant l'exécution | **3 contrôles** à la compilation, **0 sortie** produite |
+| 2 | 20 — projet guidé | le gestionnaire s'assemble autour d'eux | emplois des réglages : **2, 1, 3** — **0 réglage mort** |
+| 3 | 21 — examen | les sortes, la sauvegarde, la copie interdite | **2 fonctions supprimées**, **0 règle** à connaître |
+
+**Le jour 1 ne fait rien, et le dit.** Il pose trois constantes et trois contrôles
+vérifiés à la compilation, puis affiche qu'aucune de ces valeurs ne sert encore.
+C'est un exercice inhabituel, justifié à l'écran : un réglage posé au moment où il
+sert d'abord finit recopié aux endroits suivants — le défaut que ce cours combat
+depuis sa deuxième leçon.
+
+**Le jour 2 compte les emplois de chaque réglage.** Une constante déclarée puis
+doublée par un nombre écrit en clair dans une méthode est pire que pas de
+constante du tout : elle donne l'illusion qu'un seul endroit décide. Le fichier
+affiche donc `réglages morts : 0 sur 3`. Il applique aussi la solution que
+20.1 avait nommée sans l'appliquer — l'annonce d'agrandissement passe derrière le
+choix de version, donc absente du programme compilé en mode silencieux.
+
+### La décision du lot : la quatrième réponse à la règle de trois
+
+Le cours a posé cinq fois la question de la copie d'une classe qui possède, et y a
+répondu trois fois : destructeur, constructeur de copie, opérateur d'affectation.
+**Le jour 3 donne la quatrième : supprimer la copie.** Deux gestionnaires
+identiques sur les mêmes travaux n'ont aucun sens — l'un des deux serait forcément
+périmé — et l'on ne fournit pas soigneusement une opération dont l'usage serait
+toujours une erreur.
+
+Elle n'est donnée qu'au dernier jour, et le corrigé assume la raison : il fallait
+avoir écrit les trois fonctions pour mesurer ce que leur suppression épargne. La
+dernière notion enseignée par ce cours est donc une **non-écriture** — deux
+déclarations qui suppriment des fonctions au lieu de les fournir.
+
+### Deux autres décisions
+
+**Prouver qu'un calcul a eu lieu à la compilation, plutôt que l'affirmer.** La
+leçon 19 emploie chaque résultat là où seule une valeur connue du compilateur est
+acceptée : taille de tableau fixe, et contrôle vérifié avant l'exécution. La
+réflexion de 19.1 demande à l'élève laquelle des deux preuves est la plus forte —
+et la note souligne le genre de vérification peu familier que constitue un
+contrôle qui **ne produit aucune sortie quand il réussit**.
+
+**L'examen ne présente aucun défaut nouveau, et le dit.** Les trois fautes de 21.2
+viennent des leçons 14, 12 et 18. Ce qui s'apprend est de les reconnaître à leurs
+symptômes quand elles arrivent mêlées, sans qu'un titre de leçon annonce laquelle
+on va rencontrer — les trois produisent un résultat plausible, et aucune ne se
+cherche au même endroit du code.
+
+### Ce qui n'a pas marché
+
+**Une vraie casse, la première du chantier.** Sur les leçons 20 et 21, j'ai inséré
+le bloc `ENTRAINEMENT` par un premier `Edit` remplaçant l'ancre
+`<script src="engine.js">…var ECRITURE = {`, **sans refermer la séquence**. Le
+fichier s'est retrouvé avec `var ECRITURE` privé de sa déclaration : le JavaScript
+de ces deux pages était invalide, et l'entraînement n'aurait pas pu s'afficher.
+
+Ce qui est instructif est la façon dont c'est apparu. `_coherence.js` n'a rien vu —
+il ne parse pas le JavaScript. `_verify_entrainement.js` a signalé
+« ENTRAINEMENT déclaré mais entrainement.js n'est pas chargé », c'est-à-dire **le
+symptôme et non la cause** : il manquait la ligne de script, mais la vraie faute
+était deux lignes plus haut. J'ai ajouté à la suite un contrôle ponctuel qui vérifie,
+pour les 21 leçons du cours, que les deux blocs sont du JSON valide et que le
+script est chargé exactement une fois — les 21 passent.
+
+**Huit fuites d'indice ⑤ sur neuf exercices**, dont deux fois la même
+(`constexpr int CAPACITE_DEPART = 2;`, en 19.3 et 20.3 — la série reprenant ses
+réglages d'un jour à l'autre, l'indice reprenait la même ligne).
+
+**En revanche, aucune erreur de calcul.** C'est le premier lot du chantier dans ce
+cas, et la cause est identifiable : les neuf corrigés ont été exécutés par
+l'extracteur **avant** d'être soumis au vérificateur, et chaque chiffre asserté a
+été relevé sur la sortie réelle. La méthode introduite au lot 30 tient.
+
+### Vérification — exécutée, verte
+
+```
+· cpp : 63 corrigés couverts · 736 test(s)
+· cpp-bas : sept mini-séries à 3/3
+· 187 leçon(s) équipée(s) · 561 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification (93 corrigés et 465 tests pour l'un, 93 et 979 pour l'autre) ; ils
+sont couverts par l'intégration continue, où le JDK 21 est installé. L'unique `❌`
+restant est cette absence, et il ne concerne aucune ligne de ce lot.
+
+### État du chantier
+
+Deux cours complets à 21/21 : `cours-c` et `cours-cpp-bas`, sept mini-séries
+chacun. Les cinq autres cours équipés — `algorithmes`, `csharp`, `java`, `php`,
+`python` — l'étaient déjà. **Plus aucun cours équipé n'est incomplet.**
+
+**Reste à faire.** Committer. Puis, selon l'ordre de priorité du chantier :
+`cours-cpp-moderne` (g++ déjà branché, rien à outiller), puis `cours-asm` — où la
+décision du lot 7 s'appliquera : pas de `tests`, et une note de transparence
+obligatoire, NASM étant absent du runner.

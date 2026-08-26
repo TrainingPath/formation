@@ -63,6 +63,23 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 10 → 12 | **Le relevé de la piste cyclable** | la taille vient du clavier, un type possède le tableau, la copie duplique vraiment | new[]/delete[], constructeur et destructeur, constructeur de copie |
 | 13 → 15 | **Le registre de la jardinerie** | la règle de trois s'achève, chaque sorte répond pour elle-même, l'interface se détache | opérateur d'affectation, héritage et fonctions virtuelles, .h/.cpp |
 | 16 → 18 | **Le journal du moulin** | les données survivent à l'arrêt, les compteurs se révèlent sans valeur, les questions viennent de l'extérieur | fichiers, outils mémoire, pointeurs de fonctions et lambdas |
+| 19 → 21 | **Le gestionnaire de l'atelier partagé** | les réglages se figent, le gestionnaire s'assemble autour d'eux, les sortes et la sauvegarde l'éprouvent | préprocesseur et constexpr, projet guidé, examen |
+
+**`cours-cpp-bas` est complet : 21 leçons sur 21, sept mini-séries.**
+
+La série de l'atelier partagé a pour arc **FIGER → ASSEMBLER → ÉPROUVER**, et elle est **close
+(3/3)**. Son jour 1 est le plus inhabituel du cours : il ne fait rien. Il pose trois constantes
+calculables avant l'exécution et trois contrôles vérifiés à la compilation, et il le dit — aucune
+de ces valeurs ne sert encore à quoi que ce soit. Le jour 2 les emploie et **compte les emplois de
+chacune** (2, 1, 3), pour établir qu'aucune n'est restée morte et qu'aucun nombre n'a été récrit
+en clair à côté.
+
+Le jour 3 tranche une question que le cours avait posée cinq fois sans y répondre : une classe qui
+possède doit-elle toujours fournir les trois fonctions de la règle de trois ? **La quatrième
+réponse est de supprimer la copie** — deux gestionnaires identiques sur les mêmes travaux n'ont
+aucun sens, l'un des deux serait forcément périmé. Elle n'est donnée qu'au dernier jour, et pour
+une raison assumée à l'écran : il fallait avoir écrit les trois fonctions pour mesurer ce que leur
+suppression épargne.
 
 La série du moulin a pour arc **CONSERVER → VÉRIFIER → CONFIER**, et elle est **close (3/3)**.
 Son jour 2 est le plus inhabituel du chantier : **il démolit un outil que tout le site employait
@@ -161,13 +178,16 @@ la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séri
 | 16 | comptoir des épices | club d'astronomie |
 | 17 | fabrique de bougies | scierie mobile |
 | 18 | marché aux puces | halle aux tissus |
+| 19 | miroiterie | fromagerie de ferme |
+| 20 | pressing | salle des fêtes |
+| 21 | magasin de jouets | ferronnerie |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
 grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
 voile**, **club d'aviron**, **station de lavage**, **criée**, **station de compostage**,
 **refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**, **fournil du
 village**, **école de cirque**, **parc éolien**, **ferme pédagogique**, **club d'échecs**,
-**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**, **atelier de tapisserie**, **club de plongée**, **jardinerie**, **conservatoire de musique**, **ligne de bus scolaire**, **observatoire des marées**, **centre équestre**, **comptoir des épices**, **club d'astronomie**, **moulin**, **fabrique de bougies**, **scierie mobile**, **marché aux puces**, **halle aux tissus**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**, **atelier de tapisserie**, **club de plongée**, **jardinerie**, **conservatoire de musique**, **ligne de bus scolaire**, **observatoire des marées**, **centre équestre**, **comptoir des épices**, **club d'astronomie**, **moulin**, **fabrique de bougies**, **scierie mobile**, **marché aux puces**, **halle aux tissus**, **miroiterie**, **fromagerie de ferme**, **atelier partagé**, **pressing**, **salle des fêtes**, **magasin de jouets**, **ferronnerie**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées
