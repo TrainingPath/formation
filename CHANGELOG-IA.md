@@ -6453,3 +6453,116 @@ sont couverts par l'intégration continue. L'unique `❌` restant est cette abse
 **Reste à faire.** Committer. Puis les leçons 16 à 21 — deux lots. La leçon 16
 apporte les templates, c'est-à-dire le manque que le jour 3 vient de nommer :
 quatre classes qui ne savent traiter que des réels.
+
+---
+
+## Lot 31 — `cours-cpp-bas` : leçons 16 à 18 · mini-série « Le journal du moulin » **close (3/3)**
+
+Neuf exercices, 108 assertions C++ ; `cours-cpp-bas` passe de 15/21 à **18/21**,
+avec six mini-séries closes. Le site atteint 184 leçons équipées et 552 exercices.
+
+### Une erreur du lot précédent, corrigée d'abord
+
+Le corrigé de 15.3 annonçait les templates comme « leçon 16 », en suivant la
+théorie du site, qui écrit « leçon suivante » à leur sujet. **C'est faux** :
+`cours-cpp-bas` n'a aucune leçon templates — la leçon 16 est celle des fichiers.
+J'avais repris l'affirmation sans la vérifier, et je l'avais répétée dans le
+changelog du lot 30. Le manque de 15.3 nomme désormais la persistance, ce qui est
+exact et constitue le vrai point d'accroche de la série suivante.
+
+### La mini-série
+
+Arc **CONSERVER → VÉRIFIER → CONFIER**.
+
+| Jour | Leçon | Ce que le journal gagne | Le chiffre du jour |
+|---|---|---|---|
+| 1 | 16 — fichiers | les données survivent à l'arrêt | valeurs survivant à l'arrêt : **0 → 5** |
+| 2 | 17 — outils mémoire | on sait que les compteurs ne prouvent rien | fautes encore possibles : **6 sur 6** ; avec la parade : **0** |
+| 3 | 18 — comportements | les questions viennent de l'extérieur | méthodes nécessaires : **8 → 3** |
+
+### La décision du lot : démolir un outil que ce chantier employait depuis dix lots
+
+Le jour 2 est le plus inhabituel du chantier. Depuis le lot 24, presque tous les
+corrigés C++ tiennent des compteurs de réservations et de restitutions, et
+affichent un solde. **17.3 démontre que ce solde ne prouve rien** — sur ce
+programme même : une ligne incrémente le compteur de restitutions sans rien
+rendre, le solde de la section annonce zéro, et un témoin montre le bloc encore
+là. Puis le corrigé nomme et imprime ce qui prouverait, et compte les six fautes
+du catalogue que le programme peut encore commettre.
+
+La note de 17.3 le dit sans détour : les compteurs des trente leçons précédentes
+ne validaient rien. Ils rendaient observable un mécanisme — la restitution
+automatique, la copie profonde, l'affectation — ce qui était leur seul rôle. La
+confusion entre **montrer** et **valider** est facile parce que le chiffre affiché
+a la même tête dans les deux cas.
+
+### Une découverte faite en lisant la sortie, pas en écrivant le code
+
+J'avais écrit dans 17.1 et 17.2 que le solde final serait faux — « faux d'une
+unité », « moins un ». L'exécution a donné **zéro** dans les deux cas. En
+recomptant : le compteur ment une fois en trop, puis la réparation qui suit n'est
+pas comptée. **Deux erreurs opposées qui s'annulent.**
+
+C'est meilleur que ce que j'avais prévu, et les trois corrigés ont été réécrits
+autour : un chiffre juste obtenu par deux fautes est *indiscernable* d'un chiffre
+juste obtenu correctement, et rien, depuis l'intérieur du programme, ne permet de
+faire la différence. C'est l'argument le plus fort possible pour un outil
+extérieur — et je ne l'avais pas trouvé, je l'ai lu.
+
+### Deux autres décisions
+
+**Les trois défauts de 16.2 sont tous montrés en les commettant.** Un flux qui
+échoue ne produit pas un comportement imprévisible mais un état d'échec
+parfaitement spécifié : un fichier absent se lit exactement comme un fichier vide
+(0 ligne dans les deux cas), une conversion s'arrête au premier caractère
+incompris et rend `7.50` pour « 7.5abc » sans se plaindre, et un séparateur erroné
+met la ligne entière dans le premier champ. Leur danger n'est pas l'imprévu, c'est
+le silence — et la sous-question (d) fait comparer ce silence à l'imprévisibilité
+des fautes de mémoire.
+
+**Les tests ouvrent les fichiers produits.** Le lanceur exécute les assertions
+Python dans le dossier temporaire où le corrigé a tourné : plusieurs tests de ce
+lot ouvrent `comptoir.csv`, `moulin.csv` ou `comptoir.bin` et en vérifient le
+contenu ou la taille. C'est la première fois que les contrôles portent sur autre
+chose que la sortie écran.
+
+### Ce qui n'a pas marché
+
+**Huit fuites d'indice ⑤ sur neuf exercices**, dont trois fois la même ligne
+(`restitutions = restitutions + 1;`, présente dans les trois exercices de la
+leçon 17).
+
+**Et, pour la troisième fois, un `count()` sur un mot qui apparaît aussi dans le
+texte explicatif** : `__output__.count("temps ") == 4` en 16.1, alors que le corrigé
+écrit aussi « Le quatrieme temps ne s'ecrit nulle part ». Même faute qu'avec
+`"etape "` au lot 29 et `"remise"` au lot 30. Le motif est identifié : **compter les
+occurrences d'un mot courant dans une sortie qui contient aussi de la prose ne
+marche jamais**. La parade est d'asserter les libellés complets, ce que je fais
+désormais à chaque fois — après coup.
+
+**Deux erreurs d'arithmétique manuelle** : `{14, 32, 8, 45, 21, 60}` au-dessus de
+20 fait quatre coupons et non trois (j'avais oublié le 21), et le total d'un bloc
+de quatre pressions valait 810 et non 780.
+
+L'extracteur de sortie introduit au lot 30 a de nouveau fait son travail : il a
+rattrapé les écarts de 17.1, 17.2, 17.3 et 18.2 **avant** le vérificateur, et c'est
+lui qui a révélé la compensation des deux erreurs de compteur.
+
+### Vérification — exécutée, verte
+
+```
+· cpp : 54 corrigés couverts · 628 test(s)
+· cpp-bas : six mini-séries à 3/3
+· 184 leçon(s) équipée(s) · 552 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification (93 corrigés et 465 tests pour l'un, 93 et 979 pour l'autre) ; ils
+sont couverts par l'intégration continue.
+
+**Reste à faire.** Committer. Puis les leçons 19 à 21, dernier lot de
+`cours-cpp-bas` : préprocesseur et `constexpr`, projet guidé, examen final.

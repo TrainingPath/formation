@@ -62,6 +62,19 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 7 → 9 | **Le registre du parc éolien** | le travail se découpe, le nom et la production se relient, les machines se fabriquent à la demande | modes de passage, struct/class et encapsulation, new et delete |
 | 10 → 12 | **Le relevé de la piste cyclable** | la taille vient du clavier, un type possède le tableau, la copie duplique vraiment | new[]/delete[], constructeur et destructeur, constructeur de copie |
 | 13 → 15 | **Le registre de la jardinerie** | la règle de trois s'achève, chaque sorte répond pour elle-même, l'interface se détache | opérateur d'affectation, héritage et fonctions virtuelles, .h/.cpp |
+| 16 → 18 | **Le journal du moulin** | les données survivent à l'arrêt, les compteurs se révèlent sans valeur, les questions viennent de l'extérieur | fichiers, outils mémoire, pointeurs de fonctions et lambdas |
+
+La série du moulin a pour arc **CONSERVER → VÉRIFIER → CONFIER**, et elle est **close (3/3)**.
+Son jour 2 est le plus inhabituel du chantier : **il démolit un outil que tout le site employait
+depuis le lot 24**. Les compteurs de réservations et de restitutions, présents dans presque tous
+les corrigés C++, sont écrits, incrémentés et lus par le programme qu'ils surveillent — ils
+rendent un mécanisme observable, ils ne valident rien. Le corrigé le démontre sur lui-même, puis
+nomme et imprime les commandes de ce qui prouverait.
+
+**Correction apportée en cours de lot :** le corrigé de 15.3 annonçait les templates comme
+« leçon 16 », en suivant la théorie du site qui dit « leçon suivante » à leur sujet. C'est faux —
+`cours-cpp-bas` n'a pas de leçon templates, et la leçon 16 est celle des fichiers. Le manque de
+15.3 nomme désormais la persistance, ce qui est à la fois exact et le vrai point d'accroche.
 
 La série de la jardinerie a pour arc **AFFECTER → SPÉCIALISER → SÉPARER**, et elle est **close
 (3/3)**. Le jour 1 achève la règle de trois — donc la dernière règle que la piste cyclable
@@ -145,13 +158,16 @@ la porte (encapsulation) — ce qui donne leurs points d'accroche aux mini-séri
 | 13 | atelier de tapisserie | club de plongée |
 | 14 | conservatoire de musique | ligne de bus scolaire |
 | 15 | observatoire des marées | centre équestre |
+| 16 | comptoir des épices | club d'astronomie |
+| 17 | fabrique de bougies | scierie mobile |
+| 18 | marché aux puces | halle aux tissus |
 
 Domaines ajoutés au réservoir : **fanfare municipale**, **atelier de poterie**, **halle aux
 grains**, **torréfaction artisanale**, **atelier de vannerie**, **savonnerie**, **école de
 voile**, **club d'aviron**, **station de lavage**, **criée**, **station de compostage**,
 **refuge à hérissons**, **atelier de sérigraphie**, **marché aux fleurs**, **fournil du
 village**, **école de cirque**, **parc éolien**, **ferme pédagogique**, **club d'échecs**,
-**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**, **atelier de tapisserie**, **club de plongée**, **jardinerie**, **conservatoire de musique**, **ligne de bus scolaire**, **observatoire des marées**, **centre équestre**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
+**coopérative laitière**, **stand de tir à l'arc**, **salle de concert**, **cidrerie**, **piste cyclable**, **forge du village**, **studio d'enregistrement**, **boutique de cerfs-volants**, **glacier artisanal**, **atelier de tapisserie**, **club de plongée**, **jardinerie**, **conservatoire de musique**, **ligne de bus scolaire**, **observatoire des marées**, **centre équestre**, **comptoir des épices**, **club d'astronomie**, **moulin**, **fabrique de bougies**, **scierie mobile**, **marché aux puces**, **halle aux tissus**. La rotation se juge à l'intérieur d'un parcours : un domaine servi dans `cours-c`
 peut resservir ici sans conflit, mais on l'évite par souci de variété.
 
 Le verger reprend exactement le reproche que la déchetterie laissait ouvert : douze variables séparées
