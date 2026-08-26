@@ -59,10 +59,18 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 |---|---|---|---|
 | 1 → 3 | **L'ardoise du bistrot** | le panneau affiche, puis les prix portent un nom, puis ils se partagent sans copie | flux de sortie, variables et `auto`, références et `const` |
 
-L'arc est **AFFICHER → NOMMER → PARTAGER**. Le jour 1 se passe entièrement de variables — le
-cours ne les a pas encore introduites — et se ferme en **comptant** ce que cela coûte : le prix
-du plat figure **cinq fois** dans le fichier, celui de l'entrée quatre. Ces nombres sont écrits
-en clair et ne peuvent pas l'être autrement : un programme ne se relit pas lui-même.
+L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
+entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
+ce que cela coûte : le prix du plat figure **cinq fois** dans le fichier, celui de l'entrée
+quatre. Le jour 2 ramène ce nombre à **un**, et le corrigé insiste sur la nature de ce un : il
+n'y a plus d'autre ligne à modifier, donc aucune ne peut rester en arrière — le risque n'a pas
+diminué, il a disparu. Le jour 3 fait tomber à **zéro** le nombre de valeurs à recopier pour les
+faire lire ailleurs, et **les fonctions le prouvent elles-mêmes** en comparant les emplacements.
+
+Le jour 3 se ferme sur **deux** manques dont un seul a une échéance : la saisie au clavier (leçon
+4), et le fait que les quatre prix restent quatre valeurs séparées — celui-là attendra le moment
+où le cours saura les ranger ensemble, et il n'a pas de date. Nommer un manque sans échéance est
+plus honnête que de n'annoncer que ceux qu'on va traiter.
 
 **Ce cours n'est pas le jumeau de `cours-cpp-bas`.** Sa leçon 1 traite du même sujet apparent —
 le premier programme — mais l'angle est celui que sa théorie souligne : ce que l'opérateur d'envoi
@@ -77,9 +85,11 @@ caractère auquel on ajoute un nombre (le code devient un entier).
 | Leçon | Exercice 1 | Exercice 2 |
 |---|---|---|
 | 1 | boutique de thés | bureau des guides |
+| 2 | papeterie | brocante |
+| 3 | crêperie | refuge du col |
 
 Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
-bistrot**.
+bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**.
 
 ## Mini-séries de l'exercice 3 — `cours-cpp-bas` (21 leçons)
 

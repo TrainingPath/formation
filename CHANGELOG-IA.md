@@ -6774,3 +6774,79 @@ vérification ; ils sont couverts par l'intégration continue.
 **Reste à faire.** Committer, puis **faire valider cette leçon avant d'écrire la
 suite** — c'est la règle pour un cours qu'on ouvre. Si elle convient, les leçons 2
 et 3 fermeront la mini-série de l'ardoise.
+
+---
+
+## Lot 34 — `cours-cpp-moderne` : leçons 2 et 3 · mini-série « L'ardoise du bistrot » **close (3/3)**
+
+Six exercices, 72 assertions C++ ; `cours-cpp-moderne` passe de 1/21 à **3/21**.
+Le site atteint 190 leçons équipées et 570 exercices.
+
+La leçon 1 ayant été validée, la mini-série est fermée selon l'arc annoncé :
+**AFFICHER → NOMMER → PARTAGER**.
+
+| Jour | Leçon | Ce que l'ardoise gagne | Le chiffre du jour |
+|---|---|---|---|
+| 1 | 1 — flux de sortie | un panneau complet sans variables | prix du plat écrit **5 fois** |
+| 2 | 2 — variables, `auto`, accolades | chaque prix n'existe plus qu'une fois | occurrences : **5 → 1** |
+| 3 | 3 — références et `const` | les prix se confient sans copie | valeurs à recopier : **5 → 0** |
+
+Le jour 2 insiste sur la nature de ce « un » : il n'y a plus d'autre ligne à
+modifier, donc aucune ne peut rester en arrière — le risque n'a pas diminué, il a
+disparu. Le jour 3 va plus loin que la mesure : **les fonctions disent elles-mêmes
+si elles travaillent sur l'original**, en comparant les emplacements. Une phrase du
+cours affirmant la même chose demanderait d'être crue ; cette comparaison, non.
+
+### Trois décisions
+
+**1. Démontrer par un compte ce qu'on ne peut pas écrire.** L'écriture par
+accolades refuse les conversions qui perdent : la ligne fautive ne peut donc pas
+figurer dans un fichier qui compile. L'exercice 2.1 écrit celle qui accepte, montre
+la valeur donnée à côté de la valeur obtenue, puis affiche
+`ecritures qui acceptent une perte silencieuse : 1` sur deux essayées. C'est la
+même forme de preuve que les contrôles vérifiés à la compilation du lot 32 — une
+démonstration par l'absence d'une ligne, qu'il faut dire plutôt que laisser
+deviner.
+
+**2. Prouver un type déduit plutôt que l'affirmer.** `auto` ne supprime pas le
+type, il dispense de l'écrire. Les exercices 2.1, 2.2 et 2.3 le vérifient en
+comparant la place occupée par la variable déduite à celle du type attendu — trois
+fois, pour un entier, un réel et un produit. En 2.2, cette mesure fait aussi la
+démonstration du défaut : la division entre deux entiers déduit un entier, et la
+moitié de sept vaut trois.
+
+**3. Un défaut que le chantier n'avait encore jamais montré.** Le troisième défaut
+de 3.2 : **une référence constante ne garantit pas la stabilité de la valeur**.
+Elle promet que *celui qui la tient* ne modifiera pas ; tout autre nom lié à la
+même case peut l'écrire, et la référence verra le changement. Le corrigé l'affiche
+avant et après une modification faite par le nom d'origine — 1850 puis 2100 mètres
+— et la sous-question (c) fait dire ce qu'il faudrait pour une vraie garantie : une
+copie, c'est-à-dire exactement ce que la lecture seule cherchait à éviter. Il n'y a
+pas de solution qui donne les deux.
+
+### Ce qui n'a pas marché
+
+**Cinq fuites d'indice ⑤ sur six exercices** — deux en leçon 2, trois en leçon 3.
+
+**Aucune erreur de calcul.** Les six corrigés ont été exécutés par l'extracteur
+avant d'aller au vérificateur, et chaque chiffre asserté relevé sur la sortie
+réelle. Deuxième lot consécutif dans ce cas.
+
+### Vérification — exécutée, verte
+
+```
+· cpp : 72 corrigés couverts · 844 test(s)
+· Mini-série « cpp-moderne/L'ardoise du bistrot » : 3/3 jour(s) écrit(s)
+· 190 leçon(s) équipée(s) · 570 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 11 detectee, 21 exigee par le cours.
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Ce que ce vert ne couvre pas.** `java` et `php` sont absents de la machine de
+vérification ; ils sont couverts par l'intégration continue.
+
+**Reste à faire.** Committer, puis les leçons 4 à 6 de `cours-cpp-moderne` : la
+saisie au clavier — c'est-à-dire le manque que le jour 3 vient de nommer — puis les
+conditions et la boucle par intervalle.
