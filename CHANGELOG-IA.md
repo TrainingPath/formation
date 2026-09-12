@@ -7162,6 +7162,140 @@ conclusions a été écrite.
 ### Vérification
 
 Avant configuration de PHP : 235 problèmes. Après : 1. Après le correctif de
-20.2 : à exécuter.
+20.2 : **aucun**.
+
+Les cinq langages exécutables sont désormais couverts sur cette machine — 384
+corrigés, 3310 tests — et le site passe pour la première fois la vérification
+complète ailleurs que dans l'intégration continue.
 
 `node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+---
+
+## Lot 35 — `cours-cpp-moderne` : leçons 4 à 6 · mini-série « Le comptoir de la quincaillerie » **close (3/3)**
+
+Premier lot écrit **sans bac à sable**, donc sans qu'une seule ligne ait été
+compilée par moi. Ce qui suit décrit ce qui a été écrit ; ce qui a été vérifié
+est dit plus bas, et le mot n'est pas employé à la légère.
+
+### La mini-série
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 4 — `cin` / `getline` | le guichet de la piscine | le pesage du club d'aviron | **SAISIR** |
+| 2 | 5 — conditions, `for-range` | la serre municipale | la tournée du boulanger | **TRIER** |
+| 3 | 6 — `std::string` | l'atelier de reliure | la station de radio locale | **ÉDITER** |
+
+Le fil de la série n'est pas le comptoir, c'est une phrase répétée trois fois :
+*un outil nouveau ne rachète que le travail qu'il vise*. La ligne qui jette un
+caractère avant chaque lecture de désignation est écrite au jour 1, signalée
+comme la plus laide du fichier, et reparaît **identique** aux jours 2 et 3. Ni
+les conditions, ni la boucle par intervalle, ni le type texte ne la touchent.
+
+### Ce que ce lot établit, et qui n'allait pas de soi
+
+**Une lecture ratée écrit un zéro** (4.1, 4.2). Depuis 2011, l'échec d'une
+extraction numérique ne laisse pas la variable intacte : il y range zéro. La
+valeur qu'on trouve ensuite n'est ni l'ancienne ni celle qu'on attendait, c'est
+un chiffre crédible que personne n'a tapé. L'exercice 4.2 pousse plus loin en
+opposant **trois sorts distincts** sur trois variables voisines : lue, tentée et
+ratée, jamais tentée. La troisième garde sa valeur d'avant, et c'est la plus
+difficile à repérer — une valeur d'initialisation choisie avec soin est
+plausible par construction.
+
+**L'extraction ne voit pas les fins de ligne** (4.2). Six nombres écrits sur deux
+lignes de trois se lisent exactement comme six nombres sur une ligne. La
+sous-question (b) fait décrire la situation où cette cécité devient un défaut :
+un relevé auquel il manque une valeur, et tout le fichier qui se décale d'un cran
+sans un mot.
+
+**Deux parcours comparés plutôt qu'affirmés égaux** (5.1). Le programme compte de
+deux façons et affiche si les comptes coïncident. La note assume que le contrôle
+paraisse inutile : *un contrôle qu'on juge inutile avant de le lancer est un
+contrôle dont on connaît déjà la réponse — et l'histoire des programmes est
+pleine de réponses qu'on connaissait déjà et qui étaient fausses.*
+
+**Trois fautes non commises** (5.2). La boucle bornée par « taille moins un » sur
+une liste vide n'est pas écrite : elle lirait des cases inexistantes. Elle est
+**calculée** — la taille diminuée de un rend un nombre plus grand que la taille,
+le programme le dit — et l'on s'arrête là. Même discipline pour l'emplacement du
+premier élément après agrandissement : on conserve deux **nombres**, obtenus par
+conversion avant la réallocation, parce qu'une adresse devenue invalide ne se
+compare pas plus qu'elle ne se lit. La sous-question (c) porte exactement
+là-dessus.
+
+**La position zéro** (6.2). Chercher un fragment et juger le résultat par un signe
+supérieur strict exclut précisément le premier caractère, donc tous les préfixes.
+Le test fautif trouve 1 des 2 fragments, et c'est celui qui commence le nom qui
+est manqué. La note ajoute la précision qui manquait : écrit avec un *supérieur
+ou égal*, le même test serait toujours vrai et le compilateur le signalerait ;
+écrit avec un *supérieur strict*, il passe sans un mot, parce que la question est
+légitime — seule la réponse attendue ne l'est pas.
+
+**Aucun manipulateur de flux pour les montants** (6.3). Le ticket compose lui-même
+l'écriture des sommes à partir des centimes entiers. La raison est donnée sans
+détour : les outils de mise en forme empruntent leur convention aux réglages de
+la machine. C'est la leçon de `cours-java` 27.2, apprise huit heures plus tôt,
+appliquée avant qu'elle ne coûte quelque chose.
+
+**Le ticket est un texte, pas un affichage** (6.3). Composé en entier, puis
+affiché, puis interrogé : combien de lignes, l'article accepté y figure-t-il,
+l'article écarté en est-il bien absent. La réflexion relie ce choix à celui du
+jour 2 — conserver les lignes lues pour recompter le total par un second chemin —
+sous une règle unique : *ce qu'un programme consomme au fil de l'eau, il ne peut
+plus le vérifier*.
+
+### Ce qui n'a pas marché
+
+**Une lambda dans un corrigé de la leçon 5.** Écrite dans l'ardoise de 5.2 pour
+totaliser une liste en une expression. Les lambdas ne sont enseignées nulle part
+à ce stade du cours, et un corrigé qui emploie ce que l'élève n'a pas vu cesse
+d'être un corrigé. Remplacée par une boucle de quatre lignes, relue par la
+discipline du moindre code : la version courte n'était pas plus simple, elle
+était seulement plus dense.
+
+**Aucun corrigé n'a été exécuté pendant l'écriture.** C'est la différence
+majeure avec les lots 30 à 34, où un extracteur compilait chaque solution et en
+lisait la sortie réelle avant que les assertions soient écrites. Ici, chaque
+nombre asserté — 78 entrées, 327,60 €, 422,00 kg, 70,33 kg, 89,65 €, 71,20 €, 13
+lignes de ticket, 41 puis 48 caractères de dos — vient d'un calcul fait à la
+main.
+
+**Le résultat de ce pari mérite d'être noté, sans en tirer de règle.** Les neuf
+corrigés ont compilé du premier coup, sans un avertissement, et **les 67
+assertions sont passées** — pas une erreur de calcul, pas une chaîne mal
+découpée, pas un compte faux. Un échantillon de neuf ne prouve rien sur la
+méthode ; il dit seulement que la discipline d'écrire chaque sortie en la
+calculant à voix haute, dans les commentaires du corrigé, avant d'écrire
+l'assertion, tient une partie du chemin. Elle ne remplace pas l'exécution :
+elle aurait laissé passer sans broncher les trois fautes de dépendance à la
+machine corrigées le matin même, qui ne sont visibles qu'en exécutant ailleurs.
+
+**Huit fuites d'indice ⑤.** La faute systématique du chantier, présente ici dans
+six exercices sur neuf. Deux fois la même ligne de nettoyage de flux avec son
+argument numérique en clair, trois parcours par intervalle donnant le nom de la
+collection, et trois lignes de composition du ticket données entières. Toutes
+corrigées en masquant la **partie décisive** : l'argument, le nom de la
+collection, la largeur. La cause est connue et n'a pas changé — j'écris les
+indices après le corrigé, avec le corrigé sous les yeux, ce qui rend « écrire de
+mémoire » inapplicable par construction. C'est le contrôle n° 4 qui les attrape,
+à chaque lot, et jamais moi.
+
+### Vérification — exécutée, complète
+
+Avant correction des fuites :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 911 test(s) couverts
+· 193 leçon(s) équipée(s) · 579 exercice(s)
+❌ 8 problème(s) : huit fuites d'indice ⑤, aucune assertion en échec
+```
+
+Après : à confirmer par un second passage. Le reste du site est resté en cache,
+donc inchangé : 63 corrigés c, 93 java, 93 php, 63 python.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Reste à faire.** Committer, puis les leçons 7 à 9 de `cours-cpp-moderne` :
+les fonctions et leurs paramètres par défaut, la surcharge, puis les
+conteneurs.

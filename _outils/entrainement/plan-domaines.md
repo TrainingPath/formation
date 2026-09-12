@@ -58,6 +58,7 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | Jours | Série | Ce qu'on construit | Notions couvertes |
 |---|---|---|---|
 | 1 → 3 | **L'ardoise du bistrot** | le panneau affiche, puis les prix portent un nom, puis ils se partagent sans copie | flux de sortie, variables et `auto`, références et `const` |
+| 4 → 6 | **Le comptoir de la quincaillerie** | la commande entre au clavier, puis se range par rayon, puis devient un ticket composé | `cin`/`getline`, conditions et `for-range`, `std::string` |
 
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
@@ -87,9 +88,32 @@ caractère auquel on ajoute un nombre (le code devient un entier).
 | 1 | boutique de thés | bureau des guides |
 | 2 | papeterie | brocante |
 | 3 | crêperie | refuge du col |
+| 4 | guichet de la piscine | pesage du club d'aviron |
+| 5 | serre municipale | tournée du boulanger |
+| 6 | atelier de reliure | station de radio locale |
 
 Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
-bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**.
+bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**, **guichet de la
+piscine**, **pesage du club d'aviron**, **comptoir de la quincaillerie**, **serre municipale**,
+**tournée du boulanger**, **atelier de reliure**, **station de radio locale**.
+
+L'arc de la deuxième série est **SAISIR → TRIER → ÉDITER**, et son fil conducteur n'est pas le
+comptoir mais une phrase répétée trois fois : *un outil nouveau ne rachète que le travail qu'il
+vise*. La ligne qui jette un caractère avant chaque lecture de désignation est écrite au jour 1,
+signalée comme la plus laide du fichier, et se retrouve **identique** aux jours 2 et 3. Ni les
+conditions, ni la boucle par intervalle, ni le type texte ne la touchent. Le gain se déplace
+chaque jour d'un cran vers l'aval — ranger, puis composer — et jamais vers l'amont.
+
+Le jour 2 introduit la vérification par **deux chemins indépendants** : le total général est
+calculé par un parcours sans indice de la liste des totaux de ligne, les totaux par rayon par un
+parcours indexé avec aiguillage, et les deux sont comparés. Sa réflexion fait dire à l'élève ce
+qui se passerait sans cas par défaut — une ligne comptée nulle part, un rapport d'apparence
+normale, et la seule chose qui l'aurait signalé est cette comparaison.
+
+Le jour 3 interdit les manipulateurs de flux pour les montants et fait composer l'écriture à la
+main depuis les centimes entiers. La raison est donnée sans détour dans la remarque : les outils
+de mise en forme empruntent leur convention aux réglages de la machine, et un ticket doit être
+identique chez tout le monde.
 
 ## Mini-séries de l'exercice 3 — `cours-cpp-bas` (21 leçons)
 
