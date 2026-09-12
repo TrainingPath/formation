@@ -6954,3 +6954,118 @@ donc la modification l'a invalidé pour ce seul exercice.
 
 Le second point ne concerne aucune ligne du site : le JDK local est en 20,
 l'intégration continue épingle la 21. `_installer-jdk21.cmd` est là pour ça.
+
+---
+
+## Correctif — premier passage du corpus Java, et deux dépendances à la machine
+
+Le JDK 21 installé, `javac` a compilé pour la première fois les **93 corrigés
+Java** sur cette machine. Ils n'avaient jamais été exécutés ailleurs que dans
+l'intégration continue, c'est-à-dire sous Linux, en anglais.
+
+**90 sur 93 sont passés. Trois assertions ont échoué, dans deux exercices — et
+les deux fautes sont la même faute.** Un corrigé qui dépend des réglages de la
+machine qui l'exécute.
+
+### `cours-java/lecon17.html` [17.2] — le message venait du système
+
+```
+assert 'No such file' in __output__
+```
+
+L'exercice ouvre exprès un fichier absent et affiche le refus. L'assertion
+cherchait *No such file or directory* — le texte que **Linux** produit. Un
+Windows français répond « Le fichier spécifié est introuvable ». Java n'invente
+aucun de ces deux messages : il transmet celui du système d'exploitation.
+
+Le corrigé affiche désormais **le type de l'incident avant son message** :
+
+```java
+System.out.println("  type : " + e.getClass().getSimpleName());
+System.out.println("  refus attendu — " + e.getMessage());
+```
+
+et l'assertion porte sur `type : FileNotFoundException` et sur le nom du fichier
+— deux choses que Java garantit partout. La réponse (d) le dit maintenant à
+l'élève, avec les deux messages côte à côte : **on teste le type, jamais le
+message**, sans quoi un programme se met à dépendre de la langue de la machine.
+
+C'est un cas où la correction améliore l'exercice. La sous-question (d)
+demandait déjà « de quel type est l'incident » ; le corrigé ne l'affichait pas.
+
+### `cours-java/lecon27.html` [27.2] — le séparateur décimal aussi
+
+```
+assert 'Recette : 12.50 €' in __output__
+assert 'TB-0007     Verlinden...........2.50 €' in __output__
+```
+
+`String.format("%.2f", …)` sans premier argument emprunte la convention
+d'écriture des nombres à la machine : **point** sur un poste anglophone,
+**virgule** sur un poste francophone. Le corrigé affichait donc `12.50` en
+intégration continue et `12,50` ici, sans qu'une ligne ait changé.
+
+Les deux formatages désignent maintenant `Locale.FRANCE`, les deux assertions
+portent sur la virgule, et la `note` de l'exercice raconte l'incident — il est
+plus instructif tel qu'il s'est produit que sous forme d'avertissement abstrait.
+Un cours francophone qui affiche des euros a de toute façon de meilleures raisons
+d'écrire `12,50` que `12.50`.
+
+**Pourquoi ce choix plutôt que d'accepter les deux formes dans le test.** Parce
+que l'assertion n'est pas le problème : le corrigé l'était. Élargir le test
+aurait laissé dans le site un programme dont la sortie change selon qui le lance,
+en cachant seulement le symptôme.
+
+### Ce qui n'a pas marché
+
+**Trois lots de contrôle m'ont manqué pendant vingt-sept leçons de Java.** Ces
+trois assertions étaient fausses depuis leur écriture. Elles ne le montraient pas
+parce que la seule machine qui exécutait Java — l'intégration continue — était
+précisément celle sur laquelle elles étaient vraies. Une vérification qui ne
+tourne que dans un seul environnement ne teste pas ce qui dépend de
+l'environnement, et c'est exactement la classe de faute qu'elle laisse passer.
+
+**Je n'ai pas pu compiler ces correctifs non plus.** Bac à sable toujours hors
+service. Ils sont raisonnés, pas exécutés, et attendent un passage de
+`_verifier.cmd`.
+
+### Vérification
+
+Avant :
+
+```
+· java : 93 solution(s) de référence exécutées · 465 test(s) couverts
+❌ 3 problème(s) :
+   - cours-java\lecon17.html [17.2] : L'ouverture d'un fichier absent…
+   - cours-java\lecon27.html [27.2] : a) Les cinq numéros sont bien formés…
+   - cours-java\lecon27.html [27.2] : c) Le carnet complet est composé…
+```
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+Après :
+
+```
+· java : 2 solution(s) de référence exécutées, 91 inchangée(s) depuis une
+  vérification réussie · 465 test(s) couverts
+✅ Entraînements conformes : structure, indices gradués, aucune fuite de
+   solution, tests honnêtes et rejoués.
+```
+
+Deux corrigés recompilés, les deux modifiés, et **aucun problème restant**. Les
+deux raisonnements étaient justes — mais, comme pour 6.2, rien de ce que je
+pouvais faire ne permettait de le savoir avant de le faire exécuter.
+
+Seul `php` reste hors couverture sur cette machine : 93 corrigés, 979 tests,
+jamais exécutés ailleurs que dans l'intégration continue. C'est désormais le
+dernier endroit du site où une faute de ce genre pourrait dormir.
+
+**État de la couverture, par langage exécuté sur cette machine :**
+
+| Langage | Corrigés | Tests | Exécutés ici |
+|---|---|---|---|
+| c | 63 | 669 | ✅ |
+| cpp | 72 | 844 | ✅ |
+| java | 93 | 465 | ✅ |
+| python | 63 | 353 | ✅ |
+| php | 93 | 979 | ❌ outil absent |
