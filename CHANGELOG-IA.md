@@ -7519,3 +7519,102 @@ assertions.
 `node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
 
 **Reste à faire.** Committer, puis les leçons 13 à 15 de `cours-cpp-moderne`.
+
+---
+
+## Lot 38 — `cours-cpp-moderne` : leçons 13 à 15 · mini-série « Le fablab municipal » **close (3/3)**
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 13 — classes abstraites | la salle des fêtes | le service de portage de repas | **CONTRAT** |
+| 2 | 14 — templates | la graineterie | la station de compostage | **GÉNÉRALISER** |
+| 3 | 15 — `map`, `set` | la bibliothèque sonore | le club d'échecs | **ASSOCIER** |
+
+Chacun des trois jours fait disparaître une sorte de code : les aiguillages sur
+le type, les classes recopiées type par type, les recherches linéaires. La
+réflexion du dernier jour fait dire ce qu'ils ont en commun — **du code dont la
+justesse reposait sur la vigilance de celui qui l'écrit** — puis nomme ce qui n'a
+pas disparu et ne disparaîtra pas : le sens.
+
+### Ce que ce lot établit
+
+**Un contrat garantit la forme, jamais le sens** (13.2). Une troisième classe
+parfaitement conforme rend un coût unitaire négatif. Le total de la journée est
+faux, aucun outil ne bronche, et le programme affiche les deux totaux — avec et
+sans elle — pour que l'écart se voie. La réponse (b) dit où placer le contrôle
+manquant, et pourquoi il ne peut pas être dans le contrat.
+
+**Le même patron, deux réponses** (14.2). `moyenne(3, 4)` rend 3, `moyenne(3.0,
+4.0)` rend 3,50. Seule la graphie des littéraux a changé. La réponse (a) donne la
+raison pour laquelle c'est plus dangereux dans un patron que dans une fonction
+ordinaire : une fonction ordinaire nomme son type, un patron ne nomme rien, et le
+lieu de la faute se trouve alors dans un autre fichier que sa cause.
+
+**Le seul cas non écrit dont on ne puisse rien montrer** (14.2). Comparer deux
+littéraux de texte avec un patron compare leurs **adresses**, et le standard ne
+fixe pas le résultat de la comparaison de deux adresses sans rapport. La note
+classe les trois sortes de cas non écrits du site : celui qui ne compile pas,
+celui qui n'a pas de comportement défini et le dit, et celui-ci — qui compile,
+qui marche, qui est stable sur une machine donnée, et dont rien n'est garanti.
+
+**Les crochets, défaut le matin et solution le soir** (15.1 puis 15.3). Lire par
+crochets une table crée l'entrée absente : c'est le premier défaut de 15.1, mesuré
+par la taille avant et après. Cumuler par crochets dans une table qu'on construit
+est le geste juste de 15.3, et il n'a pas changé d'un caractère. La note du
+dernier jour en fait la conclusion de la série : la différence n'est pas dans le
+code, elle est dans l'intention, et aucun outil ne peut la juger.
+
+**La suppression pendant un parcours** (15.2). La forme correcte — se servir de ce
+que rend le retrait — est écrite et observée ; la forme fautive ne l'est pas. La
+réponse (d) distingue cette faute d'un indice hors bornes : ici, il n'y a aucun
+nombre à comparer, la position paraît valide et vient d'un parcours correct.
+
+**Trois écritures, cinq méthodes** (13.2). Le programme compte ce que la base a
+donné : trois exigences fournies par la dérivée, deux méthodes complètes reçues.
+L'écart est la mesure de ce qu'une classe abstraite apporte, et il s'améliore à
+chaque dérivée ajoutée.
+
+### Ce qui n'a pas marché
+
+**Une incohérence entre énoncé et corrigé en 13.2.** L'énoncé annonçait deux
+méthodes sans corps, le corrigé en déclarait trois, et les deux sous-questions
+comptaient d'après l'énoncé. Rattrapé à la relecture, mais c'est exactement la
+faute que le site reproche aux programmes : deux endroits qui devaient rester
+d'accord sans qu'aucun mécanisme ne les y oblige. Le vérificateur ne l'aurait pas
+vue — il contrôle les corrigés, pas la cohérence entre un énoncé et son corrigé.
+
+**Aucun corrigé exécuté pendant l'écriture**, quatrième lot consécutif.
+
+**Ma règle du lot précédent était trop étroite, et le lot suivant l'a démontré en
+une passe.** J'avais conclu des trois fuites du lot 37 qu'une *signature complète*
+n'a rien à faire dans l'indice ⑤. Les quatre fuites d'aujourd'hui ne sont pas des
+signatures : ce sont des **conditions et des en-têtes de boucle complets** —
+`if (!(std::cin >> heures))`, `if (joueurs.insert(nom).second)`,
+`while (position != classement.end())`. J'avais tiré une règle d'un échantillon
+de trois, en retenant ce qu'ils avaient de particulier plutôt que ce qu'ils
+avaient de commun. La règle correcte était sous les yeux depuis le début, et elle
+est celle que le vérificateur applique : **toute ligne de code de l'indice ⑤ doit
+contenir au moins un « … » remplaçant un identifiant**, quelle que soit sa nature.
+Le contrôle n° 4 ne connaît ni signatures ni conditions — il compte des
+caractères.
+
+### Vérification — exécutée
+
+Avant correction des fuites :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 1106 test(s) couverts
+· 202 leçon(s) équipée(s) · 606 exercice(s)
+❌ 4 problème(s) : quatre fuites d'indice ⑤, aucune assertion en échec
+```
+
+**Les neuf corrigés ont compilé sans un avertissement et les 65 assertions sont
+passées**, y compris les trois points que j'avais signalés comme fragiles : la
+résolution entre un patron et ses versions particulières, l'ordre de parcours
+d'une table dans les assertions, et le comptage des copies à travers un patron.
+Quatrième lot consécutif écrit sans exécution et sans erreur : trente-six
+corrigés, deux cent soixante-deux assertions.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Reste à faire.** Committer, puis les leçons 16 à 18 de `cours-cpp-moderne`.

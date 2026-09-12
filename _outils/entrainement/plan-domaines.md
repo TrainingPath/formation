@@ -61,6 +61,7 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 4 → 6 | **Le comptoir de la quincaillerie** | la commande entre au clavier, puis se range par rayon, puis devient un ticket composé | `cin`/`getline`, conditions et `for-range`, `std::string` |
 | 7 → 9 | **La consigne de la gare** | les dépôts se rangent, puis la grille tarifaire se factorise, puis elle devient inatteignable | `std::vector`, fonctions surchargées, classes et encapsulation |
 | 10 → 12 | **La régie du théâtre** | les projecteurs naissent valides, puis leur copie se mesure, puis chaque type porte sa règle | constructeurs et RAII, copie et passage, héritage et polymorphisme |
+| 13 → 15 | **Le fablab municipal** | un contrat unifie les prestations, puis un patron sert tous les types, puis les tables suppriment les recherches | classes abstraites, templates, `map` et `set` |
 
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
@@ -99,6 +100,9 @@ caractère auquel on ajoute un nombre (le code devient un entier).
 | 10 | chaufferie de l'école | prêt de matériel du club photo |
 | 11 | coopérative de miel | imprimerie du journal local |
 | 12 | flotte de véhicules communaux | refuge animalier |
+| 13 | salle des fêtes | service de portage de repas |
+| 14 | graineterie | station de compostage |
+| 15 | bibliothèque sonore | club d'échecs |
 
 Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
 bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**, **guichet de la
