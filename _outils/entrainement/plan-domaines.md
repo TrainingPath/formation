@@ -59,6 +59,7 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 |---|---|---|---|
 | 1 → 3 | **L'ardoise du bistrot** | le panneau affiche, puis les prix portent un nom, puis ils se partagent sans copie | flux de sortie, variables et `auto`, références et `const` |
 | 4 → 6 | **Le comptoir de la quincaillerie** | la commande entre au clavier, puis se range par rayon, puis devient un ticket composé | `cin`/`getline`, conditions et `for-range`, `std::string` |
+| 7 → 9 | **La consigne de la gare** | les dépôts se rangent, puis la grille tarifaire se factorise, puis elle devient inatteignable | `std::vector`, fonctions surchargées, classes et encapsulation |
 
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
@@ -91,11 +92,30 @@ caractère auquel on ajoute un nombre (le code devient un entier).
 | 4 | guichet de la piscine | pesage du club d'aviron |
 | 5 | serre municipale | tournée du boulanger |
 | 6 | atelier de reliure | station de radio locale |
+| 7 | vestiaire du gymnase | relevé des compteurs d'eau |
+| 8 | fromagerie | club de plongée |
+| 9 | pépinière | laboratoire d'analyses |
 
 Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
 bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**, **guichet de la
 piscine**, **pesage du club d'aviron**, **comptoir de la quincaillerie**, **serre municipale**,
-**tournée du boulanger**, **atelier de reliure**, **station de radio locale**.
+**tournée du boulanger**, **atelier de reliure**, **station de radio locale**, **vestiaire du
+gymnase**, **relevé des compteurs d'eau**, **consigne de la gare**, **fromagerie**, **club de
+plongée**, **pépinière**, **laboratoire d'analyses**.
+
+L'arc de la troisième série est **RANGER → FACTORISER → ENFERMER**, et son fil conducteur est un
+**compteur affiché par le programme lui-même** : le nombre d'endroits où la grille tarifaire est
+écrite. Il vaut **2** au jour 1 — une fois pour calculer, une fois pour afficher la grille du
+guichet —, **1** au jour 2 grâce à une fonction, et **1 encore** au jour 3. Le troisième pas ne
+fait pas baisser le compte, et c'est le sujet de sa réflexion : il rend la grille *privée*, donc
+inatteignable. On passe d'un accord qui dépendait de la discipline à un contournement qui n'a plus
+de forme.
+
+Le jour 3 pose aussi le critère qui dit si une encapsulation est réelle ou décorative : **le
+programme principal ne calcule plus rien**. Il lit, soumet, et affiche ce qu'on lui rend. Sa
+réflexion nomme en revanche les trois manques que l'encapsulation ne répare pas — pas de
+constructeur, donc un objet qui peut naître incomplet ; aucune limite au nombre de casiers ; et une
+grille figée dans le code, alors qu'un tarif est précisément ce qui bouge.
 
 L'arc de la deuxième série est **SAISIR → TRIER → ÉDITER**, et son fil conducteur n'est pas le
 comptoir mais une phrase répétée trois fois : *un outil nouveau ne rachète que le travail qu'il

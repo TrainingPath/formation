@@ -7291,11 +7291,119 @@ Avant correction des fuites :
 ❌ 8 problème(s) : huit fuites d'indice ⑤, aucune assertion en échec
 ```
 
-Après : à confirmer par un second passage. Le reste du site est resté en cache,
-donc inchangé : 63 corrigés c, 93 java, 93 php, 63 python.
+Après correction des huit fuites : **aucun problème**, et commit `e599410`. Le
+reste du site est resté en cache, donc inchangé : 63 corrigés c, 93 java, 93 php,
+63 python.
 
 `node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
 
 **Reste à faire.** Committer, puis les leçons 7 à 9 de `cours-cpp-moderne` :
 les fonctions et leurs paramètres par défaut, la surcharge, puis les
 conteneurs.
+
+---
+
+## Lot 36 — `cours-cpp-moderne` : leçons 7 à 9 · mini-série « La consigne de la gare » **close (3/3)**
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 7 — `std::vector` | le vestiaire du gymnase | le relevé des compteurs d'eau | **RANGER** |
+| 2 | 8 — fonctions, surcharge | la fromagerie | le club de plongée | **FACTORISER** |
+| 3 | 9 — classes | la pépinière | le laboratoire d'analyses | **ENFERMER** |
+
+Le fil de la série est **un compteur que le programme affiche lui-même** : le
+nombre d'endroits où la grille tarifaire est écrite. Il vaut 2 au jour 1, 1 au
+jour 2, et **1 encore** au jour 3. Le troisième pas ne le fait pas baisser — il
+rend la grille privée. C'est tout le sujet de sa réflexion : on passe d'un accord
+qui dépendait de la discipline à un contournement qui n'a plus de forme.
+
+### Ce que ce lot établit
+
+**Réduire puis agrandir n'est pas réversible** (7.2). La liste ramenée de cinq à
+trois puis à cinq contient `128 94 205 0 0`. La taille est revenue, le contenu
+non — les deux opérations portent le même nom et ne s'annulent pas. Même famille :
+vider une liste laisse sa capacité intacte, ce que le programme constate au lieu
+de l'affirmer.
+
+**Le compilateur choisit la surcharge la moins coûteuse, et sans le dire** (8.2).
+Cinq appels, deux fonctions : caractère et booléen partent vers la version
+entière, la simple précision vers la version à virgule. Trois types qu'aucune des
+deux fonctions ne mentionne trouvent leur chemin. La sous-question (a) pousse au
+point vraiment inquiétant : **ajouter une surcharge change la destination
+d'appels déjà écrits ailleurs**, qui compilaient et fonctionnaient, sans qu'aucun
+avertissement ne le signale.
+
+**Une valeur par défaut est posée au point d'appel** (8.2). L'appel sans argument
+et l'appel avec la valeur par défaut produisent le même code : la fonction ne peut
+pas savoir lequel a eu lieu. Le programme le fait dire à une paire de fonctions
+jumelles, dont la seconde emploie une valeur repère — et la sous-question (c) fait
+nommer ce que cette technique coûte, à savoir une valeur du domaine qui cesse
+d'être disponible.
+
+**L'encapsulation déclarée et non tenue** (9.2). Une méthode de lecture rendant un
+second nom modifiable sur un attribut privé permet d'écrire dedans depuis
+l'extérieur. Le corrigé le fait, et affiche `XCH-2027-041` là où la classe scellée
+garde `ECH-2027-041`. La réponse (a) dit pourquoi c'est **pire qu'un attribut
+public** : la déclaration détourne l'attention de l'endroit où il faudrait la
+porter.
+
+**Un nombre qui ne peut pas être mesuré** (9.2). La sous-question (d) porte sur le
+seul chiffre du fichier écrit à la main : le nombre de méthodes appelables sur un
+second nom constant. Le mesurer exigerait d'écrire l'appel que le compilateur
+refuse, donc un fichier qui ne compile pas. Toute une famille de garanties du
+C++ — celles que le compilateur fait respecter — est par construction hors de
+portée d'un fichier qui doit tourner pour prouver quelque chose.
+
+### Ce qui n'a pas marché
+
+**J'ai rejoué la faute d'ordre d'évaluation du lot 30.** En 8.1, les trois
+surcharges de `maximum` affichent laquelle a été appelée, et je les avais placées
+au milieu d'un enchaînement d'envois : `std::cout << "resultat : " <<
+maximum(a, b)`. En C++17 l'opérande de gauche est évalué en premier, donc la
+sortie serait sortie coupée en deux — l'étiquette, puis la ligne de la fonction,
+puis la valeur. Quatre appels concernés, dont celui de l'ardoise. Corrigé en
+appelant avant, en rangeant le résultat, puis en affichant. Le corrigé porte
+maintenant un commentaire qui dit pourquoi.
+
+C'est la deuxième fois. La première avait donné l'exercice 1.2 de ce même cours,
+qui enseigne précisément ce piège. Écrire l'exercice qui l'explique ne suffit donc
+pas à ne plus le commettre : la règle à retenir n'est pas « attention à l'ordre
+d'évaluation » mais **« une fonction qui affiche ne s'appelle pas dans un
+enchaînement d'envois »**, qui est une consigne d'écriture et non une
+connaissance.
+
+**Une ardoise contrefaite.** En 7.1, pour afficher six casiers après avoir vidé la
+liste, j'avais écrit `casiers.size() + 3` — soit trois plus trois, un calcul juste
+et vide de sens. Remplacé par un relevé de la taille conservé avant le vidage, ce
+qui est en plus le geste que l'exercice enseigne.
+
+**Aucun corrigé exécuté pendant l'écriture**, comme au lot 35 : bac à sable
+toujours inaccessible.
+
+**Deux fuites d'indice ⑤**, contre huit au lot précédent. La baisse n'est pas une
+amélioration de méthode : j'avais simplement relu les indices en cherchant
+explicitement les lignes de plus de vingt-six caractères non masquées, après que
+le lot 35 en eut laissé passer huit. Un contrôle fait à la main, une fois, ne
+vaut pas une habitude — et les deux restantes montrent qu'il n'est même pas
+fiable. Le contrôle n° 4 les a trouvées, comme toujours.
+
+### Vérification — exécutée
+
+Avant correction des fuites :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 979 test(s) couverts
+· 196 leçon(s) équipée(s) · 588 exercice(s)
+❌ 2 problème(s) : deux fuites d'indice ⑤, aucune assertion en échec
+```
+
+**Les neuf corrigés ont compilé sans un avertissement et les 68 assertions sont
+passées.** Deuxième lot consécutif écrit sans exécution et sans erreur de calcul —
+soit dix-huit corrigés et cent trente-cinq assertions. Ce n'est toujours pas une
+règle, mais ce n'est plus un coup de chance isolé : la discipline d'écrire chaque
+sortie attendue dans les commentaires du corrigé, avant d'écrire l'assertion,
+tient une partie du chemin.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Reste à faire.** Committer, puis les leçons 10 à 12 de `cours-cpp-moderne`.
