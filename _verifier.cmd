@@ -33,6 +33,11 @@ where g++ >nul 2>nul && (g++ --version | findstr /r "^g++") || (echo g++ : ABSEN
 where python3 >nul 2>nul && (python3 --version) || (where python >nul 2>nul && (python --version) || (echo python : ABSENT))
 where javac >nul 2>nul && (javac -version) || (echo javac : ABSENT)
 where php >nul 2>nul && (php -v | findstr /r "^PHP") || (echo php : ABSENT)
+REM  Sous Windows, PHP est livre SANS php.ini : il demarre alors avec son
+REM  seul noyau, sans pdo_sqlite ni mbstring, et les 979 tests php echouent
+REM  tous pour une raison qui n'est pas dans le site. Ce garde-fou evite de
+REM  chercher la cause dans les corriges.
+where php >nul 2>nul && (php -m | findstr /c:"pdo_sqlite" >nul || echo    ATTENTION php : pdo_sqlite absent. Verifie que php.ini existe a cote de php.exe et qu'il charge pdo_sqlite, sqlite3 et mbstring.)
 
 echo.
 echo ===== VERIFICATION DE L'ENTRAINEMENT =====

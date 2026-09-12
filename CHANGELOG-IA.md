@@ -7069,3 +7069,99 @@ dernier endroit du site où une faute de ce genre pourrait dormir.
 | java | 93 | 465 | ✅ |
 | python | 63 | 353 | ✅ |
 | php | 93 | 979 | ❌ outil absent |
+
+---
+
+## Correctif — premier passage du corpus PHP : 235 échecs, dont 234 hors du site
+
+PHP 8.4 installé, le vérificateur a exécuté les **93 corrigés PHP** et leurs 979
+tests. Premier rapport : **235 problèmes**. Le second, après un fichier de
+configuration : **un seul**.
+
+### Les 234 — PHP démarrait sans extensions
+
+Sous Windows, PHP est distribué sans `php.ini` : l'archive ne contient que
+`php.ini-development` et `php.ini-production`, qui ne sont pas lus. `php --ini`
+répondait `Loaded Configuration File: (none)`, et `php -m` ne listait ni
+`mbstring`, ni `pdo_sqlite`, ni `sqlite3`.
+
+Deux indices ont suffi à l'établir sans ouvrir un seul corrigé : le message
+`Call to undefined function mb_strtoupper()` en 23.2, et le fait que la liste des
+leçons en échec — 18, 19, 20, 26, 27, 28, 30, 31 — soit presque exactement la
+liste des leçons qui touchent une base de données. `PDO` figurait pourtant dans
+`php -m` : c'est la façade, elle se charge toujours, mais sans pilote elle
+n'ouvre rien.
+
+Un `php.ini` posé à côté de `php.exe`, avec `extension_dir` en **chemin absolu**
+— écrit en relatif, PHP le résout depuis le dossier courant, or le vérificateur
+exécute chaque corrigé dans un dossier temporaire — et huit extensions activées.
+234 échecs ont disparu.
+
+**Garde-fou ajouté à `_verifier.cmd`** : si `pdo_sqlite` manque, le script le dit
+avant de lancer la vérification. Une configuration absente produisait 235 faux
+échecs parfaitement crédibles ; c'est exactement le genre de piste sur laquelle
+on perd une soirée.
+
+### Le 235e — `cours-php/lecon20.html` [20.2], et il était réel
+
+```
+assert '<p>Ce chemin existe-t-il ? non</p>' in __output__
+   and '<p>La classe est-elle trouvable ? non</p>' in __output__
+```
+
+L'exercice démontre le chargement automatique des classes et son défaut n°1 : le
+fichier s'appelle `remise.php`, la classe `Remise`, et le bibliothécaire cherche
+`Remise.php`. Sur Linux il ne trouve rien. **Sur Windows il trouve — le système
+de fichiers ignore la casse.**
+
+Le plus instructif est que le corrigé le disait déjà, en toutes lettres : « sur
+un ordinateur qui ne distingue pas les majuscules dans les noms de fichiers, ce
+défaut n'apparaît PAS ». Il énonçait la dépendance à la machine **et** affirmait
+malgré tout la réponse d'une seule machine.
+
+Le corrigé **mesure** désormais au lieu d'affirmer. Une sonde de trois lignes —
+écrire un fichier, le chercher sous une autre casse, l'effacer — fixe
+`$distingue`, et tout le commentaire du défaut en découle, dans un sens comme
+dans l'autre. Sur un système insensible, l'exercice dit maintenant ce qui est
+vrai : le défaut est là, et il est invisible ici.
+
+L'assertion ne porte plus sur une réponse mais sur une **cohérence** : la sonde,
+l'existence du chemin et la trouvabilité de la classe doivent donner la même
+réponse. Elle est vraie sur les deux familles de systèmes, et elle serait fausse
+si le programme se contredisait.
+
+Le renommage final passe par un nom intermédiaire : renommer `remise.php` en
+`Remise.php` sur un système insensible revient à demander à un fichier de devenir
+lui-même.
+
+### Ce qui n'a pas marché
+
+**J'ai d'abord cru que 235 échecs annonçaient un désastre.** Ils annonçaient une
+ligne de configuration. La leçon est méthodologique : devant un échec massif,
+chercher d'abord ce qui est commun à tous les cas, pas ce qui est particulier au
+premier. Ici, la répartition des leçons en échec désignait la cause plus
+sûrement que n'importe quelle lecture de corrigé.
+
+**Deux corrigés sur trois familles de langages ont dû être corrigés pour la même
+raison de fond** — Java 17.2, Java 27.2, PHP 20.2 — et cette raison est toujours
+la même : un programme qui constate quelque chose de dépendant de la machine sans
+constater d'abord la machine. Aucune de ces trois fautes n'était détectable par
+une vérification tournant dans un seul environnement.
+
+**J'ai cassé un second test en corrigeant le premier.** La phrase « ce défaut
+n'apparaît PAS : le programme marche sur la machine du développeur et casse sur
+le serveur » était assertée *mot pour mot* par un autre test de l'exercice. Je
+l'ai réécrite sans chercher qui la citait. Faute de méthode élémentaire : avant
+de modifier une ligne de sortie, relire **toutes** les assertions de l'exercice,
+pas seulement celle qui échoue. Le test réparé porte maintenant sur une phrase
+présente dans les deux branches, plus la vérification qu'une seule des deux
+conclusions a été écrite.
+
+**Correctif non exécuté par moi.** Bac à sable toujours hors service.
+
+### Vérification
+
+Avant configuration de PHP : 235 problèmes. Après : 1. Après le correctif de
+20.2 : à exécuter.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
