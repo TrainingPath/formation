@@ -7407,3 +7407,115 @@ tient une partie du chemin.
 `node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
 
 **Reste à faire.** Committer, puis les leçons 10 à 12 de `cours-cpp-moderne`.
+
+---
+
+## Lot 37 — `cours-cpp-moderne` : leçons 10 à 12 · mini-série « La régie du théâtre » **close (3/3)**
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 10 — constructeurs, RAII | la chaufferie de l'école | le prêt de matériel du club photo | **NAÎTRE** |
+| 2 | 11 — copie, passage | la coopérative de miel | l'imprimerie du journal local | **SE COPIER** |
+| 3 | 12 — héritage | la flotte de véhicules communaux | le refuge animalier | **SE SPÉCIALISER** |
+
+La série reprend explicitement le manque annoncé à la fin de la précédente : le
+jour 1 donne enfin un constructeur, et le contrôle de validité passe **avant** la
+construction plutôt que dedans — un projecteur invalide n'existe jamais au lieu
+d'exister puis d'être corrigé.
+
+### Ce que ce lot établit
+
+**L'ordre de destruction, observé et non affirmé** (10.1, 10.2). Trois contrôles
+portent sur l'<em>ordre</em> des lignes de sortie plutôt que sur leur présence,
+au moyen de comparaisons d'indices. C'est nouveau sur ce site : jusqu'ici les
+assertions cherchaient des chaînes, pas des séquences. La fermeture d'un circuit
+avant la ligne qui suit son bloc, les trois fermetures en ordre inverse, le
+boîtier mort avant ses pièces — trois faits que la seule présence d'un texte ne
+prouverait pas.
+
+**L'ordre d'initialisation suit la déclaration, pas la liste** (10.2). Le corrigé
+l'observe et refuse d'écrire la variante désordonnée : `-Wall` l'avertit, et
+l'exigence du jour interdit de rendre un fichier qui déclenche un avertissement.
+La réponse (a) donne la raison profonde — le destructeur ne voit pas la liste
+d'initialisation du constructeur, et il peut y en avoir plusieurs ; le seul ordre
+sur lequel tous peuvent s'accorder est celui de la déclaration, qui est unique.
+
+**La libération a lieu sur tous les chemins de sortie** (10.2). Une fonction avec
+sortie anticipée, appelée deux fois, l'une interrompue. Deux naissances, deux
+morts, zéro ligne de nettoyage. La sous-question (d) fait compter les endroits
+qu'il aurait fallu penser à modifier en ajoutant un troisième chemin — la réponse
+est zéro d'un côté et « autant qu'il y a de sorties » de l'autre.
+
+**Les copies comptées, jamais supposées** (11.1, 11.2, 11.3). Un constructeur de
+copie qui augmente un compteur extérieur, une remise à zéro avant chaque mesure,
+aucune soustraction. Passage par valeur : 1. Par second nom : 0. Rangement dans
+une liste : 1. Retour par valeur : **0**, garanti depuis 2017 quand l'objet est
+fabriqué dans l'instruction de retour. Le parcours par intervalle par copie sur
+trois éléments : 3. Copier une régie de quatre projecteurs : 4.
+
+**Ce que la copie ne sépare pas** (11.2). Deux éditions copiées l'une de l'autre
+désignent le même tirage, et leurs impressions s'additionnent au même endroit.
+Deux objets parfaitement indépendants pour ce qu'ils possèdent, solidaires pour
+ce qu'ils ne font que désigner — et rien dans leur écriture ne distingue les deux
+catégories.
+
+**Quatre façons d'obtenir la réponse de la base** (12.2). Le découpage, la méthode
+non redéfinissable, la méthode appelée depuis le constructeur de la base, et le
+destructeur non virtuel. Le programme interroge quatre fois et compte : **une**
+seule réponse atteint le chien. La note fait la distinction qui compte — trois de
+ces quatre situations sont des règles justifiées et déterministes, la quatrième
+est un manque dont le langage refuse même de dire ce qu'il produit.
+
+**Une méthode non virtuelle qui change pourtant de résultat** (12.1, 12.3). Écrite
+une seule fois dans la base, elle appelle deux méthodes qui, elles, sont
+redéfinissables. Ce qui est stable et ce qui varie se lisent alors directement
+dans la déclaration.
+
+### Ce qui n'a pas marché
+
+**Aucun corrigé exécuté pendant l'écriture**, troisième lot consécutif : bac à
+sable toujours inaccessible.
+
+**Un recul assumé en 12.3.** Le plan de feu n'est plus lu au clavier, alors que
+les deux séries précédentes le faisaient dès leur premier jour. Fabriquer à la
+demande des objets de types différents réclame de décider où ils vivent, donc un
+outil de gestion de durée de vie que le cours n'a pas encore donné. Les deux
+contournements possibles — une liste par type, ou une marque de type suivie d'un
+aiguillage — défaisaient exactement la leçon. Nommer le manque coûte trois
+lignes ; le contourner aurait coûté la leçon.
+
+**Les listes contiennent des adresses, pas des objets** (12.1, 12.3). C'est correct
+et c'est expliqué, mais c'est un compromis : le cours ne disposera des pointeurs
+intelligents que plus tard. Les objets sont donc des variables locales nommées, et
+la liste ne reçoit que leurs adresses — ce qui interdit toute fabrication
+dynamique et limite l'exercice à un plan fixe.
+
+**Trois fuites d'indice ⑤, et elles ont enfin une forme.** Huit au lot 35, deux
+au 36, trois ici — mais surtout : les trois sont des **signatures de
+constructeur**, données entières. Sur les treize fuites des trois derniers lots,
+la règle se dégage : je masque volontiers un corps d'instruction et jamais une
+signature, parce qu'une signature ne *ressemble* pas à une réponse. Elle en est
+une pourtant — la liste des paramètres est souvent la moitié du travail de
+conception. La consigne à en tirer est plus étroite et donc plus utile que « ne
+pas laisser fuir » : **une signature complète n'a rien à faire dans l'indice ⑤**.
+
+### Vérification — exécutée
+
+Avant correction des fuites :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 1041 test(s) couverts
+· 199 leçon(s) équipée(s) · 597 exercice(s)
+❌ 3 problème(s) : trois fuites d'indice ⑤, aucune assertion en échec
+```
+
+**Les neuf corrigés ont compilé sans un avertissement et les 62 assertions sont
+passées**, y compris les trois qui portent sur l'ordre des lignes de sortie et
+non sur leur présence — ordre de destruction, ordre d'initialisation des membres,
+fermeture avant la ligne suivant le bloc. Troisième lot consécutif écrit sans
+exécution et sans erreur : vingt-sept corrigés, cent quatre-vingt-dix-sept
+assertions.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Reste à faire.** Committer, puis les leçons 13 à 15 de `cours-cpp-moderne`.
