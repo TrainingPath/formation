@@ -6850,3 +6850,107 @@ vérification ; ils sont couverts par l'intégration continue.
 **Reste à faire.** Committer, puis les leçons 4 à 6 de `cours-cpp-moderne` : la
 saisie au clavier — c'est-à-dire le manque que le jour 3 vient de nommer — puis les
 conditions et la boucle par intervalle.
+
+---
+
+## Correctif — premier passage du corpus C++ sous le compilateur de la machine de l'utilisatrice
+
+Pas un lot : aucun exercice écrit. Ce qui suit vient d'un changement
+d'environnement, et de ce qu'il a révélé.
+
+### Pourquoi ce passage a eu lieu
+
+Le bac à sable Linux qui servait à toutes les vérifications précédentes est
+inaccessible depuis la mise à jour Windows du 8 septembre 2026, qui casse le
+partage Plan9 par lequel il atteignait les fichiers. Les vérifications se font
+donc désormais sur la machine de l'utilisatrice, via `_verifier.cmd`.
+
+Ce n'est pas le même compilateur. Le bac à sable en portait une version
+sensiblement plus ancienne ; la machine porte **g++ 16.2.0 (MSYS2)**. Les 72
+corrigés C++ du site — écrits sur onze lots — passaient donc pour la première
+fois sous un compilateur qui n'était pas celui qui avait servi à les écrire.
+
+**Résultat : 71 sur 72 sont passés sans un mot.** Un seul a déclenché un
+avertissement. C'est une donnée utile : la discipline du `-Wall -Wextra` tenue
+depuis le début ne dépendait pas de la version qui l'appliquait.
+
+### Le seul défaut trouvé — `cours-cpp-bas/lecon06.html` [6.2]
+
+```
+prog.cpp:67:20: warning: 'char* strcpy(char*, const char*)' writing 22 bytes
+into a region of size 8 overflows the destination [-Wstringop-overflow=]
+```
+
+La ligne visée est la copie du nom long dans l'étiquette de huit cases — celle
+que l'exercice **refuse** justement d'exécuter, après avoir comparé 22 à 8.
+
+Le compilateur a raison sur les nombres et tort sur l'exécution. La raison tient
+à l'option d'optimisation : le vérificateur compile en `-O0`, donc g++ n'a pas
+encore supprimé le code mort quand il fait ce contrôle. Il voit un `strcpy` dont
+la source est un texte littéral de vingt-deux cases et la destination un tableau
+de huit, et il le signale sans consulter la condition qui l'entoure. Réécrire la
+condition autrement n'y aurait rien changé : ce n'est pas la condition qu'il
+regarde.
+
+**Le correctif.** Les deux noms sont rangés dans un tableau et désignés par
+l'indice d'une boucle. À `-O0`, `noms[i]` est une lecture en mémoire que le
+compilateur ne résout pas : il perd la connaissance du nom, garde celle de la
+taille de l'étiquette, et se tait. Le contrôle du programme, lui, est intact —
+il portait déjà sur `strlen`, pas sur le littéral.
+
+Trois conséquences, toutes voulues :
+
+- la sortie est **identique au caractère près** : même ordre, mêmes libellés,
+  mêmes nombres. Les douze assertions de l'exercice sont inchangées ;
+- l'indice ④ mentionne désormais le tableau, puisque c'est la structure attendue ;
+- la `note` du jour prévient l'élève. Sans cela, l'exercice lui demandait de ne
+  jamais rendre un fichier qui déclenche un avertissement, tout en le conduisant
+  droit sur un avertissement qu'aucune faute de sa part n'expliquait. C'est un
+  des rares cas où l'outil est trop prudent plutôt que pas assez, et il valait
+  mieux le lui nommer que le laisser chercher.
+
+### Ce qui n'a pas marché
+
+**`_verifier.cmd` mentait sur javac.** Les lignes de diagnostic étaient écrites
+`(javac -version 2^>^&1)`. À l'intérieur de ces parenthèses, le caret protège le
+caractère au moment de l'analyse : `2>&1` cessait d'être une redirection et
+partait comme argument littéral. D'où `error: invalid flag: 2>&1`, un code de
+retour non nul, et la branche `||` qui concluait `javac : ABSENT` — juste après
+que javac ait affiché sa version. La même faute était présente sur `g++` et
+`php`, sans conséquence visible là. Carets retirés.
+
+**Je n'ai pas pu compiler ce correctif moi-même.** Le bac à sable étant hors
+service, la modification de 6.2 a été raisonnée, non exécutée, et livrée comme
+telle — non vérifiée. C'est l'utilisatrice qui a lancé la compilation. Le
+raisonnement s'est avéré juste, mais il aurait pu ne pas l'être : rien dans ce
+que je pouvais faire ici ne permettait de le savoir.
+
+### Vérification — exécutée par l'utilisatrice, verte sur le point corrigé
+
+Avant le correctif :
+
+```
+❌ 2 problème(s) :
+   - cours-cpp-bas\lecon06.html [6.2] : avertissement -Wstringop-overflow
+   - [java] version 20 detectee, 21 exigee par le cours
+```
+
+Après :
+
+```
+· cpp : 1 solution(s) de référence exécutées, 71 inchangée(s) depuis une
+  vérification réussie · 844 test(s) couverts
+· 190 leçon(s) équipée(s) · 570 exercice(s)
+❌ 1 problème(s) :
+   - [java] version 20 detectee, 21 exigee par le cours
+```
+
+Le compte est celui qu'on attendait : **un seul** corrigé recompilé, celui qui
+avait changé, et les douze assertions de 6.2 repassées sur la sortie réelle.
+Le cache d'exécution a fait son travail — il repose sur le contenu du corrigé,
+donc la modification l'a invalidé pour ce seul exercice.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+Le second point ne concerne aucune ligne du site : le JDK local est en 20,
+l'intégration continue épingle la 21. `_installer-jdk21.cmd` est là pour ça.
