@@ -74,6 +74,12 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 1 → 3 | **La borne d'appel du quai** | elle nomme ses valeurs, puis compte, puis annonce | les trois cibles, registres et `exit`, `write` |
 | 4 → 6 | **Le pont-bascule de la carrière** | il pèse un camion, puis cinq, puis rend leur moyenne | `mov`/`add`/`sub`, sections et crochets, `imul`/`idiv` |
 | 7 → 9 | **Le vestiaire de la piscine** | il décide, puis parcourt ses cabines, puis empile les libres | `cmp`/sauts, étiquette et saut arrière, `push`/`pop` |
+| 10 → 12 | **Le laboratoire de la station d'épuration** | il délègue à une fonction, la fait grossir, l'appelle en boucle | `call`/`ret`, prologue et registres préservés, adressage indexé |
+| 13 → 15 | **L'annuaire du club d'échecs** | il mesure un nom déclaré, en reçoit un, puis en tient une liste | chaînes et marqueur, `read`, double indirection |
+| 16 → 18 | **L'imprimerie du journal local** | le même programme parle, se transcrit, puis se confronte à un compilateur | `printf` et la libc, les deux syntaxes, `gcc -S` |
+| 19 → 21 | **Le comptoir de la coopérative fruitière** | il se mesure à un outil, devient un utilitaire, puis rend compte de lui-même | optimisation, trois canaux, bilan du cours |
+
+**`cours-asm` est complet : 21 leçons sur 21, sept mini-séries.**
 
 L'arc est **NOMMER → COMPTER → DIRE**. Le jour 1 produit un fichier qui **ne s'exécute pas** —
 il n'a ni point d'entrée ni fin, et c'est dit en toutes lettres ; le jour 2 lui donne les deux et
@@ -118,6 +124,35 @@ Le fil méthodologique de cette série n'est plus arithmétique mais **structure
 pas des nombres, on y compte des chemins. Chaque étiquette des neuf exercices porte le nombre de
 flèches qui y arrivent, et les trois jours font tous constater qu'une exécution n'observe qu'une
 partie du fichier — 20 % des lignes du jour 1 ne sont jamais atteintes par l'essai qu'on en fait.
+
+L'arc du **laboratoire** est **DÉLÉGUER → CONFIER → BALAYER**, et la série est **close (3/3)**. Son
+fil n'est ni le manque ni le chemin mais le **contrat de la fonction**, écrit juste au-dessus d'elle
+et dont on compte les lignes : **3 au jour 1, 5 au jour 2, 7 au jour 3**, pendant que le corps
+quadruple. Le jour 1 l'annonce (« le contrat du jour 3 en fera sept »), et les deux jours suivants
+doivent tenir cette promesse — c'est la première fois du chantier qu'un exercice engage les
+suivants sur un chiffre vérifiable. Ce que les trois jours construisent : **le contrat ne grandit
+pas avec la taille du travail mais avec l'étendue des effets.** Une fonction de mille lignes qui
+n'emprunte aucun registre a un contrat plus court qu'une fonction de dix qui en emprunte deux.
+
+Le jour 3 pose la conséquence en chaîne : une boucle qui appelle ne peut pas loger ses variables
+n'importe où — tout registre que l'appelée a le droit d'écraser est perdu à chaque tour — donc elle
+les emprunte à la famille préservée, et **contracte à son tour l'obligation de les rendre**. Toute
+fonction qui appelle devient, pour cette raison même, une fonction qui doit sauvegarder.
+
+L'arc de l'**annuaire** est **ÉPELER → RECEVOIR → POINTER**, série **close (3/3)**. Son fil est le
+**journal des provenances** : un bloc disant, pour chaque donnée, d'où elle vient — déclarée par
+nous, fournie par le système, saisie par quelqu'un — avec une colonne « vérifiable par le
+programme ». Une ligne au jour 1, et la question paraît oiseuse tant qu'il n'y a qu'une réponse.
+**Quatre au jour 2**, et la colonne cesse de répondre oui partout : le programme ne peut rien
+établir sur le contenu de ce qu'il a reçu. Le jour 3 ajoute une seconde colonne, le **niveau
+d'indirection**, et fait apparaître que provenance et indirection sont deux axes indépendants.
+
+La leçon 14 introduit une rupture méthodologique qui déborde la série : **un programme qui lit
+cesse d'être une fonction de son texte**. Les trois exercices remplacent donc le « nombre attendu »
+par un **tableau de commandes reproductibles** — `printf 'CMD42' | ./drive` plutôt qu'une consigne
+de frappe. En 14.2 l'entrée de référence est fixée en en-tête et vaut pour les quatre variantes,
+sans quoi leurs résultats ne se compareraient pas : c'est la définition d'une expérience, on ne
+fait varier qu'un facteur.
 
 ### Le classement à trois valeurs, leçons 7 à 9
 
@@ -176,6 +211,18 @@ façons.
 | 7 | tourniquet du parking | thermostat de la serre |
 | 8 | comptage des fûts de la brasserie | métronome du conservatoire |
 | 9 | chargeur de l'agrafeuse | bulletins du bureau de vote |
+| 10 | monte-charge de la scierie | portillon du musée |
+| 11 | teinturerie du quartier | four du boulanger |
+| 12 | étal du poissonnier | carnet de tournée du facteur |
+| 13 | étiqueteuse de la pépinière | registre des licences du judo |
+| 14 | digicode de l'immeuble | borne de retrait du drive |
+| 15 | chariot de l'entrepôt | ruban de la machine à affranchir |
+| 16 | balance du primeur | tableau d'affichage du gymnase |
+| 17 | atelier de réparation de vélos | carillon de l'église |
+| 18 | machine à café du hall | sas de la salle blanche |
+| 19 | tapis roulant du tri postal | pompe du forage |
+| 20 | stand de la brocante | registre des entrées du chantier |
+| 21 | caisse de la cantine scolaire | relevé du compteur de gaz |
 
 Domaines ajoutés au réservoir : **panneau de la gare routière**, **atelier d'horlogerie**, **borne
 d'appel du quai**, **pesée du silo**, **compteur d'essieux**, **plaque du belvédère**, **répondeur
@@ -183,7 +230,105 @@ de la mairie**, **distributeur de jetons**, **péage du bac**, **pont-bascule de
 **réserve de la pharmacie**, **casier à clés de l'hôtel**, **coupe du bois de chauffage**,
 **partage de la tontine**, **tourniquet du parking**, **thermostat de la serre**, **vestiaire de la
 piscine**, **comptage des fûts de la brasserie**, **métronome du conservatoire**, **chargeur de
-l'agrafeuse**, **bulletins du bureau de vote**.
+l'agrafeuse**, **bulletins du bureau de vote**, **monte-charge de la scierie**, **portillon du
+musée**, **laboratoire de la station d'épuration**, **teinturerie du quartier**, **four du
+boulanger**, **étal du poissonnier**, **carnet de tournée du facteur**, **étiqueteuse de la
+pépinière**, **registre des licences du judo**, **digicode de l'immeuble**, **borne de retrait du
+drive**, **annuaire du club d'échecs**, **chariot de l'entrepôt**, **ruban de la machine à
+affranchir**.
+
+Plus, pour les leçons 16 à 18 : **balance du primeur**, **tableau d'affichage du gymnase**,
+**imprimerie du journal local**, **atelier de réparation de vélos**, **carillon de l'église**,
+**machine à café du hall**, **sas de la salle blanche**.
+
+Et pour les leçons 19 à 21 : **tapis roulant du tri postal**, **pompe du forage**, **comptoir de la
+coopérative fruitière**, **stand de la brocante**, **registre des entrées du chantier**, **caisse de
+la cantine scolaire**, **relevé du compteur de gaz**.
+
+**Quarante-neuf domaines pour vingt et une leçons** — aucune répétition, et les sept séries occupent
+chacune trois leçons consécutives en tant que séries.
+
+### Les cinq classements, récapitulés
+
+`cours-asm` aura construit, exercice de niveau 2 après exercice de niveau 2, une échelle du
+« qu'est-ce qu'on peut affirmer ». Elle a fini à cinq valeurs, et 21.3 la récapitule comme le vrai
+acquis du cours — celui qui sert quand on a tout oublié de l'assembleur :
+
+| Classement | Introduit en | Ce qui manque |
+|---|---|---|
+| **calculable** | 2.2 | rien : tout est écrit dans le programme |
+| **ne s'assemble pas / ne se lie pas** | 7.2, 16.2 | rien non plus — un outil attrape la faute avant l'exécution |
+| **calculable en pratique, non garanti** | 10.2 | l'engagement : le système le fait toujours sans l'avoir promis |
+| **non calculable, faute de posséder ce qu'on lit** | 5.2 | la valeur existe, personne ne s'est engagé dessus |
+| **non calculable, contrat rompu** | 16.2 | il n'y a pas de valeur : un accord ne tient plus, et la convention ne promet rien — *pas même que ça rate* |
+| **non calculable, indéterminé par le langage source** | 18.2 | l'indétermination remonte jusque dans le compilateur : l'assembleur produit lui-même devient non annonçable |
+
+La distinction qui a coûté le plus cher à établir est celle entre les deux dernières « non
+calculable » et le troisième classement : **un programme qui marche toujours n'est pas un programme
+garanti**. 16.2 variante A en est le cas pur — elle fonctionnera presque certainement, et le corrigé
+refuse quand même de lui donner un nombre.
+
+### L'arc du comptoir (19 → 21)
+
+**COMPARER → CONSTRUIRE → RENDRE COMPTE**, série close. Son fil est le **registre des acquis** : un
+tableau qui, pour chaque leçon du cours effectivement mobilisée, donne l'endroit précis du programme
+où elle sert. **5 leçons au jour 1, 10 au jour 2, 14 au jour 3** — et le jour 3 nomme aussi les sept
+qui ne servent pas, « parce qu'un programme n'est pas un catalogue ».
+
+Trois choses closent le cours :
+
+1. **Un aveu, au jour 1.** Le compilateur a vu que le programme était une constante, et pas l'auteur,
+   qui avait pourtant toutes les informations sous les yeux. Écrit sans être adouci : « ce n'est pas
+   une question de vitesse d'exécution mais de lecture du problème. »
+2. **Le manque de registres, au jour 3.** Première et dernière fois du cours : cinq registres
+   préservés sont pris, et le sixième compteur va en mémoire. La réponse est celle de la leçon 5 —
+   quand les registres ne suffisent plus, on va en mémoire — et elle arrive seize leçons après.
+3. **Une liste de ce qu'on ne sait toujours pas faire**, avec pour chaque entrée l'endroit où
+   l'apprendre. Cinq entrées, dont la dernière : *savoir si mes corrigés sont justes — aucun
+   programme de ce cours n'a été exécuté par le vérificateur.*
+
+Et 21.2 ferme sur une quatrième famille de fautes que le cours n'a jamais enseignée et qu'il a
+rencontrée plusieurs fois : **le programme fait exactement ce qu'il dit, et ce n'est pas ce qu'on
+voulait**. Aucun outil ne l'attrape — ni l'assembleur, ni l'éditeur de liens, ni l'exécution, ni la
+comparaison des résultats — parce que rien n'est faux au sens technique. Seule une relecture par
+quelqu'un qui connaît le métier peut la révéler. C'est exactement la catégorie de défaut que ce
+chantier a lui-même produite au lot 37 (énoncé/corrigé incohérents) et au lot 45 (indice ne
+correspondant pas au corrigé).
+
+### La rupture des leçons 16 à 18
+
+L'arc de l'**imprimerie** est **PARLER → TRANSCRIRE → CONFRONTER**, série **close (3/3)**. Elle
+n'est pas bâtie sur une notion mais sur un **invariant chiffré** : le même programme, écrit trois
+fois par trois moyens, doit rendre **115** les trois jours. Chaque fichier porte un « bloc
+invariant » qui rappelle ce nombre et énumère ce qui a changé autour de lui.
+
+Ce que la série établit, et qui est la conclusion de tout `cours-asm` : il existe **deux degrés de
+« c'est le même programme »**, et ils ne se prouvent pas de la même façon.
+
+- **L'identité** (jours 1 et 2) — mêmes instructions, mêmes octets. Elle se *prouve*, par
+  comparaison des désassemblages, et la preuve est mécanique.
+- **L'équivalence** (jour 3) — même comportement observable, code sans aucun rapport. Elle ne se
+  prouve pas : elle se *constate* sur un jeu de valeurs, et un seul jeu ne prouve rien.
+
+C'est la distinction la plus importante des dix-huit leçons, et elle justifie rétrospectivement la
+méthode suivie depuis le lot 42 : **la vérification croisée plutôt que l'essai**. Un essai constate
+une équivalence en un point ; il en faudrait une infinité pour établir la chose.
+
+Trois autres nouveautés du lot, qui débordent la série :
+
+1. **Deux classements supplémentaires.** « Non calculable — comportement non défini par la
+   convention » (16.2) : il ne s'agit plus de lire des octets qu'on ne possède pas, mais de rompre
+   un accord ; personne n'a rien promis, *pas même que ça rate*. Et « non calculable — indéterminé
+   par le langage source » (18.2), le seul cas du cours où l'indétermination remonte en amont de
+   l'exécution, jusque dans l'outil de traduction — au point que l'assembleur produit lui-même
+   devient non annonçable.
+2. **« Ne se lie pas »**, troisième catégorie attrapée avant l'exécution après « ne s'assemble
+   pas ». 16.2 variante B insiste sur l'étape exacte : ni à l'assemblage — la déclaration d'un
+   symbole externe est une promesse pour plus tard — ni à l'exécution, qu'on n'atteint pas.
+3. **Un corrigé qui se corrige.** En 18.3, le compilateur emploie l'extension de signe là où les
+   deux versions manuscrites vidaient le registre haut — et il a raison contre elles : leur version
+   n'est juste que parce que le dividende est positif. C'est la seule fois du chantier où un corrigé
+   constate qu'un outil a mieux fait que lui.
 
 La règle des quatre leçons est tenue : aucun domaine de 4/5/6 ne reparaît avant la leçon 8 au plus
 tôt, aucun domaine de 7/8/9 n'est un rappel d'un domaine antérieur, et les deux séries — le

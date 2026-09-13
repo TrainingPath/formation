@@ -8238,3 +8238,363 @@ dans le fichier ne montre ; c'est l'essai le plus utile du lot, et la liste de
 contrôle demande de le faire deux fois. Les **56 et 93 de 8.1** reposent au
 contraire sur un comptage à la main qu'aucun recoupement ne couvre : ce sont les
 seuls nombres de ces neuf exercices dont une erreur ne serait détectée par rien.
+
+---
+
+## Lot 44 — `cours-asm` : leçons 10 à 12 · mini-série « Le laboratoire de la station d'épuration » **close (3/3)**
+
+`cours-asm` passe de 9/21 à **12/21**.
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 10 — `call`, `ret`, convention | le monte-charge de la scierie | le portillon du musée | **DÉLÉGUER** |
+| 2 | 11 — prologue, registres préservés | la teinturerie du quartier | le four du boulanger | **CONFIER** |
+| 3 | 12 — tableaux et adressage indexé | l'étal du poissonnier | le carnet de tournée du facteur | **BALAYER** |
+
+### Ce qui a marché
+
+**Le contrat de la fonction, avec un engagement chiffré.** Le fil de la série est
+un bloc de commentaire placé au-dessus de chaque fonction, dont on **compte les
+lignes** : trois au jour 1, cinq au jour 2, sept au jour 3, pendant que le corps
+quadruple. Le jour 1 annonce explicitement que le jour 3 en fera sept — c'est la
+première fois du chantier qu'un exercice engage les suivants sur un chiffre que
+l'élève peut vérifier, et l'énoncé lui dit qu'il sera en droit de le signaler si
+le compte ne tombe pas. Ce que les trois jours construisent : le contrat ne
+grandit pas avec la taille du travail mais avec **l'étendue des effets**.
+
+**Le témoin, puis son dépassement.** Les jours 1 et 2 prouvent la préservation
+d'un registre par un repère ajouté au résultat — un nombre sans aucun sens métier,
+qui sert uniquement à rendre visible une promesse qui, tenue, ne se voit pas. Le
+jour 3 abandonne ce procédé pour un meilleur : **la boucle elle-même est la
+preuve**, puisqu'elle ne peut pas fonctionner si les registres ne survivent pas
+aux appels. La réflexion de 12.3 explicite pourquoi c'est supérieur — une
+vérification qui découle de ce que le programme fait, au lieu d'être ajoutée à côté.
+
+**Un quatrième classement : « calculable en pratique, non garanti ».** Introduit
+en 10.2, employé trois fois dans le lot. Il couvre ce que Linux fait toujours sans
+s'y être engagé — les registres mis à zéro à l'entrée, la première page laissée
+non mappée. Le corrigé de 10.2 fait tenir côte à côte les deux cas qui se
+ressemblent et ne se valent pas : `argc` sur la pile **est** spécifié par l'ABI ;
+le contenu des registres est expressément déclaré indéterminé par la même
+spécification. La différence ne se voit à aucune exécution — les deux marchent
+toujours — et se lit seulement dans un document.
+
+**La convention de Windows comme variante.** 11.2 variante D : une fonction qui
+attend ses arguments dans `rcx`/`rdx`/`r8`, appelée selon System V. Elle
+s'assemble sans un mot, ne plante pas, équilibre sa pile, tient son contrat de
+préservation, et lit des registres que personne n'a remplis. Un seul des trois
+arguments arrive quelque part — et avec le mauvais sens. C'est la faute la plus
+silencieuse du cours, et elle arrive vraiment à qui recopie un exemple trouvé
+dans une documentation Windows.
+
+### Ce qui n'a pas marché
+
+**Le corrigé de 12.3 contenait la faute que 12.3 enseigne.** La fonction de bilan
+gardait le nombre d'éléments dans `rsi`, son registre d'argument, et le
+sauvegardait autour de chaque appel — mais une ligne plus haut je l'avais écrasé
+avec le seuil. Le compteur de boucle devenait le seuil : quinze tours sur un
+tableau de sept, et des lectures hors bornes. Pire, j'avais rédigé un paragraphe
+présentant la fragilité résiduelle comme **une dette assumée** (« on garde la
+version courte et on écrit la réserve »), ce qui habillait un bug en choix de
+conception. Rattrapé à la relecture. Correction structurelle : les cinq valeurs
+qui doivent survivre à un appel vivent maintenant toutes dans la famille
+préservée, le prologue en sauvegarde cinq au lieu de trois, et le contrat atteint
+bien ses sept lignes. La note de l'exercice le dit désormais en toutes lettres.
+
+**Troisième lot consécutif où la même faute revient.** Lot 42 : deux sous-questions
+de 6.2 demandaient de justifier qu'un quotient ne tenait pas, alors qu'il tient.
+Lot 43 : deux sous-questions de 8.2 supposaient qu'une boucle ne finissait pas,
+alors qu'elle finit. Lot 44 : le corrigé de 12.3 écrit autour de l'effet attendu
+plutôt que du calcul. **Le mécanisme est identique à chaque fois** — je conçois
+l'effet, j'écris le texte qui l'annonce, le calcul le dément, et le texte reste.
+La règle tirée au lot 42 (« une sous-question ne s'écrit qu'après le calcul du
+corrigé ») n'a tenu aucun des deux lots suivants, et elle était de toute façon
+trop étroite : ce n'est pas un problème de sous-questions mais d'ordre entre
+conception et vérification, et il touche le code autant que le texte.
+
+**Deux ordres de grandeur en toutes lettres, encore.** Même faute qu'au lot 42 :
+des noms de grands nombres employés au petit bonheur. Remplacés par les chiffres
+bruts. La règle de rédaction du chantier — les nombres en toutes lettres dans les
+réponses — ne vaut que tant que le nombre se dit.
+
+### Vérification
+
+**Ni rapport lu, ni commit confirmé.** Les commandes ont été données ; la
+conversation est passée au lot suivant sans que la sortie de `_verifier.cmd` ni
+celle de `git log` aient été collées. **Cette entrée enregistre donc un lot écrit
+et non vérifié.** Aucun des nombres — 238, 28, 139, 228, 8, 154, 110, 225, 165,
+73, 146, 153, 23, 98, 53 — n'a été éprouvé par quoi que ce soit.
+
+---
+
+## Lot 45 — `cours-asm` : leçons 13 à 15 · mini-série « L'annuaire du club d'échecs » **close (3/3)**
+
+`cours-asm` passe de 12/21 à **15/21**.
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 13 — chaînes de caractères | l'étiqueteuse de la pépinière | le registre des licences du judo | **ÉPELER** |
+| 2 | 14 — lire au clavier | le digicode de l'immeuble | la borne de retrait du drive | **RECEVOIR** |
+| 3 | 15 — adressage et pointeurs | le chariot de l'entrepôt | le ruban de la machine à affranchir | **POINTER** |
+
+### Ce qui a marché
+
+**La rupture de la leçon 14 : le « nombre attendu » disparaît.** Un programme qui
+lit cesse d'être une fonction de son texte — deux exécutions du même binaire
+rendent deux nombres sans qu'une ligne ait changé. Les trois exercices remplacent
+donc le nombre attendu par un **tableau de commandes reproductibles** :
+`printf '1234' | ./digicode` donne 4, `echo '1234' | ./digicode` donne 5. Le
+programme ne devient pas invérifiable, il devient vérifiable **à condition de lui
+fournir son entrée** — ce qui est plus reproductible que de taper à la main. En
+14.2, l'entrée de référence est fixée en en-tête et vaut pour les quatre
+variantes : sans elle leurs résultats ne se compareraient pas. C'est la définition
+d'une expérience, on ne fait varier qu'un facteur.
+
+**Le journal des provenances.** Fil de la série : un bloc disant, pour chaque
+donnée, d'où elle vient et si le programme peut l'établir. **Une ligne au jour 1**
+— et la question paraît oiseuse tant que tout vient du fichier. **Quatre au
+jour 2**, et la colonne « vérifiable » cesse de répondre oui partout : le
+programme ne peut rien établir sur le contenu de ce qu'il a reçu, seulement sur
+son compte, et encore parce que le noyau le lui dit. Le jour 3 ajoute une colonne
+d'**indirection** et fait voir que provenance et indirection sont deux axes
+indépendants.
+
+**Une faute réelle et sans effet, traitée comme telle.** 13.2 variante B :
+extension de signe au lieu d'extension par zéros. Elle rend le bon nombre, parce
+que les deux coïncident sur tout octet inférieur à 128. Le corrigé va plus loin
+que la réponse attendue : même sur un texte accentué, **la longueur resterait
+juste** — ce qui casserait, c'est toute comparaison à un seuil. C'est plus fin et
+plus vrai que « elle casse tout sur les accents ».
+
+**Deux fautes sans rapport qui rendent le même nombre.** 15.2 variante B avance
+d'un octet au lieu de huit : quarante tours au lieu de cinq, trente-cinq lectures
+colossales et absurdes — et **exactement le bon total**, parce que toutes les
+lectures décalées sont des multiples de 256 et ne touchent pas l'octet que le code
+de sortie conserve. La coïncidence n'est pas fortuite : elle est structurelle et
+tiendrait sur n'importe quel tableau de petits entiers. Aucun essai ne
+distinguera cette variante du programme juste.
+
+**La fonction de mesure du jour 1, inchangée sur les trois jours.** Trois
+provenances — déclarée, saisie, atteinte par double indirection — et pas une ligne
+modifiée. C'est ce que vaut un contrat, et c'est le paiement des leçons 10 à 12.
+
+### Ce qui n'a pas marché
+
+**Un indice qui ne correspondait pas au corrigé.** En 14.3, l'indice ⑤ montrait
+`cmp rcx, 10` là où le corrigé écrit `cmp rdx, 10`. Rattrapé. Sans conséquence
+pour le vérificateur — il contrôle les fuites, pas la cohérence entre indice et
+corrigé — et c'est précisément la catégorie de défaut que rien n'attrape, comme
+l'incohérence énoncé/corrigé relevée au lot 37.
+
+**L'affirmation la plus exposée du cours est dans ce lot.** 14.2 variante D : une
+lecture sur le descripteur 1 réussit au terminal, qui est ouvert en lecture comme
+en écriture, et échoue quand la sortie est redirigée vers un fichier — d'où 247.
+Les deux comportements sont documentés, mais **le numéro de cette erreur a été
+écrit de mémoire**, et tout le 247 en dépend. La note de l'exercice le désigne
+comme le seul essai à faire si l'on n'en fait qu'un.
+
+**Les codes ASCII et UTF-8 écrits de mémoire.** 13.1 et 13.2 donnent des tables de
+codes. Aucun recoupement ne les couvre. Les notes renvoient à `od -An -tuC`, qui
+les vérifie en une commande, mais une table recopiée à la main reste l'endroit
+exact où une erreur se glisse sans rien déranger.
+
+### Vérification
+
+**Ni rapport lu, ni commit confirmé — pour ce lot comme pour le précédent.** Trois
+lots consécutifs — 43, 44, 45 — ont été écrits depuis la dernière vérification
+lue. À la date de cette entrée, `cours-asm` compte **15 leçons équipées d'après
+l'inventaire des fichiers**, qui est la seule source de vérité ; et **zéro lot
+vérifié depuis le 42**.
+
+Ce qui reste non éprouvé, au-delà des nombres : que les blocs `ENTRAINEMENT`
+soient bien formés, que les cinq indices soient gradués, qu'aucune ligne de
+corrigé ne fuite dans un indice, et qu'aucun champ `tests` ne se soit glissé
+quelque part. Ce sont les quatre contrôles que le vérificateur fait et que
+personne d'autre ne fait.
+
+---
+
+## Lot 46 — `cours-asm` : leçons 16 à 18 · mini-série « L'imprimerie du journal local » **close (3/3)**
+
+`cours-asm` passe de 15/21 à **18/21**.
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 16 — appeler la libc | la balance du primeur | le tableau d'affichage du gymnase | **PARLER** |
+| 2 | 17 — les trois syntaxes | l'atelier de réparation de vélos | le carillon de l'église | **TRANSCRIRE** |
+| 3 | 18 — traduire du C | la machine à café du hall | le sas de la salle blanche | **CONFRONTER** |
+
+### Ce qui a marché
+
+**Un invariant chiffré comme fil de série.** Les trois jours écrivent *le même
+programme* par trois moyens — NASM/Intel, GAS/AT&T, puis C traduit par `gcc` — et
+il doit rendre **115** les trois fois. Chaque fichier porte un « bloc invariant »
+qui rappelle le nombre et énumère ce qui a changé autour de lui. C'est la
+deuxième fois du chantier qu'une série s'engage sur un chiffre vérifiable, après
+le compte de lignes de contrat du lot 44.
+
+**La conclusion du cours, posée au jour 3.** Il existe deux degrés de « c'est le
+même programme » : l'**identité** (jours 1 et 2 — mêmes octets, prouvée
+mécaniquement par comparaison des désassemblages) et l'**équivalence** (jour 3 —
+même comportement, code sans rapport, qui ne se *prouve* pas mais se *constate*
+sur un jeu de valeurs). Cette distinction justifie rétrospectivement la méthode
+suivie depuis le lot 42 : la vérification croisée plutôt que l'essai. Un essai
+constate une équivalence en un point ; il en faudrait une infinité.
+
+**Deux classements de plus, et ils sont de nature différente.** « Non calculable —
+comportement non défini par la convention » (16.2) : rompre un accord n'est pas
+lire des octets qu'on ne possède pas ; dans le second cas la valeur existe, dans
+le premier il n'y a qu'une promesse absente — et elle inclut la promesse d'échouer.
+La variante A de 16.2 marchera très probablement, et le corrigé refuse quand même
+de lui donner un nombre : c'est **la première fois du cours qu'un refus porte sur
+un programme qui fonctionne**. « Non calculable — indéterminé par le langage
+source » (18.2) va plus loin : l'indétermination remonte en amont de l'exécution,
+jusque dans le compilateur, au point que l'assembleur produit lui-même devient non
+annonçable.
+
+**La paire miroir de 17.2.** Deux variantes sont la même confusion — prendre un
+nombre pour une adresse — vue depuis chaque syntaxe : l'une l'obtient en *retirant*
+un caractère, l'autre en en *ajoutant* deux. La réponse écrite soutient, contre
+l'intuition courante, que c'est la syntaxe Intel qui rend l'erreur plus facile :
+une ligne à qui il manque un signe détonne au milieu de ses voisines, une ligne qui
+en a deux de trop ressemble à une intention. C'est un jugement, il est présenté
+comme tel, et l'élève est invité à le discuter.
+
+**Un corrigé qui se corrige.** En 18.3, le compilateur emploie l'instruction
+d'extension de signe là où les deux versions manuscrites vidaient le registre
+haut — et il a raison contre elles : leur version n'est juste que parce que le
+dividende est positif. C'est la seule fois du chantier où un corrigé constate
+qu'un outil a mieux fait que lui, et il le dit sans l'atténuer.
+
+### Ce qui n'a pas marché
+
+**L'assembleur produit par le compilateur est écrit de mémoire.** Les trois
+exercices de la leçon 18 reproduisent la sortie de `gcc -S -O0` d'après sa forme
+habituelle, pas d'après une exécution. Le détail différera : ordre des variables
+sur la pile, présence d'un `nop`, nom des étiquettes internes, choix entre `pop
+rbp` et `leave`. Les notes le disent exercice par exercice et renvoient à la
+commande qui donne la vraie. C'est la limite la plus visible du cours, et elle
+n'est pas réparable sans exécuter.
+
+**Le corrigé de 17.1 affirme une chose qu'une commande démentirait peut-être.**
+Il soutient que les deux assembleurs produisent des octets identiques pour le même
+programme. C'est vrai pour la plupart des instructions et douteux pour la
+multiplication par un immédiat, qui admet plusieurs encodages valides — rien
+n'oblige deux outils à choisir le même. La note le signale et présente une
+éventuelle différence comme instructive plutôt que gênante, ce qui est honnête
+mais reste une façon de ne pas trancher.
+
+**Quatrième recours consécutif à la même garantie non écrite.** « L'adresse basse
+n'est pas mappée, donc 139 » sert maintenant en 11.2, 15.2, 16.2 et 17.2. Elle est
+correctement classée à chaque fois, mais la répétition devient un tic : quatre
+variantes de quatre lots différents finissent sur le même nombre pour la même
+raison, et la valeur pédagogique décroît.
+
+**`-no-pie` est introduit sans être vraiment justifié.** Le corrigé de 16.1
+explique ce que fait l'option et note qu'elle « se paie en sécurité », sans dire en
+quoi. C'est une dette : le chantier a pour règle de ne pas laisser une commande
+sans sa raison, et celle-ci est à moitié écrite.
+
+### Vérification
+
+**Ni rapport lu, ni commit confirmé.** Quatrième lot consécutif dans ce cas.
+D'après l'**inventaire des fichiers** — seule source de vérité — `cours-asm` compte
+maintenant **18 leçons équipées sur 21**. Aucun lot n'a été vérifié depuis le 42.
+
+Il reste la leçon 19 à 21 pour clore le cours, soit un lot.
+
+---
+
+## Lot 47 — `cours-asm` : leçons 19 à 21 · **COURS TERMINÉ 21/21** · mini-série « Le comptoir de la coopérative fruitière » **close (3/3)**
+
+`cours-asm` passe de 18/21 à **21/21**. Septième et dernière mini-série du cours.
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 19 — optimisation | le tapis roulant du tri postal | la pompe du forage | **COMPARER** |
+| 2 | 20 — utilitaire complet | le stand de la brocante | le registre des entrées du chantier | **CONSTRUIRE** |
+| 3 | 21 — examen final | la caisse de la cantine scolaire | le relevé du compteur de gaz | **RENDRE COMPTE** |
+
+### Ce qui a marché
+
+**Le registre des acquis.** Fil de la série : pour chaque leçon du cours
+effectivement mobilisée, l'endroit précis du programme où elle sert. **5 leçons au
+jour 1, 10 au jour 2, 14 au jour 3** — et le jour 3 nomme aussi les sept qui ne
+servent pas, « parce qu'un programme n'est pas un catalogue ». C'est le troisième
+fil chiffré du chantier après le compte de lignes de contrat (lot 44) et
+l'invariant à 115 (lot 46), et le seul qui mesure la couverture d'un cours entier.
+
+**Un aveu écrit sans être adouci.** En 19.3, le compilateur voit que le programme
+est une constante et l'auteur non, alors qu'il avait toutes les informations sous
+les yeux. Le corrigé le formule ainsi : « ce n'est pas une question de vitesse
+d'exécution mais de lecture du problème ». C'est le seul endroit du chantier où un
+corrigé perd une comparaison et le dit à la première personne.
+
+**Le manque de registres, seize leçons après la réponse.** En 21.3, cinq registres
+préservés sont pris et le sixième compteur doit aller en mémoire. La réponse est
+exactement celle de la leçon 5 — quand les registres ne suffisent plus, on va en
+mémoire — et elle arrive à la toute dernière leçon, ce qui referme le cours sur sa
+propre ouverture.
+
+**Une quatrième famille de fautes, en 21.2.** Les trois premières variantes
+couvrent une semaine chacune ; la quatrième n'appartient à aucune : le programme
+affiche des kilowattheures là où le compteur mesure des mètres cubes. Il calcule
+juste, circule juste, tient tous ses contrats, rend le bon nombre. **Aucun outil ne
+l'attrape** — le corrigé les élimine un par un : assembleur, éditeur de liens,
+exécution, comparaison de désassemblages, jeu d'essais complet. Seule une relecture
+par quelqu'un qui connaît le métier peut la révéler. C'est précisément la catégorie
+de défaut que ce chantier a produite au lot 37 et au lot 45.
+
+**Les cinq classements récapitulés.** 21.3 fait le bilan de l'échelle construite
+exercice après exercice depuis 2.2, et la présente comme le vrai acquis du cours :
+« la seule compétence qui serve encore quand on a tout oublié de l'assembleur ».
+
+**La liste de ce qu'on ne sait pas faire.** Bloc que le cours n'avait jamais
+demandé, ajouté en 21.3, avec pour chaque entrée l'endroit où l'apprendre. Cinq
+entrées, dont la dernière est le chantier lui-même : *savoir si mes corrigés sont
+justes — aucun programme de ce cours n'a été exécuté par le vérificateur.*
+
+### Ce qui n'a pas marché
+
+**Une ligne de brouillon laissée dans un corrigé.** Le corrigé de 21.3 contenait
+`xor rbp, rbp ; NON : rbp sert de repere. On prend r10 ?` — une hésitation écrite
+en cherchant, laissée telle quelle, et qui aurait en outre détruit le repère de
+cadre. Rattrapée à la relecture. C'est la même famille que l'idéogramme du lot 43 :
+un artefact de rédaction qu'aucun contrôle ne verrait, puisque le vérificateur ne
+lit pas les commentaires — et ici, la ligne fautive n'était même pas un commentaire.
+
+**L'alignement de pile de 21.3 n'est vérifié par personne.** Cinq empilements après
+le prologue font un compte impair, d'où un `sub rsp, 8` dont la justesse repose sur
+un décompte à la main. Si le calcul est faux, la faute se manifestera à l'intérieur
+de la bibliothèque, c'est-à-dire à l'endroit le plus difficile à diagnostiquer. La
+note de l'exercice le désigne comme son point le plus fragile.
+
+**Le dernier programme du cours viole une convention Unix, et le dit.** Rendre le
+total par le code de sortie au lieu de rendre zéro : on le fait pour rester
+comparable aux vingt autres leçons, et la réserve est écrite dans le corrigé. C'est
+une dette assumée, pas un oubli — mais c'en est une.
+
+**Les assembleurs produits par `gcc` restent écrits de mémoire** en 19.1 et 19.3,
+comme dans tout le lot 46. Même limite, même mention dans les notes.
+
+### Vérification
+
+**Ni rapport lu, ni commit confirmé.** Cinquième lot consécutif. D'après
+l'**inventaire des fichiers** — seule source de vérité — `cours-asm` compte
+**21 leçons équipées sur 21**, soit 63 exercices, et le cours est complet.
+
+**Aucun lot n'a été vérifié depuis le 42.** Cela fait cinq lots, quinze leçons,
+quarante-cinq exercices écrits sans qu'aucun contrôle de structure, de gradation
+des indices, de fuite ou d'honnêteté des tests n'ait été passé. C'est le plus long
+intervalle non vérifié de tout le chantier.
+
+### Suite
+
+Fin de la deuxième ligne du classement de l'étape 0 : plus aucun cours équipé n'a
+de lacune. **Périmètre redéfini par l'utilisatrice : les cours de programmation
+seulement** — les 15 `cours-projet-*` (260 leçons) et les cours où l'on écrit du
+code exécutable. Hors périmètre : langues, bureautique, réseau, Cisco, UML, Merise.
+
+Chacun de ces cours est dépourvu de `entrainement.js` : le vérificateur les saute
+intégralement, et son « ✅ » ne dit rien d'eux. Le fichier devra y être copié
+avant le premier lot, comme cela avait été fait pour `cours-asm` au lot 41.
