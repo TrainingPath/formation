@@ -7972,4 +7972,133 @@ seule réponse honnête a été de l'écrire dans chaque note plutôt que de la 
 mini-série, sans aucune ligne de corrigé exécuté, et le contrôle d'honnêteté des
 tests passe. 209 leçons équipées, 627 exercices.
 
-Leçons 2 et 3 : **non vérifiées au moment où ces lignes sont écrites.**
+Leçons 2 et 3 : vérification lancée et lot committé. **Le rapport n'a pas été
+collé dans la conversation** : cette entrée enregistre donc un résultat rapporté,
+non lu. La nuance vaut d'être notée sur un cours dont c'est déjà le point faible.
+
+---
+
+## Lot 42 — `cours-asm` : leçons 4 à 6 · mini-série « Le pont-bascule de la carrière » **close (3/3)**
+
+Trois leçons, neuf exercices. `cours-asm` passe de 3/21 à **6/21**.
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 4 — `mov`, `add`, `sub` | le distributeur de jetons | le péage du bac | **CALCULER** |
+| 2 | 5 — mémoire et sections | la réserve de la pharmacie | le casier à clés de l'hôtel | **RANGER** |
+| 3 | 6 — `imul`, `idiv`, drapeaux | la coupe du bois de chauffage | le partage de la tontine | **DIVISER** |
+
+**Aucun champ `tests`**, pas un seul, pas même vide — la discipline du lot 41 est tenue.
+Chaque exercice porte une note de transparence non générique, qui nomme ce qui est
+fragile dans *cet* exercice.
+
+### Ce qui a marché
+
+**Le manque nommé, systématisé.** La borne d'appel finissait sur un manque ; le
+pont-bascule en fait sa structure. Chaque jour se clôt sur « ce qu'il ne sait pas
+encore », avec la leçon qui le lui apprendra. Le jour 3 va plus loin et classe trois
+manques **par horizon** : la répétition (leçon 7), l'affichage d'un nombre (plusieurs
+leçons), et un troisième qu'**aucune leçon ne corrigera jamais** — le code de sortie
+fait huit bits, c'est l'interface du système, et la seule réponse est de changer de
+canal. C'est la première fois du chantier qu'un corrigé distingue une lacune
+pédagogique d'une limite structurelle.
+
+**La répétition manuelle comme expérience, pas comme maladresse.** Le jour 2 recopie
+cinq fois le même bloc de trois lignes parce que le cours n'a pas encore les sauts.
+Le corrigé ne s'en excuse pas : il compte les lignes qu'il faudrait pour cinquante
+camions (200), et surtout les vingt indices écrits à la main dont chacun peut être
+faux d'un multiple de huit sans qu'aucun message ne le signale. La boucle devient
+désirable au lieu d'être abstraite.
+
+**La vérification croisée, enfin employée pour ce qu'elle est.** Le total des cinq
+nets (429) est obtenu deux fois par deux chemins qui **ne partagent aucune étape** :
+la chaîne d'additions des nets, et la différence des totaux de colonnes brutes moins
+tares. Au jour 3 s'y ajoute l'identité de la division, écrite en commentaire *puis en
+instructions* — que le programme calcule sans pouvoir la constater, faute de savoir
+comparer. C'est le premier corrigé du chantier qui renvoie à `gdb`.
+
+**`idiv` expliqué par le dividende, pas par la recette.** Le commentaire du `xor rdx,
+rdx` ne dit jamais « parce qu'il le faut » : il écrit le dividende sous la forme
+`rdx × 2^64 + rax` et fait constater qu'on ne vide pas un registre par rite, on
+choisit un dividende de 128 bits. La faute classique — l'oubli avant la *seconde*
+division — est traitée en 6.2 avec le reste de la première comme contenu connu.
+
+**La division non signée sur un négatif, chiffrée.** 6.2 variante C : `div` lit
+`-60` comme `2^64 - 60` et rend un quotient de dix-neuf chiffres. Le corrigé donne
+la dérivation complète — factorisation par `2^58 - 1`, divisibilité par 3, quotient
+`1537228672809129296` — et la recoupe par l'identité de la division. Code de sortie
+80, obtenu en montrant que le quotient vaut `256k + 80`.
+
+**ARM64 cesse d'être une transposition.** Jusqu'ici les trois écritures ne différaient
+que par la forme. En 6.1, `sdiv` rend le **quotient seul** : pas de registre haut à
+préparer, pas de paire, pas de reste. Le bloc de relevé le dit en toutes lettres —
+c'est la plus grande différence de machine rencontrée depuis le début du cours, et la
+première qui ne se réduise pas à un ordre d'opérandes.
+
+### Ce qui n'a pas marché
+
+**Trois énoncés qui affirmaient un chiffre faux, rattrapés à la relecture.** Le plus
+grave était en 5.3 : l'énoncé annonçait un total de 415 quintaux quand il vaut 429.
+Pire, j'avais d'abord *conservé* la contradiction en la présentant comme un dispositif
+pédagogique — « un exercice qui montre une vérification croisée sans la montrer trouver
+quelque chose n'enseigne rien ». C'était une rationalisation : une addition à cinq
+termes m'avait échappé, et j'ai habillé l'erreur en intention. Corrigé : l'énoncé ne
+donne plus le total, il le fait calculer, et le corrigé le vérifie par deux chemins.
+Les deux autres cas sont les sous-questions a et b de 6.2, qui demandaient de justifier
+que le quotient de la variante A *ne tient pas* — alors qu'il tient, de justesse.
+Reformulées en « établis, sans le supposer ».
+
+La règle à en tirer dépasse le calcul : **une erreur découverte dans son propre travail
+ne se convertit pas en leçon pour l'élève.** L'énoncé est le seul endroit du dispositif
+que le vérificateur ne contrôle pas — il lit les corrigés, pas la cohérence entre
+énoncé et corrigé — et c'est précisément là que la tentation de garder la faute est la
+plus forte, puisque rien ne l'attrapera.
+
+**Deux ordres de grandeur écrits en toutes lettres et faux.** « Trente-six milliards
+huit cent quatre-vingt-treize millions » pour `36893488147419103244`, qui est de
+l'ordre du trillion français ; même faute pour `18446744073709551556`. Remplacés par
+les chiffres bruts et une puissance de dix. Écrire en toutes lettres un nombre de vingt
+chiffres n'apporte rien et introduit une faute que rien ne signale — la règle de
+rédaction du chantier (les nombres en toutes lettres dans les réponses) ne vaut que
+tant que le nombre se dit.
+
+**La variante A de 6.2 a failli être classée « tue le programme ».** Je l'avais conçue
+comme le cas d'école du dépassement de quotient. Le calcul montre qu'elle passe à un
+cheveu : environ 7,4 × 10¹⁸ contre une capacité de 9,2 × 10¹⁸. Un diviseur de 3 au lieu
+de 5 l'aurait tuée. J'ai gardé le 5 et fait de cette marge le sujet de l'exercice — mais
+l'affirmation repose sur une comparaison à un chiffre significatif près, et la note le
+dit : si elle était fausse, la variante rendrait 136 au lieu de 154.
+
+**Rien de ce lot n'a été exécuté**, et pour ce lot-ci cela pèse plus lourd que pour le
+précédent : le 80 de 6.2 variante C repose sur une division à dix-neuf chiffres faite à
+la main. Elle est recoupée par l'identité de la division, mais un recoupement n'est pas
+une exécution. La liste de contrôle de l'exercice demande explicitement de la lancer,
+et la note désigne ce nombre comme le plus fragile des six leçons.
+
+### Vérification
+
+**Rapport lu, cette fois.** `_verifier.cmd` exécuté et sa sortie collée dans la
+conversation — la nuance compte, le lot 41 avait dû enregistrer un résultat
+rapporté et non lu.
+
+```
+· Mini-série « asm/Le pont-bascule de la carrière » : 3/3 jour(s) écrit(s)
+· 214 leçon(s) équipée(s) · 642 exercice(s)
+✅ Entraînements conformes : structure, indices gradués, aucune fuite de
+   solution, tests honnêtes et rejoués.
+✅ Aucune incohérence détectée (82 cours).
+```
+
+**Aucune fuite d'indice ⑤ sur les neuf exercices.** C'est le deuxième lot
+consécutif à passer sans reprise — après six lots où la règle tirée d'un échec ne
+survivait jamais au suivant. La règle qui tient est celle du lot 39 : le masque
+tombe avant le point où le corrigé revient à la ligne.
+
+**Ce que ce rapport ne dit pas.** Les cinq langages exécutés affichent tous « 0
+solution exécutée, N inchangées depuis une vérification réussie » : le cache a
+fait son office, rien n'a été recompilé, et `asm` n'apparaît dans aucune de ces
+lignes. Le vert certifie la structure, la gradation des indices, l'absence de
+fuite et l'honnêteté des tests — c'est-à-dire, ici, l'absence de tout champ
+`tests`. **Il ne certifie aucun des nombres de ce lot.** Les 26, 85, 154, 80, 136
+et 173 ne reposent que sur le raisonnement écrit dans les corrigés et sur les
+recoupements qui y figurent.

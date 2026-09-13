@@ -72,12 +72,30 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | Jours | Série | Ce qu'on construit | Notions couvertes |
 |---|---|---|---|
 | 1 → 3 | **La borne d'appel du quai** | elle nomme ses valeurs, puis compte, puis annonce | les trois cibles, registres et `exit`, `write` |
+| 4 → 6 | **Le pont-bascule de la carrière** | il pèse un camion, puis cinq, puis rend leur moyenne | `mov`/`add`/`sub`, sections et crochets, `imul`/`idiv` |
 
 L'arc est **NOMMER → COMPTER → DIRE**. Le jour 1 produit un fichier qui **ne s'exécute pas** —
 il n'a ni point d'entrée ni fin, et c'est dit en toutes lettres ; le jour 2 lui donne les deux et
 rend un nombre par le code de sortie ; le jour 3 lui apprend à parler. Le fichier du jour 3 se
 clôt sur le **manque nommé** : la borne sait dire une phrase, pas un nombre, et la réflexion fait
 détailler les six étapes qu'exigerait la conversion.
+
+L'arc du **pont-bascule** est **CALCULER → RANGER → DIVISER**, et la série est **close (3/3)**. Son
+principe organisateur est le **manque nommé**, hérité de la borne mais systématisé : chaque jour se
+clôt sur un bloc « ce que le pont ne sait pas encore faire », qui désigne la leçon qui le lui
+apprendra. Le jour 1 ne sait pas traiter plusieurs pesées, faute de mémoire — leçon 5. Le jour 2 ne
+sait pas répéter, faute de saut — leçon 7 — et recopie donc cinq fois le même bloc de trois lignes,
+délibérément, pour que la boucle devienne désirable plutôt qu'abstraite. Le jour 3 ferme la série
+sur **trois manques classés par horizon** : un qu'une leçon corrigera, un qui en demandera
+plusieurs, et un qu'**aucune ne corrigera jamais** — le code de sortie fait huit bits, c'est une
+propriété de l'interface du système, et la seule réponse est de changer de canal.
+
+Le fil arithmétique de la série est la **vérification croisée** : le total des cinq nets (429) est
+obtenu deux fois par deux chemins qui ne partagent aucune étape — la chaîne d'additions des nets, et
+la différence des totaux de colonnes brutes/tares. Au jour 3 s'y ajoute l'identité de la division,
+écrite deux fois : en commentaire, puis **en instructions** — que le programme calcule sans pouvoir
+la constater, faute de savoir comparer. C'est le premier endroit du cours où un corrigé renvoie à
+`gdb`.
 
 ### Ce qui change radicalement dans ce cours
 
@@ -111,10 +129,35 @@ façons.
 | 1 | panneau de la gare routière | atelier d'horlogerie |
 | 2 | pesée du silo | compteur d'essieux |
 | 3 | plaque du belvédère | répondeur de la mairie |
+| 4 | distributeur de jetons | péage du bac |
+| 5 | réserve de la pharmacie | casier à clés de l'hôtel |
+| 6 | coupe du bois de chauffage | partage de la tontine |
 
 Domaines ajoutés au réservoir : **panneau de la gare routière**, **atelier d'horlogerie**, **borne
 d'appel du quai**, **pesée du silo**, **compteur d'essieux**, **plaque du belvédère**, **répondeur
-de la mairie**.
+de la mairie**, **distributeur de jetons**, **péage du bac**, **pont-bascule de la carrière**,
+**réserve de la pharmacie**, **casier à clés de l'hôtel**, **coupe du bois de chauffage**,
+**partage de la tontine**.
+
+La règle des quatre leçons est tenue : aucun domaine de 4/5/6 ne reparaît avant la leçon 8 au plus
+tôt, et le pont-bascule, qui occupe trois leçons consécutives, le fait en tant que **série** — la
+seule réutilisation autorisée.
+
+### Le classement calculable / non calculable, leçons 4 à 6
+
+Le tri hérité de 2.2 et 3.2 devient en 5.2 et 6.2 une **colonne de tableau** que chaque variante
+fautive doit remplir avant de recevoir un chiffre. Le critère s'est précisé de leçon en leçon :
+
+- **5.2** : *le programme possède-t-il les octets qu'il lit ?* Deux variantes sur quatre restent
+  **sans code de sortie** — l'indice hors tableau, et les crochets omis, dont le résultat dépend de
+  la disposition choisie par l'éditeur de liens. La case `.bss` jamais écrite, elle, est calculable
+  — non par habitude observée, mais parce que le système **garantit** des pages à zéro.
+- **6.2** : les quatre variantes sont calculables, et la difficulté se déplace : la variante A ne se
+  distingue de la version correcte par **aucun signe observable**. Elle passe à un cheveu de
+  l'exception — le quotient tient de justesse — et un diviseur de 3 au lieu de 5 l'aurait tuée.
+
+C'est la première fois du cours qu'un exercice de niveau 2 se conclut sur « toutes calculables » :
+le tri n'est plus la difficulté, le silence l'est.
 
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
