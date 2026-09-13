@@ -63,6 +63,9 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 10 → 12 | **La régie du théâtre** | les projecteurs naissent valides, puis leur copie se mesure, puis chaque type porte sa règle | constructeurs et RAII, copie et passage, héritage et polymorphisme |
 | 13 → 15 | **Le fablab municipal** | un contrat unifie les prestations, puis un patron sert tous les types, puis les tables suppriment les recherches | classes abstraites, templates, `map` et `set` |
 | 16 → 18 | **Le poste de garde du barrage** | les relevés se trient sans boucle, puis les capteurs se possèdent seuls, puis les refus se signalent | algorithmes et lambdas, pointeurs intelligents, exceptions |
+| 19 → 21 | **Le gîte d'étape** | les nuitées s'enregistrent, puis tout s'assemble derrière une porte unique, puis un banc d'essai éprouve la classe | `fstream`, projet guidé, examen final |
+
+**`cours-cpp-moderne` est complet : 21 leçons sur 21, sept mini-séries.**
 
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
@@ -107,6 +110,9 @@ caractère auquel on ajoute un nombre (le code devient un entier).
 | 16 | rayon fruits et légumes | tournoi de badminton |
 | 17 | auto-école | magasin de musique |
 | 18 | caisse du cinéma | distributeur de billets |
+| 19 | poulailler collectif | stand de tir à l'arc |
+| 20 | savonnerie artisanale | rucher école |
+| 21 | teinturerie | conserverie |
 
 Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
 bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**, **guichet de la

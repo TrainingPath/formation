@@ -7735,3 +7735,115 @@ trois cent vingt-huit assertions.
 
 **Reste à faire.** Committer, puis les leçons 19 à 21 de `cours-cpp-moderne` —
 qui closent le cours.
+
+---
+
+## Lot 40 — `cours-cpp-moderne` : leçons 19 à 21 · **COURS TERMINÉ (21/21)**
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série « Le gîte d'étape » |
+|---|---|---|---|---|
+| 1 | 19 — `fstream` | le poulailler collectif | le stand de tir à l'arc | **CONSERVER** |
+| 2 | 20 — projet guidé | la savonnerie artisanale | le rucher école | **ASSEMBLER** |
+| 3 | 21 — examen final | la teinturerie | la conserverie | **ÉPROUVER** |
+
+Deuxième cours C++ terminé. `cours-cpp-moderne` compte 21 leçons équipées, 63
+exercices, sept mini-séries : L'ardoise du bistrot, Le comptoir de la
+quincaillerie, La consigne de la gare, La régie du théâtre, Le fablab municipal,
+Le poste de garde du barrage, Le gîte d'étape.
+
+### Ce que ce lot établit
+
+**Le fichier fermé par la fin du bloc, et la preuve** (19.1). Aucune fermeture
+écrite ; la deuxième section relit quatre lignes complètes, ce qui serait
+impossible si le tampon n'avait pas été vidé. La réflexion explique pourquoi ce
+piège ne se manifeste que sur les *petits* fichiers — un gros remplit son tampon
+et se trouve partiellement écrit, ce qui a l'air d'autre chose.
+
+**Le tour de trop, mesuré** (19.2). Deux parcours identiques à la place du test
+près : trois tours contre quatre, et le tour supplémentaire travaille sur une
+ligne vide de zéro caractère — pas sur l'ancienne, contrairement à ce qu'on lit
+souvent.
+
+**L'aller-retour vérifié par deux chemins indépendants** (19.3). Les totaux sont
+calculés deux fois, volontairement, ce qui contredit tout ce que ce site répète
+sur la duplication. La note tranche : une *règle* écrite deux fois est un risque,
+un *contrôle* écrit deux fois est le principe même du contrôle. Un contrôle qui
+emprunte le même chemin que ce qu'il contrôle ne contrôle rien.
+
+**Une seule porte d'entrée** (20.1, 20.3). Le chargement depuis un fichier appelle
+la méthode d'ajout au lieu de pousser dans la liste. L'exercice 20.2 montre ce que
+coûte l'inverse : la même ruche invalide est refusée d'un côté et rangée de
+l'autre, et le compteur de refus indique zéro — *exact et trompeur*.
+
+**Quatre désaccords entre parties correctes** (20.2). L'état enregistré et non
+relu, les deux portes, le total calculé trop tôt, le numéro recyclé après une
+suppression. Aucun n'est une faute dans une partie ; les quatre naissent de ce que
+deux parties supposent l'une de l'autre sans le dire.
+
+**Cinq pièges du cours, commis et comptés** (21.2). C'est le seul fichier du cours
+dont tous les défauts sont commis et aucun établi — possible uniquement parce
+qu'ils ont été choisis pour cela. La note en tire le rapport : la majorité des
+pièges du C++ ne sont pas rejouables, et c'est pourquoi une bonne part de
+l'apprentissage consiste à raisonner sur des programmes qu'on n'écrira jamais.
+
+**Un banc d'essai qui se croit correct et ne l'est pas** (21.3). Onze contrôles,
+onze passés — et la réflexion nomme une faute réelle qu'aucun ne détecte : un nom
+contenant un point-virgule couperait la ligne d'enregistrement et détruirait la
+réservation au rechargement, silencieusement. Terminer le cours là-dessus est un
+choix : la vérification ne prouve jamais l'absence de fautes, seulement l'absence
+de celles qu'on a pensé à chercher.
+
+### Ce qui n'a pas marché
+
+**Une erreur de calcul, rattrapée à la relecture** (20.3). J'avais écrit une
+recette de 154,50 € là où la somme vaut 159,00 €. C'est la première erreur
+arithmétique depuis le lot 34 — et elle confirme ce que la série de lots sans
+exécution laissait craindre : le calcul à la main tient tant que les nombres sont
+peu nombreux, et lâche dès qu'il y en a quatre à additionner.
+
+**Aucun corrigé exécuté pendant l'écriture**, sixième lot consécutif.
+
+**Une seule fuite d'indice ⑤ — et la règle comprise au lot précédent a tenu.**
+Huit au lot 35, deux, trois, quatre, cinq, puis **une**. La seule restante est
+exactement le cas que la règle décrit : le corrigé écrit
+`ruches_.erase(ruches_.begin()` et replie son argument à la ligne suivante, de
+sorte que cette première ligne physique est une ligne de solution entière — que
+mon indice contenait. Le masque a été déplacé avant le repli.
+
+C'est la première fois en six lots qu'une règle tirée d'un échec fonctionne sur
+le suivant, et la différence tient à une chose : celle-ci ne vient pas d'une
+ressemblance entre les cas, mais de ce que le contrôle fait réellement.
+
+### Vérification — exécutée
+
+Avant correction de la fuite :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 1244 test(s) couverts
+· 208 leçon(s) équipée(s) · 624 exercice(s)
+❌ 1 problème(s) : une fuite d'indice ⑤, aucune assertion en échec
+```
+
+**Les neuf corrigés ont compilé sans un avertissement et les 72 assertions sont
+passées**, y compris les trois points signalés comme fragiles : les comptes de
+lignes du stand de tir, l'ordre des sections de 19.2 — où le quatrième défaut
+détruit le fichier des trois autres — et les onze contrôles du banc d'essai, qui
+devaient tous passer pour que le programme rende zéro.
+
+Sixième lot consécutif écrit sans exécution : cinquante-quatre corrigés, quatre
+cents assertions, **une seule erreur de calcul** sur l'ensemble — celle de 20.3,
+rattrapée à la relecture.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+### État du chantier après ce lot
+
+`cours-cpp-moderne` **terminé : 21/21**. Trois cours C++ ou apparentés sont
+désormais complets — `cours-c` (21/21), `cours-cpp-bas` (21/21),
+`cours-cpp-moderne` (21/21) — soit 189 exercices écrits pour ces trois seuls
+cours.
+
+**Reste à faire.** Committer, puis `cours-asm` : 21 leçons, **sans champ
+`tests`** — l'assembleur n'est pas exécuté par le vérificateur —, avec une note
+de transparence obligatoire sur chaque exercice. Viennent ensuite les quinze
+`cours-projet-*`.
