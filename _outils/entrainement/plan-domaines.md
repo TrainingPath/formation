@@ -62,6 +62,7 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 | 7 → 9 | **La consigne de la gare** | les dépôts se rangent, puis la grille tarifaire se factorise, puis elle devient inatteignable | `std::vector`, fonctions surchargées, classes et encapsulation |
 | 10 → 12 | **La régie du théâtre** | les projecteurs naissent valides, puis leur copie se mesure, puis chaque type porte sa règle | constructeurs et RAII, copie et passage, héritage et polymorphisme |
 | 13 → 15 | **Le fablab municipal** | un contrat unifie les prestations, puis un patron sert tous les types, puis les tables suppriment les recherches | classes abstraites, templates, `map` et `set` |
+| 16 → 18 | **Le poste de garde du barrage** | les relevés se trient sans boucle, puis les capteurs se possèdent seuls, puis les refus se signalent | algorithmes et lambdas, pointeurs intelligents, exceptions |
 
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
@@ -103,6 +104,9 @@ caractère auquel on ajoute un nombre (le code devient un entier).
 | 13 | salle des fêtes | service de portage de repas |
 | 14 | graineterie | station de compostage |
 | 15 | bibliothèque sonore | club d'échecs |
+| 16 | rayon fruits et légumes | tournoi de badminton |
+| 17 | auto-école | magasin de musique |
+| 18 | caisse du cinéma | distributeur de billets |
 
 Domaines ajoutés au réservoir : **boutique de thés**, **bureau des guides**, **ardoise du
 bistrot**, **papeterie**, **brocante**, **crêperie**, **refuge du col**, **guichet de la

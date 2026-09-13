@@ -7618,3 +7618,120 @@ corrigés, deux cent soixante-deux assertions.
 `node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
 
 **Reste à faire.** Committer, puis les leçons 16 à 18 de `cours-cpp-moderne`.
+
+---
+
+## Lot 39 — `cours-cpp-moderne` : leçons 16 à 18 · mini-série « Le poste de garde du barrage » **close (3/3)**
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 16 — algorithmes, lambdas | le rayon fruits et légumes | le tournoi de badminton | **TRIER** |
+| 2 | 17 — pointeurs intelligents | l'auto-école | le magasin de musique | **POSSÉDER** |
+| 3 | 18 — exceptions | la caisse du cinéma | le distributeur de billets | **SIGNALER** |
+
+Le fil est **ce que le programme n'a pas eu à écrire** : les boucles de recherche,
+les libérations, les codes de retour. Chacun des trois comptes est affiché par le
+programme lui-même, et rappelé le lendemain.
+
+### La dette du lot 37, payée
+
+Le jour 2 règle ce que la leçon du polymorphisme avait dû laisser en plan : en
+12.3, le plan de feu ne pouvait contenir que des adresses d'objets déclarés
+ailleurs, donc pas de fabrication à la demande, et la note l'avait dit sans le
+contourner. Cinq leçons plus tard, la liste range des **possesseurs** — qui ont
+tous le même type quelle que soit la sorte de ce qu'ils possèdent — et les
+capteurs du barrage sont enfin fabriqués d'après une saisie.
+
+### Ce que ce lot établit
+
+**La capture par copie fige, la capture par second nom suit** (16.2). Deux
+fonctions sans nom écrites avant un changement de valeur, appelées après : l'une
+répond selon l'ancienne, l'autre selon la nouvelle. Fully observable, et la
+réponse (a) explique pourquoi la plus sûre est celle qui ne dépend de rien après
+sa création.
+
+**Une position survit au tri et change d'élément** (16.2). Le seul défaut du
+fichier qui n'en soit pas un : rien d'illégal, rien d'indéfini, aucun outil ne
+peut aider. Une position désigne un emplacement, jamais un élément. La note le
+classe comme la catégorie contre laquelle il n'existe qu'une défense, celle de
+savoir.
+
+**Le cycle de références, montré en le commettant** (17.2). Deux instruments qui
+se désignent mutuellement par possesseur partagé ne sont **jamais** détruits — le
+compteur reste à zéro. C'est le seul défaut de mémoire qu'on puisse commettre sur
+ce site, parce qu'une mémoire non rendue est un comportement parfaitement défini.
+Le fichier abandonne délibérément deux objets, et l'inventaire final les compte.
+
+**Le gestionnaire vide ne casse rien, et c'est le problème** (18.2). Deux boucles
+identiques, l'une avec un gestionnaire vide et l'autre qui annonce : **les deux
+soldes finaux sont identiques**. Ce que le silence a détruit n'est pas une donnée,
+c'est un renseignement — et aucune vérification de cohérence ne peut le détecter,
+puisqu'il n'y a rien d'incohérent.
+
+**Un constructeur qui refuse ne peut le faire qu'en lançant** (18.3). Il n'a pas
+de valeur de retour, donc aucun autre canal. Le compteur de constructions est
+augmenté **après** le contrôle, ce qui garde les deux comptes égaux malgré les
+refus : un objet dont le constructeur lance n'est jamais construit, et son
+destructeur ne s'exécutera pas.
+
+**Une fabrique est le seul endroit où l'aiguillage sur le type est inévitable**
+(17.3). Les séries précédentes comptaient les aiguillages et visaient zéro ; ici
+le compte est **un**, et la note dit pourquoi c'est le bon chiffre. Il faut bien
+décider une fois quelle sorte d'objet construire.
+
+### Ce qui n'a pas marché
+
+**Une faute laissée en l'état, et signalée** (18.3). Le contrôle de validité
+refuse toute valeur négative sans distinguer les grandeurs — un niveau négatif est
+impossible, une température négative ne l'est pas du tout. Le contrôle est au
+mauvais endroit : il appartient à chaque type de capteur, pas à la base. Laissé
+volontairement, parce que c'est l'illustration exacte de ce que la réflexion du
+jour établit — trois mécanismes ont supprimé trois familles de fautes, et aucun
+des trois n'a la moindre prise sur celle-là.
+
+**Aucun corrigé exécuté pendant l'écriture**, cinquième lot consécutif.
+
+**Cinq fuites, et cette fois le mécanisme est compris — pas seulement la forme.**
+Aux lots 37 et 38 j'avais cherché ce que les lignes fuitées avaient en commun, et
+je m'étais trompé deux fois : d'abord « une signature complète », puis « toute
+ligne sans `…` ». La seconde règle était juste mais inopérante, car mes lignes
+d'indice contenaient bien un `…` — il était simplement au mauvais endroit.
+
+Le contrôle n° 4 ne compare pas des lignes entières : il cherche si **une ligne
+du corrigé apparaît comme sous-chaîne** de l'indice. Or le corrigé replie ses
+appels longs sur plusieurs lignes physiques, et la **première** de ces lignes —
+`std::sort(prix.begin(), prix.end(),` — est une ligne de solution à part entière.
+Mon indice écrivait le même appel sur une seule ligne, avec le `…` dans la
+lambda, c'est-à-dire **après** le point de repli. La sous-chaîne y était donc
+intacte.
+
+La règle exploitable est enfin celle-ci : **le masque doit tomber avant l'endroit
+où le corrigé replie la ligne.** Quand un appel est écrit sur plusieurs lignes
+dans la solution, masquer son dernier argument ne sert à rien.
+
+Trois lots pour arriver là, en tirant chaque fois une règle d'un échantillon trop
+petit. La leçon dépasse le sujet : devant une série d'échecs, chercher ce que les
+cas ont en commun ne suffit pas — il faut aller lire ce que le contrôle fait,
+puisque c'est lui qui décide.
+
+### Vérification — exécutée
+
+Avant correction des fuites :
+
+```
+· cpp : 9 solution(s) de référence exécutées · 1172 test(s) couverts
+· 205 leçon(s) équipée(s) · 615 exercice(s)
+❌ 5 problème(s) : cinq fuites d'indice ⑤, aucune assertion en échec
+```
+
+**Les neuf corrigés ont compilé sans un avertissement et les 66 assertions sont
+passées**, y compris les trois points signalés comme fragiles : le compte des
+propriétaires dans le cycle, l'ordre des destructions à la fermeture des blocs,
+et les deux comptes construits/détruits là où un constructeur lance. Cinquième
+lot consécutif écrit sans exécution et sans erreur : quarante-cinq corrigés,
+trois cent vingt-huit assertions.
+
+`node _coherence.js` : **✅ aucune incohérence** — 811 liens, 82 cours.
+
+**Reste à faire.** Committer, puis les leçons 19 à 21 de `cours-cpp-moderne` —
+qui closent le cours.
