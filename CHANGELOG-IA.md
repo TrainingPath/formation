@@ -7847,3 +7847,129 @@ cours.
 `tests`** — l'assembleur n'est pas exécuté par le vérificateur —, avec une note
 de transparence obligatoire sur chaque exercice. Viennent ensuite les quinze
 `cours-projet-*`.
+
+---
+
+## Lot 41 — `cours-asm` : leçons 1 à 3 · mini-série « La borne d'appel du quai » **close (3/3)** · **premier cours non exécuté**
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 1 — les trois cibles | le panneau de la gare routière | l'atelier d'horlogerie | **NOMMER** |
+| 2 | 2 — registres, premier programme | la pesée du silo | le compteur d'essieux | **COMPTER** |
+| 3 | 3 — `write` | la plaque du belvédère | le répondeur de la mairie | **DIRE** |
+
+### Ouverture du cours : ce qu'il a fallu faire d'abord
+
+`cours-asm` n'avait ni `entrainement.js` ni la moindre leçon équipée. Le fichier a
+été **copié verbatim** depuis `cours-c`, conformément à la règle du chantier — il
+ne contient rien de propre à un langage, et le bouton d'exécution qu'il porte ne
+s'active que pour Python. Point important découvert à cette occasion : le
+vérificateur **saute entièrement** un cours dépourvu de ce fichier. Écrire les
+trois leçons avant de le copier aurait produit trois leçons que rien n'aurait
+contrôlées. La leçon 1 a donc été écrite et vérifiée seule, avant les deux autres,
+pour éprouver la plomberie — nouveau `lang`, absence de `tests`, balise de script.
+
+### Ce qui change radicalement
+
+**Aucun corrigé de ce cours n'est exécuté.** C'est le premier du chantier dans ce
+cas, et cela réorganise tout :
+
+- **Aucun champ `tests`**, pas même vide. La liste de contrôle prend leur place et
+  devient beaucoup plus précise qu'ailleurs : elle donne les commandes à taper et
+  le nombre à obtenir. Le contrôle d'honnêteté du vérificateur accepte ce cas —
+  vérifié dès la leçon 1.
+- **Une note de transparence sur chaque exercice**, non générique : chacune nomme
+  ce qui est fragile dans *cet* exercice. Un compte d'octets pour 3.1, une
+  transposition AT&T pour 2.3, une valeur laissée par un appel système pour 3.2.
+- **La distinction déterminé / non déterminé devient le principe organisateur**,
+  là où elle n'était qu'une règle parmi d'autres. En 2.2, deux variantes fautives
+  sur trois sont chiffrées par le raisonnement — soixante, puis deux — et la
+  troisième est refusée avec sa raison. En 3.2, quatre défauts sur cinq sont
+  décrits et le cinquième est nommé sans l'être ; la liste de contrôle demande
+  **explicitement à l'élève de ne pas l'essayer**.
+
+### Ce que ce lot établit
+
+**Une architecture n'est pas une syntaxe** (1.1). Le fichier dresse un tableau de
+six différences et range chacune dans « façon d'écrire » ou « machine » : quatre
+d'un côté, deux de l'autre. L'addition ARM64 à trois opérandes est du second
+groupe — la machine sait réellement additionner deux registres vers un troisième.
+
+**Un code de sortie n'est pas une valeur de retour** (1.2). Six cas calculés à la
+main, dont 256 → 0 et 300 → 44. La sous-question (c) fait décrire la situation où
+un atelier ayant compté zéro pièce est indiscernable d'un atelier ayant réussi —
+le script de surveillance ne prévient personne, et il est correct.
+
+**L'ordre de deux lignes voisines décide du résultat** (2.1, 2.2). Le registre qui
+porte le numéro de l'appel système est celui où l'on a l'habitude de laisser un
+résultat. La variante A de 2.2 rend soixante au lieu de onze, proprement, sans un
+message. La réponse (d) donne l'habitude qui rend la faute inexprimable : calculer
+dans un registre qui ne sert à rien d'autre — ce que le jour 3 de la série
+applique.
+
+**Un appel système laisse sa réponse dans le registre qui portait sa question**
+(3.2). Après une écriture réussie, ce registre porte le nombre d'octets écrits. Un
+second appel qui ne le remet pas en place demande le service numéro vingt-trois.
+C'est la conséquence la plus surprenante de la convention, et elle ne se déduit
+d'aucune ligne du programme.
+
+**Le descripteur deux échappe à la redirection** (3.2). Les deux canaux aboutissent
+à l'écran, ce qui les rend indiscernables — jusqu'à ce qu'on redirige. C'est le
+seul moyen simple de savoir sur lequel un programme parle, et c'est aussi l'usage
+légitime du second : ce qu'on veut voir même quand la sortie utile part dans un
+fichier.
+
+**La longueur se calcule, elle ne s'écrit pas** (3.1). La réflexion fait décrire ce
+qui arriverait si une donnée se glissait entre le message et sa ligne de longueur :
+la soustraction engloberait les deux. Une dépendance de position, la sorte la plus
+fragile — elle se casse en ajoutant une ligne au bon endroit pour de mauvaises
+raisons.
+
+**Le manque nommé** (3.3). La borne sait dire une phrase et pas un nombre. La
+réflexion fait détailler les six étapes de la conversion — division par dix, reste,
+ajout de quarante-huit, rangement, boucle, retournement — et explique pourquoi
+elle demande une vingtaine d'instructions là qu'un langage de haut niveau écrit un
+appel.
+
+### Ce qui n'a pas marché
+
+**Un commit au message faux, et c'est ma faute.** J'ai donné la commande de commit
+sans faire vérifier l'état du dépôt. Le lot 40 avait déjà été committé
+(`46f772c`) ; ma commande a donc créé `7b48be6`, qui ne contient que
+`cours-asm/lecon01.html` sous le message « cours-cpp-moderne leçons 19 à 21 ».
+La règle à en tirer est simple et aurait dû l'être depuis longtemps : **on lit
+`git log` avant de proposer un commit**, jamais après.
+
+> **Rectificatif — à lire avec `git log`.**
+> Le commit **`7b48be6`** porte le message « Entrainement: cours-cpp-moderne
+> lecons 19 a 21 — COURS TERMINE 21/21 ». Ce message est **faux**. Son contenu
+> réel est `cours-asm/lecon01.html`, c'est-à-dire le premier exercice du lot 41.
+> Le lot 40, lui, est bien dans `46f772c`, qui porte le même message et cette
+> fois à juste titre.
+>
+> Le commit n'a pas été corrigé parce qu'il était déjà poussé : réécrire
+> l'historique aurait demandé une poussée forcée, ce qui ne vaut pas le prix pour
+> une étiquette. Le contenu est juste ; seul le message ment, et ce paragraphe
+> est le correctif.
+
+**Un champ `tests` vide oublié en 2.3.** Rattrapé à la relecture. Sur un cours dont
+toute la discipline repose sur l'absence de tests, laisser un tableau vide aurait
+été la pire des scories — celle qui contredit l'exigence dans le fichier même qui
+l'énonce.
+
+**Rien de ce lot n'a été éprouvé, et cette fois ce n'est pas un manque du bac à
+sable.** Les six lots précédents étaient écrits sans exécution mais vérifiés
+ensuite par la machine de l'utilisatrice. Ici, personne ne vérifiera : ni le site,
+ni le vérificateur, ni la relecture. Les programmes NASM suivent la convention des
+appels système Linux x86-64 et ont été relus ligne à ligne ; les traductions AT&T
+et ARM64 reposent sur une transposition mécanique et sur la table des appels de
+chaque architecture. C'est la situation la plus inconfortable du chantier, et la
+seule réponse honnête a été de l'écrire dans chaque note plutôt que de la taire.
+
+### Vérification
+
+**Leçon 1 : exécutée et verte** — `cours-asm` apparaît au rapport avec sa
+mini-série, sans aucune ligne de corrigé exécuté, et le contrôle d'honnêteté des
+tests passe. 209 leçons équipées, 627 exercices.
+
+Leçons 2 et 3 : **non vérifiées au moment où ces lignes sont écrites.**

@@ -67,6 +67,55 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 
 **`cours-cpp-moderne` est complet : 21 leçons sur 21, sept mini-séries.**
 
+## Mini-séries de l'exercice 3 — `cours-asm` (21 leçons)
+
+| Jours | Série | Ce qu'on construit | Notions couvertes |
+|---|---|---|---|
+| 1 → 3 | **La borne d'appel du quai** | elle nomme ses valeurs, puis compte, puis annonce | les trois cibles, registres et `exit`, `write` |
+
+L'arc est **NOMMER → COMPTER → DIRE**. Le jour 1 produit un fichier qui **ne s'exécute pas** —
+il n'a ni point d'entrée ni fin, et c'est dit en toutes lettres ; le jour 2 lui donne les deux et
+rend un nombre par le code de sortie ; le jour 3 lui apprend à parler. Le fichier du jour 3 se
+clôt sur le **manque nommé** : la borne sait dire une phrase, pas un nombre, et la réflexion fait
+détailler les six étapes qu'exigerait la conversion.
+
+### Ce qui change radicalement dans ce cours
+
+**Aucun corrigé n'est exécuté par le vérificateur.** Il compile et exécute cinq langages — C, C++,
+Java, PHP, Python — et l'assembleur n'en fait pas partie. Trois conséquences, tenues sur les trois
+exercices du lot :
+
+1. **Aucun champ `tests`.** Pas un seul, pas même vide. La liste de contrôle prend leur place, et
+   elle devient beaucoup plus précise qu'ailleurs : elle donne les commandes à taper et le nombre
+   à obtenir.
+2. **Une note de transparence sur chaque exercice**, qui dit ce qui n'a pas été vérifié et ce que
+   l'élève doit vérifier à la place. Elle n'est pas générique : chaque note nomme ce qui est
+   fragile dans *cet* exercice — un compte d'octets, une transposition AT&T, une valeur laissée
+   par un appel système.
+3. **La distinction déterminé / non déterminé devient le principe organisateur.** En 2.2, deux
+   variantes fautives sur trois sont chiffrées par le raisonnement et la troisième est refusée ;
+   en 3.2, quatre défauts sur cinq sont décrits et le cinquième — une longueur d'écriture trop
+   grande — est nommé sans être décrit. La liste de contrôle de 3.2 demande explicitement à
+   l'élève de **ne pas** l'essayer.
+
+**Les trois écritures** — NASM, AT&T, ARM64 — accompagnent chaque opération, et chaque fichier
+compte séparément les différences qui ne tiennent qu'à la façon d'écrire et celles qui tiennent à
+la machine. Ce compte est le fil de la série : 3 contre 2 au jour 1, 3 contre 3 au jour 2, 3 contre
+4 au jour 3 — la dernière étant le chargement d'une adresse, que les trois cibles écrivent de trois
+façons.
+
+### Domaines déjà servis dans `cours-asm` (exercices 1 et 2)
+
+| Leçon | Exercice 1 | Exercice 2 |
+|---|---|---|
+| 1 | panneau de la gare routière | atelier d'horlogerie |
+| 2 | pesée du silo | compteur d'essieux |
+| 3 | plaque du belvédère | répondeur de la mairie |
+
+Domaines ajoutés au réservoir : **panneau de la gare routière**, **atelier d'horlogerie**, **borne
+d'appel du quai**, **pesée du silo**, **compteur d'essieux**, **plaque du belvédère**, **répondeur
+de la mairie**.
+
 L'arc est **AFFICHER → NOMMER → PARTAGER**, et la série est **close (3/3)**. Le jour 1 se passe
 entièrement de variables — le cours ne les a pas encore introduites — et se ferme en **comptant**
 ce que cela coûte : le prix du plat figure **cinq fois** dans le fichier, celui de l'entrée
