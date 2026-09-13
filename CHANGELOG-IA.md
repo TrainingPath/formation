@@ -8102,3 +8102,139 @@ fuite et l'honnêteté des tests — c'est-à-dire, ici, l'absence de tout champ
 `tests`. **Il ne certifie aucun des nombres de ce lot.** Les 26, 85, 154, 80, 136
 et 173 ne reposent que sur le raisonnement écrit dans les corrigés et sur les
 recoupements qui y figurent.
+
+---
+
+## Lot 43 — `cours-asm` : leçons 7 à 9 · mini-série « Le vestiaire de la piscine » **close (3/3)**
+
+Trois leçons, neuf exercices. `cours-asm` passe de 6/21 à **9/21**.
+
+| Jour | Leçon | Exercice 1 | Exercice 2 | Exercice 3 — série |
+|---|---|---|---|---|
+| 1 | 7 — comparaisons et sauts | le tourniquet du parking | le thermostat de la serre | **DÉCIDER** |
+| 2 | 8 — les boucles | le comptage des fûts de la brasserie | le métronome du conservatoire | **PARCOURIR** |
+| 3 | 9 — la pile | le chargeur de l'agrafeuse | les bulletins du bureau de vote | **EMPILER** |
+
+Toujours **aucun champ `tests`**, et une note de transparence non générique par
+exercice.
+
+### Ce qui a marché
+
+**Le classement binaire a éclaté en trois, différemment à chaque leçon.** Depuis
+la leçon 2, les exercices de niveau 2 triaient les variantes en *calculable* et
+*non calculable*. Ce tri ne suffit plus. En 7.2 apparaît **« ne s'assemble pas »** —
+une faute trouvée par un outil avant que rien ne tourne, seule catégorie du cours
+dont on puisse dire qu'aucun programme ne la portera en production. En 8.2 la
+distinction est autre et plus fine : **« calculable mais inobservable »** (2⁶⁴
+tours — le résultat existe, se calcule, et personne ne le verra) contre **« ne
+finit jamais »** (aucun état ne mène à la sortie). Confondre les deux reviendrait
+à dire qu'un programme est faux alors qu'il est seulement inutilisable, ou
+l'inverse, ce qui est pire.
+
+**Une garantie d'une nature nouvelle.** En 9.2, un dépilement de trop lit `argc` —
+déposé sur la pile par le système avant l'entrée du programme, selon l'ABI ELF
+x86-64. Le corrigé compare explicitement cette garantie à celle de 5.2 (pages
+`.bss` à zéro) : l'une promet un contenu fixe, l'autre un emplacement dont le
+contenu varie. C'est la première faute du cours dont le résultat dépend de **la
+façon de lancer** le programme et non de son texte — et la liste de contrôle
+demande de le lancer deux fois, avec et sans arguments, pour voir le même binaire
+rendre deux nombres.
+
+**La dette de la leçon 5, contractée puis réglée.** Le jour 1 de la série note que
+le vestiaire porte depuis trois leçons de quoi ranger ses cabines et ne s'en sert
+pas, faute de savoir parcourir. Le jour 2 règle la dette et la formule : *les
+outils ne servent pas dans l'ordre où on les apprend.* C'est la première fois du
+chantier qu'un exercice désigne une capacité inemployée plutôt qu'une capacité
+manquante.
+
+**Le jour 3 ne se clôt pas sur un manque.** Le pont-bascule finissait sur trois
+choses que le programme ne savait pas faire. Le vestiaire finit sur une **capacité
+non reconnue** : la pile qu'il emploie est celle dont les fonctions sont faites —
+même registre, mêmes deux instructions — et il ne lui manque *exactement une
+chose, pas davantage* pour savoir appeler. `call` et `ret` n'ajoutent aucun
+concept, ils automatisent un `push` et un `pop` qu'il écrit déjà à la main. Le
+bloc se termine sur le basculement de statut de l'équilibre de la pile :
+discipline gratuite aujourd'hui, condition de correction à la leçon 10.
+
+**Un fil méthodologique non arithmétique.** Cette série ne vérifie pas des nombres
+mais compte des chemins : chaque étiquette des neuf exercices porte le nombre de
+flèches qui y arrivent, et les trois jours font constater qu'une exécution
+n'observe qu'une partie du fichier — 20 % des lignes du jour 1 ne sont jamais
+atteintes par l'essai qu'on en fait. C'est le premier lot où « lancer le programme »
+cesse d'être présenté comme une vérification suffisante.
+
+**Deux refus d'essai, et une raison.** La liste de contrôle de 8.2 **interdit** de
+lancer deux variantes — après 3.2, c'est le second refus du cours. La raison est
+écrite : à l'exécution, une boucle de 2⁶⁴ tours et une boucle infinie sont
+rigoureusement indiscernables, et la lecture du texte tranche là où l'essai ne
+tranchera jamais.
+
+### Ce qui n'a pas marché
+
+**Un caractère chinois dans un corrigé.** La variante B de 7.2 contenait
+`le programme执 execute` — un idéogramme au milieu d'un commentaire français, sorti
+de nulle part. Rattrapé à la relecture. C'est un accident de génération, sans
+cause diagnostiquable et sans leçon à en tirer sur le fond, mais il vaut d'être
+noté : il est passé inaperçu à la première relecture parce que l'œil lit le mot
+français qui suit et reconstitue la phrase. Aucun vérificateur ne l'aurait vu non
+plus — le contrôle ne lit pas les commentaires.
+
+**Deux sous-questions écrites à partir d'une réponse fausse.** Les questions a et
+b de 8.2 partaient d'une hypothèse que le calcul contredit : elles demandaient de
+justifier que la première variante « ne rend jamais la main » au même titre que la
+troisième, alors qu'elle *finit* — en 2⁶⁴ tours. Reformulées pour demander
+d'établir la distinction plutôt que de la présupposer. **C'est la même faute qu'au
+lot 42**, où deux sous-questions de 6.2 demandaient de justifier qu'un quotient ne
+tenait pas alors qu'il tenait. Deux lots de suite, même mécanisme : je conçois la
+variante autour d'un effet attendu, j'écris la question qui l'annonce, puis le
+calcul du corrigé dément l'effet — et la question reste. La règle : **une
+sous-question ne s'écrit qu'après le calcul du corrigé, jamais en même temps que
+la conception de la variante.** Elle n'a pas tenu au lot 42 ; on verra au lot 44.
+
+**Une vérification croisée qui n'en était pas une, en 8.3.** J'avais d'abord écrit
+comme second chemin « le compte des cabines libres du tableau des tours », qui est
+le premier chemin relu. Remplacé par la somme des octets déclarés soustraite du
+total — un chemin qui ne partage réellement aucune étape. Le mot *croisée* n'est
+pas décoratif : deux chemins qui partagent une étape ne vérifient que ce qui est
+après l'étape partagée.
+
+**Les deux comptes d'instructions de 8.1 sont les nombres les plus fragiles du
+lot.** Cinquante-six et quatre-vingt-treize, obtenus en comptant à la main les
+instructions exécutées par deux versions d'une boucle. Ils dépendent de ne pas
+oublier le dernier passage du test dans la version montante — c'est-à-dire de ne
+pas commettre l'erreur d'une unité que l'exercice enseigne. Aucun recoupement ne
+les couvre.
+
+**Rien de ce lot n'a été exécuté**, et deux variantes ne pourront jamais l'être par
+construction.
+
+### Vérification
+
+**Rapport lu.** `_verifier.cmd` exécuté, sortie collée dans la conversation.
+
+```
+· Mini-série « asm/Le vestiaire de la piscine » : 3/3 jour(s) écrit(s)
+· 217 leçon(s) équipée(s) · 651 exercice(s)
+✅ Entraînements conformes : structure, indices gradués, aucune fuite de
+   solution, tests honnêtes et rejoués.
+✅ Aucune incohérence détectée (82 cours).
+```
+
+**Aucune fuite d'indice ⑤ sur les neuf exercices.** Troisième lot consécutif. La
+règle du lot 39 — le masque tombe avant le point où le corrigé revient à la ligne —
+tient maintenant sur trois lots d'affilée, ce qui est la première fois du chantier
+qu'une règle tirée d'un échec survit à trois applications.
+
+**Ce que ce rapport ne dit pas**, et qui vaut d'être répété à chaque lot de ce
+cours : `asm` n'apparaît dans aucune des cinq lignes de langages exécutés. Le vert
+certifie la structure, la gradation des indices, l'absence de fuite et l'honnêteté
+des tests — ici, l'absence de tout champ `tests`. **Il ne certifie aucun des
+nombres de ce lot.** Les 24, 8, 3, 49, 48, 95, 114, 115, 251, 85 et 6 ne reposent
+que sur le raisonnement écrit dans les corrigés.
+
+Deux nombres sortent du lot par leur fragilité, et pour des raisons opposées. Le
+**115 de 9.2** repose sur une convention externe — l'ABI ELF x86-64 — que rien
+dans le fichier ne montre ; c'est l'essai le plus utile du lot, et la liste de
+contrôle demande de le faire deux fois. Les **56 et 93 de 8.1** reposent au
+contraire sur un comptage à la main qu'aucun recoupement ne couvre : ce sont les
+seuls nombres de ces neuf exercices dont une erreur ne serait détectée par rien.

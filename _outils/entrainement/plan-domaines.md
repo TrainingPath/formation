@@ -73,6 +73,7 @@ au dernier. Une élève qui rejoint le cours en cours de route n'a jamais plus d
 |---|---|---|---|
 | 1 → 3 | **La borne d'appel du quai** | elle nomme ses valeurs, puis compte, puis annonce | les trois cibles, registres et `exit`, `write` |
 | 4 → 6 | **Le pont-bascule de la carrière** | il pèse un camion, puis cinq, puis rend leur moyenne | `mov`/`add`/`sub`, sections et crochets, `imul`/`idiv` |
+| 7 → 9 | **Le vestiaire de la piscine** | il décide, puis parcourt ses cabines, puis empile les libres | `cmp`/sauts, étiquette et saut arrière, `push`/`pop` |
 
 L'arc est **NOMMER → COMPTER → DIRE**. Le jour 1 produit un fichier qui **ne s'exécute pas** —
 il n'a ni point d'entrée ni fin, et c'est dit en toutes lettres ; le jour 2 lui donne les deux et
@@ -96,6 +97,46 @@ la différence des totaux de colonnes brutes/tares. Au jour 3 s'y ajoute l'ident
 écrite deux fois : en commentaire, puis **en instructions** — que le programme calcule sans pouvoir
 la constater, faute de savoir comparer. C'est le premier endroit du cours où un corrigé renvoie à
 `gdb`.
+
+L'arc du **vestiaire** est **DÉCIDER → PARCOURIR → EMPILER**, et la série est **close (3/3)**. Elle
+renverse le dispositif du pont-bascule sur deux points. D'abord, elle ne nomme pas seulement ce qui
+manque mais **ce que le programme porte déjà sans l'employer** : le jour 1 constate que le vestiaire
+possède depuis la leçon 5 de quoi ranger ses huit cabines et ne s'en sert pas, faute de savoir
+parcourir — et le jour 2 **règle explicitement cette dette**, en disant que le saut arrière donne
+rétrospectivement son emploi à un outil vieux de trois leçons. La formule retenue : *les outils ne
+servent pas dans l'ordre où on les apprend.*
+
+Ensuite, le jour 3 ne se clôt pas sur un manque mais sur une **capacité non reconnue** : la pile que
+le vestiaire emploie est celle dont les fonctions sont faites — même registre, mêmes deux
+instructions — et il ne lui manque *exactement une chose, pas davantage*, pour savoir appeler : que
+l'adresse de retour soit empilée et dépilée automatiquement. `call` et `ret` n'ajoutent aucun
+concept, ils automatisent un `push` et un `pop` qu'il sait déjà écrire. Le bloc se termine sur le
+basculement de statut de l'équilibre de la pile : discipline gratuite au jour 3, condition de
+correction au jour 4.
+
+Le fil méthodologique de cette série n'est plus arithmétique mais **structurel** : on n'y vérifie
+pas des nombres, on y compte des chemins. Chaque étiquette des neuf exercices porte le nombre de
+flèches qui y arrivent, et les trois jours font tous constater qu'une exécution n'observe qu'une
+partie du fichier — 20 % des lignes du jour 1 ne sont jamais atteintes par l'essai qu'on en fait.
+
+### Le classement à trois valeurs, leçons 7 à 9
+
+Le tri binaire des leçons 5 et 6 ne suffit plus et **éclate en trois**, différemment à chaque leçon :
+
+- **7.2** : *calculable* / *non calculable* / **ne s'assemble pas** — la faute trouvée par un outil
+  avant que rien ne tourne, seule catégorie du cours dont on puisse affirmer qu'aucun programme ne
+  la portera en production.
+- **8.2** : *calculable et observable* / **calculable mais inobservable** (2⁶⁴ tours : le résultat
+  existe, se calcule, et personne ne le verra) / **ne finit jamais** (aucun état ne mène à la
+  sortie). La distinction entre les deux dernières est le cœur de l'exercice, et la liste de
+  contrôle **interdit** de lancer les deux variantes concernées — second refus d'essai du cours
+  après 3.2.
+- **9.2** : la catégorie nouvelle n'est pas un classement mais une **source de garantie**. Un
+  dépilement de trop lit `argc`, déposé par le système avant l'entrée du programme (ABI ELF
+  x86-64). Le corrigé compare explicitement cette garantie à celle de 5.2 : l'une porte sur un
+  contenu fixe (pages à zéro), l'autre sur un emplacement dont le contenu varie avec la ligne de
+  commande. C'est la première faute du cours dont le résultat dépend de **la façon de lancer** le
+  programme et non de son texte.
 
 ### Ce qui change radicalement dans ce cours
 
@@ -132,16 +173,22 @@ façons.
 | 4 | distributeur de jetons | péage du bac |
 | 5 | réserve de la pharmacie | casier à clés de l'hôtel |
 | 6 | coupe du bois de chauffage | partage de la tontine |
+| 7 | tourniquet du parking | thermostat de la serre |
+| 8 | comptage des fûts de la brasserie | métronome du conservatoire |
+| 9 | chargeur de l'agrafeuse | bulletins du bureau de vote |
 
 Domaines ajoutés au réservoir : **panneau de la gare routière**, **atelier d'horlogerie**, **borne
 d'appel du quai**, **pesée du silo**, **compteur d'essieux**, **plaque du belvédère**, **répondeur
 de la mairie**, **distributeur de jetons**, **péage du bac**, **pont-bascule de la carrière**,
 **réserve de la pharmacie**, **casier à clés de l'hôtel**, **coupe du bois de chauffage**,
-**partage de la tontine**.
+**partage de la tontine**, **tourniquet du parking**, **thermostat de la serre**, **vestiaire de la
+piscine**, **comptage des fûts de la brasserie**, **métronome du conservatoire**, **chargeur de
+l'agrafeuse**, **bulletins du bureau de vote**.
 
 La règle des quatre leçons est tenue : aucun domaine de 4/5/6 ne reparaît avant la leçon 8 au plus
-tôt, et le pont-bascule, qui occupe trois leçons consécutives, le fait en tant que **série** — la
-seule réutilisation autorisée.
+tôt, aucun domaine de 7/8/9 n'est un rappel d'un domaine antérieur, et les deux séries — le
+pont-bascule sur 4→6, le vestiaire sur 7→9 — occupent trois leçons consécutives en tant que
+**séries**, la seule réutilisation autorisée.
 
 ### Le classement calculable / non calculable, leçons 4 à 6
 
