@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 27</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 27,
+  title: "L'asynchrone typé : Promise, async/await, erreurs",
+  subtitle: "Le type dit ce que la promesse va produire. Il ne dit rien de ce qu'elle peut lancer — et c'est le point à connaître.",
+  theory: `
+<h3>1. Promise est un générique</h3>
+<pre class="pseudo">function chargerJeu(id: string): Promise&lt;Jeu&gt; { ... }
+
+const p = chargerJeu("LUD-001");      // Promise&lt;Jeu&gt;
+const j = await chargerJeu("LUD-001"); // Jeu — await retire la couche</pre>
+<p>Toute fonction <code>async</code> renvoie une promesse, <strong>obligatoirement</strong> : déclarer <code>async function f(): Jeu</code> est une erreur. Et le retour est inféré, comme pour une fonction ordinaire :</p>
+<pre class="pseudo">async function total(): Promise&lt;number&gt; { return 42; }   // le return est un number
+async function rien(): Promise&lt;void&gt; { console.log("x"); }</pre>
+<p>Détail utile : <code>Promise&lt;Promise&lt;Jeu&gt;&gt;</code> n'existe pas — les promesses s'aplatissent. Renvoyer une promesse depuis une fonction <code>async</code> donne <code>Promise&lt;Jeu&gt;</code>, pas une double couche.</p>
+
+<h3>2. Le piège de la promesse oubliée</h3>
+<pre class="pseudo">async function sauvegarder(j: Jeu): Promise&lt;void&gt; { ... }
+
+sauvegarder(jeu);             // ⚠️ la promesse n'est pas attendue
+console.log("Enregistré !");  // s'affiche AVANT la fin de l'écriture</pre>
+<p>Un <code>await</code> oublié ne provoque aucune erreur de compilation : l'expression a simplement le type <code>Promise&lt;void&gt;</code> au lieu de <code>void</code>. Pire, si la promesse échoue, le rejet n'est attrapé par aucun <code>try/catch</code> — c'est un <em>unhandled rejection</em>.</p>
+<div class="tip">La règle ESLint <code>@typescript-eslint/no-floating-promises</code> signale toute promesse non attendue. C'est l'une des rares règles dont l'activation attrape de vrais bugs dès le premier jour. Quand l'attente est volontaire, on l'écrit : <code>void sauvegarder(jeu)</code>.</div>
+
+<h3>3. Les erreurs ne sont pas dans le type</h3>
+<pre class="pseudo">function chargerJeu(id: string): Promise&lt;Jeu&gt; { ... }
+// Ce type dit : « produira un Jeu ».
+// Il ne dit PAS : « ou lèvera une erreur réseau, ou une 404, ou un format invalide ».</pre>
+<p>Contrairement à Java et ses exceptions vérifiées, TypeScript n'a <strong>aucun moyen</strong> de déclarer ce qu'une fonction peut lever. Deux fonctions aux comportements très différents ont la même signature. D'où l'intérêt du type <code>Resultat</code> (leçon 15) : il remet l'échec dans le type de retour.</p>
+<pre class="pseudo">// l'échec est invisible                 // l'échec est visible
+function a(): Promise&lt;Jeu&gt;                function b(): Promise&lt;Resultat&lt;Jeu&gt;&gt;</pre>
+<p>Et dans un <code>catch</code>, en mode strict, la variable est de type <code>unknown</code> — parce qu'en JavaScript on peut lever n'importe quoi :</p>
+<pre class="pseudo">try {
+  await chargerJeu("LUD-001");
+} catch (e) {
+  e.message;                                   // ❌ 'e' est de type 'unknown'
+  const msg = e instanceof Error ? e.message : String(e);   // ✅
+}</pre>
+
+<h3>4. Paralléliser, et les quatre combinateurs</h3>
+<pre class="pseudo">// ❌ séquentiel : 3 × 200 ms = 600 ms
+const jeux = await chargerJeux();
+const adherents = await chargerAdherents();
+const stats = await chargerStats();
+
+// ✅ parallèle : 200 ms — et le tuple garde chaque type
+const [jeux, adherents, stats] = await Promise.all([
+  chargerJeux(), chargerAdherents(), chargerStats()
+]);   // [Jeu[], Adherent[], Stats]</pre>
+<pre class="pseudo">Promise.all(...)        // tout ou rien : rejette dès le PREMIER échec
+Promise.allSettled(...) // ne rejette jamais : un statut par promesse
+Promise.race(...)       // la première réglée, succès ou échec (délais d'attente)
+Promise.any(...)        // la première RÉUSSIE (sources redondantes)</pre>
+<pre class="pseudo">const resultats = await Promise.allSettled([chargerJeux(), chargerAdherents()]);
+for (const r of resultats) {
+  if (r.status === "fulfilled") console.log(r.value);   // union discriminée !
+  else console.error(r.reason);
+}</pre>
+<p>Le type de <code>PromiseSettledResult</code> est une union discriminée sur <code>status</code> : le narrowing de la leçon 9 s'applique, et <code>value</code> n'est accessible que dans la branche réussie.</p>
+
+<h3>5. Annuler, et ne pas fuir</h3>
+<pre class="pseudo">async function chercher(texte: string, signal: AbortSignal): Promise&lt;Jeu[]&gt; {
+  const r = await fetch("/api/jeux?q=" + encodeURIComponent(texte), { signal });
+  return (await r.json()) as Jeu[];    // (à valider, leçon 26)
+}
+
+let enCours: AbortController | null = null;
+
+champ.addEventListener("input", async () =&gt; {
+  enCours?.abort();                    // annule la recherche précédente
+  enCours = new AbortController();
+  try {
+    afficher(await chercher(champ.value, enCours.signal));
+  } catch (e) {
+    if (e instanceof DOMException &amp;&amp; e.name === "AbortError") return;  // annulation normale
+    afficherErreur("Recherche impossible");
+  }
+});</pre>
+<div class="warn">Sans annulation, une recherche à la frappe produit le bug de la <em>réponse en retard</em> : la requête « ca » revient après « catan » et écrase l'affichage avec des résultats périmés. Aucun type ne t'en protège — c'est une question de séquencement, pas de forme des données.</div>`,
+  exercises: [
+    { type: "qcm", q: "Une fonction async renvoie toujours…", opts: ["void", "Une Promise", "Le type déclaré tel quel", "unknown"], a: 1, exp: "async function f(): Jeu est une erreur : le retour doit être Promise&lt;Jeu&gt;." },
+    { type: "qcm", q: "await sur une Promise&lt;Jeu&gt; donne…", opts: ["Promise&lt;Jeu&gt;", "Jeu", "Jeu | undefined", "void"], a: 1, exp: "await retire une couche de promesse." },
+    { type: "qcm", q: "Promise&lt;Promise&lt;Jeu&gt;&gt; …", opts: ["Est un type courant", "N'existe pas : les promesses s'aplatissent", "Provoque une erreur", "Nécessite deux await"], a: 1, exp: "Renvoyer une promesse depuis une fonction async ne crée pas de double couche." },
+    { type: "qcm", q: "Oublier un await devant un appel async…", opts: ["Provoque une erreur de compilation", "Passe inaperçu : l'expression a simplement le type Promise", "Bloque l'exécution", "Annule la promesse"], a: 1, exp: "Et si la promesse échoue, le rejet n'est attrapé par aucun try/catch." },
+    { type: "qcm", q: "Quelle règle ESLint détecte les promesses non attendues ?", opts: ["no-async", "no-floating-promises", "strict-promises", "await-required"], a: 1, exp: "L'une des rares règles qui attrape de vrais bugs dès son activation." },
+    { type: "qcm", q: "Le type Promise&lt;Jeu&gt; indique-t-il les erreurs possibles ?", opts: ["Oui, dans un second paramètre", "Non : TypeScript n'a aucun moyen de déclarer ce qu'une fonction peut lever", "Seulement en mode strict", "Oui, avec throws"], a: 1, exp: "Contrairement aux exceptions vérifiées de Java, l'échec est invisible dans la signature." },
+    { type: "qcm", q: "En mode strict, la variable d'un catch est de type…", opts: ["Error", "any", "unknown", "never"], a: 2, exp: "En JavaScript, on peut lever n'importe quelle valeur." },
+    { type: "qcm", q: "Pour exploiter e dans un catch :", opts: ["e.message directement", "e instanceof Error ? e.message : String(e)", "e as Error", "e!.message"], a: 1, exp: "Une vérification réelle, plutôt qu'une affirmation." },
+    { type: "qcm", q: "Promise.all rejette…", opts: ["Quand toutes les promesses échouent", "Dès la première qui échoue", "Jamais", "À la fin, avec la liste des erreurs"], a: 1, exp: "C'est du tout ou rien : les autres continuent mais leur résultat est perdu." },
+    { type: "qcm", q: "Promise.allSettled renvoie…", opts: ["Les valeurs réussies seulement", "Un tableau d'unions discriminées sur status", "La première réussie", "Un booléen"], a: 1, exp: "status vaut \"fulfilled\" ou \"rejected\" : le narrowing donne accès à value ou reason." },
+    { type: "input", q: "Quelle méthode attend la première promesse RÉUSSIE, en ignorant les échecs ?", a: ["Promise.any", "any"], ph: "une méthode…", exp: "Promise.any — utile pour des sources redondantes. Promise.race, elle, prend la première réglée, même en échec." },
+    { type: "vf", q: "Promise.all préserve le type de chaque promesse dans un tuple.", a: true, exp: "const [a, b] = await Promise.all([f(), g()]) donne les types exacts de f et g." },
+    { type: "qcm", q: "Trois await successifs sur des appels indépendants :", opts: ["S'exécutent en parallèle", "S'exécutent l'un après l'autre : le temps total est la somme", "Sont optimisés automatiquement", "Provoquent une erreur"], a: 1, exp: "await attend vraiment : il faut Promise.all pour paralléliser." },
+    { type: "qcm", q: "AbortController sert à…", opts: ["Réessayer une requête", "Annuler une requête en cours", "Mettre en cache", "Valider la réponse"], a: 1, exp: "Indispensable pour une recherche à la frappe." },
+    { type: "qcm", q: "Le bug de la « réponse en retard » se produit quand…", opts: ["Le serveur est lent", "Une réponse à une requête ancienne arrive après une plus récente et écrase l'affichage", "Le type est faux", "await est oublié"], a: 1, exp: "Aucun type ne protège d'un problème de séquencement." }
+  ],
+  final: {
+    title: "Exercice final — le tableau de bord du comptoir",
+    intro: "<p>L'écran d'accueil du comptoir affiche trois blocs indépendants : les emprunts du jour, les retards, et le stock faible. Chaque bloc vient d'un appel séparé. Aujourd'hui, l'écran met trois secondes à s'afficher et devient entièrement blanc si un seul des trois appels échoue.</p>",
+    questions: [
+      { type: "qcm", q: "La cause des trois secondes :", opts: ["Le serveur est lent", "Trois await successifs : les appels sont séquentiels", "Le typage ralentit l'exécution", "Le DOM est mal construit"], a: 1, exp: "Trois appels indépendants exécutés l'un après l'autre additionnent leurs temps." },
+      { type: "qcm", q: "La cause de l'écran blanc :", opts: ["Une erreur de type", "Promise.all, ou un try/catch global : un échec annule tout", "Un await oublié", "Le cache du navigateur"], a: 1, exp: "Tout ou rien, alors que les trois blocs sont indépendants." },
+      { type: "qcm", q: "Le combinateur adapté ici :", opts: ["Promise.all", "Promise.allSettled", "Promise.race", "Promise.any"], a: 1, exp: "Chaque bloc doit pouvoir réussir ou échouer indépendamment." },
+      { type: "vf", q: "Avec allSettled, il faut tester r.status avant d'accéder à r.value.", a: true, exp: "C'est une union discriminée : value n'existe que dans le membre \"fulfilled\"." },
+      { type: "qcm", q: "Pour qu'un bloc en échec n'efface pas les deux autres :", opts: ["Un try/catch global", "Un traitement par bloc, chacun affichant son propre message d'erreur", "Ignorer les erreurs", "Relancer les trois appels"], a: 1, exp: "Le périmètre de la gestion d'erreur doit correspondre au périmètre de l'affichage." }
+    ],
+    solution: `<pre class="pseudo">type Bloc = "emprunts" | "retards" | "stock";
+
+async function rendreTableauDeBord(): Promise&lt;void&gt; {
+  const [emprunts, retards, stock] = await Promise.allSettled([
+    chargerEmprunts(),      // les trois partent EN MÊME TEMPS
+    chargerRetards(),
+    chargerStockFaible()
+  ]);
+
+  rendreBloc("emprunts", emprunts, rendreListeEmprunts);
+  rendreBloc("retards", retards, rendreListeRetards);
+  rendreBloc("stock", stock, rendreListeStock);
+}
+
+function rendreBloc&lt;T&gt;(
+  nom: Bloc,
+  resultat: PromiseSettledResult&lt;T&gt;,
+  rendu: (valeur: T, cible: HTMLElement) =&gt; void
+): void {
+  const cible = document.querySelector("#bloc-" + nom);
+  if (!(cible instanceof HTMLElement)) return;
+
+  if (resultat.status === "fulfilled") {
+    rendu(resultat.value, cible);          // value : T, prouvé par le narrowing
+  } else {
+    const raison = resultat.reason;        // unknown
+    const message = raison instanceof Error ? raison.message : String(raison);
+    cible.replaceChildren();
+    const p = document.createElement("p");
+    p.className = "bloc-erreur";
+    p.textContent = "Ce bloc n'a pas pu être chargé : " + message;
+    cible.appendChild(p);                  // les DEUX autres blocs restent affichés
+  }
+}
+
+// Avec un délai d'attente, si un appel peut traîner indéfiniment :
+function avecDelai&lt;T&gt;(p: Promise&lt;T&gt;, ms: number): Promise&lt;T&gt; {
+  const limite = new Promise&lt;never&gt;((_, rejeter) =&gt;
+    setTimeout(() =&gt; rejeter(new Error("Délai dépassé (" + ms + " ms)")), ms)
+  );
+  return Promise.race([p, limite]);
+}
+
+await Promise.allSettled([
+  avecDelai(chargerEmprunts(), 3000),
+  avecDelai(chargerRetards(), 3000),
+  avecDelai(chargerStockFaible(), 3000)
+]);</pre>
+<p>Trois secondes deviennent une seconde, et un bloc en panne affiche son propre message au lieu d'effacer l'écran. Noter <code>Promise&lt;never&gt;</code> pour la promesse de délai : elle ne produit jamais de valeur, elle ne fait que rejeter — <code>never</code> est le type exact (leçon 13), et il s'efface de l'union du <code>race</code>.</p>
+<p>Demain : mini-projet — la page catalogue interactive, avec tout ce qu'on a vu cette semaine.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton code…",
+  items: [
+  { id: "ts-l27", title: "Une recherche à la frappe qui ne ment pas", level: 3,
+    checklist: [
+      "As-tu traité le bug de la réponse en retard, et pas seulement le nombre de requêtes ?",
+      "L'annulation est-elle distinguée d'une vraie erreur dans le catch ?",
+      "Le type de retour de ta fonction dit-il ce qui peut arriver ?",
+      "As-tu vérifié qu'aucune promesse ne reste non attendue ?"
+    ],
+    statement: "La barre de recherche du catalogue déclenche un appel à l'API à chaque frappe. Le code actuel :\n\nchamp.addEventListener(\"input\", async () => {\n  const r = await fetch(\"/api/jeux?q=\" + champ.value);\n  const jeux: Jeu[] = await r.json();\n  afficher(jeux);\n});\n\nLes utilisatrices signalent trois choses : « ça rame quand je tape vite », « parfois les résultats affichés ne correspondent pas à ce que j'ai tapé », et « quand le réseau coupe, la liste reste figée sur l'ancienne recherche sans rien dire ».\n\n1. Diagnostique les trois symptômes : quel mécanisme produit chacun ?\n2. Réécris le code en traitant les trois, plus les faiblesses de typage que tu repères.\n3. Explique pourquoi le deuxième symptôme est le plus grave des trois.\n4. Dis ce qu'aucun type ne pouvait empêcher ici.",
+    hints: [
+      "Le premier symptôme et le deuxième ont des causes différentes, même s'ils apparaissent ensemble quand on tape vite. L'un concerne le NOMBRE de requêtes, l'autre leur ORDRE D'ARRIVÉE.",
+      "Pour le deuxième : si la requête « ca » met 800 ms et « catan » 100 ms, dans quel ordre les réponses arrivent-elles, et laquelle s'affiche en dernier ?",
+      "Pour le troisième : que fait exactement fetch quand le réseau coupe, et où va cette erreur dans le code actuel ?"
+    ],
+    solution: "1. LES TROIS DIAGNOSTICS\n\nSYMPTÔME 1 — « ça rame quand je tape vite ».\nCause : une requête par frappe. « catan » en déclenche cinq, dont quatre inutiles.\nLe serveur et le réseau saturent, le navigateur met en file d'attente.\nRemède : un anti-rebond (debounce) — n'envoyer la requête qu'après une pause de frappe.\n\nSYMPTÔME 2 — « les résultats ne correspondent pas à ce que j'ai tapé ».\nCause DIFFÉRENTE : le bug de la réponse en retard (race condition).\nLes requêtes partent dans l'ordre mais reviennent dans le désordre :\n  t=0   requête \"ca\"     part\n  t=100 requête \"catan\"  part\n  t=200 réponse \"catan\"  arrive → affichage correct\n  t=800 réponse \"ca\"     arrive → ÉCRASE l'affichage avec des résultats périmés\nL'utilisatrice voit les résultats de « ca » alors que le champ contient « catan ».\nRemède : annuler la requête précédente (AbortController), et/ou ignorer toute réponse\nqui ne correspond pas à la dernière requête émise.\n\nSYMPTÔME 3 — « la liste reste figée sans rien dire ».\nCause : aucune gestion d'erreur. Si fetch rejette (réseau coupé), l'exception remonte\ndans un écouteur async que personne n'attend : c'est un rejet non géré, invisible hors\nde la console. La fonction afficher() n'est jamais appelée, l'ancien affichage reste.\nRemède : try/catch, et un message à l'écran.\n\n2. LE CODE RÉÉCRIT\n\nlet minuterie: number | null = null;\nlet enCours: AbortController | null = null;\nlet derniereRequete = 0;\n\nasync function rechercher(texte: string, signal: AbortSignal): Promise<Resultat<Jeu[]>> {\n  let r: Response;\n  try {\n    r = await fetch(\"/api/jeux?q=\" + encodeURIComponent(texte), { signal });\n  } catch (e) {\n    if (e instanceof DOMException && e.name === \"AbortError\") throw e;  // à distinguer\n    return echec(\"Serveur injoignable.\");\n  }\n  if (!r.ok) return echec(\"Le serveur a répondu \" + r.status + \".\");\n\n  let brut: unknown;\n  try {\n    brut = await r.json();\n  } catch {\n    return echec(\"Réponse illisible.\");\n  }\n  if (!Array.isArray(brut)) return echec(\"Format inattendu.\");\n  return succes(brut.filter(estJeu));        // garde de la leçon 26\n}\n\nchamp.addEventListener(\"input\", () => {\n  if (minuterie !== null) clearTimeout(minuterie);\n  minuterie = window.setTimeout(() => { void lancer(champ.value); }, 250);  // anti-rebond\n});\n\nasync function lancer(texte: string): Promise<void> {\n  enCours?.abort();                          // annule la précédente : symptôme 2\n  enCours = new AbortController();\n  const numero = ++derniereRequete;          // ceinture ET bretelles\n\n  afficherEtat(\"chargement\");\n  try {\n    const r = await rechercher(texte, enCours.signal);\n    if (numero !== derniereRequete) return;  // réponse périmée : on l'ignore\n    if (r.ok) afficher(r.valeur);\n    else afficherEtat(\"erreur\", r.erreur);\n  } catch (e) {\n    if (e instanceof DOMException && e.name === \"AbortError\") return;  // annulation normale\n    afficherEtat(\"erreur\", \"Recherche impossible.\");\n  }\n}\n\nCe qui a changé, et pourquoi :\n- ANTI-REBOND de 250 ms : divise par cinq le nombre de requêtes (symptôme 1) ;\n- AbortController : la requête précédente est annulée côté navigateur (symptôme 2) ;\n- COMPTEUR derniereRequete : filet de sécurité si une réponse passe malgré l'annulation —\n  l'abort n'est pas instantané, et une réponse peut déjà être en cours de lecture ;\n- try/catch + Resultat : chaque mode d'échec a son message (symptôme 3) ;\n- DISTINCTION de l'AbortError : une annulation est le fonctionnement NORMAL, pas une\n  erreur. L'afficher comme telle produirait un message d'erreur à chaque frappe ;\n- void lancer(...) : je marque explicitement que je n'attends pas cette promesse, ce\n  qui satisfait no-floating-promises et dit au lecteur que c'est volontaire ;\n- encodeURIComponent : le texte saisi part dans une URL — une frontière, encore ;\n- Jeu[] validé par une garde au lieu de l'annotation mensongère de départ ;\n- l'écouteur n'est plus async : il ne fait que programmer la minuterie.\n\n3. POURQUOI LE SYMPTÔME 2 EST LE PLUS GRAVE\n\nLes symptômes 1 et 3 sont VISIBLES : la page rame, ou ne montre rien. L'utilisatrice\nsait que quelque chose ne va pas, et n'agit pas sur une information fausse.\n\nLe symptôme 2, lui, est SILENCIEUX et produit une information FAUSSE mais crédible.\nLa liste affichée a l'air normale ; rien n'indique qu'elle répond à une autre question\nque celle posée. Au comptoir, cela signifie annoncer à un adhérent qu'un jeu est\ndisponible alors qu'on regarde les résultats d'une recherche antérieure.\n\nC'est la même hiérarchie qu'en leçon 12 avec le NaN : un bug qui plante se signale,\nun bug qui continue avec des données fausses se propage. Et celui-ci est en plus\nINTERMITTENT — il dépend de la latence réseau, donc il ne se reproduit presque jamais\nsur le poste du développeur, en local, où toutes les réponses reviennent en 5 ms.\n\n4. CE QU'AUCUN TYPE NE POUVAIT EMPÊCHER\n\nLe symptôme 2, précisément. C'est un problème de SÉQUENCEMENT, pas de forme des données :\nla réponse périmée avait le bon type, elle contenait de vrais Jeu parfaitement valides,\ntoutes les gardes de la leçon 26 l'auraient laissée passer — à juste titre. Ce qui\nclochait n'était pas la donnée, mais le MOMENT où elle arrivait.\n\nMême chose pour le symptôme 1 : le nombre de requêtes n'est pas une question de type.\n\nLe typage garantit des formes. Il ne dit rien du temps, de l'ordre, de la concurrence,\nni de la performance. C'est un rappel utile après six semaines de cours : TypeScript\nélimine une CLASSE de bugs — celle des formes incohérentes — et laisse intactes toutes\nles autres. Le symptôme 3, en revanche, aurait pu être largement évité : la règle\nno-floating-promises aurait signalé l'écouteur async dont personne n'attend la promesse.",
+    note: "Le compteur derniereRequete en plus de l'AbortController n'est pas de la paranoïa : abort() interrompt la requête réseau, mais si la réponse est déjà en cours de lecture, le code peut encore recevoir des données. Sur un réseau lent, la fenêtre est étroite mais réelle. C'est un bon exemple d'un principe général en asynchrone : on ne se fie pas à un seul mécanisme pour garantir la cohérence de ce qui s'affiche — on vérifie aussi, au moment d'afficher, que ce qu'on s'apprête à montrer est bien la réponse à la dernière question posée." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

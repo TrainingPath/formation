@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 28</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 28,
+  title: "Mini-projet : la page catalogue interactive",
+  subtitle: "Domaine, frontières, DOM, asynchrone : une page complète où chaque décision de typage se justifie.",
+  theory: `
+<h3>1. L'architecture</h3>
+<pre class="pseudo">src/
+  domaine/jeu.ts        // type Jeu, Categorie, fonctions pures
+  api/catalogue.ts      // fetch + gardes de type (la douane)
+  ui/catalogue.ts       // DOM, écouteurs, rendu
+  etat.ts               // l'état de la page, en un seul endroit
+  index.ts              // assemblage</pre>
+<p>Les dépendances vont toujours dans le même sens : <code>domaine</code> ne connaît ni le réseau ni le DOM ; <code>ui</code> ne fait aucun <code>fetch</code> ; <code>index</code> assemble. C'est ce qui permettra de tester le domaine sans navigateur.</p>
+
+<h3>2. Le domaine</h3>
+<pre class="pseudo">// domaine/jeu.ts
+export const CATEGORIES = ["famille", "expert", "enfant"] as const;
+export type Categorie = typeof CATEGORIES[number];          // leçon 17
+
+export type Jeu = {
+  readonly id: string;
+  titre: string;
+  prix: number;
+  stock: number;
+  categorie: Categorie;
+};
+
+export type Filtre = { texte: string; categorie: Categorie | "toutes"; maxPrix: number | null };
+
+export function correspond(j: Jeu, f: Filtre): boolean {
+  if (f.texte !== "" &amp;&amp; !j.titre.toLowerCase().includes(f.texte.toLowerCase())) return false;
+  if (f.categorie !== "toutes" &amp;&amp; j.categorie !== f.categorie) return false;
+  if (f.maxPrix !== null &amp;&amp; j.prix &gt; f.maxPrix) return false;   // !== null, pas de test de véracité
+  return true;
+}</pre>
+<p>Noter <code>maxPrix: number | null</code> et le test <code>!== null</code> : un filtre à 0 € est une valeur légitime (leçon 6). Et <code>"toutes"</code> ajouté à l'union plutôt qu'un <code>undefined</code> : l'absence de filtre est un choix explicite, pas une absence.</p>
+
+<h3>3. L'état, en un seul endroit</h3>
+<pre class="pseudo">// etat.ts
+import type { Jeu, Filtre } from "./domaine/jeu";
+
+export type Etat =
+  | { phase: "chargement" }
+  | { phase: "erreur"; message: string }
+  | { phase: "pret"; jeux: readonly Jeu[]; filtre: Filtre };
+
+let etat: Etat = { phase: "chargement" };
+const abonnes: ((e: Etat) =&gt; void)[] = [];
+
+export function lire(): Etat { return etat; }
+export function definir(nouveau: Etat): void {
+  etat = nouveau;
+  for (const f of abonnes) f(etat);
+}
+export function abonner(f: (e: Etat) =&gt; void): void { abonnes.push(f); }</pre>
+<p>L'état est une <strong>union discriminée</strong> (leçon 9) : impossible d'être à la fois en chargement et en erreur, impossible d'avoir des jeux sans être prêt. Les trois phases de l'écran sont dans le type.</p>
+
+<h3>4. La frontière</h3>
+<pre class="pseudo">// api/catalogue.ts
+import { CATEGORIES, type Jeu, type Categorie } from "../domaine/jeu";
+import { type Resultat, succes, echec } from "../types";
+
+function estCategorie(x: unknown): x is Categorie {
+  return typeof x === "string" &amp;&amp; (CATEGORIES as readonly string[]).includes(x);
+}
+
+function estJeu(x: unknown): x is Jeu {
+  if (typeof x !== "object" || x === null) return false;
+  const o = x as Record&lt;string, unknown&gt;;
+  return typeof o.id === "string" &amp;&amp; o.id !== ""
+    &amp;&amp; typeof o.titre === "string" &amp;&amp; o.titre.trim() !== ""
+    &amp;&amp; typeof o.prix === "number" &amp;&amp; Number.isFinite(o.prix) &amp;&amp; o.prix &gt;= 0
+    &amp;&amp; typeof o.stock === "number" &amp;&amp; Number.isInteger(o.stock) &amp;&amp; o.stock &gt;= 0
+    &amp;&amp; estCategorie(o.categorie);
+}
+
+export async function charger(signal?: AbortSignal): Promise&lt;Resultat&lt;Jeu[]&gt;&gt; {
+  let r: Response;
+  try { r = await fetch("/api/jeux", { signal }); }
+  catch { return echec("Serveur injoignable."); }
+  if (!r.ok) return echec("Le serveur a répondu " + r.status + ".");
+
+  let brut: unknown;
+  try { brut = await r.json(); }
+  catch { return echec("Réponse illisible."); }
+  if (!Array.isArray(brut)) return echec("Format inattendu.");
+
+  const jeux = brut.filter(estJeu);
+  if (jeux.length === 0 &amp;&amp; brut.length &gt; 0) return echec("Le format de l'API a changé.");
+  return succes(jeux);
+}</pre>
+
+<h3>5. L'interface, et l'assemblage</h3>
+<pre class="pseudo">// ui/catalogue.ts
+import { correspond, type Jeu } from "../domaine/jeu";
+import { lire, definir, abonner, type Etat } from "../etat";
+
+function element&lt;T extends HTMLElement&gt;(sel: string, type: new () =&gt; T): T {
+  const e = document.querySelector(sel);
+  if (e === null) throw new Error("Introuvable : " + sel);
+  if (!(e instanceof type)) throw new Error(sel + " n'est pas un " + type.name);
+  return e;
+}
+
+const zone = element("#catalogue", HTMLDivElement);
+
+export function brancher(): void {
+  const champ = element("#recherche", HTMLInputElement);
+  champ.addEventListener("input", () =&gt; {
+    const e = lire();
+    if (e.phase !== "pret") return;                       // narrowing
+    definir({ ...e, filtre: { ...e.filtre, texte: champ.value } });
+  });
+  abonner(rendre);
+}
+
+function rendre(e: Etat): void {
+  zone.replaceChildren();
+  switch (e.phase) {
+    case "chargement": zone.textContent = "Chargement…"; return;
+    case "erreur":     zone.textContent = e.message; return;
+    case "pret": {
+      const visibles = e.jeux.filter((j) =&gt; correspond(j, e.filtre));
+      if (visibles.length === 0) { zone.textContent = "Aucun jeu ne correspond."; return; }
+      for (const j of visibles) zone.appendChild(carte(j));
+      return;
+    }
+    default: { const jamais: never = e; return jamais; }  // exhaustivité
+  }
+}
+
+function carte(j: Jeu): HTMLElement {
+  const d = document.createElement("div");
+  d.className = "carte";
+  d.dataset.id = j.id;
+  d.textContent = j.titre + " — " + j.prix.toFixed(2) + " € (" + j.stock + " en stock)";
+  return d;
+}
+
+// index.ts
+import { charger } from "./api/catalogue";
+import { brancher } from "./ui/catalogue";
+import { definir } from "./etat";
+
+brancher();
+const r = await charger();
+definir(r.ok
+  ? { phase: "pret", jeux: r.valeur, filtre: { texte: "", categorie: "toutes", maxPrix: null } }
+  : { phase: "erreur", message: r.erreur });</pre>
+<div class="tip">Compte les endroits où le typage a réellement travaillé : l'union d'état rend les écrans incohérents impossibles ; le <code>never</code> du <code>switch</code> signalera toute phase ajoutée ; la garde <code>estJeu</code> est la seule porte d'entrée des données ; <code>element()</code> remplace tous les <code>!</code> ; <code>Categorie</code> dérive d'une seule source. Aucun <code>any</code>, aucune assertion en dehors de la frontière.</div>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi le module domaine ne doit-il importer ni le réseau ni le DOM ?", opts: ["Pour compiler plus vite", "Pour rester testable sans navigateur et réutilisable", "C'est une obligation de TypeScript", "Pour éviter les any"], a: 1, exp: "Les dépendances pointent vers le cœur, jamais l'inverse." },
+    { type: "qcm", q: "Categorie est déclaré comme…", opts: ["Un enum", "Un type dérivé du tableau CATEGORIES par typeof et [number]", "Une interface", "Une classe"], a: 1, exp: "Une seule source de vérité : la valeur, dont le type découle." },
+    { type: "qcm", q: "Pourquoi maxPrix: number | null et non maxPrix?: number ?", opts: ["C'est équivalent", "Pour distinguer explicitement « pas de filtre » d'une valeur", "Parce que ? est interdit", "Pour la performance"], a: 1, exp: "Les deux se défendent, mais le null explicite oblige à décider à chaque construction du filtre." },
+    { type: "qcm", q: "Le test f.maxPrix !== null plutôt que if (f.maxPrix) évite…", opts: ["Une erreur de type", "De traiter un filtre à 0 € comme une absence de filtre", "Un plantage", "Une boucle infinie"], a: 1, exp: "Le piège des valeurs falsy de la leçon 6." },
+    { type: "qcm", q: "L'état est une union discriminée sur phase afin que…", opts: ["Le code soit plus court", "Les combinaisons incohérentes soient impossibles à écrire", "Le rendu soit plus rapide", "Le DOM soit typé"], a: 1, exp: "Pas de jeux sans être prêt, pas de message d'erreur en phase de chargement." },
+    { type: "qcm", q: "Le default avec const jamais: never dans rendre() sert à…", opts: ["Gérer les cas imprévus à l'exécution", "Faire échouer la compilation si une phase est ajoutée sans être traitée", "Journaliser", "Rien"], a: 1, exp: "Contrôle d'exhaustivité : le compilateur désigne l'endroit à mettre à jour." },
+    { type: "qcm", q: "estJeu vérifie aussi Number.isFinite(o.prix) parce que…", opts: ["C'est plus rapide", "NaN et Infinity sont des number valides pour typeof", "prix peut être une chaîne", "isFinite est obligatoire"], a: 1, exp: "Un NaN entré ici contaminerait silencieusement tous les totaux." },
+    { type: "qcm", q: "Dans brancher(), if (e.phase !== \"pret\") return; sert à…", opts: ["Optimiser", "Restreindre le type avant d'accéder à e.filtre", "Éviter une boucle", "Recharger la page"], a: 1, exp: "filtre n'existe que dans le membre « pret » de l'union." },
+    { type: "qcm", q: "La fonction element() remplace…", opts: ["querySelector", "Les points d'exclamation et les assertions sur le DOM", "Les écouteurs", "Le typage du DOM"], a: 1, exp: "Elle vérifie réellement la présence et le type, avec un message utile." },
+    { type: "qcm", q: "Où se trouve la seule porte d'entrée des données externes ?", opts: ["Dans ui/catalogue.ts", "Dans api/catalogue.ts, avec la garde estJeu", "Dans etat.ts", "Dans index.ts"], a: 1, exp: "Une frontière unique, explicite, que l'on peut relire et tester." },
+    { type: "input", q: "Quel type de TypeScript rend impossible un état « chargement » contenant des jeux ?", a: ["union discriminée", "l'union discriminée", "union"], ph: "un type…", exp: "L'union discriminée : chaque phase porte exactement ses propres propriétés." },
+    { type: "vf", q: "readonly Jeu[] dans l'état empêche le rendu de modifier la liste par erreur.", a: true, exp: "À la compilation seulement — mais c'est là que l'erreur serait écrite." },
+    { type: "qcm", q: "Que se passe-t-il si on ajoute une phase \"rechargement\" à l'état ?", opts: ["Rien", "Le switch de rendre() ne compile plus, à la ligne du never", "Une erreur d'exécution", "La phase est ignorée"], a: 1, exp: "Le compilateur produit la liste des endroits à compléter." },
+    { type: "qcm", q: "Pourquoi definir({ ...e, filtre: ... }) plutôt que muter l'état ?", opts: ["C'est plus rapide", "Un nouvel objet déclenche la notification des abonnés et évite les mutations invisibles", "C'est obligatoire", "Pour le typage"], a: 1, exp: "Muter un objet en place ne prévient personne : les abonnés ne rendraient rien." },
+    { type: "qcm", q: "Le bilan de typage de cette page :", opts: ["Quelques any inévitables", "Aucun any, et des assertions confinées à la frontière", "Des assertions partout", "Un typage impossible sans bibliothèque"], a: 1, exp: "Les seules assertions sont dans estJeu, entourées de vérifications réelles." }
+  ],
+  final: {
+    title: "Exercice final — ajouter le filtre par catégorie",
+    intro: "<p>On ajoute à la page une liste déroulante de catégories, construite dynamiquement, et un champ de prix maximum. Les deux doivent alimenter le filtre existant.</p>",
+    questions: [
+      { type: "qcm", q: "Pour construire les options de la liste déroulante :", opts: ["Boucler sur le type Categorie", "Boucler sur le tableau CATEGORIES, qui existe à l'exécution", "Les écrire à la main dans le HTML", "Utiliser keyof"], a: 1, exp: "Le type est effacé : seule la valeur peut être parcourue." },
+      { type: "qcm", q: "La valeur lue dans le select est un string. Avant de la mettre dans le filtre :", opts: ["L'annoter en Categorie", "Vérifier avec une garde qu'elle appartient bien à l'union", "Utiliser as Categorie", "Rien à faire"], a: 1, exp: "Le select est une frontière : l'utilisateur peut modifier les options dans l'inspecteur." },
+      { type: "qcm", q: "Le champ de prix maximum vide doit donner…", opts: ["0", "null", "undefined", "-1"], a: 1, exp: "null signifie « pas de filtre » ; 0 signifierait « gratuit uniquement »." },
+      { type: "vf", q: "Number(\"\") vaut 0, ce qui rend le test de la chaîne vide indispensable.", a: true, exp: "Sans ce test, vider le champ filtrerait sur un prix maximum de 0 €." },
+      { type: "qcm", q: "Après mise à jour du filtre, le rendu se déclenche…", opts: ["Manuellement", "Par la notification des abonnés dans definir()", "Au prochain clic", "Par un setInterval"], a: 1, exp: "Un seul chemin de mise à jour : definir notifie, les abonnés rendent." }
+    ],
+    solution: `<pre class="pseudo">import { CATEGORIES, type Categorie } from "../domaine/jeu";
+
+function estCategorieOuToutes(v: string): v is Categorie | "toutes" {
+  return v === "toutes" || (CATEGORIES as readonly string[]).includes(v);
+}
+
+export function brancherFiltres(): void {
+  const select = element("#categorie", HTMLSelectElement);
+  const prix = element("#prix-max", HTMLInputElement);
+
+  // 1. construire les options DEPUIS la valeur, jamais depuis le type
+  select.replaceChildren();
+  for (const c of ["toutes", ...CATEGORIES] as const) {
+    const o = document.createElement("option");
+    o.value = c;
+    o.textContent = c === "toutes" ? "Toutes les catégories" : c;
+    select.appendChild(o);
+  }
+
+  // 2. la valeur lue est une frontière : on la valide
+  select.addEventListener("change", () =&gt; {
+    const e = lire();
+    if (e.phase !== "pret") return;
+    const v = select.value;
+    if (!estCategorieOuToutes(v)) return;        // pas d'assertion : une vraie garde
+    definir({ ...e, filtre: { ...e.filtre, categorie: v } });
+  });
+
+  // 3. le champ vide doit donner null, pas 0
+  prix.addEventListener("input", () =&gt; {
+    const e = lire();
+    if (e.phase !== "pret") return;
+    const brut = prix.value.trim();
+    const max = brut === "" ? null : Number(brut);
+    if (max !== null &amp;&amp; (!Number.isFinite(max) || max &lt; 0)) return;   // saisie invalide : on ignore
+    definir({ ...e, filtre: { ...e.filtre, maxPrix: max } });
+  });
+}</pre>
+<p>Trois frontières dans vingt lignes d'interface : la liste des options (construite depuis la source unique), la valeur du <code>select</code> (validée par une garde, pas par un <code>as</code>), et la saisie du prix (convertie, avec le cas de la chaîne vide traité à part).</p>
+<p><strong>Semaine 5</strong> : configurer le compilateur, utiliser les bibliothèques du monde JavaScript, et migrer un projet existant.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton code…",
+  items: [
+  { id: "ts-l28", title: "Le panneau d'administration, de bout en bout", level: 3,
+    checklist: [
+      "Ton état couvre-t-il toutes les phases de l'écran, y compris pendant une action en cours ?",
+      "Chaque donnée entrante passe-t-elle par une garde avant d'entrer dans l'état ?",
+      "Le rendu est-il exhaustif, avec un contrôle never ?",
+      "As-tu justifié chaque assertion restante, ou montré qu'il n'y en a aucune ?"
+    ],
+    statement: "Écris le panneau d'administration du stock de la Ludothèque, dans le même esprit que la page catalogue. Cahier des charges :\n\n— la page charge la liste des jeux depuis /api/jeux ;\n— chaque ligne affiche le titre, le stock et deux boutons : + 1 et − 1 ;\n— un clic envoie un PATCH à /api/jeux/{id}/stock et met à jour l'affichage ;\n— pendant l'envoi, les boutons de la ligne concernée sont désactivés ;\n— si l'envoi échoue, l'ancien stock est rétabli et un message apparaît sur la ligne ;\n— un bouton « Tout recharger » relance le chargement complet.\n\n1. Écris le type de l'état de la page. Justifie sa forme.\n2. Écris le module d'API, avec ses gardes.\n3. Écris le rendu et les écouteurs.\n4. Liste les décisions de typage que tu as prises et ce que chacune empêche.",
+    hints: [
+      "Pour l'état : l'écran peut être en chargement, en erreur, ou prêt — mais pendant un envoi, une SEULE ligne est occupée. Où loger cette information : dans l'état global, ou par jeu ?",
+      "Pour le rétablissement après échec : si tu modifies le stock avant d'avoir la confirmation du serveur, que dois-tu conserver pour pouvoir revenir en arrière ?",
+      "Pour les boutons : comment retrouver l'identifiant du jeu concerné depuis l'événement, sans créer un écouteur par ligne ?"
+    ],
+    solution: "1. L'ÉTAT\n\ntype LigneEtat =\n  | { statut: \"repos\" }\n  | { statut: \"envoi\"; ancienStock: number }\n  | { statut: \"echec\"; message: string };\n\ntype Etat =\n  | { phase: \"chargement\" }\n  | { phase: \"erreur\"; message: string }\n  | {\n      phase: \"pret\";\n      jeux: readonly Jeu[];\n      lignes: Readonly<Record<string, LigneEtat>>;   // par identifiant de jeu\n    };\n\nJUSTIFICATION\n- Deux niveaux d'union, parce qu'il y a deux niveaux d'écran : la PAGE (chargement,\n  erreur, prêt) et chaque LIGNE (au repos, envoi en cours, en échec). Mettre le statut\n  d'envoi dans l'état global serait faux : deux lignes peuvent être occupées en même\n  temps, et une erreur sur une ligne ne concerne pas les autres.\n- ancienStock n'existe QUE dans le membre \"envoi\". C'est exactement l'information dont\n  j'ai besoin pour revenir en arrière, et elle n'a de sens que pendant l'envoi. Un\n  champ ancienStock?: number sur toutes les lignes autoriserait un envoi sans valeur de\n  repli — l'état contradictoire de la leçon 9.\n- message n'existe que dans \"echec\", pour la même raison.\n- Record<string, LigneEtat> plutôt qu'un champ dans Jeu : l'état d'interface ne\n  contamine pas le type du domaine. Jeu reste sérialisable et réutilisable ailleurs.\n\n2. LE MODULE D'API\n\nimport { CATEGORIES, type Jeu, type Categorie } from \"../domaine/jeu\";\nimport { type Resultat, succes, echec } from \"../types\";\n\nfunction estCategorie(x: unknown): x is Categorie {\n  return typeof x === \"string\" && (CATEGORIES as readonly string[]).includes(x);\n}\n\nfunction estJeu(x: unknown): x is Jeu {\n  if (typeof x !== \"object\" || x === null) return false;\n  const o = x as Record<string, unknown>;\n  return typeof o.id === \"string\" && o.id !== \"\"\n    && typeof o.titre === \"string\" && o.titre.trim() !== \"\"\n    && typeof o.prix === \"number\" && Number.isFinite(o.prix) && o.prix >= 0\n    && typeof o.stock === \"number\" && Number.isInteger(o.stock) && o.stock >= 0\n    && estCategorie(o.categorie);\n}\n\nexport async function charger(): Promise<Resultat<Jeu[]>> {\n  let r: Response;\n  try { r = await fetch(\"/api/jeux\"); }\n  catch { return echec(\"Serveur injoignable.\"); }\n  if (!r.ok) return echec(\"Le serveur a répondu \" + r.status + \".\");\n  let brut: unknown;\n  try { brut = await r.json(); }\n  catch { return echec(\"Réponse illisible.\"); }\n  if (!Array.isArray(brut)) return echec(\"Format inattendu.\");\n  const jeux = brut.filter(estJeu);\n  if (jeux.length === 0 && brut.length > 0) return echec(\"Le format de l'API a changé.\");\n  return succes(jeux);\n}\n\nexport async function majStock(id: string, stock: number): Promise<Resultat<number>> {\n  if (!Number.isInteger(stock) || stock < 0) return echec(\"Stock invalide.\");\n  let r: Response;\n  try {\n    r = await fetch(\"/api/jeux/\" + encodeURIComponent(id) + \"/stock\", {\n      method: \"PATCH\",\n      headers: { \"Content-Type\": \"application/json\" },\n      body: JSON.stringify({ stock })\n    });\n  } catch { return echec(\"Serveur injoignable.\"); }\n  if (!r.ok) return echec(\"Refusé par le serveur (\" + r.status + \").\");\n\n  let brut: unknown;\n  try { brut = await r.json(); }\n  catch { return echec(\"Réponse illisible.\"); }\n  if (typeof brut !== \"object\" || brut === null) return echec(\"Format inattendu.\");\n  const o = brut as Record<string, unknown>;\n  if (typeof o.stock !== \"number\" || !Number.isInteger(o.stock)) {\n    return echec(\"Le serveur n'a pas renvoyé de stock exploitable.\");\n  }\n  return succes(o.stock);      // on retient le stock que le SERVEUR confirme\n}\n\n3. LE RENDU ET LES ÉCOUTEURS\n\nconst zone = element(\"#admin\", HTMLDivElement);\n\nexport function brancher(): void {\n  abonner(rendre);\n\n  element(\"#recharger\", HTMLButtonElement)\n    .addEventListener(\"click\", () => { void recharger(); });\n\n  // DÉLÉGATION : un seul écouteur pour toutes les lignes, présentes et futures\n  zone.addEventListener(\"click\", (e) => {\n    const cible = e.target;\n    if (!(cible instanceof HTMLButtonElement)) return;\n    const delta = cible.dataset.delta;\n    const id = cible.closest(\"[data-id]\");\n    if (delta === undefined || !(id instanceof HTMLElement)) return;\n    const jeuId = id.dataset.id;\n    if (jeuId === undefined) return;\n    const n = Number(delta);\n    if (n !== 1 && n !== -1) return;\n    void ajuster(jeuId, n);\n  });\n}\n\nasync function ajuster(id: string, delta: number): Promise<void> {\n  const e = lire();\n  if (e.phase !== \"pret\") return;\n  const jeu = e.jeux.find((j) => j.id === id);\n  if (jeu === undefined) return;\n  if (e.lignes[id]?.statut === \"envoi\") return;        // déjà en cours\n\n  const nouveau = jeu.stock + delta;\n  if (nouveau < 0) return;\n\n  // mise à jour optimiste : on affiche tout de suite, on garde de quoi revenir\n  definir({\n    ...e,\n    jeux: e.jeux.map((j) => (j.id === id ? { ...j, stock: nouveau } : j)),\n    lignes: { ...e.lignes, [id]: { statut: \"envoi\", ancienStock: jeu.stock } }\n  });\n\n  const r = await majStock(id, nouveau);\n  const apres = lire();\n  if (apres.phase !== \"pret\") return;                  // la page a changé entre-temps\n  const ligne = apres.lignes[id];\n\n  if (r.ok) {\n    definir({\n      ...apres,\n      jeux: apres.jeux.map((j) => (j.id === id ? { ...j, stock: r.valeur } : j)),\n      lignes: { ...apres.lignes, [id]: { statut: \"repos\" } }\n    });\n  } else {\n    const repli = ligne?.statut === \"envoi\" ? ligne.ancienStock : jeu.stock;\n    definir({\n      ...apres,\n      jeux: apres.jeux.map((j) => (j.id === id ? { ...j, stock: repli } : j)),\n      lignes: { ...apres.lignes, [id]: { statut: \"echec\", message: r.erreur } }\n    });\n  }\n}\n\nfunction rendre(e: Etat): void {\n  zone.replaceChildren();\n  switch (e.phase) {\n    case \"chargement\": zone.textContent = \"Chargement…\"; return;\n    case \"erreur\":     zone.textContent = e.message; return;\n    case \"pret\":\n      for (const j of e.jeux) zone.appendChild(ligne(j, e.lignes[j.id] ?? { statut: \"repos\" }));\n      return;\n    default: { const jamais: never = e; return jamais; }\n  }\n}\n\nfunction ligne(j: Jeu, etat: LigneEtat): HTMLElement {\n  const d = document.createElement(\"div\");\n  d.className = \"ligne\";\n  d.dataset.id = j.id;\n\n  const titre = document.createElement(\"span\");\n  titre.textContent = j.titre + \" — stock : \" + j.stock;\n  d.appendChild(titre);\n\n  for (const delta of [1, -1] as const) {\n    const b = document.createElement(\"button\");\n    b.dataset.delta = String(delta);\n    b.textContent = delta > 0 ? \"+ 1\" : \"− 1\";\n    b.disabled = etat.statut === \"envoi\" || (delta < 0 && j.stock === 0);\n    d.appendChild(b);\n  }\n\n  if (etat.statut === \"echec\") {\n    const p = document.createElement(\"span\");\n    p.className = \"erreur\";\n    p.textContent = etat.message;         // message n'existe que dans ce membre\n    d.appendChild(p);\n  }\n  return d;\n}\n\n4. LES DÉCISIONS DE TYPAGE, ET CE QU'ELLES EMPÊCHENT\n\n(a) Deux unions imbriquées (page et ligne).\n    Empêche : un écran « en chargement » qui affiche des jeux, une ligne « en échec »\n    sans message, une ligne « en envoi » sans valeur de repli.\n\n(b) ancienStock obligatoire dans le seul membre \"envoi\".\n    Empêche : lancer un envoi sans avoir conservé de quoi revenir en arrière.\n    C'est le type qui impose la discipline de la mise à jour optimiste.\n\n(c) Record<string, LigneEtat> hors du type Jeu.\n    Empêche : polluer le domaine avec de l'état d'interface, et donc de sérialiser par\n    accident un statut d'envoi dans une sauvegarde.\n\n(d) Gardes estJeu et validation de la réponse du PATCH.\n    Empêche : un stock en chaîne, un NaN, une catégorie inventée qui entreraient dans\n    l'état et fausseraient tous les affichages.\n\n(e) Le serveur fait foi : succes(o.stock) et non succes(nouveau).\n    Empêche : afficher une valeur que le serveur n'a pas retenue — s'il a plafonné le\n    stock ou traité une requête concurrente, c'est sa valeur qui est vraie.\n\n(f) Relecture de l'état APRÈS l'await (const apres = lire()).\n    Empêche : écrire dans un état périmé. Entre l'envoi et la réponse, l'utilisateur a\n    pu cliquer sur « Tout recharger ». C'est le cousin du bug de la réponse en retard\n    de la leçon 27.\n\n(g) Délégation d'événements et instanceof.\n    Empêche : les écouteurs fantômes sur des éléments recréés à chaque rendu, et\n    l'accès à dataset sur un EventTarget dont rien ne dit que c'est un élément.\n\n(h) Le never du switch.\n    Empêche : oublier de traiter une phase ajoutée plus tard.\n\nASSERTIONS RESTANTES : deux, toutes deux dans les gardes de l'API\n(x as Record<string, unknown>), immédiatement entourées de vérifications réelles.\nAucune dans le domaine, aucune dans l'interface, aucun any nulle part.",
+    note: "La décision (f) est celle qu'on oublie presque toujours, y compris dans du code de production : après un await, l'état lu avant n'est plus forcément le bon. Le type ne t'en avertit pas — la variable e est toujours un Etat parfaitement valide, simplement périmé. C'est le même angle mort que la réponse en retard de la leçon 27 : TypeScript garantit les formes, jamais la fraîcheur. Chaque fois que tu écris un await au milieu d'une fonction qui lit puis écrit un état partagé, demande-toi ce qui a pu se passer pendant l'attente." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 20</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 20,
+  title: "Les types conditionnels et infer",
+  subtitle: "Un si… alors… sinon, mais sur les types. La dernière brique — et celle qui explique tout le reste.",
+  theory: `
+<h3>1. La syntaxe</h3>
+<pre class="pseudo">type SiChaine&lt;T&gt; = T extends string ? "oui" : "non";
+
+type A = SiChaine&lt;string&gt;;   // "oui"
+type B = SiChaine&lt;number&gt;;   // "non"</pre>
+<p>Un <strong>type conditionnel</strong> s'écrit comme un opérateur ternaire, mais dans une position de type. <code>T extends U</code> ne signifie pas ici « hérite de » mais « <strong>est assignable à</strong> » : « <em>toute valeur de type T est-elle acceptable là où l'on attend un U ?</em> »</p>
+<pre class="pseudo">type T1 = "libre" extends string ? 1 : 0;     // 1 — un littéral est assignable à string
+type T2 = string extends "libre" ? 1 : 0;     // 0 — l'inverse est faux
+type T3 = { a: 1; b: 2 } extends { a: 1 } ? 1 : 0;   // 1 — typage structurel (leçon 4)</pre>
+
+<h3>2. La distribution sur les unions</h3>
+<p>Comportement surprenant au premier abord, et absolument central :</p>
+<pre class="pseudo">type SansNul&lt;T&gt; = T extends null | undefined ? never : T;
+
+type R = SansNul&lt;string | null | number&gt;;
+// le test s'applique À CHAQUE membre :
+//   string    → string
+//   null      → never  (disparaît)
+//   number    → number
+// résultat : string | number</pre>
+<p>Quand le type testé est un <strong>paramètre de type nu</strong> et que l'argument est une union, le conditionnel se <em>distribue</em> sur chaque membre, puis les résultats sont réunis. C'est ainsi que sont écrits <code>Exclude</code>, <code>Extract</code> et <code>NonNullable</code> :</p>
+<pre class="pseudo">type MonExclude&lt;U, X&gt;   = U extends X ? never : U;
+type MonExtract&lt;U, X&gt;   = U extends X ? U : never;
+type MonNonNullable&lt;T&gt;  = T extends null | undefined ? never : T;</pre>
+<div class="tip">Pour <strong>empêcher</strong> la distribution, on entoure les deux côtés de crochets : <code>[T] extends [U] ? ... : ...</code>. On s'en sert quand on veut tester l'union <em>dans son ensemble</em> plutôt que membre à membre.</div>
+
+<h3>3. infer : capturer un type au passage</h3>
+<pre class="pseudo">type Element&lt;T&gt; = T extends (infer E)[] ? E : never;
+
+type A = Element&lt;Jeu[]&gt;;      // Jeu
+type B = Element&lt;string[]&gt;;   // string
+type C = Element&lt;number&gt;;     // never — ce n'est pas un tableau</pre>
+<p>Le mot-clé <code>infer</code> déclare une variable de type <strong>à l'intérieur</strong> d'une condition : « <em>si T a la forme d'un tableau de quelque chose, appelle ce quelque chose E, et renvoie-le</em> ». C'est de la reconnaissance de motif appliquée aux types.</p>
+
+<h3>4. Les utilitaires bâtis sur infer</h3>
+<pre class="pseudo">type MonReturnType&lt;F&gt; = F extends (...args: never[]) =&gt; infer R ? R : never;
+type MonParameters&lt;F&gt; = F extends (...args: infer P) =&gt; unknown ? P : never;
+type MonAwaited&lt;T&gt;    = T extends Promise&lt;infer V&gt; ? V : T;
+
+function chercher(ref: string): Promise&lt;Jeu | undefined&gt; { ... }
+
+type R = MonReturnType&lt;typeof chercher&gt;;   // Promise&lt;Jeu | undefined&gt;
+type V = MonAwaited&lt;R&gt;;                    // Jeu | undefined</pre>
+<p>Tu peux maintenant relire n'importe quel type de la bibliothèque standard : ils sont tous faits de ces quatre briques — <code>keyof</code>, accès indexé, types mappés, types conditionnels.</p>
+
+<h3>5. Un cas concret : dériver le type d'une réponse d'API</h3>
+<pre class="pseudo">const ROUTES = {
+  "/jeux":      (): Jeu[] =&gt; [],
+  "/adherents": (): Adherent[] =&gt; [],
+  "/stats":     (): { total: number } =&gt; ({ total: 0 })
+};
+
+type Route = keyof typeof ROUTES;                       // "/jeux" | "/adherents" | "/stats"
+type Reponse&lt;R extends Route&gt; = ReturnType&lt;typeof ROUTES[R]&gt;;
+
+type A = Reponse&lt;"/jeux"&gt;;    // Jeu[]
+type B = Reponse&lt;"/stats"&gt;;   // { total: number }
+
+async function appeler&lt;R extends Route&gt;(route: R): Promise&lt;Reponse&lt;R&gt;&gt; {
+  const r = await fetch(route);
+  return r.json() as Promise&lt;Reponse&lt;R&gt;&gt;;
+}
+
+const jeux = await appeler("/jeux");     // Jeu[] — typé, sans annotation
+const stats = await appeler("/stats");   // { total: number }
+await appeler("/inconnue");              // ❌ route inexistante</pre>
+<p>Une seule source — l'objet <code>ROUTES</code> — et le client d'API en découle entièrement. Ajoute une route, et elle devient appelable, typée, sans écrire une ligne de plus.</p>
+<div class="warn">Le <code>as</code> dans <code>appeler</code> est une <strong>promesse non vérifiée</strong> : <code>r.json()</code> renvoie <code>any</code>, et rien ne garantit que le serveur respecte le contrat. Le type décrit ce qu'on <em>attend</em>, pas ce qu'on <em>reçoit</em> — et c'est exactement le sujet de la leçon 26. Un joli type au-dessus d'une frontière non validée reste un joli mensonge.</div>`,
+  exercises: [
+    { type: "qcm", q: "T extends U ? A : B signifie…", opts: ["T hérite de U", "Si T est assignable à U, alors A, sinon B", "T et U sont égaux", "Une intersection"], a: 1, exp: "extends teste l'assignabilité, pas l'héritage de classe." },
+    { type: "qcm", q: "\"libre\" extends string ? 1 : 0 vaut…", opts: ["0", "1", "never", "string"], a: 1, exp: "Un type littéral est assignable au type large correspondant." },
+    { type: "qcm", q: "string extends \"libre\" ? 1 : 0 vaut…", opts: ["1", "0", "never", "any"], a: 1, exp: "L'assignabilité n'est pas symétrique : toute chaîne n'est pas \"libre\"." },
+    { type: "qcm", q: "Que signifie la « distribution » d'un type conditionnel ?", opts: ["Le type est copié partout", "Le test s'applique séparément à chaque membre d'une union", "Le type est réparti entre plusieurs fichiers", "Le compilateur duplique le code"], a: 1, exp: "Puis les résultats sont réunis en une nouvelle union." },
+    { type: "qcm", q: "SansNul&lt;string | null&gt; avec T extends null | undefined ? never : T vaut…", opts: ["never", "string", "string | null", "null"], a: 1, exp: "Le membre null devient never et disparaît de l'union résultante." },
+    { type: "qcm", q: "Comment empêcher la distribution ?", opts: ["Avec le mot-clé nodistribute", "En entourant les deux côtés de crochets : [T] extends [U]", "En utilisant une intersection", "C'est impossible"], a: 1, exp: "Les crochets font tester l'union dans son ensemble." },
+    { type: "qcm", q: "À quoi sert infer ?", opts: ["À forcer l'inférence d'une variable", "À capturer un type à l'intérieur d'une condition et le réutiliser", "À convertir un type", "À déclarer un générique"], a: 1, exp: "C'est de la reconnaissance de motif : « si T a cette forme, appelle ce morceau E »." },
+    { type: "qcm", q: "type Element&lt;T&gt; = T extends (infer E)[] ? E : never appliqué à Jeu[] donne…", opts: ["Jeu[]", "Jeu", "never", "unknown"], a: 1, exp: "E capture le type des éléments du tableau." },
+    { type: "qcm", q: "Element&lt;number&gt; avec ce même type donne…", opts: ["number", "never", "number[]", "unknown"], a: 1, exp: "number n'a pas la forme d'un tableau : la branche sinon s'applique." },
+    { type: "qcm", q: "Awaited&lt;Promise&lt;Jeu&gt;&gt; vaut…", opts: ["Promise&lt;Jeu&gt;", "Jeu", "never", "unknown"], a: 1, exp: "L'utilitaire retire les couches de promesse pour donner la valeur finale." },
+    { type: "input", q: "Quel mot-clé capture un type au sein d'une condition ?", a: ["infer"], ph: "un mot-clé…", exp: "infer — il n'a de sens qu'à l'intérieur de la partie extends d'un type conditionnel." },
+    { type: "vf", q: "Exclude, Extract et NonNullable sont écrits avec des types conditionnels distributifs.", a: true, exp: "Trois lignes chacun, dans lib.es5.d.ts." },
+    { type: "qcm", q: "ReturnType s'appuie sur…", opts: ["keyof", "Un type conditionnel avec infer sur le type de retour", "Un type mappé", "Record"], a: 1, exp: "F extends (...args) => infer R ? R : never." },
+    { type: "qcm", q: "Dans le client d'API dérivé de ROUTES, appeler(\"/inconnue\") :", opts: ["Compile et renvoie null", "Est refusé : la route n'appartient pas à keyof typeof ROUTES", "Compile avec un avertissement", "Échoue seulement à l'exécution"], a: 1, exp: "L'union des routes est dérivée de l'objet : aucune route inventée n'y entre." },
+    { type: "qcm", q: "Que vaut la garantie apportée par as Promise&lt;Reponse&lt;R&gt;&gt; sur la réponse du serveur ?", opts: ["Une vérification complète", "Aucune : c'est une affirmation effacée à la compilation", "Une validation partielle", "Une conversion automatique"], a: 1, exp: "Le type dit ce qu'on attend, pas ce qu'on reçoit. La validation reste à écrire." }
+  ],
+  final: {
+    title: "Exercice final — décoder trois types de la bibliothèque standard",
+    intro: "<p>Tu disposes maintenant de toutes les briques. Voici trois types réellement présents dans <code>lib.es5.d.ts</code> : sauras-tu les lire ?</p><pre class=\"pseudo\">type Exclude&lt;T, U&gt; = T extends U ? never : T;\ntype Extract&lt;T, U&gt; = T extends U ? T : never;\ntype Parameters&lt;F&gt; = F extends (...args: infer P) =&gt; any ? P : never;</pre>",
+    questions: [
+      { type: "qcm", q: "Exclude&lt;\"a\" | \"b\" | \"c\", \"a\" | \"c\"&gt; vaut…", opts: ["\"a\" | \"c\"", "\"b\"", "never", "\"a\" | \"b\" | \"c\""], a: 1, exp: "Distribution : \"a\" et \"c\" deviennent never et disparaissent, \"b\" reste." },
+      { type: "qcm", q: "Extract&lt;string | number | boolean, string | number&gt; vaut…", opts: ["boolean", "string | number", "never", "string"], a: 1, exp: "Extract garde les membres assignables au second type." },
+      { type: "qcm", q: "Parameters d'une fonction (a: string, b: number) => void vaut…", opts: ["string | number", "[a: string, b: number]", "void", "never"], a: 1, exp: "infer P capture la liste entière des paramètres, sous forme de tuple étiqueté." },
+      { type: "vf", q: "Exclude&lt;string, \"a\"&gt; vaut string.", a: true, exp: "string n'est pas assignable à \"a\" : la condition est fausse, string est conservé." },
+      { type: "qcm", q: "Pourquoi Exclude fonctionne-t-il sur une union alors que sa définition ne mentionne aucune union ?", opts: ["Par magie du compilateur", "Grâce à la distribution automatique des conditionnels sur un paramètre de type nu", "Parce que never absorbe tout", "Parce que T est contraint"], a: 1, exp: "Le comportement distributif est ce qui rend ces trois lignes si puissantes." }
+    ],
+    solution: `<pre class="pseudo">// Exclude&lt;T, U&gt; = T extends U ? never : T
+// Lecture : « pour chaque membre de T, le supprimer s'il est assignable à U »
+Exclude&lt;"a" | "b" | "c", "a" | "c"&gt;
+//  "a" extends "a"|"c" ? never : "a"   → never
+//  "b" extends "a"|"c" ? never : "b"   → "b"
+//  "c" extends "a"|"c" ? never : "c"   → never
+//  union finale : "b"
+
+// Extract&lt;T, U&gt; = T extends U ? T : never  → l'opération symétrique
+Extract&lt;string | number | boolean, string | number&gt;   // string | number
+
+// Parameters&lt;F&gt; = F extends (...args: infer P) =&gt; any ? P : never
+type F = (a: string, b: number) =&gt; void;
+type P = Parameters&lt;F&gt;;   // [a: string, b: number]
+
+// Application concrète : envelopper une fonction sans perdre sa signature
+function chronometrer&lt;F extends (...args: never[]) =&gt; unknown&gt;(f: F) {
+  return (...args: Parameters&lt;F&gt;): ReturnType&lt;F&gt; =&gt; {
+    const debut = performance.now();
+    const resultat = f(...(args as never[]));
+    console.log(f.name + " : " + (performance.now() - debut) + " ms");
+    return resultat as ReturnType&lt;F&gt;;
+  };
+}
+
+const chercherChrono = chronometrer(chercher);
+chercherChrono("LUD-001");   // ✅ même signature que chercher, retour typé
+chercherChrono(42);          // ❌ refusé, exactement comme l'original</pre>
+<p>Cette fonction <code>chronometrer</code> est le cas d'usage type d'<code>infer</code> : un décorateur qui enveloppe n'importe quelle fonction en <strong>préservant intégralement</strong> sa signature.</p>
+<p>Demain : mini-projet de fin de semaine — une petite boîte à outils de types pour la Ludothèque, assemblant les sept leçons.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton code…",
+  items: [
+  { id: "ts-l20", title: "Lire, puis écrire un type conditionnel", level: 3,
+    checklist: [
+      "As-tu déroulé la distribution membre par membre pour chaque exemple ?",
+      "As-tu expliqué le rôle d'infer avec tes propres mots, sans recopier la définition ?",
+      "Ton type final gère-t-il correctement le cas où l'argument ne correspond pas au motif ?",
+      "As-tu dit à quel moment un type conditionnel devient plus coûteux qu'utile ?"
+    ],
+    statement: "PARTIE 1 — LIRE\nDéroule pas à pas, en montrant la distribution, ce que valent :\n(a) Exclude&lt;\"libre\" | \"emprunte\" | \"perdu\", \"perdu\"&gt;\n(b) NonNullable&lt;string | null | undefined | number&gt;\n(c) type E&lt;T&gt; = T extends (infer U)[] ? U : T  appliqué à string[], à string, et à (string | number)[]\n\nPARTIE 2 — ÉCRIRE\nLa Ludothèque a besoin de deux types.\n\n1. Aplati&lt;T&gt; : si T est un tableau, donne le type de ses éléments ; si c'est une Promise, donne la valeur promise ; sinon, donne T tel quel. Aplati&lt;Jeu[]&gt; = Jeu, Aplati&lt;Promise&lt;Jeu&gt;&gt; = Jeu, Aplati&lt;number&gt; = number.\n\n2. PremierParametre&lt;F&gt; : le type du premier paramètre d'une fonction, ou never si elle n'en prend aucun.\n\nPARTIE 3\nExplique dans quels cas tu renoncerais à un type conditionnel, et par quoi tu le remplacerais.",
+    hints: [
+      "Pour la distribution : écris une ligne par membre de l'union, applique le test, note le résultat, puis réunis. Les never disparaissent à la réunion.",
+      "Pour Aplati : deux conditions à enchaîner. Un type conditionnel peut en contenir un autre dans sa branche « sinon » — comme un else if.",
+      "Pour PremierParametre : tu n'as pas besoin de capturer TOUS les paramètres. Que peux-tu écrire pour ne capturer que le premier et ignorer le reste ?"
+    ],
+    solution: "PARTIE 1 — LIRE\n\n(a) Exclude<\"libre\" | \"emprunte\" | \"perdu\", \"perdu\">\n    Définition : T extends U ? never : T, distribué sur chaque membre.\n      \"libre\"    extends \"perdu\" ? never : \"libre\"     → \"libre\"\n      \"emprunte\" extends \"perdu\" ? never : \"emprunte\"  → \"emprunte\"\n      \"perdu\"    extends \"perdu\" ? never : \"perdu\"     → never\n    Réunion : \"libre\" | \"emprunte\" | never\n    never disparaît toujours d'une union → \"libre\" | \"emprunte\"\n\n(b) NonNullable<string | null | undefined | number>\n    Définition : T extends null | undefined ? never : T\n      string    → string\n      null      → never\n      undefined → never\n      number    → number\n    Résultat : string | number\n\n(c) type E<T> = T extends (infer U)[] ? U : T\n    - E<string[]>            : string[] a bien la forme (quelque chose)[]\n                               → U capture string → string\n    - E<string>              : string n'a pas la forme d'un tableau\n                               → branche sinon → string\n    - E<(string | number)[]> : ATTENTION, le piège de la distribution.\n                               Le type testé est T, un paramètre nu, mais\n                               l'ARGUMENT est (string | number)[], c'est-à-dire\n                               UN SEUL type tableau, pas une union de tableaux.\n                               Il n'y a donc rien à distribuer : U capture\n                               string | number en une fois → string | number.\n                               (À comparer avec E<string[] | number[]>, où la\n                               distribution joue : string | number aussi, mais\n                               par un chemin différent.)\n\nPARTIE 2 — ÉCRIRE\n\n1. Aplati<T>\n\ntype Aplati<T> =\n  T extends (infer E)[] ? E :\n  T extends Promise<infer V> ? V :\n  T;\n\nLes conditions s'enchaînent comme des else if : la branche « sinon » d'un conditionnel\npeut être un autre conditionnel.\n\nTests :\n  type A1 = Aplati<Jeu[]>;            // Jeu\n  type A2 = Aplati<Promise<Jeu>>;     // Jeu\n  type A3 = Aplati<number>;           // number   ← la branche finale, T tel quel\n  type A4 = Aplati<Promise<Jeu>[]>;   // Promise<Jeu>  ← une seule couche retirée\n\nA4 est instructif : la version non récursive ne retire qu'un niveau. Si l'on veut\naplatir complètement, on rend le type récursif :\n\ntype AplatiTotal<T> =\n  T extends (infer E)[] ? AplatiTotal<E> :\n  T extends Promise<infer V> ? AplatiTotal<V> :\n  T;\n\n  type A5 = AplatiTotal<Promise<Jeu[]>[]>;   // Jeu\n\nMais la récursion a un coût — voir partie 3.\n\n2. PremierParametre<F>\n\ntype PremierParametre<F> =\n  F extends (premier: infer P, ...reste: never[]) => unknown ? P : never;\n\nLe motif ne capture que le PREMIER paramètre ; ...reste absorbe les autres sans\nqu'on ait besoin de les nommer.\n\nTests :\n  type P1 = PremierParametre<(a: string, b: number) => void>;   // string\n  type P2 = PremierParametre<() => void>;                       // never\n  type P3 = PremierParametre<(j: Jeu) => boolean>;              // Jeu\n\nVariante plus simple, en réutilisant l'existant — et souvent préférable :\n  type PremierParametre2<F extends (...a: never[]) => unknown> = Parameters<F>[0];\nElle s'appuie sur Parameters (déjà écrit, déjà testé) et sur l'accès indexé par 0\nd'un tuple. Moins d'infer à relire, même résultat.\n\nPARTIE 3 — QUAND RENONCER\n\nJe renonce à un type conditionnel dans trois cas.\n\n(a) Quand une SURCHARGE de fonction exprime la même chose plus lisiblement.\n    Deux ou trois cas bien identifiés se déclarent très bien en surcharges, que\n    l'éditeur affiche clairement à l'appel, là où un conditionnel n'affiche qu'un\n    type calculé parfois illisible dans l'infobulle.\n\n(b) Quand la récursion peut être profonde.\n    AplatiTotal sur une structure imbriquée peut atteindre la limite de récursion du\n    compilateur (« Type instantiation is excessively deep ») et surtout ralentit la\n    vérification de tout le projet. Sur une grosse base de code, un type malin peut\n    coûter plusieurs secondes à chaque build, ressenties par toute l'équipe.\n\n(c) Quand le message d'erreur devient inexploitable.\n    C'est le critère décisif. Si une erreur d'appel affiche une union de soixante\n    membres ou un type conditionnel non résolu, le développeur suivant passera plus\n    de temps à décoder le message qu'à corriger son code. Un type qui protège mais\n    qu'on ne comprend pas fait perdre plus qu'il ne fait gagner.\n\nPar quoi je remplace : une surcharge, deux types nommés distincts (AplatiTableau et\nAplatiPromise, choisis explicitement à l'appel), ou simplement un paramètre de type\nsupplémentaire fourni par l'appelant. Écrire Aplati<Jeu[], Jeu> est moins élégant,\nmais quiconque relit le code comprend en une seconde.",
+    note: "La partie 1(c) mérite d'être retenue : la distribution ne se déclenche que si le type testé est un paramètre de type NU et que l'ARGUMENT est une union. (string | number)[] n'est pas une union de tableaux, c'est un tableau dont les éléments forment une union — la différence est invisible à la lecture rapide et produit régulièrement des heures de perplexité. Quand un type conditionnel donne un résultat surprenant sur une union, c'est presque toujours par là qu'il faut commencer à chercher." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

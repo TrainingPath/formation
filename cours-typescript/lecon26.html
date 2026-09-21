@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 26</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 26,
+  title: "Données externes : fetch, JSON et gardes de type",
+  subtitle: "La leçon la plus importante du cours. Tout ce qui entre dans le programme depuis le dehors n'est pas typé — il est seulement prétendu.",
+  theory: `
+<h3>1. Le mensonge le plus répandu de TypeScript</h3>
+<pre class="pseudo">const reponse = await fetch("/api/jeux");
+const jeux: Jeu[] = await reponse.json();       // ⚠️ aucune vérification
+
+jeux[0].prix.toFixed(2);   // ✅ pour le compilateur… 💥 si le serveur a envoyé "42"</pre>
+<p>L'annotation <code>: Jeu[]</code> n'est pas un contrôle : c'est une <strong>affirmation</strong>, effacée à la compilation (leçon 1). Le serveur ne l'a jamais lue. Écrire <code>as Jeu[]</code> revient exactement au même.</p>
+<p>Ce qui peut arriver en vrai, sans qu'une ligne de TypeScript s'en aperçoive : une API mise à jour qui renomme un champ, un <code>null</code> là où un objet était promis, un nombre envoyé comme chaîne, une erreur 500 renvoyant du HTML, un cache qui restitue un format vieux de six mois.</p>
+
+<h3>2. Le bon réflexe : <code>unknown</code> à la frontière</h3>
+<pre class="pseudo">const brut: unknown = await reponse.json();
+brut[0];   // ❌ le compilateur bloque, et il a raison</pre>
+<p>Le compilateur te conduit alors jusqu'à l'endroit où une vérification manque. Il reste à écrire cette vérification — et à la rendre réutilisable.</p>
+
+<h3>3. La garde de type : <code>x is T</code></h3>
+<pre class="pseudo">function estJeu(x: unknown): x is Jeu {
+  return (
+    typeof x === "object" &amp;&amp; x !== null &amp;&amp;
+    "id" in x &amp;&amp; typeof x.id === "string" &amp;&amp;
+    "titre" in x &amp;&amp; typeof x.titre === "string" &amp;&amp;
+    "prix" in x &amp;&amp; typeof x.prix === "number"
+  );
+}
+
+const brut: unknown = await reponse.json();
+if (estJeu(brut)) {
+  brut.prix.toFixed(2);     // ✅ brut est un Jeu — prouvé, pas affirmé
+}</pre>
+<p>Le type de retour <code>x is Jeu</code> est un <strong>prédicat de type</strong>. À l'exécution, la fonction renvoie un simple booléen ; pour le compilateur, un <code>true</code> restreint <code>x</code> au type <code>Jeu</code> dans la branche. C'est le narrowing de la leçon 6, rendu extensible.</p>
+<div class="warn">Une garde est une <strong>promesse que tu écris toi-même</strong>. Si tu oublies de vérifier <code>prix</code>, le compilateur te croira sur parole — il ne relit pas le corps de la fonction pour voir s'il correspond au prédicat. Une garde bâclée est aussi dangereuse qu'un <code>as</code>, avec en plus l'apparence de la rigueur.</p></div>
+
+<h3>4. Valider une collection, sans tout perdre pour un élément</h3>
+<pre class="pseudo">type ResultatChargement = {
+  jeux: Jeu[];
+  ignores: number;
+};
+
+async function chargerJeux(): Promise&lt;Resultat&lt;ResultatChargement&gt;&gt; {
+  let reponse: Response;
+  try {
+    reponse = await fetch("/api/jeux");
+  } catch {
+    return echec("Serveur injoignable");            // panne réseau
+  }
+  if (!reponse.ok) {
+    return echec("Erreur " + reponse.status + " du serveur");   // 404, 500…
+  }
+
+  let brut: unknown;
+  try {
+    brut = await reponse.json();
+  } catch {
+    return echec("Réponse illisible : ce n'est pas du JSON");   // HTML d'erreur
+  }
+
+  if (!Array.isArray(brut)) {
+    return echec("Format inattendu : un tableau était attendu");
+  }
+
+  const jeux = brut.filter(estJeu);                 // filter + garde = Jeu[]
+  return succes({ jeux, ignores: brut.length - jeux.length });
+}</pre>
+<p>Quatre modes de défaillance distincts, quatre messages distincts — au lieu d'un « une erreur est survenue » inexploitable. Et remarque <code>brut.filter(estJeu)</code> : passer une garde à <code>filter</code> en restreint le type du résultat, de <code>unknown[]</code> à <code>Jeu[]</code>.</p>
+
+<h3>5. Les assertions, et la limite du fait main</h3>
+<pre class="pseudo">function assertJeu(x: unknown): asserts x is Jeu {
+  if (!estJeu(x)) throw new Error("Jeu invalide : " + JSON.stringify(x));
+}
+
+const brut: unknown = await reponse.json();
+assertJeu(brut);
+brut.titre;      // ✅ après l'assertion, le type est acquis pour la suite</pre>
+<p><code>asserts x is T</code> restreint le type pour <strong>tout le reste de la portée</strong>, sans bloc <code>if</code>. Pratique quand un format invalide est une anomalie, pas un cas métier.</p>
+<p>Reste une difficulté : écrire ces gardes à la main pour vingt types est fastidieux, et la garde peut se désynchroniser du type. C'est pourquoi les projets sérieux utilisent une bibliothèque de <strong>schémas</strong> (Zod, Valibot, ArkType…), où l'on décrit la forme <em>une fois</em> et où le type est <strong>dérivé du schéma</strong> — le principe de la leçon 17, appliqué à la frontière :</p>
+<pre class="pseudo">// avec Zod, à titre de comparaison
+const SchemaJeu = z.object({ id: z.string(), titre: z.string(), prix: z.number() });
+type Jeu = z.infer&lt;typeof SchemaJeu&gt;;      // le type DÉRIVE du schéma
+
+const r = SchemaJeu.safeParse(brut);
+if (r.success) { r.data.prix.toFixed(2); }  // validé à l'exécution ET typé</pre>
+<div class="tip">Retiens la formule, elle résume tout le cours : <strong>à l'intérieur du programme, TypeScript est un garde-fou ; à la frontière, c'est toi qui poses la douane</strong>. Frontières à surveiller : réponses réseau, <code>localStorage</code>, paramètres d'URL, fichiers importés, messages entre onglets, et toute bibliothèque JavaScript sans types.</div>`,
+  exercises: [
+    { type: "qcm", q: "const jeux: Jeu[] = await reponse.json() garantit…", opts: ["Que la réponse a la bonne forme", "Rien du tout : l'annotation est effacée à la compilation", "Une conversion automatique", "Une erreur si le format diffère"], a: 1, exp: "C'est une affirmation, pas un contrôle. Le serveur ne l'a jamais lue." },
+    { type: "qcm", q: "Le bon type pour une valeur qui vient de l'extérieur :", opts: ["any", "unknown", "object", "Le type attendu, directement"], a: 1, exp: "unknown bloque toute utilisation tant que la forme n'est pas prouvée." },
+    { type: "qcm", q: "Le type de retour x is Jeu s'appelle…", opts: ["Une assertion", "Un prédicat de type", "Un générique", "Une intersection"], a: 1, exp: "À l'exécution c'est un booléen ; pour le compilateur, c'est une restriction de type." },
+    { type: "qcm", q: "Le compilateur vérifie-t-il que le corps d'une garde correspond à son prédicat ?", opts: ["Oui, entièrement", "Non : il te croit sur parole", "Seulement en mode strict", "Seulement pour les objets"], a: 1, exp: "Une garde bâclée est aussi dangereuse qu'un as, avec l'apparence de la rigueur en plus." },
+    { type: "qcm", q: "brut.filter(estJeu) avec brut de type unknown[] donne…", opts: ["unknown[]", "Jeu[]", "boolean[]", "never[]"], a: 1, exp: "Passer une garde à filter restreint le type du tableau résultant." },
+    { type: "qcm", q: "asserts x is Jeu diffère de x is Jeu en ce qu'il…", opts: ["Est plus rapide", "Restreint le type pour toute la suite de la portée, sans bloc if", "Renvoie un booléen", "Fonctionne à la compilation seulement"], a: 1, exp: "La fonction lève une exception si la forme est invalide ; après l'appel, le type est acquis." },
+    { type: "qcm", q: "Que faut-il vérifier avant reponse.json() ?", opts: ["Rien", "reponse.ok, car une erreur 500 peut renvoyer du HTML", "Le type de la réponse", "La taille du corps"], a: 1, exp: "fetch ne rejette pas sur un code d'erreur HTTP : il faut le tester soi-même." },
+    { type: "qcm", q: "fetch rejette sa promesse…", opts: ["Sur une erreur 404", "Sur une erreur 500", "Sur une panne réseau uniquement", "Jamais"], a: 2, exp: "Piège classique : une réponse 404 est une réponse réussie du point de vue de fetch." },
+    { type: "qcm", q: "Pourquoi un try/catch autour de reponse.json() ?", opts: ["Par convention", "Parce qu'une réponse non JSON, par exemple une page d'erreur HTML, fait échouer l'analyse", "Parce que json() est asynchrone", "Ce n'est pas nécessaire"], a: 1, exp: "C'est l'un des quatre modes de défaillance distincts d'un appel réseau." },
+    { type: "qcm", q: "L'avantage d'une bibliothèque de schémas comme Zod :", opts: ["Elle est plus rapide", "Le type est dérivé du schéma : la validation et le type ne peuvent pas diverger", "Elle supprime le besoin de types", "Elle compile plus vite"], a: 1, exp: "Une seule source de vérité, appliquée à la frontière." },
+    { type: "input", q: "Quel mot-clé, dans un type de retour, déclare un prédicat de type ?", a: ["is"], ph: "un mot…", exp: "is — comme dans x is Jeu." },
+    { type: "vf", q: "Écrire as Jeu[] est plus sûr qu'annoter : Jeu[].", a: false, exp: "Les deux sont exactement aussi peu vérifiés : ce sont deux façons d'affirmer." },
+    { type: "qcm", q: "Quelles autres sources de données doivent être validées ?", opts: ["Aucune, seulement le réseau", "localStorage, paramètres d'URL, fichiers importés, messages entre onglets", "Uniquement les fichiers", "Les variables locales"], a: 1, exp: "Toute valeur qui entre dans le programme depuis l'extérieur." },
+    { type: "qcm", q: "Une garde qui oublie de vérifier une propriété :", opts: ["Provoque une erreur de compilation", "Est acceptée : le compilateur fait confiance au prédicat déclaré", "Renvoie toujours false", "Est corrigée automatiquement"], a: 1, exp: "D'où l'intérêt des schémas, qui ne peuvent pas oublier une propriété du type." },
+    { type: "qcm", q: "La formule à retenir :", opts: ["TypeScript protège tout", "À l'intérieur du programme, TypeScript est un garde-fou ; à la frontière, c'est toi qui poses la douane", "unknown remplace la validation", "Les types sont vérifiés à l'exécution"], a: 1, exp: "L'effacement des types rend cette frontière inévitable." }
+  ],
+  final: {
+    title: "Exercice final — restaurer un panier depuis localStorage",
+    intro: "<p>Le panier du comptoir est sauvegardé dans <code>localStorage</code> pour survivre à un rafraîchissement. Le code actuel : <code>const panier: Ligne[] = JSON.parse(localStorage.getItem(\"panier\") ?? \"[]\")</code>.</p>",
+    questions: [
+      { type: "qcm", q: "Combien de choses peuvent mal tourner dans cette ligne ?", opts: ["Aucune", "Une seule", "Plusieurs : clé absente, JSON corrompu, format d'une version antérieure", "Deux, liées au réseau"], a: 2, exp: "localStorage est une frontière comme une autre, et son contenu peut être très ancien." },
+      { type: "qcm", q: "localStorage.getItem renvoie…", opts: ["string", "string | null", "unknown", "any"], a: 1, exp: "null si la clé n'existe pas — le ?? \"[]\" traite correctement ce cas précis." },
+      { type: "qcm", q: "JSON.parse sur une chaîne corrompue…", opts: ["Renvoie null", "Lève une exception", "Renvoie undefined", "Renvoie une chaîne vide"], a: 1, exp: "Sans try/catch, toute la page plante au chargement." },
+      { type: "vf", q: "Le contenu de localStorage peut avoir été écrit par une version bien antérieure de l'application.", a: true, exp: "C'est la différence avec une réponse réseau : la donnée peut dormir des mois sur le poste." },
+      { type: "qcm", q: "La stratégie la plus robuste si le format est invalide :", opts: ["Planter", "Repartir d'un panier vide et signaler discrètement", "Ignorer silencieusement", "Restaurer partiellement sans le dire"], a: 1, exp: "Un panier perdu est ennuyeux ; une page blanche au démarrage est bien pire." }
+    ],
+    solution: `<pre class="pseudo">type Ligne = { jeu: string; jours: number; tarifJour: number };
+
+function estLigne(x: unknown): x is Ligne {
+  return (
+    typeof x === "object" &amp;&amp; x !== null &amp;&amp;
+    "jeu" in x &amp;&amp; typeof x.jeu === "string" &amp;&amp;
+    "jours" in x &amp;&amp; typeof x.jours === "number" &amp;&amp; Number.isInteger(x.jours) &amp;&amp; x.jours &gt; 0 &amp;&amp;
+    "tarifJour" in x &amp;&amp; typeof x.tarifJour === "number" &amp;&amp; x.tarifJour &gt;= 0
+  );
+}
+
+function restaurerPanier(): { lignes: Ligne[]; avertissement?: string } {
+  const texte = localStorage.getItem("panier");
+  if (texte === null) return { lignes: [] };            // 1. jamais sauvegardé
+
+  let brut: unknown;
+  try {
+    brut = JSON.parse(texte);
+  } catch {
+    localStorage.removeItem("panier");                  // 2. corrompu : on nettoie
+    return { lignes: [], avertissement: "Panier illisible, réinitialisé." };
+  }
+
+  if (!Array.isArray(brut)) {                           // 3. format d'une autre version
+    localStorage.removeItem("panier");
+    return { lignes: [], avertissement: "Format de panier obsolète, réinitialisé." };
+  }
+
+  const lignes = brut.filter(estLigne);                 // 4. lignes valides seulement
+  const perdues = brut.length - lignes.length;
+  return perdues === 0
+    ? { lignes }
+    : { lignes, avertissement: perdues + " ligne(s) ignorée(s)." };
+}
+
+const { lignes, avertissement } = restaurerPanier();
+if (avertissement !== undefined) afficherInfo(avertissement);</pre>
+<p>Noter que la garde vérifie aussi des <strong>règles métier</strong> — <code>jours &gt; 0</code>, <code>tarifJour &gt;= 0</code> — et non seulement les types. C'est le bon endroit pour le faire : une fois la donnée entrée et validée, le reste du programme n'a plus à se méfier.</p>
+<p>Demain : l'<strong>asynchrone typé</strong> — <code>Promise</code>, <code>async/await</code> et la gestion des erreurs.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton code…",
+  items: [
+  { id: "ts-l26", title: "Inventorier les frontières d'une application", level: 3,
+    checklist: [
+      "As-tu listé TOUTES les frontières, y compris celles auxquelles on ne pense pas ?",
+      "Pour chacune, as-tu dit ce qui peut arriver de travers, concrètement ?",
+      "Ta garde vérifie-t-elle aussi les règles métier, pas seulement les types ?",
+      "As-tu hiérarchisé : quelle frontière traiter en premier, et pourquoi ?"
+    ],
+    statement: "Tu reprends une application de la Ludothèque écrite en TypeScript par quelqu'un d'autre. Le tsconfig est en mode strict, il n'y a aucun any explicite, et pourtant l'application produit régulièrement des erreurs du type « undefined is not a function » et des montants affichés à NaN.\n\nVoici ce que fait l'application :\n— elle charge le catalogue depuis /api/jeux ;\n— elle lit les préférences d'affichage dans localStorage ;\n— elle accepte un filtre passé en paramètre d'URL (?categorie=famille) ;\n— elle importe un fichier CSV de réapprovisionnement déposé par l'utilisateur ;\n— elle reçoit des mises à jour de stock par WebSocket ;\n— elle utilise une vieille bibliothèque de graphiques sans définitions de types ;\n— elle affiche la date de dernière connexion lue dans un cookie.\n\n1. Dresse l'inventaire des frontières, en indiquant pour chacune ce qui peut arriver de travers.\n2. Classe-les par risque décroissant, en justifiant ton critère.\n3. Écris la garde complète pour la frontière que tu traiterais en premier.\n4. Explique pourquoi le mode strict et l'absence de any n'ont rien empêché.",
+    hints: [
+      "Une frontière, c'est tout endroit où une valeur entre dans le programme sans avoir été produite par ton code TypeScript. Il y en a sept dans l'énoncé — et peut-être une huitième à laquelle personne ne pense.",
+      "Pour le classement : croise deux critères — à quelle fréquence la donnée entre-t-elle, et quel dégât fait-elle si elle est fausse ? Une donnée fausse qui produit un NaN silencieux est-elle plus ou moins grave qu'une qui plante ?",
+      "Pour la question 4 : contre quoi exactement le mode strict protège-t-il ? Que vérifie-t-il, et à quel moment ?"
+    ],
+    solution: "1. L'INVENTAIRE DES FRONTIÈRES\n\n(a) /api/jeux — réponse réseau.\n    Champ renommé après une mise à jour de l'API ; prix envoyé en chaîne (\"42\") par un\n    export mal configuré ; null à la place d'un objet ; erreur 500 renvoyant une page\n    HTML ; réponse tronquée. json() renvoie any : tout passe.\n\n(b) localStorage — préférences.\n    Écrites par une version de l'application vieille de six mois ; modifiées à la main\n    par un utilisateur curieux ; JSON corrompu par un onglet fermé pendant l'écriture ;\n    clé absente sur un nouveau poste.\n\n(c) Paramètre d'URL ?categorie=famille.\n    N'importe quelle chaîne, puisqu'elle vient de la barre d'adresse : ?categorie=pizza,\n    ?categorie= (vide), ?categorie=famille&categorie=expert (paramètre répété, la\n    valeur peut alors être un tableau), ou une tentative d'injection.\n    searchParams.get() renvoie string | null — le null est typé, le CONTENU ne l'est pas.\n\n(d) Fichier CSV importé.\n    La frontière la plus hostile : encodage (UTF-8 ou Latin-1), séparateur (point-virgule\n    ou virgule), colonnes dans le désordre, en-tête absent, décimales à la française\n    (\"4,50\"), lignes vides, fichier qui n'est pas du CSV du tout.\n\n(e) WebSocket — mises à jour de stock.\n    Messages d'un format ancien si le serveur n'a pas été redéployé, messages d'un autre\n    canal, JSON invalide, message vide. Et particularité : les messages arrivent EN\n    CONTINU, donc une validation absente se déclenche à tout moment, pas seulement au\n    chargement.\n\n(f) Bibliothèque de graphiques sans types.\n    Ses fonctions sont typées any : tout ce qu'elles renvoient contamine le code appelant\n    (leçon 13). Et elle peut avoir changé de signature entre deux versions sans que rien\n    ne le signale.\n\n(g) Cookie — date de dernière connexion.\n    Chaîne brute, format inconnu, éventuellement absent, potentiellement écrit par un\n    autre sous-domaine. document.cookie est un string : aucun typage d'aucune sorte.\n\n(h) LA HUITIÈME, oubliée par l'énoncé : l'HORLOGE et le fuseau du poste.\n    new Date() dépend du réglage du client. Un poste mal réglé produit des calculs de\n    retard erronés — une donnée fausse qui n'a rien d'un problème de format.\n\n2. LE CLASSEMENT PAR RISQUE\n\nCritère retenu : FRÉQUENCE D'ENTRÉE × DÉGÂT SILENCIEUX.\nJe privilégie ce qui casse SANS BRUIT, parce qu'un plantage est signalé par les\nutilisateurs, alors qu'un montant faux est facturé.\n\n1. (a) /api/jeux — entre à chaque chargement, alimente TOUS les calculs. Un prix en\n       chaîne donne \"4242\" à la concaténation ou NaN à la multiplication : c'est\n       exactement le symptôme décrit dans l'énoncé. Risque maximal.\n2. (e) WebSocket — entre en continu, met à jour des stocks affichés et peut-être\n       facturés. Un champ manquant donne un undefined qui se propage.\n3. (d) CSV — entre rarement, mais un réapprovisionnement mal importé fausse\n       durablement l'inventaire, et la donnée fausse est PERSISTÉE.\n4. (f) Bibliothèque non typée — contamination permanente par any, d'où les\n       « undefined is not a function ».\n5. (b) localStorage — dégât limité aux préférences d'affichage, mais peut planter le\n       démarrage si JSON.parse n'est pas protégé.\n6. (c) Paramètre d'URL — entrée fréquente mais dégât faible : un filtre inconnu donne\n       une liste vide.\n7. (g) Cookie — usage cosmétique.\n8. (h) Horloge — rare, mais à documenter.\n\n3. LA GARDE POUR /api/jeux\n\ntype Jeu = {\n  readonly id: string;\n  titre: string;\n  prix: number;\n  stock: number;\n  categorie: \"famille\" | \"expert\" | \"enfant\";\n};\n\nconst CATEGORIES = [\"famille\", \"expert\", \"enfant\"] as const;\n\nfunction estCategorie(x: unknown): x is Jeu[\"categorie\"] {\n  return typeof x === \"string\" && (CATEGORIES as readonly string[]).includes(x);\n}\n\nfunction estJeu(x: unknown): x is Jeu {\n  if (typeof x !== \"object\" || x === null) return false;\n  const o = x as Record<string, unknown>;\n  return (\n    typeof o.id === \"string\" && o.id.length > 0 &&\n    typeof o.titre === \"string\" && o.titre.trim().length > 0 &&\n    typeof o.prix === \"number\" && Number.isFinite(o.prix) && o.prix >= 0 &&\n    typeof o.stock === \"number\" && Number.isInteger(o.stock) && o.stock >= 0 &&\n    estCategorie(o.categorie)\n  );\n}\n\nasync function chargerCatalogue(): Promise<Resultat<{ jeux: Jeu[]; ignores: number }>> {\n  let reponse: Response;\n  try {\n    reponse = await fetch(\"/api/jeux\");\n  } catch {\n    return echec(\"Serveur injoignable — vérifie ta connexion.\");\n  }\n  if (!reponse.ok) return echec(\"Le serveur a répondu \" + reponse.status + \".\");\n\n  let brut: unknown;\n  try {\n    brut = await reponse.json();\n  } catch {\n    return echec(\"Réponse illisible : le serveur n'a pas renvoyé du JSON.\");\n  }\n  if (!Array.isArray(brut)) return echec(\"Format inattendu : un tableau était attendu.\");\n\n  const jeux = brut.filter(estJeu);\n  if (jeux.length === 0 && brut.length > 0) {\n    return echec(\"Aucun jeu exploitable : le format de l'API a probablement changé.\");\n  }\n  return succes({ jeux, ignores: brut.length - jeux.length });\n}\n\nTrois points à signaler :\n- la garde vérifie des RÈGLES MÉTIER (prix >= 0, stock entier, titre non vide) en plus\n  des types. Le bon endroit : une fois la donnée entrée, le reste du programme n'a plus\n  à se méfier ;\n- Number.isFinite écarte NaN et Infinity, qui sont des number parfaitement valides pour\n  typeof — c'est précisément le NaN de l'énoncé ;\n- le cas « tout a été ignoré » est traité à part : ignorer cent jeux sur cent n'est pas\n  un petit incident, c'est un changement de contrat d'API qui doit remonter.\n\n4. POURQUOI strict N'A RIEN EMPÊCHÉ\n\nParce que le mode strict et la chasse aux any agissent sur ce que le compilateur PEUT\nVOIR : le code source du projet. Il vérifie la cohérence INTERNE — que les fonctions\nsont appelées avec les bons arguments, que les null sont traités, qu'aucun paramètre\nn'est implicitement any.\n\nIl ne vérifie rien de ce qui ENTRE, pour une raison de fond : les types sont effacés à\nla compilation (leçon 1). À l'exécution, il ne reste aucune trace du type Jeu ; rien,\ndans le JavaScript produit, ne peut comparer la réponse du serveur à ce type.\n\nEt l'absence de any explicite est trompeuse : json() renvoie any par sa propre\nsignature, et l'annotation const jeux: Jeu[] fait disparaître ce any du regard sans\nrien vérifier. Le projet « sans any » en contenait en réalité sept — un par frontière —\nmasqués par des annotations qui avaient l'air de types alors que c'étaient des vœux.\n\nLa règle : strict protège l'intérieur, les gardes protègent l'entrée. Les deux sont\nnécessaires, et aucun ne remplace l'autre.",
+    note: "Le point 4 explique une expérience très courante : une équipe passe en mode strict, supprime tous les any, et continue d'avoir des bugs de données en production — parfois avec le sentiment que TypeScript n'a pas tenu ses promesses. Il les a tenues, mais elles ne portaient que sur la cohérence interne. Les applications qui cessent réellement d'avoir ce type de bug sont celles qui ont traité l'inventaire des frontières comme un travail à part entière, généralement avec des schémas. C'est aussi pourquoi les bibliothèques de validation sont devenues, ces dernières années, un compagnon standard de TypeScript plutôt qu'un luxe." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

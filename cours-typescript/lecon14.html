@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 14</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 14,
+  title: "Mini-projet : les emprunts de la Ludothèque",
+  subtitle: "Unions discriminées, intersections, littéraux et nullité : on assemble la semaine en un domaine qui ne peut plus se contredire.",
+  theory: `
+<h3>1. Le domaine à modéliser</h3>
+<p>Un emprunt à la Ludothèque suit un cycle précis :</p>
+<ul>
+  <li><strong>réservé</strong> : le jeu est mis de côté, avec une date limite de retrait ;</li>
+  <li><strong>en cours</strong> : le jeu est sorti, avec une date de sortie et une date de retour prévue ;</li>
+  <li><strong>rendu</strong> : avec la date de retour effective, et l'état du matériel constaté ;</li>
+  <li><strong>perdu</strong> : avec le montant de la pénalité et la date de déclaration.</li>
+</ul>
+<p>Toutes les entités du système partagent un identifiant figé et des dates de suivi.</p>
+
+<h3>2. Le socle commun (intersection)</h3>
+<pre class="pseudo">type Identifiable = { readonly id: string };
+type Horodate    = { creeLe: string; modifieLe: string };
+type Suivi       = Identifiable &amp; Horodate;
+
+type Reference = string;                        // alias de lisibilité (leçon 8)
+type EtatMateriel = "neuf" | "bon" | "use" | "abime";   // union de littéraux (leçon 9)</pre>
+<p><code>type Reference = string</code> n'ajoute aucune sécurité — <code>Reference</code> et <code>string</code> restent interchangeables. Il ajoute de la <strong>lisibilité</strong> : une signature <code>(jeu: Reference, adherent: Reference)</code> se relit mieux que deux <code>string</code>.</p>
+
+<h3>3. Les quatre états (union discriminée)</h3>
+<pre class="pseudo">type Reserve = {
+  etat: "reserve";
+  jeu: Reference; adherent: Reference;
+  limiteRetrait: string;
+};
+type EnCours = {
+  etat: "en-cours";
+  jeu: Reference; adherent: Reference;
+  sortie: string; retourPrevu: string;
+};
+type Rendu = {
+  etat: "rendu";
+  jeu: Reference; adherent: Reference;
+  sortie: string; retourEffectif: string; materiel: EtatMateriel;
+};
+type Perdu = {
+  etat: "perdu";
+  jeu: Reference; adherent: Reference;
+  sortie: string; declareLe: string; penalite: number;
+};
+
+type Emprunt = Suivi &amp; (Reserve | EnCours | Rendu | Perdu);</pre>
+<p>Regarde la dernière ligne : l'intersection avec le socle <strong>se distribue</strong> sur chaque membre de l'union. Chaque emprunt possède donc <code>id</code>, <code>creeLe</code>, <code>modifieLe</code>, plus les propriétés de son état — et rien d'autre.</p>
+
+<h3>4. Ce que le type rend impossible</h3>
+<pre class="pseudo">// ❌ un emprunt réservé avec une date de retour
+{ etat: "reserve", retourEffectif: "2026-09-28", ... }
+
+// ❌ un emprunt rendu sans état du matériel
+{ etat: "rendu", sortie: "...", retourEffectif: "..." }   // 'materiel' manquant
+
+// ❌ une pénalité sur un emprunt en cours
+{ etat: "en-cours", penalite: 30, ... }
+
+// ❌ un état inventé
+{ etat: "egare", ... }</pre>
+<p>Ce ne sont pas des règles à documenter dans un cahier des charges que personne ne relit : ce sont des <strong>erreurs de compilation</strong>.</p>
+
+<h3>5. Les transitions, écrites comme des fonctions</h3>
+<pre class="pseudo">function retirer(e: Emprunt, sortie: string, retourPrevu: string): Emprunt {
+  if (e.etat !== "reserve") {
+    throw new Error("Seule une réservation peut être retirée (état actuel : " + e.etat + ")");
+  }
+  // ici, e est nécessairement un Reserve
+  return {
+    id: e.id, creeLe: e.creeLe, modifieLe: aujourdhui(),
+    etat: "en-cours",
+    jeu: e.jeu, adherent: e.adherent,
+    sortie, retourPrevu
+  };
+}</pre>
+<p>Chaque transition part d'un état et en produit un autre. Le narrowing garantit qu'on lit les bonnes propriétés ; le type de retour garantit qu'on en produit un valide. Une machine à états où <strong>les transitions illégales ne compilent pas</strong>.</p>
+<div class="tip">Cette manière de faire — un type par état, un discriminant, des fonctions de transition — porte un nom : <em>make illegal states unrepresentable</em>, « rendre les états illégaux non représentables ». C'est sans doute l'idée la plus rentable de tout le typage statique, et elle tient en trois lignes de TypeScript.</div>
+<div class="warn">Une limite honnête : le type ne garantit pas que <code>retourEffectif</code> soit <em>postérieur</em> à <code>sortie</code>, ni que la pénalité soit positive. Les <strong>relations entre valeurs</strong> restent hors de portée des types ; elles relèvent de la validation. Le typage réduit le domaine des erreurs possibles, il ne le vide pas.</div>`,
+  exercises: [
+    { type: "qcm", q: "Suivi & (Reserve | EnCours) décrit…", opts: ["Un type impossible", "L'union des deux états, chacun enrichi du socle commun", "Uniquement le socle", "Une erreur de syntaxe"], a: 1, exp: "L'intersection se distribue sur chaque membre de l'union." },
+    { type: "qcm", q: "type Reference = string apporte…", opts: ["Une sécurité supplémentaire", "De la lisibilité, sans sécurité additionnelle", "Une conversion automatique", "Une validation de format"], a: 1, exp: "Un alias reste interchangeable avec le type d'origine : c'est de la documentation." },
+    { type: "qcm", q: "Pourquoi materiel est-il obligatoire dans Rendu et absent ailleurs ?", opts: ["Par convention d'écriture", "Parce qu'il n'a de sens que dans cet état, où il existe toujours", "Pour réduire la taille du code", "Parce que les autres états sont facultatifs"], a: 1, exp: "Chaque propriété est déclarée là où elle a un sens : ni facultative, ni partout." },
+    { type: "qcm", q: "{ etat: \"reserve\", retourEffectif: \"...\" } provoque…", opts: ["Un avertissement", "Une erreur de compilation", "Une erreur d'exécution", "Rien"], a: 1, exp: "La propriété n'existe pas sur ce membre de l'union." },
+    { type: "qcm", q: "Dans retirer(), après if (e.etat !== \"reserve\") throw ..., le type d'e est…", opts: ["Emprunt", "Reserve enrichi du socle", "EnCours", "never"], a: 1, exp: "Le throw consomme les autres branches : l'analyse de flux ne laisse que l'état réservé." },
+    { type: "vf", q: "Le type garantit que retourEffectif est postérieur à sortie.", a: false, exp: "Les relations entre valeurs échappent aux types : c'est de la validation." },
+    { type: "qcm", q: "Le nom de la technique consistant à rendre les états illégaux inexprimables :", opts: ["Duck typing", "Make illegal states unrepresentable", "Type erasure", "Narrowing"], a: 1, exp: "Une idée simple, et le meilleur rapport bénéfice/effort du typage statique." },
+    { type: "qcm", q: "Quel serait le défaut d'un unique type à propriétés facultatives ?", opts: ["Il serait plus long", "Il autoriserait des combinaisons absurdes que rien n'empêcherait", "Il ne compilerait pas", "Il serait plus lent"], a: 1, exp: "Chaque propriété facultative double le nombre d'états représentables." },
+    { type: "qcm", q: "Une fonction de transition retourne…", opts: ["void", "Le nouvel état, typé", "Un booléen", "Le même objet modifié"], a: 1, exp: "Produire une nouvelle valeur typée permet au compilateur de vérifier la transition." },
+    { type: "qcm", q: "Pour garantir qu'un nouvel état ajouté à l'union soit traité partout :", opts: ["Un commentaire", "Un switch exhaustif terminé par une affectation à never", "Un test unitaire", "Une interface"], a: 1, exp: "Le compilateur énumère alors tous les points à mettre à jour." },
+    { type: "input", q: "Quelle propriété commune permet de distinguer les quatre membres de l'union ?", a: ["etat", "le discriminant", "l'état"], ph: "un nom de propriété…", exp: "etat — le discriminant, de type littéral dans chaque membre." },
+    { type: "qcm", q: "Ajouter modifiePar: string au type Horodate a pour effet…", opts: ["De ne rien changer", "De l'exiger dans tous les emprunts, avec signalement de chaque objet incomplet", "De l'ajouter seulement aux emprunts rendus", "De provoquer une erreur"], a: 1, exp: "Le socle est partagé : une modification profite — ou coûte — à tout le monde d'un coup." },
+    { type: "vf", q: "EtatMateriel = \"neuf\" | \"bon\" | \"use\" | \"abime\" empêche materiel: \"casse\".", a: true, exp: "Seules les quatre valeurs énumérées sont acceptées." },
+    { type: "qcm", q: "Que reste-t-il à valider en dehors des types ?", opts: ["Rien", "Les relations entre valeurs : cohérence des dates, signe de la pénalité, unicité des identifiants", "Les noms de propriétés", "L'ordre des états"], a: 1, exp: "Le typage réduit le domaine des erreurs possibles ; il ne le vide jamais complètement." },
+    { type: "qcm", q: "L'avantage principal de cette modélisation pour une équipe :", opts: ["Le code est plus court", "Les règles du domaine sont dans le code, vérifiées à chaque build", "La compilation est plus rapide", "Le JavaScript produit est plus petit"], a: 1, exp: "Les règles cessent d'être une documentation que personne ne relit." }
+  ],
+  final: {
+    title: "Exercice final — la prolongation",
+    intro: "<p>La Ludothèque ajoute une règle : un emprunt <strong>en cours</strong> peut être <strong>prolongé</strong> une seule fois, ce qui repousse la date de retour prévue et mémorise la date de la prolongation. Un emprunt prolongé se rend comme n'importe quel autre.</p>",
+    questions: [
+      { type: "qcm", q: "La meilleure modélisation de la prolongation :", opts: ["Un booléen prolonge sur EnCours", "Un nouveau membre de l'union, avec les dates concernées", "Une propriété facultative dateProlongation sur tous les états", "Un enum"], a: 1, exp: "Un état de plus dans la machine, avec ses propres propriétés obligatoires." },
+      { type: "qcm", q: "Si l'on avait choisi prolonge: boolean sur EnCours, quel état absurde deviendrait possible ?", opts: ["Aucun", "prolonge: true sans date de prolongation, ou l'inverse", "Un emprunt sans jeu", "Un emprunt sans adhérent"], a: 1, exp: "Deux informations liées dans deux propriétés indépendantes finissent toujours par se contredire." },
+      { type: "qcm", q: "Après ajout du nouvel état, que signale le compilateur ?", opts: ["Rien", "Chaque switch exhaustif sur etat, à la ligne du never", "Une erreur de syntaxe", "Un avertissement de performance"], a: 1, exp: "Le contrôle d'exhaustivité transforme l'oubli en liste de tâches." },
+      { type: "vf", q: "La règle « une seule prolongation » est garantie par le type.", a: true, exp: "Depuis l'état « prolongé », aucune transition de prolongation n'est définie : la seconde prolongation est impossible par construction." },
+      { type: "qcm", q: "La signature la plus juste pour la transition :", opts: ["prolonger(e: Emprunt): void", "prolonger(e: Emprunt, nouvelleDate: string): Emprunt", "prolonger(e: EnCours): boolean", "prolonger(): Emprunt"], a: 1, exp: "Elle accepte tout emprunt, vérifie l'état, et renvoie le nouvel état typé." }
+    ],
+    solution: `<pre class="pseudo">type Prolonge = {
+  etat: "prolonge";
+  jeu: Reference; adherent: Reference;
+  sortie: string;
+  retourPrevu: string;        // la NOUVELLE date
+  prolongeLe: string;         // obligatoire : un état prolongé a forcément été prolongé
+};
+
+type Emprunt = Suivi &amp; (Reserve | EnCours | Prolonge | Rendu | Perdu);
+
+function prolonger(e: Emprunt, nouvelleDate: string): Emprunt {
+  if (e.etat !== "en-cours") {
+    throw new Error("Prolongation impossible depuis l'état " + e.etat);
+  }
+  return {
+    id: e.id, creeLe: e.creeLe, modifieLe: aujourdhui(),
+    etat: "prolonge",
+    jeu: e.jeu, adherent: e.adherent,
+    sortie: e.sortie,
+    retourPrevu: nouvelleDate,
+    prolongeLe: aujourdhui()
+  };
+}
+
+// Rendre accepte désormais les deux états sortis
+function rendre(e: Emprunt, date: string, materiel: EtatMateriel): Emprunt {
+  if (e.etat !== "en-cours" &amp;&amp; e.etat !== "prolonge") {
+    throw new Error("Cet emprunt n'est pas sorti (état : " + e.etat + ")");
+  }
+  return { id: e.id, creeLe: e.creeLe, modifieLe: aujourdhui(),
+           etat: "rendu", jeu: e.jeu, adherent: e.adherent,
+           sortie: e.sortie, retourEffectif: date, materiel };
+}
+
+// prolonger(dejaProlonge) → refusé à l'EXÉCUTION par le test,
+// et surtout : aucune transition ne mène de "prolonge" à "prolonge".
+// La règle « une seule fois » est dans la STRUCTURE, pas dans un compteur.</pre>
+<p>Note le <code>&amp;&amp;</code> dans <code>rendre</code> : après ce test, <code>e</code> vaut <code>EnCours | Prolonge</code>, et <code>e.sortie</code> est accessible parce que les deux états la possèdent — l'accès au commun d'une union, vu en leçon 6.</p>
+<p>Semaine 3 : les <strong>génériques</strong>. Jusqu'ici, un type par situation ; à partir de demain, des types qui s'adaptent.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton code…",
+  items: [
+  { id: "ts-l14", title: "Modéliser le cycle d'un jeu au catalogue", level: 3,
+    checklist: [
+      "As-tu un type par état, avec un discriminant littéral commun ?",
+      "Chaque propriété est-elle obligatoire dans les seuls états où elle a un sens ?",
+      "Les transitions illégales sont-elles impossibles, ou seulement déconseillées ?",
+      "As-tu listé honnêtement ce que ton modèle ne garantit PAS ?"
+    ],
+    statement: "Un jeu du catalogue passe par plusieurs situations. Le règlement intérieur dit :\n\n« Un jeu est d'abord commandé (avec un fournisseur et une date de commande prévue). À réception, il est inventorié : on lui attribue une référence définitive et une cote de rayon. Il est alors disponible. Il peut être sorti (un adhérent l'a emprunté, on note lequel). Il peut être en réparation (avec le motif et la date d'envoi). Il peut être retiré du catalogue (avec le motif et la date) — définitivement. Un jeu commandé peut être annulé (avec le motif). »\n\n1. Écris le type Jeu complet : socle commun, états, discriminant.\n2. Écris trois fonctions de transition, dont une qui doit refuser certains états de départ.\n3. Écris une fonction libelle(j: Jeu): string avec contrôle d'exhaustivité.\n4. Liste trois règles du règlement que ton type NE garantit PAS, et dis comment tu les couvrirais.",
+    hints: [
+      "Commence par lister les états au brouillon, puis, pour chacun, les seules informations qui existent à ce moment-là. La référence définitive : dès la commande, ou seulement après inventaire ?",
+      "Pour la question 2 : quel état de départ acceptent respectivement « inventorier », « sortir » et « annuler » ? Que se passe-t-il si on appelle la transition depuis un autre état ?",
+      "Pour la question 4 : pense aux dates, aux montants, et à ce qui doit rester unique dans tout le catalogue."
+    ],
+    solution: "1. LE TYPE\n\ntype Identifiable = { readonly id: string };\ntype Horodate    = { creeLe: string; modifieLe: string };\ntype Suivi       = Identifiable & Horodate;\n\ntype Commande = {\n  etat: \"commande\";\n  titre: string; fournisseur: string; livraisonPrevue: string;\n};\ntype Disponible = {\n  etat: \"disponible\";\n  titre: string; reference: string; cote: string;\n};\ntype Sorti = {\n  etat: \"sorti\";\n  titre: string; reference: string; cote: string; adherent: string;\n};\ntype EnReparation = {\n  etat: \"en-reparation\";\n  titre: string; reference: string; cote: string;\n  motif: string; envoyeLe: string;\n};\ntype Retire = {\n  etat: \"retire\";\n  titre: string; reference: string;\n  motif: string; retireLe: string;\n};\ntype Annule = {\n  etat: \"annule\";\n  titre: string; fournisseur: string; motif: string;\n};\n\ntype Jeu = Suivi & (Commande | Disponible | Sorti | EnReparation | Retire | Annule);\n\nDÉCISIONS NOTABLES\n- reference et cote n'apparaissent QU'À PARTIR de \"disponible\" : elles sont attribuées\n  à l'inventaire. Les mettre sur Commande obligerait à inventer une valeur bidon\n  (\"\" ou \"EN-ATTENTE\") pour un jeu pas encore reçu — un mensonge que tout le reste du\n  code devrait ensuite tester.\n- fournisseur ne vit que dans \"commande\" et \"annule\" : après réception, il n'a plus\n  de rôle dans ce modèle.\n- cote disparaît de \"retire\" : un jeu retiré n'occupe plus de place en rayon.\n- motif est obligatoire dans les trois états qui en ont un, et porte un sens différent\n  dans chacun — c'est acceptable, le discriminant lève l'ambiguïté.\n\n2. TROIS TRANSITIONS\n\nfunction inventorier(j: Jeu, reference: string, cote: string): Jeu {\n  if (j.etat !== \"commande\") {\n    throw new Error(\"Seul un jeu commandé peut être inventorié (état : \" + j.etat + \")\");\n  }\n  return { id: j.id, creeLe: j.creeLe, modifieLe: aujourdhui(),\n           etat: \"disponible\", titre: j.titre, reference, cote };\n}\n\nfunction sortir(j: Jeu, adherent: string): Jeu {\n  if (j.etat !== \"disponible\") {\n    throw new Error(\"Jeu non disponible (état : \" + j.etat + \")\");\n  }\n  return { id: j.id, creeLe: j.creeLe, modifieLe: aujourdhui(),\n           etat: \"sorti\", titre: j.titre, reference: j.reference,\n           cote: j.cote, adherent };\n}\n\nfunction annuler(j: Jeu, motif: string): Jeu {\n  if (j.etat !== \"commande\") {\n    throw new Error(\"Seule une commande peut être annulée (état : \" + j.etat + \")\");\n  }\n  return { id: j.id, creeLe: j.creeLe, modifieLe: aujourdhui(),\n           etat: \"annule\", titre: j.titre, fournisseur: j.fournisseur, motif };\n}\n\nDans les trois, le narrowing fait tout le travail : après le test, j.reference ou\nj.fournisseur sont accessibles SANS vérification supplémentaire, parce que le type\nde l'état de départ les garantit. Et surtout : depuis \"retire\", aucune transition\nn'est définie — le caractère définitif du retrait est dans la STRUCTURE du module,\npas dans un commentaire.\n\n3. LE LIBELLÉ\n\nfunction libelle(j: Jeu): string {\n  switch (j.etat) {\n    case \"commande\":      return j.titre + \" — commandé chez \" + j.fournisseur\n                               + \", livraison prévue le \" + j.livraisonPrevue;\n    case \"disponible\":    return j.titre + \" (\" + j.reference + \") — rayon \" + j.cote;\n    case \"sorti\":         return j.titre + \" (\" + j.reference + \") — emprunté par \" + j.adherent;\n    case \"en-reparation\": return j.titre + \" — en réparation depuis le \" + j.envoyeLe\n                               + \" (\" + j.motif + \")\";\n    case \"retire\":        return j.titre + \" — retiré le \" + j.retireLe + \" : \" + j.motif;\n    case \"annule\":        return j.titre + \" — commande annulée : \" + j.motif;\n    default: {\n      const jamais: never = j;\n      return jamais;\n    }\n  }\n}\n\n4. CE QUE LE TYPE NE GARANTIT PAS\n\n(a) L'UNICITÉ DES RÉFÉRENCES.\n    Rien n'empêche deux jeux d'avoir reference: \"LUD-001\". Un type décrit UNE valeur,\n    il ne voit jamais la collection.\n    Couverture : contrainte d'unicité en base de données, et vérification dans\n    inventorier() avant d'attribuer la référence.\n\n(b) LA COHÉRENCE DES DATES.\n    envoyeLe peut être antérieur à creeLe, livraisonPrevue peut être dans le passé.\n    Le type dit « une chaîne », pas « une date postérieure à telle autre ».\n    Couverture : validation dans les fonctions de transition, qui sont le seul passage\n    obligé pour changer d'état — c'est précisément pour cela qu'on ne modifie jamais\n    un jeu à la main ailleurs dans le code.\n\n(c) LE FORMAT DES CHAÎNES.\n    reference: \"bonjour\" et livraisonPrevue: \"demain\" compilent parfaitement.\n    Couverture : validation à la frontière (leçon 26), et éventuellement des types\n    plus fins — TypeScript sait exprimer `LUD-${number}` avec les types de gabarit\n    littéraux, que ce cours n'aborde pas mais dont c'est exactement l'usage.\n\nRègle générale : le typage garantit la STRUCTURE (quelles propriétés existent, dans\nquel état, de quelle nature) ; la validation garantit les VALEURS et leurs relations.\nConfondre les deux mène soit à des types inutilement compliqués, soit à une confiance\nmal placée.",
+    note: "La question 4 est celle qui distingue une bonne modélisation d'une modélisation naïve. Un développeur qui annonce « le type garantit le règlement » a tort, et son erreur est dangereuse : elle fait sauter les validations qu'on aurait écrites sans cette fausse confiance. La bonne formule est plus modeste et plus utile : « le type garantit qu'aucun état incohérent n'est représentable ; les valeurs, elles, restent à vérifier là où elles entrent ». Savoir tracer cette frontière vaut mieux que connaître dix types utilitaires." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

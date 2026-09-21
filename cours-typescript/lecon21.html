@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 21</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 21,
+  title: "Mini-projet : la boîte à outils de types de la Ludothèque",
+  subtitle: "Sept leçons de génériques assemblées en un module que toute l'application réutilisera.",
+  theory: `
+<h3>1. Le cahier des charges</h3>
+<p>On écrit <code>types.ts</code>, le socle du projet. Il doit fournir :</p>
+<ul>
+  <li><code>Resultat&lt;T&gt;</code> — succès ou échec, sans exception ;</li>
+  <li><code>Depot&lt;T&gt;</code> — une collection générique d'entités identifiables ;</li>
+  <li><code>EtatFormulaire&lt;T&gt;</code> — valeurs saisies, erreurs, champs visités ;</li>
+  <li><code>ClesNumeriques&lt;T&gt;</code> et <code>ClesTexte&lt;T&gt;</code> — pour les agrégations ;</li>
+  <li><code>Page&lt;T&gt;</code> — une réponse d'API paginée.</li>
+</ul>
+
+<h3>2. Le socle</h3>
+<pre class="pseudo">// --- Entités ---
+export type Identifiable = { readonly id: string };
+
+// --- Résultat (leçon 15) ---
+export type Resultat&lt;T, E = string&gt; =
+  | { ok: true;  valeur: T }
+  | { ok: false; erreur: E };
+
+export function succes&lt;T&gt;(valeur: T): Resultat&lt;T&gt; { return { ok: true, valeur }; }
+export function echec&lt;T&gt;(erreur: string): Resultat&lt;T&gt; { return { ok: false, erreur }; }
+
+// --- Pagination ---
+export type Page&lt;T&gt; = {
+  elements: readonly T[];
+  total: number;
+  page: number;
+  parPage: number;
+};</pre>
+
+<h3>3. Les sélecteurs de clés (leçons 19 et 20)</h3>
+<pre class="pseudo">export type ClesDeType&lt;T, V&gt; = {
+  [C in keyof T]-?: T[C] extends V ? C : never
+}[keyof T];
+
+export type ClesNumeriques&lt;T&gt; = ClesDeType&lt;T, number&gt;;
+export type ClesTexte&lt;T&gt;      = ClesDeType&lt;T, string&gt;;
+
+export function somme&lt;T, C extends ClesNumeriques&lt;T&gt;&gt;(elements: readonly T[], cle: C): number {
+  return elements.reduce((s, e) =&gt; s + (e[cle] as number), 0);
+}
+
+export function moyenne&lt;T, C extends ClesNumeriques&lt;T&gt;&gt;(elements: readonly T[], cle: C): number {
+  return elements.length === 0 ? 0 : somme(elements, cle) / elements.length;
+}</pre>
+
+<h3>4. Le dépôt générique (leçon 16)</h3>
+<pre class="pseudo">export type Depot&lt;T extends Identifiable&gt; = {
+  ajouter(entite: T): Resultat&lt;T&gt;;
+  parId(id: string): Resultat&lt;T&gt;;
+  tous(): readonly T[];
+  filtrerPar&lt;C extends keyof T&gt;(cle: C, valeur: T[C]): readonly T[];
+  trierPar&lt;C extends keyof T&gt;(cle: C): readonly T[];
+  supprimer(id: string): Resultat&lt;string&gt;;
+};
+
+export function creerDepot&lt;T extends Identifiable&gt;(nom: string): Depot&lt;T&gt; {
+  const elements: T[] = [];
+  return {
+    ajouter(entite) {
+      if (elements.some((e) =&gt; e.id === entite.id)) {
+        return echec(nom + " : l'identifiant " + entite.id + " existe déjà");
+      }
+      elements.push(entite);
+      return succes(entite);
+    },
+    parId(id) {
+      const e = elements.find((x) =&gt; x.id === id);
+      return e === undefined ? echec(nom + " : " + id + " introuvable") : succes(e);
+    },
+    tous() { return elements; },
+    filtrerPar(cle, valeur) { return elements.filter((e) =&gt; e[cle] === valeur); },
+    trierPar(cle) {
+      return [...elements].sort((a, b) =&gt; (a[cle] &lt; b[cle] ? -1 : a[cle] &gt; b[cle] ? 1 : 0));
+    },
+    supprimer(id) {
+      const i = elements.findIndex((e) =&gt; e.id === id);
+      if (i === -1) return echec(nom + " : " + id + " introuvable");
+      elements.splice(i, 1);
+      return succes(id);
+    }
+  };
+}</pre>
+<p>Remarque <code>ajouter</code> : la contrainte <code>Identifiable</code> ne garantissait <strong>pas</strong> l'unicité des identifiants (leçon 16) ; la vérification est donc écrite, et le type de retour l'annonce.</p>
+
+<h3>5. Le formulaire (leçon 19)</h3>
+<pre class="pseudo">export type EtatFormulaire&lt;T&gt; = {
+  valeurs: { -readonly [C in keyof T]: string };
+  erreurs: { [C in keyof T]?: string };
+  touches: { [C in keyof T]: boolean };
+};
+
+export function formulaireVide&lt;T extends object&gt;(modele: T): EtatFormulaire&lt;T&gt; {
+  const valeurs = {} as EtatFormulaire&lt;T&gt;["valeurs"];
+  const touches = {} as EtatFormulaire&lt;T&gt;["touches"];
+  for (const cle of Object.keys(modele) as (keyof T)[]) {
+    valeurs[cle] = "";
+    touches[cle] = false;
+  }
+  return { valeurs, erreurs: {}, touches };
+}</pre>
+<div class="warn">Les deux <code>as</code> de <code>formulaireVide</code> sont des assertions assumées : on construit un objet vide qu'on remplit ensuite, et le compilateur ne peut pas suivre ce raisonnement. C'est le cas légitime — une assertion <strong>locale</strong>, confinée à trois lignes, dans une fonction dont le type de retour, lui, est exact. Tout le reste du projet ne voit que ce type de retour.</div>
+<div class="tip">Cette boîte à outils fait environ 80 lignes. Elle remplace, dans un vrai projet, plusieurs centaines de lignes dupliquées — un dépôt par entité, un état de formulaire par écran, un type de réponse par appel d'API. C'est le rendement réel des génériques : ils ne rendent pas le code plus court à l'endroit où on les écrit, mais à tous les endroits où on les utilise.</div>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi ajouter() vérifie-t-il l'unicité de l'identifiant ?", opts: ["Parce que le type l'exige", "Parce que la contrainte Identifiable ne garantit pas l'unicité", "Pour accélérer la recherche", "Parce que readonly l'impose"], a: 1, exp: "Un type décrit une valeur, jamais une collection : l'unicité est une règle à écrire." },
+    { type: "qcm", q: "Le type de retour de ajouter est Resultat&lt;T&gt; plutôt que void, afin de…", opts: ["Être plus rapide", "Annoncer l'échec possible dans la signature", "Éviter les génériques", "Permettre l'asynchrone"], a: 1, exp: "L'appelant ne peut pas ignorer un échec présent dans le type de retour." },
+    { type: "qcm", q: "ClesDeType&lt;T, number&gt; produit…", opts: ["Les valeurs numériques", "L'union des noms des propriétés de type number", "Un tableau", "never"], a: 1, exp: "Un type mappé qui filtre les clés, suivi d'un accès indexé qui en extrait l'union." },
+    { type: "qcm", q: "Pourquoi -? dans [C in keyof T]-? de ClesDeType ?", opts: ["Pour rendre les clés facultatives", "Pour que les propriétés facultatives n'ajoutent pas undefined à l'union finale", "Pour retirer readonly", "C'est décoratif"], a: 1, exp: "Sans lui, l'accès indexé ferait apparaître undefined dans le résultat." },
+    { type: "qcm", q: "somme(jeux, \"titre\") :", opts: ["Renvoie une concaténation", "Est refusé : \"titre\" n'est pas une clé numérique", "Renvoie 0", "Renvoie NaN"], a: 1, exp: "La contrainte ClesNumeriques exclut les clés dont la valeur n'est pas un number." },
+    { type: "qcm", q: "readonly T[] en type de retour de tous() indique…", opts: ["Que le tableau est vide", "Que l'appelant ne doit pas le modifier", "Que le tableau est trié", "Que T est readonly"], a: 1, exp: "On protège l'état interne du dépôt contre une mutation extérieure." },
+    { type: "vf", q: "readonly T[] empêche réellement la mutation à l'exécution.", a: false, exp: "Comme tout le typage, c'est une contrainte d'écriture du code, effacée à la compilation." },
+    { type: "qcm", q: "Depot&lt;T extends Identifiable&gt; exige de T…", opts: ["Toutes les propriétés d'un jeu", "Au moins un id de type string", "Rien", "Un titre"], a: 1, exp: "La contrainte minimale nécessaire au fonctionnement du dépôt." },
+    { type: "qcm", q: "filtrerPar&lt;C extends keyof T&gt;(cle: C, valeur: T[C]) garantit que…", opts: ["La valeur est une chaîne", "La valeur cherchée est du type de la propriété désignée", "La clé est numérique", "Le résultat est non vide"], a: 1, exp: "Le duo keyof T et T[C] relie la clé à son type." },
+    { type: "qcm", q: "Les deux as de formulaireVide sont acceptables parce qu'ils sont…", opts: ["Rapides", "Locaux, confinés à quelques lignes, derrière un type de retour exact", "Obligatoires", "Vérifiés à l'exécution"], a: 1, exp: "Une assertion locale se relit ; une assertion dans un type exporté contamine tout." },
+    { type: "input", q: "Quel type générique décrit une réponse d'API paginée dans ce module ?", a: ["Page", "Page<T>"], ph: "un nom de type…", exp: "Page&lt;T&gt; — éléments, total, page courante et taille de page." },
+    { type: "qcm", q: "Le paramètre E = string de Resultat&lt;T, E = string&gt; est…", opts: ["Une contrainte", "Une valeur par défaut du paramètre de type", "Un alias", "Une erreur"], a: 1, exp: "On écrit Resultat&lt;Jeu&gt; la plupart du temps, et Resultat&lt;Jeu, CodeErreur&gt; au besoin." },
+    { type: "qcm", q: "Le bénéfice réel de cette boîte à outils :", opts: ["Moins de lignes à l'endroit où on l'écrit", "Moins de lignes à tous les endroits où on l'utilise", "Une compilation plus rapide", "Un JavaScript plus léger"], a: 1, exp: "Les génériques amortissent leur coût à l'usage, jamais à l'écriture." },
+    { type: "vf", q: "EtatFormulaire&lt;T&gt; reste synchronisé avec son type métier sans intervention.", a: true, exp: "Un type mappé relit les clés de T à chaque compilation." },
+    { type: "qcm", q: "Object.keys(modele) as (keyof T)[] nécessite une assertion parce que…", opts: ["Object.keys est obsolète", "Sa signature renvoie string[] : un objet peut porter plus de clés que son type n'en déclare", "keyof est interdit à l'exécution", "T n'est pas contraint"], a: 1, exp: "Le typage structurel autorise les propriétés excédentaires : la signature est prudente à raison." }
+  ],
+  final: {
+    title: "Exercice final — brancher la boîte à outils",
+    intro: "<p>Le module <code>types.ts</code> est écrit. On l'utilise maintenant dans l'écran « Inventaire » : lister les jeux triés par prix, afficher le stock total et le prix moyen, et gérer le formulaire d'ajout.</p>",
+    questions: [
+      { type: "qcm", q: "Pour créer le dépôt des jeux :", opts: ["creerDepot()", "creerDepot&lt;Jeu&gt;(\"Jeux\")", "new Depot&lt;Jeu&gt;()", "creerDepot(Jeu)"], a: 1, exp: "Aucun argument ne permet d'inférer T : il faut le fournir explicitement." },
+      { type: "qcm", q: "Le stock total s'obtient par…", opts: ["somme(depot.tous(), \"stock\")", "somme(depot.tous(), \"titre\")", "depot.tous().length", "moyenne(depot.tous(), \"stock\")"], a: 0, exp: "stock est une clé numérique : la contrainte l'accepte." },
+      { type: "qcm", q: "Après const r = depot.parId(\"LUD-001\"), pour lire le titre :", opts: ["r.valeur.titre directement", "Tester if (r.ok) avant d'accéder à r.valeur", "r.valeur!.titre", "r.titre"], a: 1, exp: "Union discriminée : valeur n'existe que dans le membre succès." },
+      { type: "vf", q: "formulaireVide(modeleJeu) produit un état dont les clés correspondent exactement à celles de Jeu.", a: true, exp: "Le type mappé garantit la correspondance, et la boucle remplit les valeurs." },
+      { type: "qcm", q: "Si Jeu gagne une propriété fournisseur: string, que se passe-t-il pour l'écran ?", opts: ["Rien", "Le formulaire, le dépôt et les sélecteurs de clés l'intègrent automatiquement", "Il faut réécrire la boîte à outils", "Une erreur de compilation dans types.ts"], a: 1, exp: "Tout est dérivé de T : le socle générique ne connaît aucune propriété en particulier." }
+    ],
+    solution: `<pre class="pseudo">import { creerDepot, somme, moyenne, formulaireVide } from "./types";
+
+type Jeu = {
+  readonly id: string;
+  titre: string;
+  prix: number;
+  stock: number;
+  categorie: Categorie;
+};
+
+const jeux = creerDepot&lt;Jeu&gt;("Jeux");
+
+// 1. Alimenter, en traitant les échecs
+const r = jeux.ajouter({ id: "LUD-001", titre: "Catan", prix: 42, stock: 3, categorie: "famille" });
+if (!r.ok) console.error(r.erreur);
+
+// 2. Lister, trier, agréger — tout est typé
+const parPrix = jeux.trierPar("prix");              // readonly Jeu[]
+const stockTotal = somme(jeux.tous(), "stock");     // number
+const prixMoyen = moyenne(jeux.tous(), "prix");     // number
+
+somme(jeux.tous(), "titre");     // ❌ "titre" n'est pas une clé numérique
+jeux.trierPar("poids");          // ❌ "poids" n'est pas une clé de Jeu
+
+// 3. Chercher, en traitant l'absence
+const trouve = jeux.parId("LUD-001");
+if (trouve.ok) {
+  console.log(trouve.valeur.titre);
+} else {
+  console.warn(trouve.erreur);   // "Jeux : LUD-001 introuvable"
+}
+
+// 4. Le formulaire d'ajout
+const form = formulaireVide&lt;Jeu&gt;({ id: "", titre: "", prix: 0, stock: 0, categorie: "famille" });
+form.valeurs.titre = "Dixit";
+form.erreurs.prix = "Le prix doit être positif";
+form.valeurs.poids = "2";        // ❌ 'poids' n'existe pas dans Jeu</pre>
+<p>Cinquante lignes d'écran, zéro <code>any</code>, zéro annotation redondante — et les mêmes utilitaires resserviront à l'identique pour les adhérents et les emprunts.</p>
+<p><strong>Semaine 4</strong> : on quitte la théorie des types pour le code qui tourne — classes, modules, DOM, <code>fetch</code> et asynchrone.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton code…",
+  items: [
+  { id: "ts-l21", title: "Ajouter la pagination et le tri multiple", level: 3,
+    checklist: [
+      "Tes nouvelles fonctions s'appuient-elles sur les types existants du module plutôt que d'en redéfinir ?",
+      "Le tri multiple accepte-t-il uniquement des clés réelles de l'entité ?",
+      "Le type de retour de paginer dit-il ce qui se passe quand la page demandée n'existe pas ?",
+      "As-tu vérifié que tes ajouts fonctionnent sur deux entités différentes ?"
+    ],
+    statement: "La boîte à outils types.ts doit s'enrichir de deux fonctions, réutilisables sur toute entité.\n\n1. paginer(elements, page, parPage) qui renvoie un Page&lt;T&gt;. Décide et justifie ce qui doit se passer si la page demandée dépasse le nombre de pages disponibles.\n\n2. trierParPlusieurs(elements, criteres) où criteres est une liste de critères, chacun composé d'une clé de l'entité et d'un sens croissant ou décroissant. Exemple d'appel souhaité : trierParPlusieurs(jeux, [{ cle: \"categorie\", sens: \"asc\" }, { cle: \"prix\", sens: \"desc\" }]).\n\nÉcris les deux fonctions avec leurs types, montre trois appels valides et trois appels refusés avec le message attendu, et explique en quoi ces fonctions restent utilisables sur les adhérents et les emprunts sans une ligne de plus.",
+    hints: [
+      "Pour paginer : une page hors limites est-elle une erreur, ou un résultat normal ? Regarde ce que font les API que tu connais, et choisis en justifiant — les deux réponses sont défendables.",
+      "Pour le type d'un critère : il doit relier une clé à l'entité. Quelle construction as-tu utilisée toute la semaine pour cela ?",
+      "Pour le tri multiple : comment comparer selon le deuxième critère uniquement quand le premier donne une égalité ?"
+    ],
+    solution: "1. LA PAGINATION\n\nexport function paginer<T>(\n  elements: readonly T[],\n  page: number,\n  parPage: number\n): Page<T> {\n  const debut = (page - 1) * parPage;\n  return {\n    elements: elements.slice(debut, debut + parPage),\n    total: elements.length,\n    page,\n    parPage\n  };\n}\n\nDÉCISION SUR LA PAGE HORS LIMITES : renvoyer une page VIDE, pas une erreur.\n\nJustification : demander la page 12 d'une liste qui en compte 3 n'est pas une anomalie\nde programmation, c'est une situation courante — un signet, un rafraîchissement après\nla suppression d'éléments, un lien partagé. Le champ total permet à l'appelant de\ncalculer le nombre de pages et d'afficher « aucun résultat sur cette page » ; renvoyer\nun Resultat en échec obligerait chaque écran à traiter un cas qui n'a rien d'exceptionnel.\n\nC'est le même raisonnement qu'en leçon 7 pour parTitre() : un tableau vide dit déjà\n« rien ici », sans imposer de test à l'appelant. En revanche, page: 0 ou parPage: -5\nsont des erreurs de PROGRAMMATION, pas des situations métier — je les traite à part :\n\n  if (page < 1 || parPage < 1) {\n    throw new Error(\"paginer : page et parPage doivent valoir au moins 1\");\n  }\n\nDeux catégories d'anomalies, deux traitements : l'échec attendu devient une valeur,\nle bug devient une exception (leçon 15).\n\n2. LE TRI MULTIPLE\n\nexport type Sens = \"asc\" | \"desc\";\n\nexport type Critere<T> = {\n  [C in keyof T]: { cle: C; sens?: Sens }\n}[keyof T];\n\nexport function trierParPlusieurs<T>(\n  elements: readonly T[],\n  criteres: readonly Critere<T>[]\n): readonly T[] {\n  return [...elements].sort((a, b) => {\n    for (const { cle, sens } of criteres) {\n      const va = a[cle], vb = b[cle];\n      if (va === vb) continue;              // égalité : on passe au critère suivant\n      const ordre = va < vb ? -1 : 1;\n      return sens === \"desc\" ? -ordre : ordre;\n    }\n    return 0;                               // tous les critères sont à égalité\n  });\n}\n\nPOURQUOI Critere<T> EST UN TYPE MAPPÉ ET NON { cle: keyof T; sens?: Sens }\n\nLa version naïve fonctionnerait ici, parce qu'aucune valeur n'accompagne la clé.\nJ'ai préféré le type mappé distribué parce qu'il prépare l'extension évidente :\nle jour où un critère portera aussi une valeur — un filtre plutôt qu'un tri —\nil faudra que cette valeur soit du type de LA clé choisie, et seul ce motif\n({ cle: C; valeur: T[C] } distribué sur chaque clé) sait l'exprimer. Avec\nkeyof T, la valeur ne serait reliée à rien.\n\nTROIS APPELS VALIDES\n\n  paginer(jeux.tous(), 2, 20);                       // Page<Jeu>\n  trierParPlusieurs(jeux.tous(), [{ cle: \"categorie\" }, { cle: \"prix\", sens: \"desc\" }]);\n  trierParPlusieurs(adherents.tous(), [{ cle: \"nom\", sens: \"asc\" }]);\n\nTROIS APPELS REFUSÉS\n\n  trierParPlusieurs(jeux.tous(), [{ cle: \"poids\" }]);\n    « Le type '\"poids\"' n'est pas assignable au type\n      '\"id\" | \"titre\" | \"prix\" | \"stock\" | \"categorie\"'. »\n\n  trierParPlusieurs(jeux.tous(), [{ cle: \"prix\", sens: \"croissant\" }]);\n    « Le type '\"croissant\"' n'est pas assignable au type 'Sens'. »\n\n  paginer(jeux.tous(), \"2\", 20);\n    « L'argument de type 'string' n'est pas assignable au paramètre de type 'number'. »\n\nPOURQUOI CELA MARCHE SUR TOUTES LES ENTITÉS\n\nNi paginer ni trierParPlusieurs ne mentionnent Jeu. Elles ne connaissent que T et\nses clés, obtenues par keyof T à la compilation. Le corps de paginer n'utilise\nmême aucune propriété : il ne fait que découper un tableau. Celui de\ntrierParPlusieurs compare deux valeurs avec < et >, ce qui vaut pour les nombres,\nles chaînes et les dates.\n\nC'est la contrainte MINIMALE de la leçon 16, poussée à son terme : ici, aucune\ncontrainte du tout, parce que les fonctions n'exigent rien de T. Elles s'appliquent\ndonc aux jeux, aux adhérents, aux emprunts — et à toute entité qu'on ajoutera dans\ntrois ans sans rouvrir ce fichier.\n\nUne limite honnête : comparer avec < et > sur un booléen ou un objet donne un ordre\nsans intérêt, et le type ne l'interdit pas. Si cela devient un problème, on contraindra\nles clés triables avec ClesDeType<T, string | number | Date> — la brique existe déjà\ndans le module.",
+    note: "La décision sur la page hors limites est le vrai contenu de cet exercice : elle ne se tranche pas par la technique mais par une question de conception — cette situation est-elle une anomalie ou un cas normal ? Les deux réponses se défendent, et beaucoup d'API renvoient une liste vide pour exactement la raison donnée ici. Ce qui n'est pas défendable, c'est de ne pas trancher : une fonction qui renvoie parfois une page vide et parfois lève une exception, selon le chemin, oblige chaque appelant à se protéger deux fois." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>
