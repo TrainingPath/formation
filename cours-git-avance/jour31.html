@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 31</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 31,
+  title: "Récupérer l'irrécupérable — et examen final",
+  subtitle: "Git ne perd presque jamais rien. Encore faut-il savoir où il range ce qu'on croit avoir détruit — et reconnaître les rares cas où c'est vraiment perdu.",
+  theory: `
+<h3>1. La règle fondamentale</h3>
+<p>Une seule phrase résume trente jours de cours : <strong>ce qui a été validé dans un commit n'est pas perdu</strong>. Un commit n'est effacé ni par <code>reset --hard</code>, ni par un rebase raté, ni par la suppression d'une branche. Il devient simplement <em>inaccessible depuis une référence</em> — et Git garde la trace de ses déplacements.</p>
+<p>La distinction à tenir en tête toute la journée :</p>
+<ul>
+  <li><strong>committé</strong> → récupérable, presque toujours, souvent en une commande ;</li>
+  <li><strong>indexé mais non committé</strong> (<code>git add</code> sans <code>git commit</code>) → récupérable, mais plus laborieusement ;</li>
+  <li><strong>modifié et jamais ajouté à l'index</strong> → <strong>perdu</strong>. Git n'en a jamais eu connaissance.</li>
+</ul>
+
+<h3>2. Le reflog, premier réflexe</h3>
+<p>Revu du jour 4, mais c'est ici qu'il prend tout son sens : le reflog enregistre chaque position qu'a occupée <code>HEAD</code> et chaque branche, même celles qui ne sont plus atteignables.</p>
+<pre class="pseudo">git reflog                          l'historique des déplacements de HEAD
+git reflog show ma-branche          celui d'une branche précise
+git reset --hard HEAD@{3}           revenir à un état d'il y a trois mouvements
+git branch sauvetage HEAD@{5}       ou, plus sûr : y accrocher une branche neuve</pre>
+<p class="warn">Accrocher une branche plutôt que faire un <code>reset --hard</code> est toujours préférable en situation de sauvetage : on regarde ce qu'on a récupéré avant de décider, et l'état courant reste intact si l'on s'est trompé d'entrée.</p>
+
+<h3>3. Trois scénarios classiques</h3>
+<pre class="pseudo">-- « j'ai fait reset --hard et j'ai perdu trois commits » --
+git reflog                          repérer la ligne d'avant le reset
+git reset --hard HEAD@{1}
+
+-- « mon rebase a tout cassé » --
+git rebase --abort                  si le rebase est encore en cours
+git reset --hard ORIG_HEAD          s'il est terminé : ORIG_HEAD = avant l'opération
+
+-- « j'ai supprimé une branche par erreur » --
+git reflog                          la sortie contient le dernier commit de la branche
+git branch ma-branche 4f2a9c1</pre>
+<p><code>ORIG_HEAD</code> est une référence que Git écrit automatiquement avant toute opération risquée : <code>merge</code>, <code>rebase</code>, <code>reset</code>, <code>pull</code>. Elle ne conserve qu'un seul niveau, mais c'est souvent le seul dont on a besoin, et elle est immédiate.</p>
+
+<h3>4. Quand le reflog ne suffit pas : fsck</h3>
+<p>Si le commit perdu n'a jamais été pointé par <code>HEAD</code> ni par une branche locale — cas typique d'un <code>git stash drop</code> malheureux, ou d'un commit créé sur une machine dont on a écrasé le clone — il reste <code>git fsck</code>, qui parcourt la base d'objets et signale ce qui n'est rattaché à rien :</p>
+<pre class="pseudo">git fsck --lost-found
+git fsck --unreachable --no-reflogs
+git cat-file -p 4f2a9c1             inspecter un objet trouvé
+git show 4f2a9c1                    lire le commit
+git log --graph --oneline 4f2a9c1   voir ce qu'il y avait autour</pre>
+<p>La sortie est brute et souvent longue. En pratique on la trie par date :</p>
+<pre class="pseudo">git fsck --unreachable | grep commit | cut -d' ' -f3 \\
+  | xargs -n1 git log -1 --format="%ci %h %s" | sort -r | head -20</pre>
+<p>Un <code>stash</code> détruit par erreur se retrouve exactement ainsi : un stash est un objet commit, il survit donc à son <code>drop</code> jusqu'au prochain nettoyage.</p>
+
+<h3>5. Le nettoyage, ou la seule vraie menace</h3>
+<p>Les objets non atteignables ne restent pas éternellement. <code>git gc</code>, déclenché automatiquement de temps à autre, finit par les supprimer :</p>
+<pre class="pseudo">gc.reflogExpire              90 jours   entrées de reflog atteignables
+gc.reflogExpireUnreachable   30 jours   entrées de reflog devenues inatteignables
+gc.pruneExpire               2 semaines objets non référencés</pre>
+<p>Autrement dit : une récupération faite dans les jours qui suivent l'incident a toutes les chances d'aboutir ; la même tentative six mois plus tard, aucune. Et <code>git gc --prune=now</code> ou <code>git reflog expire --expire=now --all</code> détruisent tout immédiatement — ce sont les deux seules commandes de ce cours qui font réellement disparaître du travail validé.</p>
+<p class="warn">Corollaire pratique : quand quelque chose vient de mal tourner, on ne lance <em>surtout pas</em> <code>git gc</code> « pour nettoyer un peu ». On récupère d'abord.</p>
+
+<h3>6. Ce qui est vraiment perdu</h3>
+<ul>
+  <li>les modifications jamais ajoutées à l'index, écrasées par un <code>checkout</code>, un <code>reset --hard</code> ou un <code>clean -fd</code> — Git ne les a jamais vues ;</li>
+  <li>les fichiers supprimés par <code>git clean -fdx</code> alors qu'ils n'étaient pas suivis ;</li>
+  <li>tout ce que <code>gc</code> a déjà expiré ;</li>
+  <li>et les objets d'un dépôt qui n'existe plus du tout.</li>
+</ul>
+<p>Pour la première catégorie il reste deux recours hors de Git : l'historique local de l'éditeur (VS Code, les IDE JetBrains en conservent une copie horodatée), et les sauvegardes du système. Cela sauve plus souvent qu'on ne le croit — mais ce n'est plus du Git.</p>
+
+<h3>7. Trente et un jours en une page</h3>
+<pre class="pseudo">COMPRENDRE       objets blob/tree/commit/tag · le graphe · index · refs · reflog
+RÉÉCRIRE         amend · reset · rebase · rebase -i · autosquash · cherry-pick
+ENQUÊTER         log avancé · pioche -S · blame · bisect · rerere
+COLLABORER       remotes · refspecs · force-with-lease · modèles de branches
+                 patchs · bundles · sous-modules · hooks
+TENIR L'ÉCHELLE  sparse-checkout · clone partiel · LFS · maintenance
+SÉCURISER        signatures · secrets · filter-repo
+RÉPARER          reflog · ORIG_HEAD · fsck --lost-found</pre>
+<p>Le fil conducteur de ces cinq semaines tient en une idée : Git est une base d'objets immuables et un ensemble de pointeurs qui se déplacent. Chaque commande apprise n'est qu'une façon particulière de créer des objets ou de bouger des pointeurs. C'est pourquoi il est si difficile de perdre quelque chose — et pourquoi les rares commandes destructrices méritent d'être connues par leur nom.</p>
+<p>L'<strong>examen final</strong> du cours tire au hasard dix questions parmi les trente et un jours : il est accessible depuis la page d'accueil du cours, et se repasse autant de fois que tu veux, avec un tirage différent à chaque fois.</p>
+`,
+  exercises: [
+    { type: "vf", q: "Un commit reste récupérable après un git reset --hard, tant que le nettoyage n'est pas passé.",
+      a: true, exp: "Vrai. reset --hard déplace une référence : il ne supprime aucun objet. Le commit devient inatteignable, le reflog en garde la trace, et gc ne le supprimera qu'après expiration." },
+    { type: "qcm", q: "Quel est le premier réflexe après une opération qui a mal tourné ?",
+      opts: ["Consulter git reflog", "Lancer git gc pour nettoyer", "Re-cloner le dépôt", "Lancer git fsck"],
+      a: 0, exp: "Le reflog couvre la très grande majorité des accidents et répond en une seconde. fsck est le recours suivant, quand le commit perdu n'a jamais été pointé par HEAD ni par une branche." },
+    { type: "input", q: "Quelle référence Git écrit-il automatiquement avant un merge, un rebase, un reset ou un pull ? (le nom exact)",
+      a: ["ORIG_HEAD"], exp: "git reset --hard ORIG_HEAD annule l'opération risquée qu'on vient de lancer. Elle ne garde qu'un seul niveau, mais elle est immédiate et ne demande aucune lecture de reflog." },
+    { type: "qcm", q: "Après un rebase désastreux déjà terminé, quelle est la façon la plus directe de revenir en arrière ?",
+      opts: ["git reset --hard ORIG_HEAD", "git rebase --abort", "git revert HEAD", "git checkout -- ."],
+      a: 0, exp: "--abort ne fonctionne que pendant le rebase. Une fois qu'il est terminé, ORIG_HEAD pointe encore sur l'état d'avant l'opération." },
+    { type: "vf", q: "Des modifications jamais ajoutées à l'index sont récupérables via le reflog.",
+      a: false, exp: "Faux, et c'est la seule perte réellement définitive du cours : Git n'a jamais créé d'objet pour ces modifications, il n'a donc rien à restituer. Hors de Git, l'historique local de l'éditeur ou une sauvegarde système restent parfois une issue." },
+    { type: "input", q: "Quelle commande parcourt la base d'objets et signale les commits que plus aucune référence n'atteint ? (les deux premiers mots)",
+      a: ["git fsck"], exp: "git fsck --lost-found, ou git fsck --unreachable. C'est le recours quand le reflog ne contient pas ce qu'on cherche, par exemple après un git stash drop." },
+    { type: "qcm", q: "Un git stash drop de trop. Que peut-on faire ?",
+      opts: ["Rien, un stash détruit est perdu", "Le retrouver avec git fsck : un stash est un objet commit, il survit à son drop jusqu'au nettoyage", "Le retrouver avec git stash list", "Le retrouver avec git revert"],
+      a: 1, exp: "Un stash est un commit (avec deux ou trois parents). Le drop ne supprime que l'entrée de la pile ; l'objet reste dans la base jusqu'à expiration." },
+    { type: "qcm", q: "Après avoir supprimé une branche par erreur, comment la recréer ?",
+      opts: ["git branch nom &lt;empreinte trouvée dans le reflog&gt;", "git checkout --recover nom", "git branch --undelete nom", "git revert branch nom"],
+      a: 0, exp: "La suppression d'une branche ne supprime qu'un pointeur. Le reflog contient l'empreinte de son dernier commit ; il suffit d'y accrocher une branche neuve." },
+    { type: "vf", q: "git gc --prune=now peut détruire définitivement du travail validé.",
+      a: true, exp: "Vrai. C'est l'une des très rares commandes de ce cours qui fait réellement disparaître des objets. D'où la règle : quand quelque chose vient de mal tourner, on ne « nettoie » pas, on récupère." },
+    { type: "qcm", q: "Combien de temps un objet non référencé survit-il par défaut avant d'être supprimé par le nettoyage ?",
+      opts: ["Deux semaines", "Vingt-quatre heures", "Quatre-vingt-dix jours", "Indéfiniment"],
+      a: 0, exp: "gc.pruneExpire vaut deux semaines par défaut. Les entrées de reflog, elles, vivent quatre-vingt-dix jours si elles sont atteignables, trente sinon. Une récupération tentée tôt aboutit ; la même six mois plus tard, non." },
+    { type: "input", q: "Quelle commande affiche le contenu brut d'un objet Git à partir de son empreinte ? (trois mots, sans l'empreinte)",
+      a: ["git cat-file -p"], exp: "git cat-file -p 4f2a9c1. C'est l'outil du jour 1, et il rend ici le même service : lire ce qu'on vient de retrouver avant de décider quoi en faire." },
+    { type: "qcm", q: "En situation de sauvetage, pourquoi préférer git branch sauvetage HEAD@{5} à git reset --hard HEAD@{5} ?",
+      opts: ["Parce que reset ne fonctionne pas sur une entrée de reflog", "Parce que créer une branche n'abîme rien : on inspecte ce qu'on a retrouvé avant de décider", "Parce que branch est plus rapide", "Parce que reset supprimerait les autres entrées du reflog"],
+      a: 1, exp: "On se trompe souvent d'entrée du premier coup. Une branche neuve rend l'état visible sans toucher à la position courante ; un reset --hard, lui, écrase le travail en cours." },
+    { type: "vf", q: "git clean -fdx peut supprimer des fichiers que Git ne pourra jamais restituer.",
+      a: true, exp: "Vrai : il supprime les fichiers non suivis, donc ceux dont Git n'a jamais créé d'objet. C'est pourquoi on prend l'habitude de le lancer d'abord avec -n, qui montre ce qui serait supprimé." },
+    { type: "qcm", q: "Que signifie « un commit est inatteignable » ?",
+      opts: ["Il a été supprimé de la base d'objets", "Il existe toujours, mais aucune branche, aucun tag et aucun reflog n'y mène", "Il est corrompu", "Il appartient à un autre dépôt"],
+      a: 1, exp: "L'objet est intact dans la base ; c'est le chemin qui y menait qui a disparu. Toute la récupération consiste à retrouver son empreinte et à y accrocher une référence." },
+    { type: "input", q: "Quelle option de git clean permet de voir ce qui serait supprimé sans rien supprimer ? (la lettre avec son tiret)",
+      a: ["-n"], exp: "git clean -nd. L'habitude de passer -n avant -f évite précisément le type de perte que Git ne sait pas réparer." }
+  ],
+  final: {
+    title: "Exercice final — la matinée de tous les accidents",
+    intro: "<p>Lundi matin, un collègue t'appelle en panique. Depuis vendredi soir il a, dans l'ordre : lancé un <code>git reset --hard HEAD~4</code> en croyant annuler un seul commit ; supprimé la branche <code>refonte-panier</code> après avoir cru la fusionner ; fait un <code>git stash drop</code> sur le mauvais stash ; et perdu deux heures de modifications non enregistrées dans son éditeur en faisant un <code>git checkout .</code>. Il n'a rien poussé depuis jeudi, et il n'a pas relancé de commande Git depuis.</p>",
+    questions: [
+      { type: "qcm", q: "Les quatre commits du reset --hard :", opts: ["Sont définitivement perdus", "Sont retrouvables dans le reflog, en une commande", "Ne sont retrouvables que sur le dépôt distant", "Exigent un git fsck"], a: 1, exp: "git reflog, puis git branch sauvetage HEAD@{1}. Le reset n'a déplacé qu'un pointeur." },
+      { type: "qcm", q: "La branche refonte-panier supprimée :", opts: ["Est perdue, la suppression d'une branche est définitive", "Se recrée avec git branch refonte-panier &lt;empreinte du reflog&gt;", "Se récupère avec git checkout --undelete", "Doit être re-développée"], a: 1, exp: "Supprimer une branche ne supprime qu'un pointeur ; le reflog garde l'empreinte de son dernier commit." },
+      { type: "qcm", q: "Le stash détruit par git stash drop :", opts: ["Est perdu", "Se retrouve avec git fsck --unreachable, car un stash est un objet commit", "Se retrouve avec git stash list", "Se retrouve avec git reflog stash uniquement si la pile est vide"], a: 1, exp: "L'objet commit du stash survit à son drop jusqu'au nettoyage ; fsck le signale comme inatteignable." },
+      { type: "vf", q: "Les deux heures de modifications non enregistrées, écrasées par git checkout ., sont récupérables via Git.", a: false, exp: "Faux. Elles n'ont jamais été ajoutées à l'index : Git n'en a aucune trace. Le seul espoir est l'historique local de son éditeur ou une sauvegarde système." },
+      { type: "vf", q: "La toute première consigne à lui donner au téléphone est de ne surtout pas lancer git gc.", a: true, exp: "Vrai. Tant que le nettoyage n'est pas passé, les trois premières pertes sont réparables. Un gc --prune=now les rendrait définitives." }
+    ],
+    solution: `<pre class="pseudo">=== CONSIGNE ZÉRO, AVANT TOUT ===
+
+  « Ne lance plus aucune commande Git, surtout pas git gc, et ne re-clone pas
+    par-dessus. Tant que le nettoyage n'est pas passé, tout ce qui a été
+    committé est encore là. »
+
+  C'est la seule instruction urgente : le temps joue contre nous (deux semaines
+  pour les objets non référencés), mais une commande de nettoyage lancée par
+  réflexe, elle, détruit tout immédiatement.
+
+=== ACCIDENT 1 : le reset --hard HEAD~4 ===
+
+  $ git reflog
+  a1b2c3d HEAD@{0}: reset: moving to HEAD~4
+  9f8e7d6 HEAD@{1}: commit: ajoute la validation du panier     <-- l'état d'avant
+  ...
+
+  $ git branch sauvetage-reset 9f8e7d6      # on ACCROCHE, on ne reset pas
+  $ git log --oneline sauvetage-reset -6    # on vérifie que c'est bien ça
+  $ git reset --hard sauvetage-reset        # et seulement alors
+
+  Variante plus directe, si rien d'autre n'a bougé depuis :
+  $ git reset --hard ORIG_HEAD
+
+=== ACCIDENT 2 : la branche refonte-panier supprimée ===
+
+  $ git reflog | grep refonte-panier
+  4f2a9c1 HEAD@{12}: checkout: moving from main to refonte-panier
+
+  ou, si la sortie est longue :
+  $ git fsck --lost-found
+
+  $ git branch refonte-panier 4f2a9c1
+  $ git log --oneline main..refonte-panier    # elle n'était donc PAS fusionnée
+
+  Au passage : c'est cette dernière commande qu'il aurait fallu lancer AVANT de
+  supprimer la branche. git branch -d (minuscule) l'aurait d'ailleurs refusée ;
+  s'il a réussi, c'est qu'il a utilisé -D.
+
+=== ACCIDENT 3 : le stash droppé ===
+
+  $ git fsck --unreachable | grep commit
+  unreachable commit 7c3e5a9...
+
+  $ git fsck --unreachable | grep commit | cut -d' ' -f3 \\
+      | xargs -n1 git log -1 --format="%ci %h %s" | sort -r | head
+
+  Les stashes se repèrent à leur message automatique (« WIP on ... »).
+
+  $ git show 7c3e5a9                  # lire avant d'agir
+  $ git stash apply 7c3e5a9           # ou : git branch recup-stash 7c3e5a9
+
+=== ACCIDENT 4 : les deux heures écrasées par git checkout . ===
+
+  Perdues, pour Git. Ces modifications n'ont jamais été ajoutées à l'index :
+  aucun objet n'a été créé, il n'y a rien à retrouver. Ni reflog, ni fsck, ni
+  dépôt distant ne peuvent aider.
+
+  Les deux recours restants sont hors de Git, et valent la peine d'être tentés
+  tout de suite :
+    - l'historique local de l'éditeur : VS Code (Local History), les IDE
+      JetBrains (Local History), qui conservent des versions horodatées
+      indépendamment de Git ;
+    - les sauvegardes du système (Time Machine, historique des fichiers,
+      sauvegarde d'entreprise).
+
+=== CE QU'IL FAUT LUI DIRE ENSUITE ===
+
+  Trois des quatre accidents étaient réparables parce que le travail avait été
+  COMMITTÉ. Le seul qui ne l'est pas est celui où le travail ne l'était pas.
+  La leçon n'est pas « connaître fsck », c'est « committer souvent » : un commit
+  de travail, même bâclé, même destiné à être réécrit plus tard, place le travail
+  du côté récupérable de la frontière. C'est exactement ce que permettent le
+  rebase interactif et l'autosquash (jours 10 et 11) : committer sans se soucier
+  de la propreté, et ranger après coup.
+
+  Et deux réflexes à installer :
+    - git clean et git checkout . avec -n d'abord, quand l'option existe ;
+    - git branch -d (minuscule) plutôt que -D : le refus de Git est une
+      information, pas un obstacle à contourner.</pre>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Rédige ta réponse ici…",
+  items: [
+    { id: "gitadv-j31",
+      title: "Le mémo de survie de l'équipe",
+      level: "Difficile",
+      checklist: [
+        "Tu classes les situations par symptôme, tel qu'il se présente à celui qui panique",
+        "Tu donnes la commande exacte pour chaque cas, pas une description approximative",
+        "Tu distingues explicitement le récupérable du définitivement perdu",
+        "Tu ouvres et fermes le mémo par les consignes qui évitent d'aggraver la situation"
+      ],
+      statement: "Ton association accueille chaque année de nouveaux bénévoles qui découvrent Git en travaillant. Rédige le mémo de survie qui sera affiché sur le mur du local et épinglé dans le canal de discussion : une page, destinée à quelqu'un qui vient de faire une bêtise et dont le rythme cardiaque est élevé. Organise-le par symptôme, donne les commandes exactes, et sois honnête sur ce qui ne se répare pas. Entre 500 et 700 mots.",
+      hints: [
+        "Celui qui panique ne cherche pas « reflog » : il cherche « j'ai perdu mes commits ». Les titres doivent être ses mots à lui.",
+        "Commence par ce qu'il ne faut PAS faire — c'est la partie qui a le plus de valeur et celle qu'on lit en premier.",
+        "Pour chaque cas, une commande de diagnostic, puis une commande de réparation : on regarde avant d'agir."
+      ],
+      solution: "MÉMO DE SURVIE GIT — à lire quand ça vient de mal tourner\n\nD'ABORD, TROIS SECONDES DE CALME\n\nTu as presque certainement encore ton travail. Git n'efface pas les commits : il déplace des pointeurs. Tout ce qui a été committé un jour est encore dans le dépôt, même si plus rien n'y mène.\n\nCE QU'IL NE FAUT SURTOUT PAS FAIRE MAINTENANT\n\n1. Ne lance pas git gc, ni git prune, ni git reflog expire. Ce sont les seules commandes qui détruisent réellement. Tant qu'elles ne sont pas passées, tu es réparable.\n2. Ne supprime pas le dossier pour re-cloner. Ton sauvetage est justement dans ce dossier, pas sur le serveur.\n3. Ne lance pas cinq commandes au hasard pour voir. Chacune ajoute une ligne au reflog et brouille la lecture.\n4. Demande de l'aide tout de suite. Il n'y a aucune honte à ça, et l'aide est plus efficace avant qu'après six tentatives.\n\n« J'AI FAIT UN RESET --HARD ET MES COMMITS ONT DISPARU »\n\n  git reflog                        # la liste de tes derniers déplacements\n  git branch sauvetage HEAD@{1}     # accroche une branche à l'état d'avant\n  git log --oneline sauvetage       # vérifie que c'est bien ce que tu cherches\n  git reset --hard sauvetage        # et seulement alors\n\nPlus rapide si tu viens juste de le faire : git reset --hard ORIG_HEAD.\nCrée toujours la branche avant de reset : si tu t'es trompé de ligne, tu n'as rien cassé de plus.\n\n« MON REBASE A TOUT MÉLANGÉ »\n\n  git rebase --abort                # s'il est encore en cours : tout redevient comme avant\n  git reset --hard ORIG_HEAD        # s'il est terminé\n\n« J'AI SUPPRIMÉ UNE BRANCHE PAR ERREUR »\n\n  git reflog | grep nom-de-la-branche\n  git branch nom-de-la-branche <empreinte trouvée>\n\nSupprimer une branche ne supprime qu'un pointeur. Le contenu est intact.\nÀ l'avenir : git branch -d en minuscule. S'il refuse, c'est que la branche n'est pas fusionnée — c'est une information utile, pas un obstacle à contourner avec -D.\n\n« J'AI DROPPÉ LE MAUVAIS STASH »\n\n  git fsck --unreachable | grep commit\n  git show <empreinte>              # lis avant d'appliquer\n  git stash apply <empreinte>\n\nUn stash est un commit : il survit à son drop jusqu'au nettoyage.\n\n« J'AI POUSSÉ QUELQUE CHOSE QU'IL NE FALLAIT PAS »\n\n  Si c'est un secret (mot de passe, clé d'API) : préviens immédiatement, et fais\n  révoquer la clé. Ne cherche pas d'abord à nettoyer le dépôt : le nettoyage vient\n  après, la révocation ne peut pas attendre.\n  Si c'est un commit gênant mais inoffensif : git revert <empreinte>, qui ajoute un\n  commit d'annulation sans réécrire ce que les autres ont déjà récupéré.\n\nCE QUI NE SE RÉPARE PAS\n\nUn seul cas, mais il faut le connaître : les modifications que tu n'avais jamais\nvalidées ni ajoutées à l'index, écrasées par git checkout ., git reset --hard ou\ngit clean -fd. Git ne les a jamais vues, il ne peut rien en restituer.\n\nDeux recours restent, hors de Git, et il faut les tenter tout de suite :\n  - l'historique local de ton éditeur (VS Code : Local History ; IDE JetBrains :\n    Local History), qui garde des versions horodatées ;\n  - la sauvegarde de ton système.\n\nLA SEULE HABITUDE QUI ÉVITE TOUT ÇA\n\nCommitte souvent, même sale, même avec un message bâclé. Un commit de travail place\nce que tu as fait du côté récupérable de la frontière. La propreté de l'historique se\nrattrape en cinq minutes plus tard (git rebase -i) ; deux heures de travail jamais\ncommittées, jamais.\n\nEt avant les commandes qui écrasent : git clean -nd plutôt que -fd, pour voir d'abord\nce qui va disparaître.",
+      note: "Le meilleur critère pour juger un mémo de ce type est de l'imaginer lu par quelqu'un de tendu, sur un téléphone, à côté de son écran. Les titres doivent être ses mots (« j'ai perdu mes commits »), pas les nôtres (« restauration via reflog ») ; la commande doit pouvoir être recopiée sans réflexion ; et l'ordre doit être celui de l'urgence, ce qui explique que « ne lance pas git gc » vienne avant toute procédure de réparation. Beaucoup de documentations internes échouent sur ce point précis : elles sont classées par outil alors qu'elles seront lues par symptôme." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

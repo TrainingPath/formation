@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 19</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 19,
+  title: "bisect : trouver le commit fautif",
+  subtitle: "Mille commits, un bug apparu « quelque part ». Dix essais suffisent — à condition d'avoir soigné son historique.",
+  theory: `
+<h3>1. La dichotomie</h3>
+<p>Tu sais que la version 2.0 fonctionnait et que la version 2.1 est cassée : mille commits entre les deux. Tester un par un demanderait mille essais ; par dichotomie, il en faut <strong>dix</strong> — <code>log₂(1000) ≈ 10</code>.</p>
+<pre class="pseudo">git bisect start
+git bisect bad                 # le commit courant est cassé
+git bisect good v2.0           # cette version fonctionnait
+# Bisecting: 500 revisions left to test after this (roughly 9 steps)
+
+# Git place le répertoire de travail sur un commit du milieu.
+# On teste, puis on répond :
+git bisect good     # ou  git bisect bad   ou  git bisect skip
+# … Git converge …
+# 9c1d4b7 is the first bad commit
+git bisect reset               # revenir où l'on était</pre>
+
+<h3>2. L'automatiser</h3>
+<pre class="pseudo">git bisect start HEAD v2.0
+git bisect run npm test        Git teste tout seul jusqu'au coupable</pre>
+<p>La commande passée à <code>run</code> doit renvoyer <strong>0 si le commit est bon</strong>, <strong>autre chose s'il est mauvais</strong>, et <strong>125</strong> pour dire « je ne peux pas tester » (équivalent de <code>skip</code>). N'importe quel script convient :</p>
+<pre class="pseudo">#!/bin/sh
+# test-bug.sh — renvoie 0 si le tarif est correct
+npm run build --silent || exit 125     # ne compile pas : commit intestable
+node -e "
+  const { tarif } = require('./dist/caisse');
+  process.exit(tarif(10, 3, 0) === 30 ? 0 : 1);
+"</pre>
+<pre class="pseudo">git bisect start HEAD v2.0
+git bisect run ./test-bug.sh
+# … quelques minutes plus tard, sans intervention …
+# 9c1d4b7 is the first bad commit</pre>
+
+<h3>3. Les termes personnalisés</h3>
+<pre class="pseudo">git bisect start --term-old=rapide --term-new=lent
+git bisect lent
+git bisect rapide v2.0</pre>
+<p>« bon » et « mauvais » conviennent mal quand on cherche l'apparition d'une lenteur, d'un changement de comportement voulu, ou la <em>disparition</em> d'un bug. Les termes personnalisés évitent de se tromper de sens — erreur qui fait converger vers un commit parfaitement innocent.</p>
+
+<h3>4. Ce qui fait échouer un bisect</h3>
+<ul>
+  <li><strong>Des commits qui ne compilent pas.</strong> Chaque <code>skip</code> dégrade la recherche ; au-delà de quelques-uns, Git ne peut plus conclure et renvoie une <em>plage</em> de commits suspects.</li>
+  <li><strong>Un bug intermittent.</strong> Une seule réponse fausse envoie la dichotomie dans la mauvaise moitié, définitivement.</li>
+  <li><strong>Un historique entrelacé de fusions.</strong> Git traverse alors les commits internes des branches, souvent jamais testés isolément.</li>
+</ul>
+<pre class="pseudo">git bisect skip                          ce commit est intestable
+git bisect skip v2.0..v2.0.5             sauter toute une plage
+git bisect log &gt; bisect.txt              enregistrer la session
+git bisect replay bisect.txt             la rejouer après une erreur
+git bisect visualize                     voir où l'on en est</pre>
+<div class="warn">Si tu t'aperçois d'une réponse erronée, ne recommence pas de zéro : <code>git bisect log</code>, corrige la ligne fautive dans le fichier, puis <code>git bisect replay</code>. C'est la seule façon de ne pas perdre les dix essais déjà faits.</div>
+
+<h3>5. Ce que bisect exige de l'historique</h3>
+<p>Tout ce que le cours a dit sur le nettoyage des branches (jours 10 et 14) prend ici son sens concret : <strong><code>bisect</code> ne vaut que ce que vaut l'historique</strong>. Un dépôt où 40 % des commits ne compilent pas rend la dichotomie inutilisable exactement le jour où l'on en a besoin — et ce jour-là, il est trop tard pour nettoyer.</p>
+<div class="tip">Réflexe à prendre : dès qu'un bug est signalé avec un « ça marchait avant », ne cherche pas dans le code — lance un <code>bisect</code>. Dix minutes de dichotomie automatisée valent mieux que deux heures de lecture. Et le commit trouvé apporte souvent plus que la ligne fautive : son message, son auteur, sa Pull Request et sa discussion.</div>`,
+  exercises: [
+    { type: "qcm", q: "Combien d'essais faut-il pour isoler un commit parmi mille ?", opts: ["Mille", "Cent", "Une dizaine", "Deux"], a: 2, exp: "La dichotomie divise par deux à chaque essai : log₂(1000) ≈ 10." },
+    { type: "qcm", q: "git bisect bad signifie…", opts: ["Le commit est bon", "Le commit courant présente le bug", "Annuler la recherche", "Sauter ce commit"], a: 1, exp: "Et git bisect good indique un commit sain." },
+    { type: "qcm", q: "git bisect reset …", opts: ["Recommence la recherche", "Termine la session et revient à l'état de départ", "Supprime les commits", "Marque le commit comme bon"], a: 1, exp: "À ne pas oublier : sinon on reste en HEAD détachée." },
+    { type: "qcm", q: "Avec git bisect run, le script doit renvoyer…", opts: ["0 pour mauvais", "0 pour bon, autre chose pour mauvais, 125 pour intestable", "Toujours 0", "Un message"], a: 1, exp: "Le code de retour 125 remplace un git bisect skip." },
+    { type: "qcm", q: "git bisect skip sert à…", opts: ["Annuler", "Indiquer que ce commit ne peut pas être testé", "Marquer comme bon", "Terminer"], a: 1, exp: "Chaque skip dégrade la recherche : trop de skips et Git ne peut plus conclure." },
+    { type: "qcm", q: "Les termes personnalisés (--term-old, --term-new) servent à…", opts: ["Accélérer la recherche", "Éviter l'inversion quand « bon » et « mauvais » sont ambigus", "Nommer les branches", "Sauter des commits"], a: 1, exp: "Par exemple rapide/lent pour chercher l'apparition d'une lenteur." },
+    { type: "qcm", q: "Une réponse fausse pendant un bisect…", opts: ["Est corrigée automatiquement", "Envoie la recherche dans la mauvaise moitié, définitivement", "Ne change rien", "Arrête la session"], a: 1, exp: "D'où l'intérêt de bisect log et bisect replay pour rectifier." },
+    { type: "qcm", q: "Pour corriger une réponse erronée sans tout recommencer :", opts: ["git bisect reset", "git bisect log, corriger le fichier, git bisect replay", "git bisect skip", "git bisect visualize"], a: 1, exp: "La seule façon de ne pas perdre les essais déjà faits." },
+    { type: "qcm", q: "Un bug intermittent rend bisect…", opts: ["Plus rapide", "Peu fiable : une seule réponse fausse fait dérailler la dichotomie", "Impossible à lancer", "Automatique"], a: 1, exp: "Il faut alors un script qui répète le test plusieurs fois avant de conclure." },
+    { type: "qcm", q: "Pourquoi un historique avec beaucoup de commits cassés gêne-t-il bisect ?", opts: ["Il ralentit Git", "Chaque commit intestable oblige à un skip, et trop de skips empêchent de conclure", "Il augmente le nombre d'essais de moitié", "Il n'y a aucun effet"], a: 1, exp: "C'est l'argument concret en faveur du nettoyage des branches (jours 10 et 14)." },
+    { type: "input", q: "Quel code de retour indique à git bisect run qu'un commit est intestable ?", a: ["125"], ph: "un nombre…", exp: "125 — équivalent d'un git bisect skip." },
+    { type: "vf", q: "bisect peut servir à trouver le commit qui a CORRIGÉ un bug.", a: true, exp: "Avec les termes personnalisés, en inversant le sens de la recherche." },
+    { type: "qcm", q: "git bisect start HEAD v2.0 équivaut à…", opts: ["start puis reset", "start, puis bad sur HEAD et good sur v2.0", "start puis skip", "Rien"], a: 1, exp: "L'écriture abrégée, pratique dans un script." },
+    { type: "qcm", q: "Le commit trouvé apporte souvent plus que la ligne fautive, parce que…", opts: ["Il contient les tests", "Son message, son auteur et sa Pull Request donnent le contexte de la décision", "Il est plus récent", "Il est plus petit"], a: 1, exp: "Le « pourquoi » compte souvent autant que le « où »." },
+    { type: "qcm", q: "Le bon réflexe devant un « ça marchait avant » :", opts: ["Relire le code", "Lancer un bisect", "Demander à l'auteur", "Annuler le dernier commit"], a: 1, exp: "Dix minutes de dichotomie automatisée valent mieux que deux heures de lecture." }
+  ],
+  final: {
+    title: "Exercice final — le bug du calcul de remise",
+    intro: "<p>La caisse de la Ludothèque applique une remise erronée depuis « quelques semaines ». La version <code>v2.3</code>, livrée il y a deux mois, était correcte. Il y a 340 commits entre <code>v2.3</code> et <code>HEAD</code>. Les tests automatiques ne couvrent pas ce cas.</p>",
+    questions: [
+      { type: "qcm", q: "Nombre d'essais nécessaires, environ :", opts: ["340", "Une dizaine (log₂(340) ≈ 8,4)", "170", "Deux"], a: 1, exp: "Huit à neuf essais suffisent." },
+      { type: "qcm", q: "Les tests ne couvrant pas le cas, la meilleure approche :", opts: ["Tester à la main à chaque étape", "Écrire un petit script de test, puis git bisect run", "Renoncer à bisect", "Lire les 340 commits"], a: 1, exp: "Dix lignes de script transforment neuf essais manuels en une commande." },
+      { type: "qcm", q: "Si un commit intermédiaire ne compile pas, le script doit renvoyer…", opts: ["0", "1", "125", "Rien"], a: 2, exp: "125 signale un commit intestable, sans fausser la dichotomie." },
+      { type: "vf", q: "Le script de test écrit pour ce bisect a vocation à devenir un test permanent.", a: true, exp: "Le bug n'était pas couvert : c'est précisément le test qui manquait." },
+      { type: "qcm", q: "Une fois le commit trouvé, la première chose à regarder :", opts: ["Le diff seul", "Le message, l'auteur et la Pull Request associée, pour comprendre l'intention", "La date", "La branche"], a: 1, exp: "Beaucoup de « bugs » sont des effets de bord d'un changement voulu." }
+    ],
+    solution: `<pre class="pseudo"># 1. Écrire le test qui manquait — dix lignes
+$ cat &gt; /tmp/test-remise.sh &lt;&lt;'FIN'
+#!/bin/sh
+npm run build --silent || exit 125      # ne compile pas : intestable
+node -e "
+  const { tarif } = require('./dist/caisse');
+  // une remise de 0 % ne doit RIEN changer
+  process.exit(tarif(10, 3, 0) === 30 ? 0 : 1);
+"
+FIN
+$ chmod +x /tmp/test-remise.sh
+
+# 2. Vérifier le script sur les deux bornes connues
+$ git switch --detach v2.3 &amp;&amp; /tmp/test-remise.sh; echo "v2.3 → $?"    # 0 attendu
+$ git switch - &amp;&amp; /tmp/test-remise.sh; echo "HEAD → $?"                # 1 attendu
+
+# 3. Lancer la dichotomie automatique
+$ git bisect start HEAD v2.3
+$ git bisect run /tmp/test-remise.sh
+# running /tmp/test-remise.sh
+# Bisecting: 169 revisions left to test after this (roughly 8 steps)
+# …
+# 9c1d4b7 is the first bad commit
+# commit 9c1d4b7
+# Author: … Date: …
+#     Refactorise le calcul de tarif
+
+$ git bisect reset
+
+# 4. Comprendre, pas seulement localiser
+$ git show 9c1d4b7
+# -  return prix * jours;
+# +  return prix * jours * (1 - remise / 100);
+#    ← remise vaut undefined quand elle n'est pas fournie : le résultat devient NaN
+$ git log -1 --format="%an %ad%n%n%b" 9c1d4b7      # l'intention de l'auteur
+
+# 5. Ce qui doit rester : le test
+$ cp /tmp/test-remise.sh tests/  # ou l'écrire dans la suite de tests du projet
+$ git add tests/ &amp;&amp; git commit -m "Ajoute le test de remise à 0 % (bug trouvé par bisect)"</pre>
+<p>L'étape 5 est celle qu'on oublie : le script écrit pour la recherche <strong>est</strong> le test qui manquait. L'ajouter à la suite garantit que le bug ne reviendra pas — et le prochain <code>bisect</code> sur ce sujet sera inutile.</p>
+<p>Demain : <code>blame</code> et la pioche — l'enquête sur une ligne précise.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ta procédure…",
+  items: [
+  { id: "gitadv-j19", title: "Un bisect sur un bug intermittent", level: 3,
+    checklist: [
+      "As-tu traité le caractère intermittent, et pas seulement écrit un script de test ?",
+      "Ton script distingue-t-il « mauvais », « bon » et « intestable » ?",
+      "As-tu prévu quoi faire si la dichotomie conclut sur un commit manifestement innocent ?",
+      "As-tu dit ce qui doit rester dans le dépôt une fois l'enquête terminée ?"
+    ],
+    statement: "Un bug remonte de la Ludothèque : environ une fois sur cinq, l'export CSV du catalogue produit un fichier dont deux lignes sont inversées. Le reste du temps, tout est correct. Le problème n'existait pas il y a trois mois, à la version v3.0. Il y a 512 commits depuis.\n\nUn collègue a déjà essayé un bisect et a conclu sur un commit qui ne touche que la feuille de style — manifestement innocent. Il en conclut que « bisect ne marche pas sur ce genre de bug ».\n\n1. Explique pourquoi son bisect a conclu sur un commit innocent.\n2. Écris le script de test qui rend la recherche fiable malgré l'intermittence.\n3. Donne la procédure complète, y compris le nombre d'essais attendu et le temps estimé.\n4. Que faire si la conclusion reste douteuse ? Et que doit-il rester dans le dépôt à la fin ?",
+    hints: [
+      "Avec un bug qui n'apparaît qu'une fois sur cinq, quelle est la probabilité de répondre « good » à tort sur un commit réellement mauvais ? Et que devient la dichotomie après cette réponse ?",
+      "Pour le script : combien de fois faut-il répéter le test pour qu'un « bon » soit crédible ? Calcule la probabilité de se tromper.",
+      "Pour la question 4 : git bisect log sert à quoi, et comment vérifier après coup qu'un commit désigné est bien coupable ?"
+    ],
+    solution: "1. POURQUOI SON BISECT A CONCLU SUR UN COMMIT INNOCENT\n\nParce qu'il a répondu « good » à tort, au moins une fois.\n\nLe bug apparaît une fois sur cinq. Sur un commit réellement MAUVAIS, un test unique a\ndonc 80 % de chances de ne rien montrer — et d'être déclaré « good ». La dichotomie\nélimine alors définitivement la moitié du graphe qui contenait le coupable, et continue\nde converger, avec une logique impeccable, vers un commit qui n'y est pour rien.\n\nC'est le point important : bisect ne se trompe jamais. Il applique correctement les\nréponses qu'on lui donne. Un bisect qui conclut sur un commit absurde signale presque\ntoujours une réponse fausse, pas une limite de l'outil.\n\nProbabilité de mener neuf essais sans jamais se tromper, avec un test unique :\n  chaque essai sur un commit mauvais a 80 % de risque d'erreur ;\n  sur neuf essais, la probabilité d'arriver au bout sans erreur est très faible.\nSon échec n'a rien d'une malchance : il était attendu.\n\n2. LE SCRIPT QUI REND LA RECHERCHE FIABLE\n\n  L'idée : ne déclarer « bon » qu'après N tentatives infructueuses, de sorte que la\n  probabilité de se tromper devienne négligeable.\n\n  Avec p = 0,2 (taux d'apparition), la probabilité de ne rien voir en N essais est\n  0,8^N :\n    N = 5  → 33 %      encore beaucoup trop\n    N = 10 → 11 %\n    N = 20 → 1,2 %\n    N = 30 → 0,12 %    négligeable sur une dizaine d'essais\n\n  Je retiens 30 répétitions.\n\n  #!/bin/sh\n  # test-export.sh — code retour : 0 = bon, 1 = mauvais, 125 = intestable\n\n  npm run build --silent || exit 125        # ne compile pas → intestable\n\n  for i in $(seq 1 30); do\n    node ./dist/export.js /tmp/sortie-$i.csv 2>/dev/null || exit 125\n    # le bug : deux lignes inversées → on vérifie que le fichier est trié\n    if ! sort -c -t';' -k1,1 /tmp/sortie-$i.csv 2>/dev/null; then\n      rm -f /tmp/sortie-*.csv\n      exit 1                                # bug reproduit → MAUVAIS\n    fi\n  done\n\n  rm -f /tmp/sortie-*.csv\n  exit 0                                    # 30 essais propres → BON\n\n  Trois points importants :\n    - le exit 125 en cas d'échec de construction ou d'exécution : c'est ce qui distingue\n      « intestable » de « mauvais », et évite de fausser la dichotomie ;\n    - la détection doit être AUTOMATIQUE et objective (ici : le fichier est-il trié ?).\n      Un test qui demande un jugement humain réintroduit l'erreur qu'on cherche à éviter ;\n    - le nettoyage des fichiers temporaires : bisect va exécuter ce script des centaines\n      de fois.\n\n  Avant de lancer, VALIDER LE SCRIPT sur les deux bornes connues :\n    git switch --detach v3.0 && ./test-export.sh; echo \"v3.0 → $?\"   # doit afficher 0\n    git switch - && ./test-export.sh; echo \"HEAD → $?\"                # doit afficher 1\n  Si l'une des deux bornes ne donne pas le résultat attendu, tout le reste est inutile.\n\n3. LA PROCÉDURE COMPLÈTE\n\n    git bisect start HEAD v3.0\n    git bisect run ./test-export.sh 2>&1 | tee /tmp/bisect-export.log\n\n  Nombre d'essais : log₂(512) = 9 exactement.\n  Temps par essai : construction (disons 40 s) + 30 exécutions (disons 30 × 1 s)\n                    ≈ 70 s.\n  Durée totale : 9 × 70 s ≈ 11 minutes, sans aucune intervention.\n\n  À comparer avec la lecture de 512 commits, ou avec les deux jours qu'un bug\n  intermittent fait typiquement perdre.\n\n  Pendant ce temps, on peut suivre :\n    git bisect log                  # les réponses déjà données\n    git bisect visualize            # le graphe restant\n\n  À la fin :\n    git bisect reset\n\n4. SI LA CONCLUSION RESTE DOUTEUSE — ET CE QUI DOIT RESTER\n\n  VÉRIFIER LE COMMIT DÉSIGNÉ, systématiquement. Bisect donne une hypothèse, pas une\n  preuve :\n    git show <coupable>                     # le diff explique-t-il le bug ?\n    git switch --detach <coupable>^ && ./test-export.sh   # le PARENT doit être bon\n    git switch --detach <coupable>  && ./test-export.sh   # LUI doit être mauvais\n  Si ces deux vérifications passent, le commit est bien le premier fautif.\n\n  SI LE DIFF EST MANIFESTEMENT INNOCENT (une feuille de style, un fichier de\n  documentation) :\n    a) augmenter N à 50 ou 100 et refaire le bisect — l'intermittence était peut-être\n       plus forte qu'estimée ;\n    b) rejouer la session en corrigeant la réponse suspecte, sans tout recommencer :\n         git bisect log > /tmp/session.txt\n         # éditer la ligne douteuse dans le fichier\n         git bisect replay /tmp/session.txt\n    c) se demander si la cause est vraiment dans le dépôt : une mise à jour de\n       dépendance (fichier de verrouillage), une version de Node différente, ou un\n       comportement dépendant de l'ordre de lecture du système de fichiers peuvent\n       produire exactement ce symptôme — et un bisect sur le code ne les trouvera\n       jamais. Le fait que le bug porte sur un ORDRE de lignes va d'ailleurs dans ce\n       sens : c'est typiquement un tri instable ou une itération sur une structure\n       non ordonnée.\n\n  CE QUI DOIT RESTER DANS LE DÉPÔT :\n\n    1. LE TEST. Le script est exactement le test de régression qui manquait. Il entre\n       dans la suite de tests — avec un nombre de répétitions réduit (3 à 5 suffisent\n       en intégration continue) pour ne pas allonger chaque build.\n         git add tests/export-ordre.test.js\n         git commit -m \"Ajoute un test d'ordre sur l'export CSV (bug intermittent #814)\"\n\n    2. LA TRACE DE L'ENQUÊTE, dans le message du commit de correction :\n         Corrige l'ordre instable de l'export CSV\n\n         Le tri utilisait une comparaison non déterministe sur les titres\n         égaux. Bug introduit en 9c1d4b7, trouvé par bisect sur 512 commits.\n         Se manifestait environ une fois sur cinq.\n       Ce message vaut plus que le correctif lui-même : il explique au suivant\n       pourquoi le test existe.\n\n    3. Éventuellement, la procédure elle-même dans le guide interne — « comment\n       bisecter un bug intermittent » — puisque c'est la deuxième fois que l'équipe\n       s'y casse les dents.",
+    note: "La conclusion de départ — « bisect ne marche pas sur ce genre de bug » — est exactement à l'envers : bisect est l'un des rares outils qui fonctionne sur un bug intermittent, à condition d'accepter que chaque essai coûte trente exécutions au lieu d'une. C'est un calcul de probabilités élémentaire, et c'est ce qui sépare une enquête qui aboutit en onze minutes d'une enquête qui désigne une feuille de style. Devant un phénomène aléatoire, la question n'est jamais « puis-je tester ? » mais « combien de fois dois-je tester pour que ma réponse soit crédible ? »." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

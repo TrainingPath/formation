@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 29</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 29,
+  title: "Gros dépôts : sparse-checkout, clone partiel, LFS, maintenance",
+  subtitle: "Un clone qui prend vingt minutes n'est pas une fatalité : Git sait ne télécharger qu'une partie de l'histoire, ou qu'une partie de l'arborescence.",
+  theory: `
+<h3>1. Mesurer d'abord</h3>
+<pre class="pseudo">git count-objects -vH                       la taille réelle du dépôt
+git rev-list --objects --all \\
+  | git cat-file --batch-check="%(objecttype) %(objectname) %(objectsize) %(rest)" \\
+  | awk '$1=="blob"' | sort -k3 -rn | head -20</pre>
+<p>Trois causes possibles, et elles n'appellent pas les mêmes remèdes :</p>
+<ul>
+  <li><strong>de gros fichiers binaires</strong> dans l'historique → LFS, ou purge (jour 30) ;</li>
+  <li><strong>un historique très long</strong>, des centaines de milliers de commits → clone superficiel ou partiel ;</li>
+  <li><strong>une arborescence énorme</strong>, un monorepo → <em>sparse-checkout</em>.</li>
+</ul>
+
+<h3>2. Ne prendre qu'une partie de l'historique</h3>
+<pre class="pseudo">git clone --depth 1 URL                  clone SUPERFICIEL : un seul commit
+git clone --depth 50 --branch main URL
+git fetch --deepen 100                    aller chercher 100 commits de plus
+git fetch --unshallow                     récupérer tout l'historique</pre>
+<div class="warn">Un clone superficiel n'a presque pas d'historique : <code>blame</code>, <code>bisect</code> et <code>log</code> y sont inutilisables, et certains <code>push</code> échouent. Il est parfait pour une machine d'intégration continue ou un déploiement, et inadapté à un poste de développement.</div>
+
+<h3>3. Le clone partiel : mieux, et moderne</h3>
+<pre class="pseudo">git clone --filter=blob:none URL          tout l'historique, AUCUN contenu de fichier
+git clone --filter=blob:limit=1m URL      … sauf les blobs de moins de 1 Mo
+git clone --filter=tree:0 URL             ni contenus ni arborescences</pre>
+<p>Le clone partiel récupère <strong>tout le graphe</strong> des commits — donc <code>log</code>, <code>blame</code> et <code>bisect</code> fonctionnent — mais télécharge les contenus <strong>à la demande</strong>, quand une commande en a besoin. C'est presque toujours le bon choix sur un gros dépôt, à condition d'avoir le réseau.</p>
+
+<h3>4. Sparse-checkout : une partie de l'arborescence</h3>
+<pre class="pseudo">git clone --filter=blob:none --no-checkout URL depot
+cd depot
+git sparse-checkout init --cone
+git sparse-checkout set apps/ludotheque libs/composants
+git checkout main
+
+git sparse-checkout list
+git sparse-checkout add libs/icones
+git sparse-checkout disable</pre>
+<p>Le répertoire de travail ne contient que les dossiers demandés, mais le dépôt reste complet : on peut committer, brancher, fusionner normalement. C'est le mécanisme qui rend les monorepos de plusieurs gigaoctets utilisables.</p>
+
+<h3>5. Git LFS, et la maintenance</h3>
+<pre class="pseudo">git lfs install
+git lfs track "*.psd" "*.mp4" "assets/**/*.zip"
+git add .gitattributes
+git lfs ls-files
+git lfs migrate import --include="*.psd" --everything    ⚠️ réécrit l'historique</pre>
+<p>LFS remplace les gros fichiers par des <strong>pointeurs</strong> de quelques octets ; le contenu réel vit sur un serveur dédié et n'est téléchargé que pour les révisions dont on a besoin. Contrepartie : une dépendance à ce serveur, un quota souvent payant, et un clone qui ne fonctionne plus sans LFS installé.</p>
+<pre class="pseudo">git maintenance start                     tâches automatiques en arrière-plan
+git gc --aggressive                       recompression complète (long)
+git commit-graph write --reachable        accélère log et bisect
+git repack -adb                           repack complet avec bitmaps
+git config --global feature.manyFiles true</pre>
+<div class="tip">Sur un dépôt qui s'alourdit, l'ordre des mesures compte : <strong>mesurer</strong> (quelle est la cause ?), puis <strong>maintenance</strong> (souvent un <code>gc</code> suffit à récupérer 30 %), puis <strong>clone partiel</strong> (aucune perte de fonctionnalité), puis <strong>LFS</strong> (une dépendance en plus), et seulement en dernier <strong>la réécriture d'historique</strong> — qui impose un reclone à toute l'équipe.</div>`,
+  exercises: [
+    { type: "qcm", q: "Première étape face à un dépôt trop lourd :", opts: ["Activer LFS", "Mesurer : quelle est la cause exacte ?", "Réécrire l'historique", "Cloner en superficiel"], a: 1, exp: "Gros binaires, historique long ou arborescence énorme n'appellent pas les mêmes remèdes." },
+    { type: "qcm", q: "git clone --depth 1 produit…", opts: ["Un dépôt complet", "Un clone superficiel, avec un seul commit d'historique", "Un clone partiel", "Une archive"], a: 1, exp: "Parfait pour l'intégration continue, inadapté à un poste de développement." },
+    { type: "qcm", q: "Sur un clone superficiel, git blame et git bisect…", opts: ["Fonctionnent normalement", "Sont inutilisables faute d'historique", "Sont plus rapides", "Sont interdits"], a: 1, exp: "C'est le prix du --depth 1." },
+    { type: "qcm", q: "git clone --filter=blob:none récupère…", opts: ["Rien", "Tout le graphe des commits, sans le contenu des fichiers", "Seulement le dernier commit", "Les fichiers sans l'historique"], a: 1, exp: "Les contenus sont téléchargés à la demande : log, blame et bisect fonctionnent." },
+    { type: "qcm", q: "L'avantage du clone partiel sur le clone superficiel :", opts: ["Il est plus petit", "L'historique complet reste disponible", "Il ne nécessite pas de réseau", "Il est plus ancien"], a: 1, exp: "C'est presque toujours le bon choix sur un gros dépôt." },
+    { type: "qcm", q: "sparse-checkout limite…", opts: ["L'historique", "Le contenu du répertoire de travail", "Les branches", "Les tags"], a: 1, exp: "Le dépôt reste complet : on peut committer, brancher, fusionner normalement." },
+    { type: "qcm", q: "L'option --cone de sparse-checkout :", opts: ["Active le mode conique, plus rapide et limité aux dossiers", "Compresse le dépôt", "Ignore les fichiers", "Accélère le clone"], a: 0, exp: "Le mode par motifs est plus souple mais beaucoup plus lent sur un gros dépôt." },
+    { type: "qcm", q: "Git LFS remplace les gros fichiers par…", opts: ["Des archives", "Des pointeurs de quelques octets", "Des liens symboliques", "Des sous-modules"], a: 1, exp: "Le contenu réel vit sur un serveur dédié." },
+    { type: "qcm", q: "L'inconvénient principal de LFS :", opts: ["Il est lent", "Il crée une dépendance à un serveur dédié, souvent avec un quota payant", "Il casse l'historique", "Il est obsolète"], a: 1, exp: "Et un clone sans LFS installé ne donne que les pointeurs." },
+    { type: "qcm", q: "git lfs migrate import --everything …", opts: ["Est sans risque", "Réécrit l'historique : impose un reclone à toute l'équipe", "Ne touche qu'aux nouveaux commits", "Compresse le dépôt"], a: 1, exp: "À traiter comme une opération planifiée, jamais improvisée." },
+    { type: "input", q: "Quelle commande écrit le graphe de commits pour accélérer log et bisect ?", a: ["git commit-graph write", "commit-graph write", "git commit-graph write --reachable"], ph: "une commande…", exp: "git commit-graph write --reachable — souvent automatique depuis git maintenance." },
+    { type: "vf", q: "git gc peut à lui seul réduire sensiblement la taille d'un dépôt.", a: true, exp: "La recompression et les deltas récupèrent souvent 30 % ou plus." },
+    { type: "qcm", q: "git maintenance start …", opts: ["Lance un gc immédiat", "Programme des tâches d'entretien automatiques en arrière-plan", "Vérifie l'intégrité", "Compresse les branches"], a: 1, exp: "Le remplaçant moderne du gc manuel périodique." },
+    { type: "qcm", q: "L'ordre correct des mesures sur un dépôt lourd :", opts: ["LFS, puis mesure", "Mesurer, maintenance, clone partiel, LFS, et la réécriture en dernier", "Réécrire d'abord", "Cloner en superficiel d'abord"], a: 1, exp: "Du moins coûteux au plus coûteux pour l'équipe." },
+    { type: "qcm", q: "Pour une machine d'intégration continue, le meilleur choix est souvent :", opts: ["Le clone complet", "Le clone superficiel", "sparse-checkout seul", "LFS"], a: 1, exp: "Elle n'a besoin ni de blame ni de bisect : seulement de l'état d'un commit." }
+  ],
+  final: {
+    title: "Exercice final — un dépôt de 4,2 Gio",
+    intro: "<p>Le dépôt d'une application de l'association pèse 4,2 Gio. Un clone prend vingt-cinq minutes, l'intégration continue en perd autant à chaque exécution. L'analyse montre : 3,1 Gio de fichiers vidéo de démonstration ajoutés puis supprimés en 2022, 800 Mio d'images encore utilisées, 300 Mio de code et d'historique.</p>",
+    questions: [
+      { type: "qcm", q: "Les 3,1 Gio de vidéos supprimées :", opts: ["Ne pèsent plus rien", "Sont toujours dans l'historique, donc dans chaque clone", "Sont compressées à zéro", "Disparaissent au gc"], a: 1, exp: "Supprimer un fichier n'efface pas les blobs des commits passés." },
+      { type: "qcm", q: "Pour l'intégration continue, la mesure immédiate :", opts: ["LFS", "git clone --depth 1", "Réécrire l'historique", "sparse-checkout"], a: 1, exp: "Elle n'a besoin que de l'état d'un commit : gain immédiat, aucun risque." },
+      { type: "qcm", q: "Pour les 800 Mio d'images encore utilisées :", opts: ["Les supprimer", "Git LFS, après migration", "sparse-checkout", "Rien"], a: 1, exp: "Elles doivent rester disponibles : LFS les sort du dépôt sans les perdre." },
+      { type: "qcm", q: "Pour les 3,1 Gio de vidéos mortes :", opts: ["LFS", "Une purge de l'historique avec filter-repo (jour 30)", "sparse-checkout", "gc"], a: 1, exp: "C'est le seul cas qui justifie une réécriture : le contenu est inutile." },
+      { type: "vf", q: "La purge de l'historique doit être la première mesure prise.", a: false, exp: "Elle impose un reclone à toute l'équipe : on commence par ce qui ne coûte rien." }
+    ],
+    solution: `<pre class="pseudo"># === ÉTAPE 1 : MESURER (30 minutes, aucun risque) ===
+$ git count-objects -vH
+# size-pack: 4.21 GiB
+$ git rev-list --objects --all \\
+  | git cat-file --batch-check="%(objecttype) %(objectname) %(objectsize) %(rest)" \\
+  | awk '$1=="blob"' | sort -k3 -rn | head -20 | numfmt --field=3 --to=iec
+# blob … 412M demo/video-presentation-2022.mp4     ← supprimé du projet
+# blob … 380M demo/tutoriel-complet.mp4            ← supprimé
+# blob …  12M assets/images/catalogue-hd/001.png   ← encore utilisé
+
+# === ÉTAPE 2 : MAINTENANCE (une commande, aucun risque) ===
+$ git gc --aggressive --prune=now
+$ git count-objects -vH        # souvent 20 à 30 % de moins
+
+# === ÉTAPE 3 : L'INTÉGRATION CONTINUE, tout de suite ===
+# .github/workflows/ci.yml
+#   - uses: actions/checkout@v4
+#     with: { fetch-depth: 1 }
+# → 25 minutes deviennent 40 secondes, sans toucher au dépôt.
+
+# === ÉTAPE 4 : LES POSTES, clone partiel ===
+$ git clone --filter=blob:none https://git.asso/ludo.git
+# tout l'historique (log, blame, bisect fonctionnent), contenus à la demande
+
+# === ÉTAPE 5 : LES 800 Mio D'IMAGES UTILISÉES → LFS ===
+# (opération planifiée, elle réécrit l'historique)
+$ git lfs install
+$ git lfs track "assets/images/**/*.png" "assets/images/**/*.jpg"
+$ git add .gitattributes &amp;&amp; git commit -m "Suit les images avec Git LFS"
+$ git lfs migrate import --include="assets/images/**" --everything
+
+# === ÉTAPE 6 : LES 3,1 Gio DE VIDÉOS MORTES → purge (jour 30) ===
+$ git filter-repo --path demo/ --invert-paths
+
+# ⚠️ Les étapes 5 et 6 se font LE MÊME JOUR, en une seule opération coordonnée :
+#    annonce à l'équipe, gel des pushs, réécriture, push forcé, reclone par tous.
+#    Deux réécritures séparées = deux reclones = deux fois la gêne.
+
+# === RÉSULTAT ATTENDU ===
+# 4,2 Gio → environ 250 Mio dans le dépôt, 800 Mio sur le serveur LFS
+# clone : 25 minutes → moins d'une minute</pre>
+<p>Noter l'ordre : les étapes 1 à 4 ne coûtent rien à personne et règlent l'essentiel de la gêne quotidienne. Les étapes 5 et 6, qui imposent un reclone général, viennent en dernier — et ensemble.</p>
+<p>Demain : <strong>signer, vérifier, purger</strong> — et la procédure complète de réécriture d'historique.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton plan…",
+  items: [
+  { id: "gitadv-j29", title: "Le monorepo devenu impraticable", level: 3,
+    checklist: [
+      "As-tu distingué les trois causes possibles de lourdeur, avec les commandes pour les mesurer ?",
+      "Ton plan commence-t-il par ce qui ne coûte rien à l'équipe ?",
+      "As-tu traité séparément les postes, l'intégration continue et le serveur ?",
+      "As-tu dit à quelle condition une réécriture d'historique se justifie ?"
+    ],
+    statement: "Une organisation gère un monorepo : 14 applications, 40 bibliothèques internes, 9 ans d'historique, 180 000 commits, 12 Gio. Les plaintes :\n\n— « le clone prend 40 minutes, et il échoue une fois sur trois » ;\n— « git status met 8 secondes » ;\n— « je travaille sur une seule application et j'ai 200 000 fichiers sur mon disque » ;\n— « l'intégration continue passe plus de temps à cloner qu'à tester » ;\n— « notre nouvelle graphiste doit récupérer 12 Gio pour modifier trois logos ».\n\nOn te demande un plan.\n\n1. Quelles mesures prends-tu d'abord, et qu'attends-tu de chacune ?\n2. Propose une solution pour chacune des cinq plaintes, en précisant qui doit agir.\n3. Ordonne les actions du moins coûteux au plus coûteux pour l'organisation.\n4. À quelle condition une réécriture d'historique se justifierait-elle ici ? Et si elle n'est pas justifiée, que fais-tu des 9 ans d'historique ?",
+    hints: [
+      "Les cinq plaintes n'ont pas la même cause : certaines viennent de la taille de l'historique, d'autres du nombre de fichiers dans le répertoire de travail. Lesquelles ?",
+      "Pour la plainte de la graphiste : a-t-elle besoin de l'historique ? A-t-elle besoin des 200 000 fichiers ?",
+      "Pour la question 4 : combien de personnes doivent recloner 12 Gio, et combien de temps cela représente-t-il pour l'organisation ?"
+    ],
+    solution: "1. LES MESURES PRÉALABLES\n\n  a) LA TAILLE ET SA CAUSE\n       git count-objects -vH\n       git rev-list --objects --all \\\n         | git cat-file --batch-check=\"%(objecttype) %(objectname) %(objectsize) %(rest)\" \\\n         | awk '$1==\"blob\"' | sort -k3 -rn | head -30 | numfmt --field=3 --to=iec\n     J'attends de savoir si les 12 Gio viennent de GROS FICHIERS (quelques centaines\n     de blobs énormes) ou de BEAUCOUP DE PETITS (180 000 commits × 40 bibliothèques).\n     Les remèdes sont opposés : LFS/purge dans le premier cas, clone partiel dans le\n     second.\n\n  b) LE NOMBRE DE FICHIERS DU RÉPERTOIRE DE TRAVAIL\n       git ls-files | wc -l\n       git ls-files | cut -d/ -f1 | sort | uniq -c | sort -rn\n     C'est cela qui explique « git status met 8 secondes », et non la taille de\n     l'historique. Deux problèmes distincts qu'on confond systématiquement.\n\n  c) LE POIDS DE L'HISTORIQUE SEUL\n       git rev-list --count --all\n       git gc --aggressive --prune=now && git count-objects -vH\n     Si un simple gc récupère 30 %, le dépôt était surtout mal compacté — et j'aurai\n     réglé une partie du problème en une commande.\n\n  d) CE QUE CHACUN UTILISE VRAIMENT\n     Demander à trois personnes quelles applications elles touchent en un mois.\n     Presque toujours : une ou deux sur quatorze. C'est ce chiffre qui justifiera\n     sparse-checkout.\n\n2. LES CINQ PLAINTES\n\n  « LE CLONE PREND 40 MINUTES ET ÉCHOUE UNE FOIS SUR TROIS »\n    Cause : 12 Gio transférés en une fois ; la moindre coupure réseau annule tout.\n    Solution : clone partiel, qui devient la procédure officielle —\n      git clone --filter=blob:none URL\n    L'historique complet reste disponible (log, blame, bisect fonctionnent), les\n    contenus arrivent à la demande.\n    Qui agit : l'équipe outillage met à jour la documentation d'accueil et le script\n    d'amorçage. Effet immédiat, aucun risque, aucune réécriture.\n\n  « GIT STATUS MET 8 SECONDES »\n    Cause : le nombre de FICHIERS dans le répertoire de travail, pas la taille de\n    l'historique.\n    Solutions, cumulables :\n      git sparse-checkout init --cone\n      git sparse-checkout set apps/ludotheque libs/composants libs/ui\n      git config feature.manyFiles true      # index v4 + monitoring de système de fichiers\n      git config core.fsmonitor true         # démon de surveillance (Git ≥ 2.37)\n      git maintenance start                  # entretien en arrière-plan\n    Qui agit : chaque développeur, via le script d'amorçage qui propose la liste des\n    dossiers.\n\n  « 200 000 FICHIERS ALORS QUE JE TRAVAILLE SUR UNE APPLICATION »\n    Même cause, même solution : sparse-checkout. C'est exactement ce pour quoi il\n    existe, et c'est ce qui rend les monorepos de cette taille praticables.\n    Point important : le dépôt reste COMPLET. On peut committer, brancher, fusionner\n    normalement, et ajouter un dossier au besoin :\n      git sparse-checkout add libs/paiement\n\n  « L'INTÉGRATION CONTINUE PASSE PLUS DE TEMPS À CLONER QU'À TESTER »\n    Cause : chaque exécution clone 12 Gio pour tester une application.\n    Solution : clone superficiel + sparse-checkout, et cache du dépôt entre exécutions.\n      actions/checkout@v4 avec fetch-depth: 1, sparse-checkout: apps/ludotheque\n    La CI n'a besoin ni de blame ni de bisect : seulement de l'état d'un commit.\n    Et : ne déclencher les tests d'une application que si le push la touche\n    (filtrage par chemins). C'est souvent le plus gros gain, et il ne concerne même\n    pas Git.\n    Qui agit : l'équipe qui maintient les pipelines.\n\n  « LA GRAPHISTE DOIT RÉCUPÉRER 12 Gio POUR TROIS LOGOS »\n    C'est la plainte la plus révélatrice : elle n'a besoin ni de l'historique, ni des\n    200 000 fichiers, ni même de Git au sens où les développeurs l'utilisent.\n    Solution immédiate :\n      git clone --filter=blob:none --no-checkout URL\n      git sparse-checkout init --cone\n      git sparse-checkout set assets/logos\n      git checkout main\n    Quelques mégaoctets au lieu de 12 Gio.\n    Mais la vraie question est organisationnelle : des ressources graphiques\n    modifiées par une personne non développeuse ont-elles leur place dans le monorepo\n    du code ? Un dépôt de ressources séparé, consommé comme une dépendance, serait\n    probablement plus juste (jour 26).\n\n3. L'ORDRE, DU MOINS COÛTEUX AU PLUS COÛTEUX\n\n  1. MESURER (½ journée, personne n'est dérangé).\n  2. git gc --aggressive côté serveur et sur les postes (une commande, gain possible\n     de 20 à 30 %, aucun risque).\n  3. CLONE SUPERFICIEL + FILTRAGE PAR CHEMINS EN INTÉGRATION CONTINUE (une journée,\n     ne concerne personne d'autre, gain énorme et immédiat).\n  4. CLONE PARTIEL COMME PROCÉDURE OFFICIELLE (documentation + script d'amorçage,\n     appliqué au fur et à mesure des reclones naturels).\n  5. SPARSE-CHECKOUT + fsmonitor + maintenance sur les postes (accompagnement\n     individuel, une demi-heure par personne).\n  6. CAS PARTICULIERS : procédure dédiée pour les profils non développeurs.\n  7. Et SEULEMENT SI LES MESURES LE JUSTIFIENT : LFS pour les ressources lourdes\n     encore utilisées, puis purge des ressources mortes.\n\n  Les points 1 à 6 ne réécrivent rien et ne coûtent rien à personne. À eux seuls, ils\n  transforment probablement 40 minutes de clone en moins de deux, et 8 secondes de\n  status en moins d'une.\n\n4. À QUELLE CONDITION RÉÉCRIRE — ET SINON ?\n\n  LE COÛT D'UNE RÉÉCRITURE ICI : toutes les empreintes changent. Chaque personne\n  reclone 12 Gio (ou le nouveau dépôt allégé), toutes les branches en cours sont à\n  refaire, toutes les références de commits dans les tickets, les Pull Requests\n  fermées, les journaux de déploiement et les artefacts deviennent fausses. Pour une\n  organisation de cette taille, cela représente facilement plusieurs jours-personnes,\n  plus un risque d'incident pendant la transition.\n\n  ELLE SE JUSTIFIERAIT SI :\n    a) UN SECRET a été commis et doit disparaître (jour 30) — là, il n'y a pas de\n       choix, et le coût n'entre pas en ligne de compte ;\n    b) les mesures montrent qu'une part ÉCRASANTE du poids vient de fichiers\n       DÉFINITIVEMENT INUTILES (par exemple 9 Gio sur 12 de binaires de build commis\n       par erreur pendant deux ans) ET que les points 1 à 6 n'ont pas suffi ;\n    c) une obligation légale impose la suppression de certaines données.\n\n  ELLE NE SE JUSTIFIE PAS pour « faire propre », ni pour gagner 20 % de taille après\n  que le clone partiel a déjà réglé le problème ressenti.\n\n  SI ELLE N'EST PAS JUSTIFIÉE — que faire des 9 ans d'historique ?\n    On les GARDE, et on cesse de les transférer inutilement :\n      - clone partiel : l'historique est là, les contenus anciens ne descendent que\n        si quelqu'un les demande. C'est exactement la réponse au problème ;\n      - commit-graph écrit et entretenu (git maintenance) : log et bisect restent\n        rapides malgré 180 000 commits ;\n      - et l'on documente la procédure de clone dans le README, pour que personne ne\n        fasse plus de git clone nu.\n\n    L'historique n'est pas le problème : c'est de le télécharger intégralement,\n    systématiquement, pour des gens qui n'en ont pas besoin. Le clone partiel résout\n    exactement cela — sans rien détruire, et sans déranger personne.",
+    note: "La distinction du point 1(b) est celle qui manque le plus souvent dans ces discussions : la lenteur de git status n'a rien à voir avec la taille de l'historique, elle vient du nombre de fichiers présents dans le répertoire de travail. On voit régulièrement des équipes entreprendre une purge d'historique — opération lourde et risquée — pour résoudre un problème que sparse-checkout aurait réglé en trois commandes. Mesurer avant d'agir n'est pas une précaution de principe : c'est ce qui évite de payer très cher une solution qui ne s'applique pas au problème." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

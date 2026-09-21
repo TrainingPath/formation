@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 30</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 30,
+  title: "Signer, vérifier, purger : GPG, secrets, filter-repo",
+  subtitle: "L'auteur d'un commit est une simple déclaration. Signer, c'est la prouver. Et quand un secret entre dans l'historique, le supprimer ne suffit jamais.",
+  theory: `
+<h3>1. L'auteur d'un commit n'est qu'une déclaration</h3>
+<p>Les en-têtes <code>author</code> et <code>committer</code> d'un commit sont du texte, écrit par le client Git au moment de la validation. Rien ne les vérifie :</p>
+<pre class="pseudo">git config user.name "Linus Torvalds"
+git config user.email "torvalds@linux-foundation.org"
+git commit -m "correctif"        le commit portera ce nom, sans le moindre obstacle</pre>
+<p>Ce n'est pas une faille : Git n'a jamais prétendu authentifier qui que ce soit. L'empreinte SHA garantit que le <em>contenu</em> n'a pas bougé, pas que la <em>personne</em> annoncée est bien l'auteur. Pour cela il faut une signature cryptographique.</p>
+
+<h3>2. Signer ses commits</h3>
+<p>Deux mécanismes coexistent aujourd'hui : GPG, historique et universel, et la signature par clé SSH, plus récente et bien plus simple à mettre en place quand on a déjà une clé SSH.</p>
+<pre class="pseudo">-- variante GPG --
+gpg --full-generate-key                 créer une paire de clés
+gpg --list-secret-keys --keyid-format=long
+git config --global user.signingkey 3AA5C34371567BD2
+git config --global gpg.format openpgp  (valeur par défaut)
+
+-- variante SSH (Git 2.34+) --
+git config --global gpg.format ssh
+git config --global user.signingkey ~/.ssh/id_ed25519.pub</pre>
+<p>Ensuite, signer ponctuellement ou systématiquement :</p>
+<pre class="pseudo">git commit -S -m "message"              signer CE commit
+git config --global commit.gpgsign true signer TOUS les commits
+git config --global tag.gpgsign true    signer tous les tags annotés</pre>
+<p class="warn">La clé privée reste sur ta machine et n'entre jamais dans le dépôt. La clé <em>publique</em>, elle, doit être déposée chez l'hébergeur (GitHub, GitLab) pour que la signature y soit reconnue — sans cela, le commit est signé mais affiché comme non vérifié.</p>
+
+<h3>3. Vérifier une signature</h3>
+<pre class="pseudo">git log --show-signature -3
+git verify-commit HEAD
+git verify-tag v2.1.0
+git log --format="%h %G? %an %s"        %G? = statut de signature</pre>
+<p>Le code renvoyé par <code>%G?</code> se lit ainsi :</p>
+<ul>
+  <li><strong>G</strong> — signature valide, clé de confiance ;</li>
+  <li><strong>U</strong> — signature valide, mais la clé n'est pas marquée de confiance ;</li>
+  <li><strong>B</strong> — signature <em>mauvaise</em> : le commit a été altéré ;</li>
+  <li><strong>E</strong> — signature invérifiable (clé absente du trousseau) ;</li>
+  <li><strong>N</strong> — pas de signature du tout.</li>
+</ul>
+<p>Attention à ne pas confondre <strong>N</strong> et <strong>B</strong> : le premier dit « personne n'a signé », le second dit « quelqu'un a signé puis le contenu a changé ». Le second est une alerte, pas le premier.</p>
+
+<h3>4. Signer un tag de version</h3>
+<p>Dans la pratique, signer chaque commit a peu d'intérêt sur un projet où tout le monde pousse : ce qu'on veut authentifier, c'est la <em>publication</em>. D'où l'usage du tag signé :</p>
+<pre class="pseudo">git tag -s v2.1.0 -m "Version 2.1.0"
+git push origin v2.1.0
+git verify-tag v2.1.0                   côté consommateur</pre>
+<p>Un tag signé dit : « moi, détenteur de cette clé, je certifie que ce commit précis est la version 2.1.0 ». C'est exactement ce dont a besoin quelqu'un qui télécharge ton code pour le mettre en production.</p>
+
+<h3>5. Un secret commis est un secret compromis</h3>
+<p>Mot de passe, clé d'API, jeton, certificat privé : dès qu'il est entré dans un commit, il faut considérer qu'il est public. Et l'ordre des opérations n'est pas négociable :</p>
+<ol>
+  <li><strong>Révoquer et faire tourner le secret.</strong> Immédiatement. Avant tout le reste.</li>
+  <li>Vérifier les journaux d'accès du service concerné : a-t-il été utilisé ?</li>
+  <li><em>Ensuite seulement</em>, nettoyer l'historique.</li>
+</ol>
+<p class="warn">Supprimer le secret dans un nouveau commit ne sert à rien : l'ancien commit existe toujours, il est consultable par n'importe qui, et sur un dépôt public il a déjà été moissonné par des robots — en quelques minutes, généralement. Le nettoyage de l'historique est une mesure d'hygiène, jamais une mesure de sécurité.</p>
+
+<h3>6. Trouver ce qui traîne</h3>
+<pre class="pseudo">git log -S "AKIA" --oneline --all        la pioche : commits qui ajoutent/retirent
+git log -p --all -- config/secrets.yml   tout l'historique d'un fichier
+git rev-list --objects --all | grep .env</pre>
+<p>Des outils dédiés font ce travail beaucoup mieux : <strong>gitleaks</strong>, <strong>trufflehog</strong>, ou la détection de secrets intégrée aux plateformes. Et côté prévention, un <em>hook</em> <code>pre-commit</code> qui refuse le commit quand un motif suspect apparaît coûte cinq minutes à installer (jour 27).</p>
+
+<h3>7. git filter-repo : réécrire tout l'historique</h3>
+<p><code>git filter-repo</code> est l'outil de référence. Il remplace <code>git filter-branch</code>, officiellement déconseillé pour sa lenteur et ses pièges.</p>
+<pre class="pseudo">pip install git-filter-repo
+
+git filter-repo --path config/secrets.yml --invert-paths
+                supprime ce chemin de TOUS les commits
+
+git filter-repo --path src/ --path lib/
+                ne GARDE que ces chemins
+
+git filter-repo --replace-text motifs.txt
+                remplace un texte partout (motifs.txt : AKIAIOSFODNN7=>***REMOVED***)
+
+git filter-repo --mailmap .mailmap
+                corriger des adresses d'auteur dans tout l'historique</pre>
+<p>Ce qu'il faut comprendre avant de lancer la commande :</p>
+<ul>
+  <li>elle <strong>réécrit chaque commit</strong> concerné et tous ses descendants : <strong>toutes les empreintes changent</strong> ;</li>
+  <li>l'ancien historique et le nouveau sont deux histoires sans ancêtre commun — c'est une divergence totale, pas une mise à jour ;</li>
+  <li>filter-repo refuse de tourner sur un dépôt qui n'est pas un clone frais (il exige <code>--force</code> sinon), précisément pour t'obliger à travailler sur une copie et à garder l'original intact ;</li>
+  <li>il supprime aussi les <em>remotes</em> après l'opération, pour éviter un <code>git push</code> réflexe sur le mauvais dépôt.</li>
+</ul>
+
+<h3>8. La procédure complète, dans l'ordre</h3>
+<pre class="pseudo">1. RÉVOQUER le secret chez le fournisseur                 (non négociable)
+2. Prévenir l'équipe : gel des push pendant l'opération
+3. git clone --mirror URL depot-purge.git                 copie de travail
+4. cp -r depot-purge.git depot-sauvegarde.git             filet de sécurité
+5. cd depot-purge.git && git filter-repo --path X --invert-paths
+6. Relire : git log --all --oneline | wc -l, git log -S "AKIA" --all
+7. git push --force --all  puis  git push --force --tags
+8. Demander à CHAQUE contributeur de RE-CLONER (pas de pull)
+9. Demander à l'hébergeur de purger ses caches et les forks
+10. Réécrire le .gitignore et poser un hook pre-commit</pre>
+<p class="warn">L'étape 8 est celle qu'on oublie, et elle est décisive. Tant qu'un seul collègue conserve son ancien clone, le secret vit encore quelque part — et un <code>git push</code> distrait de sa part réinjecte l'ancienne histoire dans le dépôt qu'on vient de nettoyer.</p>
+
+<h3>9. Ce que la purge ne fait pas</h3>
+<ul>
+  <li>elle ne touche pas aux <em>forks</em> déjà existants ;</li>
+  <li>elle ne touche pas aux copies locales des autres ;</li>
+  <li>elle ne touche pas aux caches de l'hébergeur (une requête est nécessaire) ;</li>
+  <li>elle ne touche pas aux <em>pull requests</em> fermées, aux journaux de CI, aux sauvegardes ;</li>
+  <li>et elle ne change rien au fait que le secret a été exposé.</li>
+</ul>
+<p>Voilà pourquoi la seule mesure qui compte reste la première de la liste : révoquer.</p>
+`,
+  exercises: [
+    { type: "qcm", q: "Que garantit la signature cryptographique d'un commit ?",
+      opts: ["Que le commit a bien été produit par le détenteur de la clé privée", "Que le code du commit ne contient pas de bug", "Que le commit ne sera jamais réécrit", "Que l'empreinte SHA du commit ne changera pas"],
+      a: 0, exp: "Les en-têtes author et committer sont du texte libre écrit par le client : n'importe qui peut se déclarer auteur. La signature, elle, ne peut être produite que par le détenteur de la clé privée — c'est le seul élément qui authentifie une personne." },
+    { type: "input", q: "Quelle option de git commit demande la signature de ce commit précis ? (la lettre avec son tiret)",
+      a: ["-S"], exp: "git commit -S -m \"...\". Attention à la casse : -s en minuscule ajoute une ligne Signed-off-by, qui est une déclaration textuelle et n'a rien de cryptographique." },
+    { type: "vf", q: "Un secret poussé sur un dépôt public redevient sûr dès qu'un commit suivant le supprime du fichier.",
+      a: false, exp: "Faux, et c'est l'erreur la plus coûteuse de la journée. L'ancien commit reste dans l'historique et reste consultable ; sur un dépôt public, les robots moissonnent les nouveaux commits en quelques minutes. Le secret doit être révoqué, pas caché." },
+    { type: "qcm", q: "Une clé d'API vient de fuiter dans un commit. Quelle est la toute première action ?",
+      opts: ["Révoquer la clé chez le fournisseur et en générer une nouvelle", "Lancer git filter-repo pour la retirer de l'historique", "Passer le dépôt en privé", "Faire un commit qui supprime la ligne concernée"],
+      a: 0, exp: "Tout le reste est du nettoyage, et le nettoyage prend du temps pendant lequel la clé reste valide. On révoque d'abord ; on purge ensuite, à tête reposée." },
+    { type: "input", q: "Quel réglage de configuration, mis à true, fait signer automatiquement tous les commits ?",
+      a: ["commit.gpgsign", "commit.gpgSign"], exp: "git config --global commit.gpgsign true. L'équivalent pour les tags annotés est tag.gpgsign." },
+    { type: "qcm", q: "Dans git log --format=\"%G?\", que signifie le code B ?",
+      opts: ["La signature est mauvaise : le contenu signé a été altéré", "Le commit n'est pas signé", "La signature est valide mais la clé n'est pas de confiance", "La clé publique est absente du trousseau"],
+      a: 0, exp: "B veut dire Bad. C'est le seul code réellement alarmant : quelqu'un a signé, puis le contenu a changé. N signifie simplement « pas de signature », U « valide mais clé non marquée de confiance », E « invérifiable, clé absente »." },
+    { type: "vf", q: "git filter-repo conserve les empreintes SHA des commits qu'il ne modifie pas directement.",
+      a: false, exp: "Faux. Un commit contient l'empreinte de son parent : dès qu'un ancêtre change, tous ses descendants changent aussi. Une purge en début d'historique réécrit donc la totalité du dépôt." },
+    { type: "qcm", q: "Pourquoi git filter-repo refuse-t-il de s'exécuter sur un dépôt qui n'est pas un clone frais, sauf --force ?",
+      opts: ["Pour t'obliger à travailler sur une copie et garder l'original intact en cas d'erreur", "Parce qu'il ne sait pas lire un dépôt contenant des modifications non validées", "Parce qu'il a besoin d'un dépôt nu pour fonctionner", "Parce que la réécriture est impossible si un reflog existe"],
+      a: 0, exp: "La réécriture est irréversible sur la copie traitée. Exiger un clone frais est un garde-fou : si le résultat ne convient pas, l'original est encore là, intact." },
+    { type: "input", q: "Quelle commande vérifie la signature du tag v2.1.0 ? (commande complète, sans le nom du tag)",
+      a: ["git verify-tag"], exp: "git verify-tag v2.1.0. L'équivalent pour un commit est git verify-commit, et git log --show-signature affiche le résultat au fil du journal." },
+    { type: "qcm", q: "Après une purge et un push forcé, que doivent faire les autres contributeurs ?",
+      opts: ["Re-cloner le dépôt depuis zéro", "Faire un git pull", "Faire un git pull --rebase", "Faire un git fetch puis un git merge"],
+      a: 0, exp: "Les deux histoires n'ont plus d'ancêtre commun : un pull tenterait de fusionner l'ancienne et la nouvelle, et réinjecterait le secret. Le re-clonage est la seule voie propre — et il faut le demander explicitement à chacun." },
+    { type: "vf", q: "git tag -s signe le tag lui-même, et non les commits qu'il désigne.",
+      a: true, exp: "Vrai. Un tag annoté est un objet Git à part entière, avec son auteur, son message et sa signature. Signer la publication plutôt que chaque commit est d'ailleurs la pratique la plus courante sur les projets ouverts." },
+    { type: "qcm", q: "Quel outil la documentation Git recommande-t-elle aujourd'hui pour réécrire un historique en masse ?",
+      opts: ["git filter-repo", "git filter-branch", "git rebase --root", "git reset --hard"],
+      a: 0, exp: "git filter-branch est officiellement déconseillé : lent, plein de pièges, et son avertissement au lancement renvoie lui-même vers filter-repo. BFG Repo-Cleaner reste une alternative acceptable pour les cas simples." },
+    { type: "input", q: "Quelle option de git log cherche les commits qui ont ajouté ou retiré une chaîne de caractères donnée ? (la lettre avec son tiret)",
+      a: ["-S"], exp: "git log -S \"AKIA\" --all --oneline. C'est la pioche, vue au jour 20 : elle ne cherche pas dans les messages mais dans les différences elles-mêmes." },
+    { type: "qcm", q: "Que fait git filter-repo --path secrets.yml --invert-paths ?",
+      opts: ["Il supprime ce chemin de tous les commits de l'historique", "Il ne garde que ce chemin et supprime tout le reste", "Il inverse l'ordre des commits touchant ce fichier", "Il déplace ce fichier vers un autre répertoire dans tout l'historique"],
+      a: 0, exp: "Sans --invert-paths, --path est une liste blanche : seuls les chemins cités survivent. --invert-paths inverse la sélection et en fait une liste noire — c'est la forme utilisée pour une purge." },
+    { type: "vf", q: "Une purge d'historique suffit à garantir que le secret n'est plus accessible nulle part.",
+      a: false, exp: "Faux. Les forks, les clones locaux des collègues, les caches de l'hébergeur, les journaux de CI et les pull requests fermées peuvent tous en conserver une trace. D'où la règle : la purge est de l'hygiène, la révocation est la sécurité." }
+  ],
+  final: {
+    title: "Exercice final — la clé AWS de la semaine dernière",
+    intro: "<p>Dépôt <strong>privé</strong> sur GitHub, 40 contributeurs, trois ans d'historique. Une revue de code repère aujourd'hui que <code>infra/deploy.env</code> contient une clé d'accès AWS en clair, ajoutée il y a onze mois et modifiée deux fois depuis. Le dépôt a 6 forks internes, une intégration continue qui archive ses journaux, et une quinzaine de pull requests fermées qui touchaient ce fichier.</p>",
+    questions: [
+      { type: "qcm", q: "La toute première action, avant même d'ouvrir un terminal :", opts: ["Cloner le dépôt pour préparer la purge", "Révoquer la clé dans la console AWS et en émettre une nouvelle", "Passer le dépôt en archive", "Prévenir les 40 contributeurs"], a: 1, exp: "Tant que la clé est valide, chaque minute passée à préparer la purge est une minute d'exposition. La purge ne protège rien ; la révocation, si." },
+      { type: "qcm", q: "Le dépôt est privé. Qu'est-ce que cela change ?", opts: ["Le secret n'a jamais été exposé, il n'y a rien à faire", "Cela réduit le périmètre sans le supprimer : 40 personnes, leurs machines, la CI et les sauvegardes y ont eu accès", "Cela rend la purge inutile", "Cela rend la purge obligatoire"], a: 1, exp: "On passe de « probablement déjà moissonné » à « exposé à un périmètre large et mal tracé ». Cela autorise à ne pas paniquer, pas à garder la clé." },
+      { type: "qcm", q: "Sur quel dépôt lance-t-on git filter-repo ?", opts: ["Sur son clone de travail habituel", "Sur un clone --mirror frais, dont on a d'abord fait une copie de sauvegarde", "Directement sur le dépôt distant", "Sur chacun des 6 forks"], a: 1, exp: "La réécriture est irréversible sur la copie traitée : filter-repo exige d'ailleurs un clone frais, précisément pour laisser l'original intact." },
+      { type: "qcm", q: "Après le push forcé, le message à envoyer aux 40 contributeurs demande :", opts: ["Un git pull", "Un git pull --rebase", "De supprimer leur clone et de re-cloner", "Un git fetch --all"], a: 2, exp: "Les deux histoires n'ont plus d'ancêtre commun. Un pull les fusionnerait, et le premier push distrait réinjecterait les anciens commits — donc le secret." },
+      { type: "vf", q: "Une fois la purge poussée, le secret a disparu partout.", a: false, exp: "Faux : les 6 forks, les clones locaux, les caches de la plateforme, les diffs des pull requests fermées et les journaux de CI en gardent une trace. D'où la règle : la purge est de l'hygiène, la révocation est la sécurité." }
+    ],
+    solution: `<pre class="pseudo">=== ÉTAPE 1 : CE QUI NE PEUT PAS ATTENDRE (avant tout terminal Git) ===
+
+1. Révoquer la clé dans la console AWS, émettre la nouvelle.
+2. Consulter CloudTrail sur onze mois : la clé a-t-elle servi depuis une adresse
+   inattendue ? C'est cette réponse qui décide si l'on est dans un incident
+   d'hygiène ou dans un incident de sécurité.
+3. Déployer la nouvelle clé là où elle est légitimement utilisée — variable
+   d'environnement ou gestionnaire de secrets, pas un fichier versionné.
+4. Prévenir l'équipe, geler les push le temps de l'opération.
+
+=== ÉTAPE 2 : LA PURGE ===
+
+  git clone --mirror git@github.com:equipe/projet.git purge.git
+  cp -r purge.git sauvegarde.git        # filet de sécurité, on n'y touche plus
+  cd purge.git
+
+  # repérer l'étendue AVANT d'agir
+  git log -S "AKIA" --all --oneline
+  git log --all --oneline -- infra/deploy.env
+
+  # le fichier doit disparaître entièrement :
+  git filter-repo --path infra/deploy.env --invert-paths
+  # ou, s'il doit rester mais expurgé, un fichier de motifs :
+  #   AKIAIOSFODNN7EXEMPLE==>***PURGE***
+  #   git filter-repo --replace-text motifs.txt
+
+  # relire avant de pousser
+  git log -S "AKIA" --all --oneline     # doit ne rien renvoyer
+  git log --all --oneline | wc -l       # le compte doit rester cohérent
+
+  # filter-repo a retiré le remote : on le remet explicitement
+  git remote add origin git@github.com:equipe/projet.git
+  git push --force --all
+  git push --force --tags
+
+=== ÉTAPE 3 : LES TRACES QUI SUBSISTENT, UNE PAR UNE ===
+
+  6 forks internes        la purge ne les touche pas : les supprimer et re-forker
+  40 clones locaux        message explicite : SUPPRIMER le dossier, re-cloner.
+                          Surtout pas « faites un pull » — c'est l'étape la plus
+                          souvent bâclée, et celle qui fait échouer la purge
+  caches de la plateforme un push forcé ne les efface pas : ticket au support
+  15 PR fermées           leurs diffs restent consultables : même ticket
+  journaux de CI          les supprimer, ou réduire la rétention
+  sauvegardes du dépôt    elles garderont l'ancienne histoire des semaines :
+                          on le documente au lieu de faire semblant de l'ignorer
+
+  Cette liste est le meilleur argument en faveur de l'étape 1 : aucune de ces
+  traces n'a d'importance si la clé est révoquée.
+
+=== ÉTAPE 4 : QUE CELA NE RECOMMENCE PAS ===
+
+  - infra/deploy.env dans le .gitignore, et infra/deploy.env.example versionné
+    à sa place, avec des valeurs factices et un commentaire ;
+  - un hook pre-commit (gitleaks protect, ou pre-commit) qui refuse tout commit
+    contenant un motif de secret connu, installé par le script d'amorçage du
+    dépôt puisqu'un hook n'est pas versionné (jour 27) ;
+  - la détection de secrets activée côté plateforme, qui rattrape ce que le
+    hook local laisse passer — on peut toujours contourner ses propres hooks ;
+  - les secrets de déploiement dans un gestionnaire dédié, pour que la question
+    « où je mets cette clé ? » ait une réponse évidente qui ne soit pas
+    « dans le dépôt » ;
+  - une brève note d'incident : ce qui s'est passé, ce qui a été fait, ce qui
+    reste. Elle vaut mieux qu'une purge silencieuse dont personne ne retient
+    la leçon.</pre>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Rédige ta réponse ici…",
+  items: [
+    { id: "gitadv-j30",
+      title: "« On réécrit tout, ce sera plus propre »",
+      level: "Difficile",
+      checklist: [
+        "Tu distingues clairement ce qui relève de la sécurité et ce qui relève de l'hygiène",
+        "Tu évalues le coût réel de la réécriture pour les 40 contributeurs et pour les forks",
+        "Tu proposes une décision argumentée, pas seulement une liste d'objections",
+        "Tu traites le fond du problème : pourquoi des secrets arrivent dans ce dépôt"
+      ],
+      statement: "Un collègue arrive en réunion avec une proposition : « J'ai repéré quatre anciens secrets dans l'historique, tous déjà révoqués depuis longtemps, plus une dizaine de fichiers de build commis par erreur en 2022. Je propose qu'on passe filter-repo sur tout le dépôt ce week-end pour repartir sur une base propre. » Le dépôt compte 40 contributeurs actifs, 6 forks internes et trois ans d'historique. Rédige ta réponse à cette proposition (500 à 700 mots) : ce que tu approuves, ce que tu contestes, et ce que tu proposes à la place ou en complément.",
+      hints: [
+        "Les secrets sont déjà révoqués : qu'est-ce que la purge apporte encore, exactement, et à qui ?",
+        "Chiffre le coût humain : 40 personnes qui re-clonent, 6 forks à recréer, les PR ouvertes qui cassent, le gel des push.",
+        "Une proposition refusée sans contre-proposition est une fin de non-recevoir : que fait-on des fichiers de build de 2022, et comment évite-t-on le prochain secret ?"
+      ],
+      solution: "Ce qu'il y a de juste dans la proposition\n\nLe constat est bon, et le réflexe de vouloir agir aussi. Des secrets dans l'historique, même révoqués, restent des secrets lisibles par quiconque obtient le dépôt ; des binaires de build de 2022 alourdissent chaque clone pour rien. Ce ne sont pas des faux problèmes, et le collègue a raison de les avoir cherchés.\n\nCe que je conteste : le mot « propre »\n\nLa réécriture d'un historique n'est pas une opération de nettoyage, c'est une opération de destruction contrôlée. Elle change toutes les empreintes du dépôt, à partir du commit le plus ancien touché. Concrètement, ce week-end-là :\n\n- 40 personnes doivent supprimer leur clone et re-cloner le lundi matin. Celles qui ne lisent pas le message feront un pull, obtiendront une fusion absurde entre deux histoires sans ancêtre commun, et la première qui pousse réinjecte l'ancien historique dans le dépôt qu'on vient de nettoyer ;\n- les 6 forks internes ne sont pas touchés par la purge : ils conservent les secrets. Il faut les supprimer et les recréer, ce qui suppose de joindre chaque propriétaire ;\n- les branches de travail en cours ne s'appliquent plus sur la nouvelle base : chacune doit être rebasée ou recréée à la main ;\n- toutes les références à des commits — tickets, notes de version, commentaires de revue, liens dans la documentation, marqueurs git bisect d'anciennes enquêtes — pointent vers des empreintes qui n'existent plus ;\n- les caches de la plateforme et les diffs des pull requests fermées gardent les anciens objets tant qu'on ne demande pas leur purge au support.\n\nCela fait une opération à risque et une journée de perturbation pour toute l'équipe. Ce n'est pas rédhibitoire ; c'est un coût qui doit être justifié par un bénéfice, et « ce sera plus propre » n'est pas un bénéfice.\n\nLa question qui tranche\n\nLes secrets sont révoqués. Donc la purge n'empêche plus aucune intrusion : elle réduit une gêne, pas un risque. Deux cas subsistent où elle se justifierait quand même, et il faut les vérifier avant de décider :\n\n- le dépôt est destiné à être ouvert, ou partagé avec un tiers qui n'avait pas accès à ces secrets. Le périmètre d'exposition changerait alors, et la purge redeviendrait une mesure de sécurité ;\n- une obligation contractuelle ou réglementaire impose la suppression effective de certaines données — auquel cas la décision ne nous appartient pas et la procédure doit être documentée.\n\nSi aucun des deux ne s'applique, je propose de ne pas réécrire l'historique pour les secrets.\n\nCe que je propose à la place\n\nSur les fichiers de build de 2022 : mesurer d'abord. git count-objects -vH et un classement des plus gros blobs diront s'ils pèsent 40 Mio ou 4 Gio. À 40 Mio, on ne touche à rien. À 4 Gio, le clone partiel (--filter=blob:none) supprime la gêne ressentie sans rien détruire, et c'est trois lignes dans le README. La purge ne devient l'option raisonnable que si les deux premières mesures échouent — et elle se décide alors sur un chiffre, pas sur une impression.\n\nSur le fond, qui est le vrai sujet : quatre secrets en trois ans, ce n'est pas un accident, c'est un processus qui laisse passer. La réunion serait mieux employée à décider (a) l'installation d'un hook pre-commit de détection de secrets, déployé par un script d'amorçage du dépôt, (b) l'activation de la détection côté plateforme pour rattraper ceux qui contournent leurs hooks, et (c) le choix d'un endroit évident où mettre un secret, pour que la réponse à « où je mets cette clé ? » ne soit plus « dans un fichier du dépôt ».\n\nSi l'on ne fait que la purge, on aura dépensé un week-end et une journée d'équipe pour retrouver un cinquième secret dans six mois. Si l'on ne fait que la prévention, on garde un historique imparfait mais on arrête l'hémorragie. Le second choix est meilleur, et rien n'empêche de faire la purge plus tard, une fois la prévention en place — au moment où elle servira vraiment à quelque chose, par exemple le jour où l'on ouvrira le dépôt.",
+      note: "Le point sur lequel achoppe la plupart des réponses est celui du timing : on peut approuver une purge sur le principe et la refuser maintenant. Une réécriture d'historique se décide quand le périmètre d'accès va changer — ouverture du dépôt, arrivée d'un prestataire, exigence contractuelle — parce que c'est à ce moment-là seulement qu'elle protège quelque chose. La faire « pour faire propre » sur un dépôt dont le périmètre ne bouge pas, c'est dépenser un coût certain contre un bénéfice nul. Savoir dire « oui, mais pas maintenant, et voilà à quelle condition » est une compétence technique à part entière." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

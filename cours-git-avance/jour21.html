@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 21</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 21,
+  title: "Atelier : retrouver et corriger une régression",
+  subtitle: "Une semaine d'enquête appliquée d'un bout à l'autre : du signalement au correctif livré, sans jamais lire le code au hasard.",
+  theory: `
+<h3>1. Le signalement</h3>
+<pre class="pseudo">Ticket #814 — « Depuis quelques semaines, les adhérents au tarif étudiant
+sont facturés au tarif standard. Ça marchait avant l'été. »</pre>
+<p>Trois informations exploitables : un <strong>symptôme observable</strong>, une <strong>borne temporelle floue</strong> (« avant l'été »), et une <strong>affirmation de régression</strong> (« ça marchait »). C'est tout ce qu'il faut pour commencer.</p>
+
+<h3>2. Étape 1 — reproduire et borner</h3>
+<pre class="pseudo"># Un test qui échoue AUJOURD'HUI, et qui sera la borne « mauvaise »
+cat &gt; /tmp/test-etudiant.sh &lt;&lt;'FIN'
+#!/bin/sh
+npm run build --silent || exit 125
+node -e "
+  const { tarif } = require('./dist/caisse');
+  process.exit(tarif(10, 3, 'etudiant') === 21 ? 0 : 1);
+"
+FIN
+chmod +x /tmp/test-etudiant.sh
+
+# Trouver une borne « bonne » : une version d'avant l'été
+git tag --sort=-creatordate | head -20
+git switch --detach v3.2          # livrée en juin
+/tmp/test-etudiant.sh; echo $?     # 0 → borne bonne confirmée</pre>
+<p><strong>Ne jamais lancer un <code>bisect</code> sans avoir vérifié ses deux bornes.</strong> Une borne « bonne » qui ne l'est pas fait converger vers n'importe quoi.</p>
+
+<h3>3. Étape 2 — la dichotomie</h3>
+<pre class="pseudo">git bisect start HEAD v3.2
+git bisect run /tmp/test-etudiant.sh
+# Bisecting: 212 revisions left to test after this (roughly 8 steps)
+# …
+# 9c1d4b7 is the first bad commit
+git bisect reset</pre>
+
+<h3>4. Étape 3 — comprendre, et non seulement localiser</h3>
+<pre class="pseudo">git show 9c1d4b7                                   le diff et le message
+git show 9c1d4b7 --stat                            ce que le commit touchait d'autre
+git blame -w -C -L :tarif:src/caisse.js            l'histoire des lignes concernées
+git log -L :tarif:src/caisse.js | head -60         l'évolution de la fonction
+git log --merges --ancestry-path 9c1d4b7..main -1  la Pull Request d'origine</pre>
+<p>Le diff dit <em>ce qui</em> a changé ; la discussion de la Pull Request dit <em>pourquoi</em>. Dans la moitié des cas, la régression est l'effet de bord d'un changement voulu — et la corriger sans comprendre l'intention réintroduit le problème que ce changement réglait.</p>
+
+<h3>5. Étape 4 — corriger, et faire en sorte que cela ne revienne pas</h3>
+<pre class="pseudo">git switch -c correctif-tarif-etudiant main
+# … corriger …
+# transformer le script d'enquête en VRAI test de la suite
+git add tests/tarif-etudiant.test.js src/caisse.js
+git commit -m "Corrige le tarif étudiant ignoré depuis 9c1d4b7
+
+Le refactoring de 9c1d4b7 a remplacé la table des formules par une
+recherche stricte, qui ne reconnaît plus la valeur 'etudiant' écrite
+en minuscules par l'import CSV. Ajoute le test manquant.
+
+Ticket #814."</pre>
+<pre class="pseudo"># Et si le bug est aussi en production sur une branche de version :
+git switch v3.3 &amp;&amp; git cherry-pick -x &lt;correctif&gt;     (jour 12)</pre>
+<div class="tip">Les trois livrables d'une enquête réussie : le <strong>correctif</strong>, le <strong>test</strong> qui aurait dû exister, et un <strong>message de commit</strong> qui explique la cause. Le deuxième est celui qu'on saute le plus souvent, et c'est celui qui empêche le ticket #814 de revenir dans six mois.</div>
+<div class="warn">Si le commit fautif est ancien et que beaucoup de code s'est construit dessus, <code>git revert</code> n'est pas toujours la bonne réponse : annuler un refactoring de trois mois pour un effet de bord se paie cher. Corriger l'effet de bord en conservant le refactoring est presque toujours préférable — mais c'est une décision d'équipe, pas un réflexe.</div>`,
+  exercises: [
+    { type: "qcm", q: "Que faut-il obtenir avant de lancer un bisect ?", opts: ["Le nom de l'auteur", "Un test automatique et deux bornes vérifiées", "Une branche propre", "Un ticket"], a: 1, exp: "Une borne « bonne » erronée fait converger vers n'importe quoi." },
+    { type: "qcm", q: "Pourquoi vérifier la borne « bonne » avant de commencer ?", opts: ["Pour gagner du temps", "Parce qu'une borne fausse invalide toute la dichotomie", "C'est facultatif", "Pour choisir la branche"], a: 1, exp: "Trente secondes de vérification contre dix essais perdus." },
+    { type: "qcm", q: "Dans le script de test, que signifie le code de retour 125 ?", opts: ["Bon", "Mauvais", "Intestable : ce commit ne compile pas", "Fin de la recherche"], a: 2, exp: "Il évite de fausser la dichotomie avec un commit qu'on ne peut pas juger." },
+    { type: "qcm", q: "Après avoir trouvé le commit fautif, la première chose à faire :", opts: ["Le revert", "Lire son message et sa Pull Request pour comprendre l'intention", "Le supprimer", "Prévenir l'auteur"], a: 1, exp: "La moitié des régressions sont des effets de bord d'un changement voulu." },
+    { type: "qcm", q: "Les trois livrables d'une enquête réussie :", opts: ["Le correctif seul", "Le correctif, le test manquant, et un message qui explique la cause", "Un rapport", "Le commit fautif annulé"], a: 1, exp: "Le test est celui qu'on saute le plus souvent, et celui qui empêche la rechute." },
+    { type: "qcm", q: "Le script écrit pour le bisect…", opts: ["Doit être supprimé ensuite", "A vocation à devenir un test permanent de la suite", "Ne sert qu'une fois", "Doit rester dans /tmp"], a: 1, exp: "Le bug n'était pas couvert : c'est précisément le test qui manquait." },
+    { type: "qcm", q: "git blame -w -C sert ici à…", opts: ["Trouver le coupable", "Traverser les reformatages et les déplacements pour retrouver l'histoire réelle des lignes", "Compter les lignes", "Colorer la sortie"], a: 1, exp: "Sans ces options, un reformatage masque l'auteur réel." },
+    { type: "qcm", q: "git log -L :tarif:src/caisse.js affiche…", opts: ["Les appels à la fonction", "L'évolution complète de cette fonction, commit par commit", "Les auteurs", "Les tests"], a: 1, exp: "Y compris lorsque la fonction s'est déplacée dans le fichier." },
+    { type: "qcm", q: "Si le commit fautif est un refactoring ancien avec beaucoup de code construit dessus :", opts: ["Toujours le revert", "Corriger l'effet de bord en conservant le refactoring, après décision d'équipe", "Ignorer le bug", "Réécrire l'historique"], a: 1, exp: "Annuler trois mois de travail pour un effet de bord se paie cher." },
+    { type: "qcm", q: "Le message de commit du correctif doit contenir…", opts: ["Seulement « fix »", "La cause, le commit d'origine et la référence du ticket", "Le diff", "Le nom du responsable"], a: 1, exp: "C'est ce qui permettra de comprendre, dans deux ans, pourquoi le test existe." },
+    { type: "input", q: "Quelle commande termine une session de bisect et revient à l'état de départ ?", a: ["git bisect reset", "bisect reset", "reset"], ph: "une commande…", exp: "git bisect reset — sinon on reste en HEAD détachée." },
+    { type: "vf", q: "Une régression présente aussi en production doit être reportée sur la branche de version.", a: true, exp: "Par cherry-pick -x, ou en corrigeant d'abord sur la branche de version (jour 12)." },
+    { type: "qcm", q: "« Ça marchait avant l'été » est une information…", opts: ["Inutilisable", "Exploitable : elle donne une borne temporelle pour chercher une version bonne", "Trompeuse", "Technique"], a: 1, exp: "Il suffit de trouver un tag d'avant l'été et de vérifier qu'il passe le test." },
+    { type: "qcm", q: "Combien d'essais pour 424 commits entre les deux bornes ?", opts: ["424", "Une dizaine", "212", "Deux"], a: 1, exp: "log₂(424) ≈ 8,7 : neuf essais." },
+    { type: "qcm", q: "L'ordre correct de l'enquête :", opts: ["Lire le code, puis bisect", "Reproduire, borner, bisect, comprendre, corriger, tester", "Corriger puis chercher", "Demander à l'auteur"], a: 1, exp: "Chaque étape rend la suivante possible." }
+  ],
+  final: {
+    title: "Exercice final — l'enquête de bout en bout",
+    intro: "<p>Ticket #814 : « les adhérents au tarif étudiant sont facturés au tarif standard, ça marchait avant l'été ». Tu disposes de 424 commits depuis <code>v3.2</code> (juin), et d'aucun test sur les formules de tarif.</p>",
+    questions: [
+      { type: "qcm", q: "Première action :", opts: ["Lire caisse.js", "Écrire un script qui reproduit le bug de façon automatique", "Lancer bisect", "Demander à l'auteur"], a: 1, exp: "Sans test automatique, chaque essai de bisect demande une vérification manuelle." },
+      { type: "qcm", q: "Deuxième action :", opts: ["Lancer bisect", "Vérifier que v3.2 passe le test, et que HEAD échoue", "Corriger", "Créer une branche"], a: 1, exp: "Valider les deux bornes avant de lancer la dichotomie." },
+      { type: "qcm", q: "Le bisect désigne un commit intitulé « Refactorise la table des formules ». Que faire ?", opts: ["Le revert immédiatement", "Lire son diff, son message et sa Pull Request avant toute décision", "Chercher un autre commit", "Prévenir l'auteur"], a: 1, exp: "Un refactoring annulé, c'est parfois trois mois de travail perdus." },
+      { type: "vf", q: "Le script écrit à la première action doit finir dans la suite de tests du projet.", a: true, exp: "C'est le test manquant, révélé par le bug lui-même." },
+      { type: "qcm", q: "Le correctif doit aussi être reporté…", opts: ["Nulle part", "Sur la branche de version en production, par cherry-pick -x", "Sur toutes les branches", "Sur les branches de fonctionnalité"], a: 1, exp: "Le bug touche les adhérents aujourd'hui : la production doit être corrigée." }
+    ],
+    solution: `<pre class="pseudo"># === 1. REPRODUIRE ===
+$ cat &gt; /tmp/test-etudiant.sh &lt;&lt;'FIN'
+#!/bin/sh
+npm run build --silent || exit 125
+node -e "
+  const { tarif } = require('./dist/caisse');
+  process.exit(tarif(10, 3, 'etudiant') === 21 ? 0 : 1);
+"
+FIN
+$ chmod +x /tmp/test-etudiant.sh
+$ /tmp/test-etudiant.sh; echo "HEAD → $?"      # 1 : le bug est reproduit ✅
+
+# === 2. BORNER ===
+$ git tag --sort=-creatordate | head -5
+$ git switch --detach v3.2
+$ /tmp/test-etudiant.sh; echo "v3.2 → $?"      # 0 : borne bonne confirmée ✅
+$ git switch -
+
+# === 3. DICHOTOMIE ===
+$ git bisect start HEAD v3.2
+$ git bisect run /tmp/test-etudiant.sh
+# Bisecting: 212 revisions left to test after this (roughly 8 steps)
+# …
+# 9c1d4b7 is the first bad commit
+#     Refactorise la table des formules
+$ git bisect reset
+
+# === 4. COMPRENDRE ===
+$ git show 9c1d4b7 --stat
+$ git show 9c1d4b7 | head -40
+# -  const f = FORMULES[formule.toLowerCase()];
+# +  const f = FORMULES.get(formule);           ← plus de normalisation de la casse
+$ git log --merges --ancestry-path 9c1d4b7..main -1 --format=%s
+# Merge pull request #712 from ludo/refonte-formules
+# → La PR visait à supprimer un objet fourre-tout au profit d'une Map.
+#   Personne n'avait vu que l'import CSV écrit "Etudiant" avec une majuscule.
+
+# === 5. CORRIGER, TESTER, EXPLIQUER ===
+$ git switch -c correctif-tarif-etudiant main
+# … normaliser la casse à l'entrée, PAS revert du refactoring …
+$ cp /tmp/test-etudiant.sh tests/ &amp;&amp; # l'intégrer à la suite du projet
+$ git add src/caisse.js tests/tarif-etudiant.test.js
+$ git commit -m "Corrige le tarif étudiant ignoré depuis 9c1d4b7
+
+La refonte des formules (PR #712) a remplacé un accès normalisé en
+minuscules par une Map sensible à la casse. L'import CSV écrit
+« Etudiant » : la formule n'était plus trouvée, d'où le tarif standard.
+
+Normalise la casse à l'entrée et ajoute le test manquant.
+Ticket #814."
+
+# === 6. REPORTER EN PRODUCTION ===
+$ git switch v3.3
+$ git cherry-pick -x &lt;empreinte du correctif&gt;
+$ git push origin v3.3</pre>
+<p>Quarante minutes de la première commande au correctif livré, sans avoir lu une seule ligne de code au hasard — et le refactoring, qui n'était pas en cause, est conservé.</p>
+<p><strong>Semaine 4</strong> : le travail à plusieurs — remotes, refspecs, modèles de branches, sous-modules et hooks.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton rapport…",
+  items: [
+  { id: "gitadv-j21", title: "L'enquête complète, sur un vrai bug", level: 3,
+    checklist: [
+      "Ton enquête part-elle d'un test automatique, avant toute dichotomie ?",
+      "As-tu vérifié les deux bornes avant de lancer bisect ?",
+      "As-tu remonté au POURQUOI, et pas seulement au commit ?",
+      "Tes trois livrables sont-ils présents : correctif, test, message explicatif ?"
+    ],
+    statement: "Mets en pratique la semaine entière. Choisis un dépôt libre suffisamment actif et provoque toi-même une enquête réaliste.\n\nMéthode proposée : clone un projet libre, remonte quelques centaines de commits en arrière, choisis une fonction avec des tests, et identifie un commit qui a modifié son comportement (une correction de bug est idéale : le comportement « avant » est le bug, le comportement « après » est correct). Tu peux alors chercher ce commit par bisect, en inversant les termes (--term-old / --term-new).\n\nRends un rapport comprenant :\n\n1. Le symptôme, formulé comme un ticket, et le test automatique qui le reproduit.\n2. Les deux bornes, et la preuve que tu les as vérifiées.\n3. La session de bisect : commande, nombre d'essais, commit trouvé.\n4. L'enquête sur le commit : diff, message, Pull Request, intention de l'auteur.\n5. Ce que tu proposerais comme correctif — et pourquoi ce n'est pas forcément un revert.\n6. Le test qui aurait dû exister, écrit pour de bon.\n\nTermine par les deux commandes de la semaine qui t'ont le plus surprise, et ce que tu en retiens.",
+    hints: [
+      "Pour la question 1 : un bon test d'enquête est court, automatique et sans jugement humain. Trois lignes de script valent mieux qu'une procédure de vérification manuelle en dix points.",
+      "Pour la question 3 : si tu cherches le commit qui a CORRIGÉ un comportement, « good » et « bad » s'inversent. Les termes personnalisés évitent de s'y perdre.",
+      "Pour la question 5 : demande-toi ce qui se passerait si tu annulais le commit trouvé. Combien de code construit par-dessus casserait ?"
+    ],
+    solution: "Voici un rapport type, mené sur un projet libre de taille moyenne. Les noms sont\ngénériques ; ce qui compte est la structure de l'enquête.\n\n═══════════════════════════════════════════════════════════════\n1. LE SYMPTÔME ET SON TEST\n═══════════════════════════════════════════════════════════════\n\nTicket (reformulé) : « parseDuration('1h30') renvoie 90 minutes dans la version\nactuelle, mais renvoyait 5400 (des secondes) dans les versions plus anciennes.\nLe changement n'est documenté nulle part dans le changelog. »\n\nLe test, trois lignes, automatique, sans jugement humain :\n\n  #!/bin/sh\n  # /tmp/test-duree.sh — 0 = comportement NOUVEAU (minutes), 1 = ANCIEN (secondes)\n  npm install --silent >/dev/null 2>&1 || exit 125\n  npm run build --silent >/dev/null 2>&1 || exit 125\n  node -e \"\n    const { parseDuration } = require('./dist/index.js');\n    process.exit(parseDuration('1h30') === 90 ? 0 : 1);\n  \"\n\n  Points importants :\n  - exit 125 sur échec d'installation ou de construction : sur un dépôt de plusieurs\n    années, de nombreux commits anciens ne se construisent plus avec les outils\n    actuels. Sans ce 125, ils seraient déclarés « mauvais » et fausseraient tout ;\n  - une seule assertion, une seule valeur, aucune ambiguïté.\n\n═══════════════════════════════════════════════════════════════\n2. LES DEUX BORNES, VÉRIFIÉES\n═══════════════════════════════════════════════════════════════\n\n  $ git tag --sort=-creatordate | head -10\n  $ git switch --detach v4.1.0 && /tmp/test-duree.sh; echo \"v4.1.0 → $?\"\n  v4.1.0 → 0        ← comportement NOUVEAU\n  $ git switch --detach v3.8.0 && /tmp/test-duree.sh; echo \"v3.8.0 → $?\"\n  v3.8.0 → 1        ← comportement ANCIEN\n\n  Les deux bornes répondent comme attendu : la dichotomie a un sens.\n  (Première tentative avec v3.2.0 : exit 125 — le projet ne se construisait plus.\n  J'ai remonté jusqu'à trouver une borne réellement testable. C'est une étape\n  invisible dans les tutoriels et systématique en pratique.)\n\n  Commits entre les deux bornes :\n  $ git rev-list --count v3.8.0..v4.1.0\n  386\n\n═══════════════════════════════════════════════════════════════\n3. LA SESSION DE BISECT\n═══════════════════════════════════════════════════════════════\n\n  Comme je cherche l'apparition d'un comportement VOULU et non d'un bug, j'utilise\n  des termes personnalisés pour ne pas m'embrouiller :\n\n  $ git bisect start --term-old=secondes --term-new=minutes\n  $ git bisect minutes v4.1.0\n  $ git bisect secondes v3.8.0\n  $ git bisect run /tmp/test-duree.sh\n\n  # Bisecting: 192 revisions left to test after this (roughly 8 steps)\n  # …\n  # 7f3a9c2 is the first minutes commit\n  #     feat: parseDuration returns minutes instead of seconds\n\n  Essais : 9 (log₂(386) ≈ 8,6). Durée : environ 14 minutes, sans intervention.\n  $ git bisect reset\n\n═══════════════════════════════════════════════════════════════\n4. L'ENQUÊTE SUR LE COMMIT\n═══════════════════════════════════════════════════════════════\n\n  $ git show 7f3a9c2 --stat\n  # 4 fichiers, +38 −12 : src/duration.ts, ses tests, le README, le changelog\n\n  $ git show 7f3a9c2 | head -30\n  # -  return h * 3600 + m * 60;\n  # +  return h * 60 + m;\n\n  $ git log -1 --format=\"%an%n%ad%n%n%b\" --date=short 7f3a9c2\n  # « BREAKING CHANGE: parseDuration now returns minutes.\n  #   Seconds were an implementation detail leaking into the public API ;\n  #   every caller divided by 60. See discussion in #1842. »\n\n  $ git log --merges --ancestry-path 7f3a9c2..main -1 --format=%s\n  # Merge pull request #1851 from proj/duration-units\n\n  $ git log -L :parseDuration:src/duration.ts | head -60\n  # L'évolution complète de la fonction : trois réécritures depuis 2021.\n\n  INTENTION : ce n'est pas une régression, c'est un changement de contrat ASSUMÉ,\n  annoncé comme BREAKING CHANGE, documenté dans le changelog, et accompagné d'une\n  mise à jour des tests et du README. Le ticket de départ était donc mal formulé :\n  le problème n'est pas le code, c'est que l'utilisateur a franchi une version\n  majeure sans lire les notes de version.\n\n═══════════════════════════════════════════════════════════════\n5. LE CORRECTIF — ET POURQUOI PAS UN REVERT\n═══════════════════════════════════════════════════════════════\n\n  CE QUE JE NE PROPOSE PAS : git revert 7f3a9c2.\n  Trois raisons :\n  a) 386 commits ont été écrits depuis, dont plusieurs dépendent du nouveau contrat.\n     git log -S \"parseDuration\" --oneline 7f3a9c2..HEAD en montre 11 ;\n  b) c'est un changement PUBLIC et ANNONCÉ : le revert casserait tous les utilisateurs\n     qui se sont adaptés — on réintroduirait exactement le problème qu'on veut éviter,\n     en sens inverse ;\n  c) le commit est cohérent et bien fait. Le problème est ailleurs.\n\n  CE QUE JE PROPOSE :\n  - côté utilisateur : corriger l'appel (diviser par 60 n'est plus nécessaire), et\n    épingler la version majeure dans les dépendances ;\n  - côté projet, si j'y contribuais : ajouter un avertissement à l'exécution pendant\n    une version de transition, ou proposer parseDurationSeconds() en alias explicite ;\n  - dans tous les cas : documenter la migration dans un guide, puisque la discussion\n    #1842 montre que la question s'est déjà posée.\n\n  RÈGLE QUE J'EN TIRE : quand bisect désigne un commit ASSUMÉ et documenté, l'enquête\n  ne se termine pas par un correctif de code. Elle se termine par une décision — et\n  parfois par la découverte que le ticket décrivait un malentendu, pas un bug.\n\n═══════════════════════════════════════════════════════════════\n6. LE TEST QUI AURAIT DÛ EXISTER\n═══════════════════════════════════════════════════════════════\n\n  Ici, le projet AVAIT le test : le commit 7f3a9c2 l'a mis à jour en même temps que\n  le code. Le test manquant est du côté de l'utilisateur :\n\n  // tests/duree.test.js — chez l'appelant\n  test(\"parseDuration renvoie des minutes (contrat depuis la v4)\", () => {\n    expect(parseDuration(\"1h30\")).toBe(90);\n  });\n\n  Un test de ce genre, écrit chez le consommateur d'une bibliothèque, transforme une\n  montée de version silencieusement cassante en échec immédiat de l'intégration\n  continue. C'est la leçon la plus transposable de l'exercice.\n\n═══════════════════════════════════════════════════════════════\nLES DEUX COMMANDES QUI M'ONT LE PLUS SURPRISE\n═══════════════════════════════════════════════════════════════\n\n1. git log -L :fonction:fichier\n   Je ne soupçonnais pas qu'on puisse demander l'historique d'UNE FONCTION, suivie\n   automatiquement à travers ses déplacements dans le fichier. C'est ce que j'essayais\n   de reconstituer à la main avec git log -p et beaucoup de défilement. Trois\n   réécritures de parseDuration depuis 2021 sont apparues en une commande.\n\n2. git bisect run avec le code de retour 125\n   Je croyais bisect réservé aux historiques parfaits. Le 125 change tout : il permet\n   de dire « je ne peux pas juger ce commit » et de garder une dichotomie valide malgré\n   des dizaines de commits qui ne se construisent plus. Sans lui, mon enquête\n   s'arrêtait à la première borne non constructible.\n\nCE QUE JE RETIENS DE LA SEMAINE : l'enquête est une SÉQUENCE, pas une commande.\nReproduire, borner, dichotomiser, comprendre, décider. Les quatre premières étapes\nsont mécaniques et rapides ; c'est la cinquième — décider ce qu'on fait du commit\ntrouvé — qui demande du jugement, et aucune commande ne la remplace.",
+    note: "Le point 5 de ce rapport est le plus instructif, et il arrive plus souvent qu'on ne croit : bisect fonctionne parfaitement, désigne le bon commit, et la conclusion est qu'il n'y a rien à corriger dans le dépôt. L'enquête a alors servi à requalifier le ticket — d'un « bug » vers un « changement de contrat non lu ». C'est un résultat utile, et il vaut mieux y arriver en quarante minutes d'outillage qu'après deux jours de lecture de code." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

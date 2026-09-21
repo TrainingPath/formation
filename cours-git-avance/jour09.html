@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 9</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 9,
+  title: "Le rebase : déplacer une suite de commits",
+  subtitle: "Rebaser, c'est rejouer ses commits ailleurs. Les commits obtenus ne sont pas les anciens déplacés : ce sont de nouveaux commits — et tout le reste en découle.",
+  theory: `
+<h3>1. Le principe</h3>
+<pre class="pseudo">            avant                                  après git rebase main
+A ── B ── C ── D        (main)          A ── B ── C ── D          (main)
+      \\                                                 \\
+       E ── F           (feature)                        E' ── F'  (feature)</pre>
+<pre class="pseudo">git switch feature
+git rebase main</pre>
+<p>Git calcule l'ancêtre commun (<code>merge-base</code>, jour 2), prend les commits de <code>feature</code> qui n'y sont pas — <code>E</code> et <code>F</code> —, et les <strong>rejoue un par un</strong> au-dessus de <code>D</code>. Chaque rejeu produit un <strong>nouveau commit</strong> : contenu identique peut-être, mais parent différent, donc empreinte différente.</p>
+<p><code>E</code> et <code>F</code> existent toujours dans la base d'objets, orphelins, accessibles par le reflog. <code>E'</code> et <code>F'</code> sont d'autres commits.</p>
+
+<h3>2. Pourquoi rebaser</h3>
+<ul>
+  <li><strong>Un historique linéaire</strong> : <code>git log</code> se lit sans graphe entrelacé, et <code>bisect</code> (jour 19) y est bien plus efficace.</li>
+  <li><strong>Intégrer les nouveautés de <code>main</code></strong> sans polluer sa branche de fusions « Merge branch 'main' ».</li>
+  <li><strong>Résoudre les conflits chez soi</strong>, avant la revue, plutôt que de les laisser à l'intégration.</li>
+</ul>
+
+<h3>3. La règle d'or</h3>
+<div class="warn"><strong>Ne rebase jamais une branche que d'autres ont récupérée.</strong> Après un rebase, les anciens commits n'existent plus dans ta branche ; ceux qui les avaient verront leur <code>git pull</code> produire une fusion absurde entre les deux versions, avec des conflits sur du travail qu'ils croyaient acquis. La seule exception : une branche de fonctionnalité qui n'appartient qu'à toi, republié avec <code>--force-with-lease</code> (jour 23).</div>
+
+<h3>4. Conduire un rebase</h3>
+<pre class="pseudo">git rebase main                    rejouer ma branche sur main
+git rebase --onto main vieux ma-branche    (voir plus bas)
+git pull --rebase                  fetch + rebase au lieu de fetch + merge
+
+# pendant un conflit
+git status                         Git indique où il en est
+# … résoudre les fichiers …
+git add fichier
+git rebase --continue
+git rebase --skip                  ignorer ce commit (son contenu est déjà là)
+git rebase --abort                 tout annuler, retour exact à l'état de départ</pre>
+<p><code>--abort</code> est le filet : tant que le rebase n'est pas terminé, il restaure l'état initial à l'identique. C'est ce qui rend le rebase sans danger <em>tant qu'on ne l'a pas poussé</em>.</p>
+
+<h3>5. --onto : le rebase chirurgical</h3>
+<pre class="pseudo">A ── B ── C           (main)
+      \\
+       D ── E         (base-api)
+             \\
+              F ── G  (feature)     ← branchée par erreur sur base-api</pre>
+<pre class="pseudo">git rebase --onto main base-api feature
+# « prends les commits de feature qui ne sont pas dans base-api (F et G),
+#   et rejoue-les sur main »
+
+A ── B ── C           (main)
+            \\
+             F' ── G' (feature)</pre>
+<p>La forme est <code>git rebase --onto &lt;destination&gt; &lt;depuis&gt; &lt;branche&gt;</code>. C'est la commande qui sauve les branches créées au mauvais endroit — un cas très fréquent, et pour lequel le rebase simple ne suffit pas.</p>
+<pre class="pseudo">git rebase --onto HEAD~3 HEAD~1    supprimer le 3e commit en arrière
+git config --global pull.rebase true          pull = fetch + rebase, partout
+git config --global rebase.autoStash true     met de côté le travail en cours
+git config --global rerere.enabled true       mémorise les conflits (jour 13)</pre>
+<div class="tip">Un rebase qui provoque le même conflit à répétition est le signe qu'il faudrait le faire plus souvent : rebaser une branche vieille de trois semaines, c'est rejouer vingt commits contre trois semaines de changements. Rebaser tous les jours, c'est trois conflits triviaux au lieu d'un conflit insoluble.</div>`,
+  exercises: [
+    { type: "qcm", q: "Rebaser une branche, c'est…", opts: ["Déplacer ses commits", "Rejouer ses commits ailleurs, en en créant de nouveaux", "Fusionner deux branches", "Supprimer des commits"], a: 1, exp: "Les commits obtenus ont un autre parent, donc une autre empreinte." },
+    { type: "qcm", q: "Après un rebase, les anciens commits…", opts: ["Sont supprimés", "Existent toujours, orphelins, accessibles par le reflog", "Sont fusionnés", "Deviennent des tags"], a: 1, exp: "Les objets sont immuables : rien n'est détruit, seules les références changent." },
+    { type: "qcm", q: "Sur quoi Git s'appuie-t-il pour savoir quels commits rejouer ?", opts: ["La date", "L'ancêtre commun, calculé par merge-base", "Le nombre de commits", "Les messages"], a: 1, exp: "Les commits de la branche absents de l'ancêtre commun." },
+    { type: "qcm", q: "La règle d'or du rebase :", opts: ["Toujours rebaser avant de pousser", "Ne jamais rebaser une branche que d'autres ont récupérée", "Rebaser main chaque jour", "Ne jamais rebaser"], a: 1, exp: "Sinon, le git pull des collègues produit une fusion absurde entre deux versions." },
+    { type: "qcm", q: "Pendant un conflit de rebase, après avoir résolu et fait git add :", opts: ["git commit", "git rebase --continue", "git merge --continue", "git push"], a: 1, exp: "C'est le rebase qui crée le commit : un git commit manuel casserait le processus." },
+    { type: "qcm", q: "git rebase --abort …", opts: ["Termine le rebase", "Restaure exactement l'état d'avant le rebase", "Ignore le commit courant", "Force le rebase"], a: 1, exp: "Le filet qui rend le rebase sans danger tant qu'il n'est pas poussé." },
+    { type: "qcm", q: "git rebase --skip sert à…", opts: ["Passer au conflit suivant", "Abandonner le commit en cours, par exemple si son contenu est déjà présent", "Ignorer les conflits", "Sauter la branche"], a: 1, exp: "Cas fréquent quand un correctif a déjà été intégré autrement." },
+    { type: "qcm", q: "git rebase --onto main base-api feature signifie…", opts: ["Rebaser main sur feature", "Prendre les commits de feature absents de base-api et les rejouer sur main", "Fusionner les trois", "Supprimer base-api"], a: 1, exp: "Le rebase chirurgical, pour une branche créée au mauvais endroit." },
+    { type: "qcm", q: "git pull --rebase fait…", opts: ["fetch + merge", "fetch + rebase", "push + rebase", "rebase + commit"], a: 1, exp: "Il évite les commits « Merge branch 'main' of… » qui polluent l'historique." },
+    { type: "qcm", q: "Un avantage d'un historique linéaire :", opts: ["Il prend moins de place", "git bisect y est plus efficace et le log se lit sans graphe", "Il empêche les conflits", "Il accélère les clones"], a: 1, exp: "Une suite de commits, sans entrelacement de branches." },
+    { type: "input", q: "Quelle option annule un rebase en cours et restaure l'état initial ?", a: ["--abort", "abort", "git rebase --abort"], ph: "une option…", exp: "--abort — à ne pas confondre avec --skip, qui abandonne un seul commit." },
+    { type: "vf", q: "rebase.autoStash met automatiquement de côté le travail en cours avant un rebase.", a: true, exp: "Et le restaure après : cela évite le refus « cannot rebase: you have unstaged changes »." },
+    { type: "qcm", q: "Un même conflit qui revient à chaque rebase suggère…", opts: ["Un bug de Git", "Qu'il faudrait rebaser plus souvent, ou activer rerere", "De renoncer au rebase", "De supprimer la branche"], a: 1, exp: "Trois conflits triviaux valent mieux qu'un conflit insoluble." },
+    { type: "qcm", q: "Après un rebase d'une branche déjà poussée, le push…", opts: ["Fonctionne normalement", "Est refusé : il faut --force-with-lease", "Crée une nouvelle branche", "Fusionne automatiquement"], a: 1, exp: "L'historique a divergé : le serveur refuse un push non fast-forward." },
+    { type: "qcm", q: "Le contenu d'un commit rebasé est identique à l'original, mais son empreinte change parce que…", opts: ["La date change", "Le parent fait partie du contenu haché", "Le message change", "L'auteur change"], a: 1, exp: "Un commit contient l'empreinte de ses parents : changer de parent change le commit." }
+  ],
+  final: {
+    title: "Exercice final — la branche créée au mauvais endroit",
+    intro: "<p>Tu as créé <code>feature-tarifs</code> à partir de <code>base-api</code>, une branche expérimentale qui ne sera jamais fusionnée. Ton travail (3 commits) ne dépend en rien de <code>base-api</code> : il doit partir de <code>main</code>.</p><pre class=\"pseudo\">A ── B ── C                  (main)\n      \\\n       D ── E                (base-api, abandonnée)\n             \\\n              F ── G ── H    (feature-tarifs)</pre>",
+    questions: [
+      { type: "qcm", q: "git rebase main depuis feature-tarifs donnerait…", opts: ["Le bon résultat", "Le rejeu de D, E, F, G et H sur main : base-api serait emportée", "Une erreur", "Rien"], a: 1, exp: "Le rebase simple rejoue tout ce qui n'est pas dans main, y compris D et E." },
+      { type: "qcm", q: "La commande juste :", opts: ["git rebase main", "git rebase --onto main base-api feature-tarifs", "git merge main", "git cherry-pick main"], a: 1, exp: "Destination main, depuis base-api, branche feature-tarifs." },
+      { type: "qcm", q: "Combien de commits seront rejoués ?", opts: ["Cinq", "Trois : F, G et H", "Un", "Aucun"], a: 1, exp: "Seuls les commits de feature-tarifs absents de base-api." },
+      { type: "vf", q: "Après l'opération, F, G et H ont de nouvelles empreintes.", a: true, exp: "Nouveau parent, donc nouveau contenu haché : ce sont de nouveaux commits." },
+      { type: "qcm", q: "Si le rebase tourne mal en cours de route :", opts: ["git reset --hard", "git rebase --abort", "git revert", "Recloner"], a: 1, exp: "Il restaure exactement l'état de départ, tant que le rebase n'est pas terminé." }
+    ],
+    solution: `<pre class="pseudo"># 0. Le filet, comme toujours
+$ git switch feature-tarifs
+$ git branch secours-avant-rebase
+
+# 1. Vérifier ce qui va être rejoué, AVANT de lancer quoi que ce soit
+$ git log --oneline base-api..feature-tarifs
+# 7d4e8b2 H : tests du calcul de tarif
+# 3a1f9c5 G : tarif étudiant
+# 5b8d2e7 F : squelette du calcul
+#   → trois commits, exactement ce qu'on veut déplacer
+
+# 2. Le rebase chirurgical
+$ git rebase --onto main base-api feature-tarifs
+
+# 3. Vérifier
+$ git log --oneline --graph --all
+# * 9f2c1a4 (HEAD -&gt; feature-tarifs) H'
+# * 4d7e2b8 G'
+# * 2c6a4f1 F'
+# * 8e3b7d9 (main) C
+# | * 1a9c5f3 (base-api) E        ← base-api est restée où elle était
+# | * 6b2d8f4 D
+# |/
+# * 5f1e9a7 B
+
+$ git diff secours-avant-rebase feature-tarifs    # vide : même contenu final ✅
+
+# 4. Le ménage, une fois rassurée
+$ git branch -D secours-avant-rebase
+
+# Et si le rebase s'était mal passé :
+$ git rebase --abort                 # pendant
+$ git reset --hard secours-avant-rebase   # après</pre>
+<p>Le <code>git diff</code> de l'étape 3 est le contrôle qui compte : il prouve que le <strong>contenu final</strong> est inchangé, seul l'historique a bougé. C'est exactement ce qu'un rebase doit faire.</p>
+<p>Demain : le <strong>rebase interactif</strong> — le même mécanisme, mais avec la main sur chaque commit rejoué.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton analyse…",
+  items: [
+  { id: "gitadv-j09", title: "Le rebase qui a fâché toute l'équipe", level: 3,
+    checklist: [
+      "As-tu expliqué le mécanisme exact, du point de vue du collègue qui subit ?",
+      "As-tu distingué ce que voit le serveur de ce que voit chaque clone local ?",
+      "Ta procédure de sortie prévient-elle l'équipe avant d'agir ?",
+      "As-tu donné la règle sous une forme qui distingue les branches personnelles des branches partagées ?"
+    ],
+    statement: "Sur le dépôt de la Ludothèque, la branche « refonte-caisse » est partagée par trois développeurs depuis deux semaines. Hier soir, l'un d'eux a voulu « nettoyer l'historique avant la revue » :\n\n  git switch refonte-caisse\n  git rebase main\n  git push --force\n\nCe matin, ses deux collègues ont fait git pull comme d'habitude. Résultat : l'un se retrouve avec 47 commits en double et une douzaine de conflits sur du code qu'il n'a pas touché ; l'autre a un dépôt dans un état qu'il décrit comme « incompréhensible ». Le troisième, qui n'a pas encore fait de pull, ne comprend pas de quoi on parle.\n\n1. Explique exactement ce qui s'est passé, du point de vue du serveur et du point de vue de chaque collègue.\n2. Pourquoi 47 commits en double, et pourquoi des conflits sur du code non touché ?\n3. Écris la procédure de sortie de crise, dans l'ordre, en précisant ce que doit faire chacun.\n4. Formule la règle d'équipe, en distinguant les cas où le rebase reste légitime.",
+    hints: [
+      "Après le rebase, les commits de la branche ont de nouvelles empreintes. Que voit le collègue dont le dépôt local contient encore les ANCIENS ?",
+      "Que fait git pull par défaut quand la branche locale et la branche distante ont divergé ? Quel est l'ancêtre commun entre l'ancienne et la nouvelle version de la branche ?",
+      "Pour la question 3 : le troisième collègue, celui qui n'a rien fait, est-il un problème ou une ressource ?"
+    ],
+    solution: "1. CE QUI S'EST PASSÉ\n\nCÔTÉ SERVEUR\nAvant : refonte-caisse pointait sur H, au bout d'une chaîne de 47 commits partant de B.\nLe rebase a créé 47 NOUVEAUX commits (A'…H'), rejoués au-dessus de la pointe actuelle\nde main. Le push --force a fait pointer refonte-caisse sur H'.\nLes anciens commits existent encore sur le serveur (plus rien ne les référence), mais\nla branche, elle, désigne désormais une chaîne entièrement différente.\n\nCÔTÉ DE CHAQUE COLLÈGUE\n  - Leur dépôt local contient toujours les ANCIENS commits (A…H), référencés par leur\n    branche locale refonte-caisse.\n  - git pull = git fetch + git merge. Le fetch récupère la nouvelle chaîne (A'…H') ;\n    le merge tente alors de fusionner ANCIENNE et NOUVELLE version de la même branche.\n  - Or ces deux chaînes n'ont pour ancêtre commun que le point de départ, il y a deux\n    semaines : du point de vue de Git, ce sont deux branches indépendantes de 47 commits\n    chacune, qui modifient les mêmes fichiers.\n\nLE TROISIÈME COLLÈGUE n'a rien fait, donc son dépôt est intact : il possède encore la\nversion originale complète de la branche. Ce n'est pas un problème, c'est LA SAUVEGARDE\nde l'équipe. Première consigne à lui donner : NE FAIS RIEN, surtout pas de pull.\n\n2. POURQUOI 47 DOUBLONS ET DES CONFLITS SUR DU CODE NON TOUCHÉ\n\nLES DOUBLONS : le merge n'a aucun moyen de savoir que H' « est » H. Les empreintes\ndiffèrent, les parents diffèrent — ce sont, pour Git, 47 commits inconnus qui\ns'ajoutent aux 47 qu'il connaît déjà. git log affiche donc chaque modification deux\nfois, une fois sous son ancienne empreinte, une fois sous la nouvelle.\n\nLES CONFLITS SUR DU CODE NON TOUCHÉ : le rebase a rejoué la branche par-dessus les\nnouveautés de main. Les commits A'…H' contiennent donc l'état du code APRÈS\nintégration de main ; les commits A…H, lui, l'état d'AVANT. En fusionnant les deux\nchaînes, Git compare deux versions d'un même fichier qui diffèrent à cause des\ncommits de main — c'est-à-dire du travail d'autres personnes. Le collègue se retrouve\nà arbitrer des conflits entre deux états qu'il n'a lui-même jamais produits.\n\n3. LA PROCÉDURE DE SORTIE DE CRISE\n\n  ÉTAPE 0 — ARRÊTER L'HÉMORRAGIE (immédiatement, avant toute commande)\n    Message à l'équipe : « Ne faites aucun pull ni push sur refonte-caisse.\n    Si vous avez déjà fait un pull ce matin, ne poussez rien. »\n    Chaque push d'un état fusionné aggraverait la situation en publiant les doublons.\n\n  ÉTAPE 1 — SAUVEGARDER, chez chacun\n    git branch secours-$(date +%F-%H%M)\n    Cela vaut aussi pour ceux qui ont déjà fusionné : leur travail propre de ce matin\n    est peut-être dedans.\n\n  ÉTAPE 2 — IDENTIFIER L'ÉTAT DE RÉFÉRENCE\n    Le troisième collègue possède la version originale intacte. C'est la référence.\n      lui : git log --oneline refonte-caisse | head -5\n    Récupérer aussi la nouvelle version rebasée, qui est peut-être correcte en contenu :\n      git fetch origin\n      git log --oneline origin/refonte-caisse | head -5\n    Puis LA question décisive :\n      git diff <original> <rebasé>\n    Si le diff est vide, le rebase n'a rien perdu : le contenu final est le même, seul\n    l'historique diffère. C'est le cas le plus fréquent, et il simplifie tout.\n\n  ÉTAPE 3 — DEUX CHEMINS POSSIBLES\n\n    Chemin A (recommandé si le diff de l'étape 2 est vide) : ADOPTER LA VERSION REBASÉE.\n    Chez chaque collègue, remplacer la branche locale au lieu de la fusionner :\n      git switch refonte-caisse\n      git fetch origin\n      git reset --hard origin/refonte-caisse\n    Puis, pour ceux qui avaient du travail non encore poussé, le remettre par-dessus :\n      git cherry-pick <ses commits, repris de sa branche de secours>\n\n    Chemin B : REVENIR EN ARRIÈRE (si du travail a été perdu, ou si l'équipe préfère).\n    Depuis le dépôt du troisième collègue, republier l'original :\n      git push --force-with-lease origin refonte-caisse\n    Puis chacun : git fetch && git reset --hard origin/refonte-caisse\n\n  ÉTAPE 4 — NETTOYER CHEZ CEUX QUI ONT DÉJÀ FUSIONNÉ\n    Leur merge local n'a aucune valeur : il ne doit surtout pas être poussé.\n      git reset --hard origin/refonte-caisse\n    après avoir extrait de leur branche de secours les commits propres du matin.\n\n  ÉTAPE 5 — VÉRIFIER, ensemble\n    Chacun : git log --oneline -5 et git rev-parse HEAD.\n    Les trois doivent afficher la même empreinte. Tant que ce n'est pas le cas,\n    personne ne pousse.\n\n4. LA RÈGLE D'ÉQUIPE\n\n  ON NE RÉÉCRIT JAMAIS UNE BRANCHE QUE QUELQU'UN D'AUTRE A RÉCUPÉRÉE.\n\n  Ce qui reste parfaitement légitime :\n\n  a) REBASER SA PROPRE BRANCHE PERSONNELLE, non partagée, même déjà poussée :\n       git rebase main\n       git push --force-with-lease\n     Condition : aucune Pull Request ouverte avec des commentaires attachés à des\n     lignes, et personne d'autre dessus. --force-with-lease (jour 23) refuse le push\n     si quelqu'un a poussé entre-temps : c'est la différence entre un risque maîtrisé\n     et ce qui s'est passé hier soir.\n\n  b) REBASER AVANT DE PARTAGER : nettoyer son historique AVANT le premier push est\n     sans danger et recommandé. C'est le bon moment pour le faire — pas après.\n\n  c) git pull --rebase sur sa propre branche : c'est du rebase local sur des commits\n     non publiés, sans aucun risque pour autrui.\n\n  Ce qui est INTERDIT sans concertation explicite :\n     - rebase ou amend sur une branche partagée ;\n     - push --force (toujours préférer --force-with-lease) ;\n     - toute réécriture de main, quelles que soient les circonstances.\n\n  Et une protection technique, qui vaut mieux qu'une règle écrite : activer côté\n  serveur la protection des branches partagées, qui refuse tout push non fast-forward.\n  Le rebase d'hier soir aurait alors été rejeté par le serveur, et cette page n'aurait\n  jamais eu besoin d'être écrite.",
+    note: "Le détail le plus utile de cette situation est le troisième collègue : celui qui n'a rien fait est, sans le savoir, la sauvegarde complète de l'équipe. C'est une constante des incidents Git — les dépôts distribués font que l'information perdue à un endroit existe presque toujours ailleurs. D'où la première consigne de toute crise : identifier qui n'a encore rien fait, et lui demander de ne rien faire. Un git pull bien intentionné détruit plus souvent la solution qu'il n'aggrave le problème." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

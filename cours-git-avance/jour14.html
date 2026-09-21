@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 14</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 14,
+  title: "Atelier : nettoyer une branche avant la revue",
+  subtitle: "Une semaine de réécriture, appliquée d'un bout à l'autre : de dix-sept commits brouillons à quatre commits qu'on peut relire, tester et annuler séparément.",
+  theory: `
+<h3>1. L'état de départ</h3>
+<pre class="pseudo">$ git log --oneline main..refonte-caisse
+# f7a2b9c Renomme la fonction
+# e6b1a8d oubli test
+# d5c0f7e Ajoute les tests
+# c4b9e6f wip encore
+# b3a8d5e fix
+# a297c4d wip
+# 9186b3c debug console.log     ← à ne PAS livrer
+# 8075a2b Corrige le calcul de remise
+# 7f649a1 Merge branch 'main' into refonte-caisse
+# 6e538f0 wip
+# 5d427e9 Squelette de la caisse
+# … 17 commits au total</pre>
+<p>Trois défauts se lisent d'emblée : des commits « wip » sans contenu identifiable, une fusion de <code>main</code> en plein milieu qui entrelace le graphe, et un commit de débogage qui ne doit pas atteindre <code>main</code>.</p>
+
+<h3>2. Le protocole, en six étapes</h3>
+<pre class="pseudo">1. Filet          git branch secours-avant-nettoyage
+2. Rebase         git rebase main            (aplatir, supprimer la fusion interne)
+3. Interactif     git rebase -i main         (regrouper, supprimer, renommer)
+4. Vérification   git rebase -i --exec "npm test" main
+5. Contrôle       git diff secours-avant-nettoyage
+6. Publication    git push --force-with-lease</pre>
+
+<h3>3. Étape 2 — aplatir</h3>
+<pre class="pseudo">git switch refonte-caisse
+git branch secours-avant-nettoyage
+git rebase main</pre>
+<p>Le rebase supprime au passage le commit <code>Merge branch 'main' into refonte-caisse</code> : ses modifications sont déjà dans <code>main</code>, donc rien à rejouer. L'historique devient linéaire, condition nécessaire pour que le rebase interactif suivant soit lisible.</p>
+
+<h3>4. Étape 3 — le rebase interactif</h3>
+<pre class="pseudo">git rebase -i main</pre>
+<pre class="pseudo">pick 5d427e9 Squelette de la caisse
+f    6e538f0 wip
+f    a297c4d wip
+f    b3a8d5e fix
+d    9186b3c debug console.log          ← supprimé
+r    8075a2b Corrige le calcul de remise
+pick d5c0f7e Ajoute les tests
+f    c4b9e6f wip encore
+f    e6b1a8d oubli test
+r    f7a2b9c Renomme la fonction</pre>
+<p>Quatre décisions seulement : <code>fixup</code> pour les brouillons, <code>drop</code> pour le débogage, <code>reword</code> pour deux messages trop vagues, et l'ordre laissé tel quel.</p>
+<div class="warn">Le <code>drop</code> du commit de débogage supprime le commit, <strong>pas forcément la ligne de code</strong> : si un <code>console.log</code> a été ajouté dans un commit et jamais retiré, il reste dans le contenu. Après le nettoyage, un <code>git diff main</code> ou un <code>grep -rn "console.log" src/</code> reste indispensable.</div>
+
+<h3>5. Étape 4 — la vérification commit par commit</h3>
+<pre class="pseudo">git rebase -i --exec "npm test" main</pre>
+<p>Git rejoue chaque commit et lance les tests après chacun. S'il s'arrête, c'est qu'un commit intermédiaire est cassé — situation courante après un regroupement, et invisible autrement. On corrige alors sur place :</p>
+<pre class="pseudo"># Git s'arrête au commit fautif
+vim src/caisse.js
+git add src/caisse.js
+git commit --amend --no-edit
+git rebase --continue</pre>
+<pre class="pseudo"># Étape 5 — le contrôle qui conclut
+git diff secours-avant-nettoyage        # doit être VIDE
+git log --oneline main..HEAD            # quatre commits
+npm test                                 # une dernière fois
+git push --force-with-lease
+git branch -D secours-avant-nettoyage</pre>
+<div class="tip">Le <code>git diff</code> contre la branche de secours est le contrôle central de tout l'atelier : il prouve que le <strong>contenu final</strong> est identique et que seul l'historique a changé. S'il n'est pas vide, quelque chose a été perdu — un <code>drop</code> de trop, un conflit mal résolu — et il faut repartir de la branche de secours.</div>`,
+  exercises: [
+    { type: "qcm", q: "Première étape du protocole :", opts: ["Le rebase interactif", "Créer une branche de secours", "Lancer les tests", "Pousser"], a: 1, exp: "41 octets, et le retour en arrière devient trivial." },
+    { type: "qcm", q: "Pourquoi un simple git rebase main avant le rebase interactif ?", opts: ["Pour gagner du temps", "Pour aplatir l'historique et supprimer la fusion interne de main", "Pour lancer les tests", "Pour créer les commits"], a: 1, exp: "Un historique linéaire rend la liste interactive lisible." },
+    { type: "qcm", q: "Que devient le commit « Merge branch 'main' into refonte-caisse » lors du rebase ?", opts: ["Il est conservé", "Il disparaît : ses modifications sont déjà dans main", "Il provoque un conflit", "Il devient un tag"], a: 1, exp: "Rien à rejouer : le rebase repart de la pointe de main." },
+    { type: "qcm", q: "Pour les commits « wip », la commande interactive adaptée :", opts: ["drop", "fixup", "reword", "edit"], a: 1, exp: "Leur contenu compte, leur message non." },
+    { type: "qcm", q: "Pour le commit « debug console.log » :", opts: ["fixup", "drop", "reword", "pick"], a: 1, exp: "Son contenu ne doit pas atteindre main." },
+    { type: "qcm", q: "Après un drop, la ligne de code ajoutée par ce commit…", opts: ["Disparaît forcément", "Peut rester, si elle a été modifiée par un commit ultérieur conservé", "Devient un conflit", "Est commentée"], a: 1, exp: "D'où la vérification par grep ou git diff main après le nettoyage." },
+    { type: "qcm", q: "git rebase -i --exec \"npm test\" main sert à…", opts: ["Lancer les tests une fois", "Vérifier que CHAQUE commit passe les tests", "Corriger les tests", "Ignorer les tests"], a: 1, exp: "Condition pour que bisect soit utilisable plus tard." },
+    { type: "qcm", q: "Si Git s'arrête sur un commit dont les tests échouent :", opts: ["Il faut abandonner", "On corrige, git add, git commit --amend --no-edit, puis --continue", "On fait git rebase --skip", "On ignore"], a: 1, exp: "L'amend corrige le commit en cours de rejeu." },
+    { type: "qcm", q: "Le contrôle central du protocole :", opts: ["git log", "git diff contre la branche de secours, qui doit être vide", "git status", "git show"], a: 1, exp: "Il prouve que seul l'historique a changé, pas le contenu." },
+    { type: "qcm", q: "Si ce diff n'est PAS vide :", opts: ["C'est normal", "Quelque chose a été perdu : repartir de la branche de secours", "Il faut pousser quand même", "Il faut relancer les tests"], a: 1, exp: "Un drop de trop, ou un conflit mal résolu." },
+    { type: "input", q: "Quelle option de push utiliser après avoir réécrit une branche déjà poussée ?", a: ["--force-with-lease", "force-with-lease"], ph: "une option…", exp: "--force-with-lease, jamais --force (jour 23)." },
+    { type: "vf", q: "Ce nettoyage peut se faire sur une branche partagée par trois personnes.", a: false, exp: "Réécrire une branche partagée impose une manipulation à chacun (jour 9)." },
+    { type: "qcm", q: "À quel moment faire ce nettoyage ?", opts: ["Pendant la revue", "Avant de demander la revue", "Après la fusion", "Chaque jour"], a: 1, exp: "Pendant la revue, on accumule des fixup! sans réécrire (jour 11)." },
+    { type: "qcm", q: "L'objectif du nettoyage :", opts: ["Réduire le nombre de commits au minimum", "Qu'un commit corresponde à une intention, testable et annulable séparément", "Effacer les erreurs", "Accélérer le dépôt"], a: 1, exp: "Quatre commits cohérents valent mieux qu'un seul commit géant ou dix-sept brouillons." },
+    { type: "qcm", q: "Après le push forcé, la branche de secours…", opts: ["Doit être poussée aussi", "Peut être supprimée une fois les contrôles passés", "Doit être conservée un an", "Devient la branche principale"], a: 1, exp: "Elle a joué son rôle : git branch -D." }
+  ],
+  final: {
+    title: "Exercice final — le nettoyage complet, pas à pas",
+    intro: "<p>Ta branche compte douze commits, dont six « wip », un commit de débogage, une fusion de <code>main</code>, et deux messages vagues. Elle est poussée, mais aucune revue n'est encore ouverte.</p>",
+    questions: [
+      { type: "qcm", q: "Ordre correct des opérations :", opts: ["rebase -i, puis rebase, puis tests", "secours, rebase main, rebase -i, tests, diff, push", "push, puis nettoyage", "tests, puis drop, puis push"], a: 1, exp: "Aplatir avant de regrouper ; vérifier avant de publier." },
+      { type: "qcm", q: "La fusion de main au milieu de la branche :", opts: ["Doit être marquée drop", "Disparaît d'elle-même au rebase", "Doit être conservée", "Provoque une erreur"], a: 1, exp: "Le rebase repart de la pointe de main : la fusion n'a plus d'objet." },
+      { type: "qcm", q: "Le commit de débogage :", opts: ["fixup", "drop, puis vérifier que la ligne a bien disparu du contenu", "reword", "edit"], a: 1, exp: "Supprimer le commit ne garantit pas que la ligne ne soit pas réapparue ensuite." },
+      { type: "vf", q: "Le push forcé est sans risque ici, puisque aucune revue n'est ouverte.", a: true, exp: "Branche personnelle, aucun commentaire attaché : --force-with-lease suffit (jour 9)." },
+      { type: "qcm", q: "Dernier contrôle avant le push :", opts: ["git log", "git diff contre la branche de secours, et les tests", "git status", "git fetch"], a: 1, exp: "Contenu identique et tests verts : les deux conditions." }
+    ],
+    solution: `<pre class="pseudo"># 1. Le filet
+$ git switch refonte-caisse
+$ git branch secours-avant-nettoyage
+$ git log --oneline main..HEAD | wc -l        # 12
+
+# 2. Aplatir : la fusion interne disparaît
+$ git fetch origin
+$ git rebase origin/main
+$ git log --oneline main..HEAD | wc -l        # 11 — la fusion a sauté
+
+# 3. Regrouper, supprimer, renommer
+$ git rebase -i origin/main
+#   pick  Squelette de la caisse
+#   f     wip
+#   f     wip
+#   f     fix
+#   d     debug console.log
+#   r     Corrige le calcul       → "Corrige le calcul de remise quand le taux vaut 0"
+#   pick  Ajoute les tests
+#   f     wip encore
+#   f     oubli test
+#   r     Renomme la fonction     → "Renomme calculerTarif en tarifJournalier"
+
+$ git log --oneline main..HEAD
+# 4 commits
+
+# 3 bis. Le débogage a-t-il vraiment disparu du CONTENU ?
+$ git diff origin/main | grep -n "console.log"
+$ grep -rn "console.log" src/                  # aucune ligne : ✅
+
+# 4. Chaque commit tient-il debout ?
+$ git rebase -i --exec "npm test" origin/main
+# … si arrêt : corriger, git add, git commit --amend --no-edit, git rebase --continue
+
+# 5. Le contrôle qui conclut
+$ git diff secours-avant-nettoyage             # VIDE ✅
+$ npm test                                      # vert ✅
+$ git log --oneline main..HEAD
+# 9f2c1a4 Renomme calculerTarif en tarifJournalier
+# 4d7e2b8 Ajoute les tests du calcul de remise
+# 2c6a4f1 Corrige le calcul de remise quand le taux vaut 0
+# 8e3b7d9 Squelette de la caisse
+
+# 6. Publier et ranger
+$ git push --force-with-lease
+$ git branch -D secours-avant-nettoyage</pre>
+<p>Douze commits deviennent quatre, chacun avec une intention, testé isolément, annulable séparément. Le contenu livré est exactement le même — c'est ce que prouve l'étape 5.</p>
+<p><strong>Semaine 3</strong> : fusionner, enquêter, réparer — <code>merge</code>, conflits, <code>bisect</code> et <code>blame</code>.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton protocole…",
+  items: [
+  { id: "gitadv-j14", title: "Le protocole de nettoyage de l'équipe", level: 3,
+    checklist: [
+      "Ton protocole est-il exécutable par quelqu'un qui n'a jamais fait de rebase interactif ?",
+      "Chaque étape a-t-elle un contrôle qui dit si elle a réussi ?",
+      "As-tu prévu quoi faire à chaque point où cela peut mal tourner ?",
+      "As-tu fixé une limite claire à ce qu'on nettoie et à ce qu'on laisse ?"
+    ],
+    statement: "Ton équipe a adopté la convention « un commit = une intention » mais personne ne l'applique : les branches arrivent en revue avec quinze commits brouillons, et les relecteurs lisent le diff global.\n\nÉcris le protocole de nettoyage du guide interne. Il doit être suivi par quelqu'un qui connaît git commit et git push, et rien de plus.\n\n1. Le protocole complet, étape par étape, avec les commandes exactes.\n2. Pour chaque étape : le contrôle qui dit si elle a réussi.\n3. Les trois points où cela peut mal tourner, et quoi faire dans chaque cas.\n4. La limite : qu'est-ce qu'on ne nettoie JAMAIS, et pourquoi.\n5. Un critère simple pour savoir quand la branche est « prête ».",
+    hints: [
+      "Pour la question 2 : un protocole sans contrôle produit des gens qui enchaînent les commandes sans savoir où ils en sont. Quelle commande, après chaque étape, montre le résultat ?",
+      "Pour la question 3 : le conflit pendant le rebase, le commit intermédiaire cassé, et le diff final non vide. Que fait-on dans chacun ?",
+      "Pour la question 5 : un bon critère ne parle pas du nombre de commits mais de ce qu'on peut faire avec. Que doit-on pouvoir faire de chaque commit ?"
+    ],
+    solution: "NETTOYER SA BRANCHE AVANT LA REVUE — guide interne\n\nÀ faire une seule fois, juste avant de demander la revue. Pendant le développement :\ncommite autant que tu veux, « wip » compris. C'est une sauvegarde, et c'est très bien.\n\n═══════════════════════════════════════════════════════════════\nPRÉALABLE — une fois pour toutes, sur ta machine\n═══════════════════════════════════════════════════════════════\n  git config --global rebase.autoSquash true\n  git config --global rebase.autoStash true\n  git config --global rebase.missingCommitsCheck error\n  git config --global core.editor \"code --wait\"     # ou ton éditeur\n\nLa troisième ligne est la plus importante : elle transforme « j'ai effacé une ligne\npar mégarde et perdu un commit » en une erreur visible.\n\n═══════════════════════════════════════════════════════════════\nLE PROTOCOLE\n═══════════════════════════════════════════════════════════════\n\nÉTAPE 1 — LE FILET\n  git switch ma-branche\n  git branch secours\n  CONTRÔLE : git branch | grep secours   → la branche existe.\n  Si tout tourne mal à n'importe quel moment :\n      git rebase --abort               (si un rebase est en cours)\n      git reset --hard secours         (sinon)\n  Tu ne peux rien perdre à partir d'ici.\n\nÉTAPE 2 — PARTIR D'UN MAIN À JOUR, ET APLATIR\n  git fetch origin\n  git rebase origin/main\n  CONTRÔLE : git log --oneline origin/main..HEAD\n    → tu ne vois QUE tes commits, aucun « Merge branch 'main' ».\n    → le nombre de commits a pu diminuer : c'est normal, les fusions internes sautent.\n\nÉTAPE 3 — REGROUPER, SUPPRIMER, RENOMMER\n  git rebase -i origin/main\n  Dans l'éditeur, remplace le mot au début de chaque ligne :\n      f   (fixup)  → ce commit rejoint le précédent, son message est jeté   ← 90 % des cas\n      d   (drop)   → ce commit disparaît complètement\n      r   (reword) → garder le commit, réécrire son message\n      pick         → ne rien changer\n  Les commits sont listés DU PLUS ANCIEN AU PLUS RÉCENT (l'inverse de git log).\n  Enregistre et ferme.\n  CONTRÔLE : git log --oneline origin/main..HEAD\n    → chaque ligne doit décrire une intention compréhensible par un relecteur.\n\nÉTAPE 4 — VÉRIFIER CHAQUE COMMIT\n  git rebase -i --exec \"npm test\" origin/main    (enregistrer et fermer sans rien changer)\n  CONTRÔLE : la commande se termine par « Successfully rebased ».\n    → aucun commit intermédiaire n'est cassé, bisect restera utilisable.\n\nÉTAPE 5 — LE CONTRÔLE QUI CONCLUT\n  git diff secours\n  CONTRÔLE : la sortie est VIDE.\n    → le contenu final est identique ; seul l'historique a changé. C'est la preuve\n      que le nettoyage n'a rien perdu.\n  Puis : npm test une dernière fois.\n\nÉTAPE 6 — PUBLIER ET RANGER\n  git push --force-with-lease\n  git branch -D secours\n  Jamais git push --force tout court (jour 23).\n\n═══════════════════════════════════════════════════════════════\nLES TROIS POINTS OÙ CELA PEUT MAL TOURNER\n═══════════════════════════════════════════════════════════════\n\n1. UN CONFLIT PENDANT LE REBASE (étape 2 ou 3)\n   Git s'arrête et affiche CONFLICT. Ce n'est pas une erreur, c'est une question.\n     git status                       # quels fichiers sont concernés\n     # ouvrir chaque fichier, choisir la bonne version, supprimer les marqueurs\n     git add <fichier>\n     git rebase --continue\n   Si tu ne comprends pas le conflit ou que tu es perdu :\n     git rebase --abort               # tout revient exactement comme avant\n   Puis demande de l'aide. Abandonner un rebase n'a aucun coût.\n\n2. UN COMMIT INTERMÉDIAIRE ÉCHOUE AUX TESTS (étape 4)\n   C'est fréquent après un regroupement : deux brouillons fusionnés forment un commit\n   qui, seul, ne tient pas debout.\n     # corriger le code\n     git add <fichiers>\n     git commit --amend --no-edit     # la correction entre DANS le commit en cours\n     git rebase --continue\n   Ne surtout pas créer un nouveau commit ici : il se retrouverait au mauvais endroit.\n\n3. LE DIFF DE L'ÉTAPE 5 N'EST PAS VIDE\n   Quelque chose a été perdu : un drop de trop, ou un conflit résolu de travers.\n   Ne pousse pas. Repars à zéro :\n     git reset --hard secours\n   et recommence l'étape 3 plus prudemment. Le contenu est intact, tu n'as perdu que\n   du temps.\n   (Exception : si tu as volontairement supprimé un commit de débogage, le diff\n   contiendra CETTE suppression et seulement elle. Relis-le ligne à ligne pour t'en\n   assurer.)\n\n═══════════════════════════════════════════════════════════════\nCE QU'ON NE NETTOIE JAMAIS\n═══════════════════════════════════════════════════════════════\n\n  - main, ni aucune branche de publication. Jamais, en aucune circonstance.\n  - Une branche partagée avec quelqu'un d'autre. Réécrire impose à chaque collègue une\n    manipulation qu'il n'a pas demandée, et lui fait rencontrer des conflits sur du\n    travail qu'il croyait acquis (jour 9).\n    → Vérifier avant : git log --format=\"%an\" origin/main..HEAD | sort -u\n      Si tu n'es pas seule dans la liste : ne nettoie pas, demande.\n  - Une branche dont la revue est DÉJÀ OUVERTE et commentée. Les commentaires attachés\n    à des lignes se détachent, et la relectrice perd le fil. Pendant la revue, on\n    accumule des git commit --fixup (jour 11), et on range seulement après approbation.\n  - Un commit déjà inclus dans un tag de version.\n\n═══════════════════════════════════════════════════════════════\nQUAND LA BRANCHE EST-ELLE PRÊTE ?\n═══════════════════════════════════════════════════════════════\n\nPas « quand il reste moins de cinq commits ». Le critère est fonctionnel :\n\n  POUR CHAQUE COMMIT DE MA BRANCHE, JE PEUX RÉPONDRE OUI AUX TROIS QUESTIONS :\n    1. Son message décrit-il une intention, compréhensible sans lire le code ?\n    2. Se construit-il et passe-t-il les tests, tout seul ?\n    3. Pourrait-on l'annuler par un git revert sans casser les autres ?\n\nTrois « oui » : la branche est prête. Peu importe qu'il y ait deux commits ou neuf.\nUne fonctionnalité de 2 000 lignes en huit étapes cohérentes est excellente ; la même\nen un seul commit est un mur que personne ne relira.",
+    note: "Le critère final est ce qui distingue une convention appliquée d'une convention affichée. « Moins de cinq commits » est facile à mesurer et pousse au mauvais comportement — tout écraser en un seul commit géant. Les trois questions, elles, décrivent ce qu'on veut vraiment : des commits dont les outils de Git peuvent faire quelque chose. Et elles se posent en dix secondes par commit, ce qui est le seul critère de qualité d'une règle d'équipe : qu'elle soit plus rapide à appliquer qu'à contourner." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 12</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 12,
+  title: "cherry-pick : transplanter des commits",
+  subtitle: "Prendre un commit ici et le rejouer là. Simple en apparence — et la première cause de commits en double dans un historique.",
+  theory: `
+<h3>1. Le principe</h3>
+<pre class="pseudo">A ── B ── C           (main)
+      \\
+       D ── E ── F    (feature)
+
+git switch main
+git cherry-pick E
+
+A ── B ── C ── E'     (main)      ← un NOUVEAU commit, contenu de E, autre empreinte
+      \\
+       D ── E ── F    (feature)   ← E existe toujours ici</pre>
+<p>Git calcule le <strong>diff</strong> de <code>E</code> par rapport à son parent, l'applique sur <code>main</code>, et crée un commit. Comme pour le rebase, le résultat est un commit <strong>différent</strong> : même contenu peut-être, autre parent, autre empreinte.</p>
+
+<h3>2. Les cas d'usage légitimes</h3>
+<ul>
+  <li><strong>Un correctif urgent</strong> développé sur <code>main</code> et à reporter sur la branche de version <code>v2.1</code> — ou l'inverse.</li>
+  <li><strong>Récupérer un commit d'une branche abandonnée</strong> : tout le reste est à jeter, celui-ci est bon.</li>
+  <li><strong>Réordonner</strong>, quand un rebase interactif serait plus lourd que le déplacement d'un seul commit.</li>
+</ul>
+
+<h3>3. Les options</h3>
+<pre class="pseudo">git cherry-pick A B C          plusieurs commits, dans l'ordre
+git cherry-pick A..C           une plage (A exclu, C inclus)
+git cherry-pick A^..C          une plage, A inclus
+git cherry-pick -n E           appliquer SANS committer (pour ajuster avant)
+git cherry-pick -x E           ajoute « (cherry picked from commit …) » au message
+git cherry-pick -m 1 &lt;fusion&gt;  transplanter une fusion, en choisissant le parent
+git cherry-pick --continue / --skip / --abort</pre>
+<p><code>-x</code> mérite d'être systématique quand on reporte un correctif entre branches de version : la ligne ajoutée au message est la seule trace qui relie les deux commits.</p>
+
+<h3>4. Le danger : les doublons</h3>
+<pre class="pseudo">git switch main
+git cherry-pick E        # E' entre dans main
+# … plus tard …
+git merge feature        # feature contient toujours E</pre>
+<p>Git rencontre alors <code>E</code> (dans <code>feature</code>) et <code>E'</code> (dans <code>main</code>) : deux commits différents porteurs du même changement. Selon les cas, il applique deux fois la modification, ou déclenche un conflit incompréhensible — « <em>pourquoi ce conflit sur une ligne que personne n'a touchée depuis ?</em> »</p>
+<pre class="pseudo">git log --cherry-mark --left-right main...feature
+# = 9c1d4b7 ajout du tarif étudiant     ← « = » : présent des DEUX côtés, équivalent
+# &gt; 3f8a2e1 correction du pied
+git cherry main feature        # « - » = déjà présent en face, « + » = pas encore</pre>
+<div class="warn">Règle de conduite : <strong>ne cherry-pick pas depuis une branche que tu vas fusionner ensuite</strong>. Si le commit doit aller dans les deux, fusionne — ou attends. Le cherry-pick est fait pour les branches qui <em>ne se rejoindront pas</em>, typiquement une branche de version et la branche de développement.</div>
+
+<h3>5. Le conflit de cherry-pick</h3>
+<pre class="pseudo">git cherry-pick 9c1d4b7
+# CONFLICT (content): Merge conflict in catalogue.js
+git status                      # Git rappelle où l'on en est
+# … résoudre …
+git add catalogue.js
+git cherry-pick --continue      # PAS git commit</pre>
+<p>Un conflit est fréquent ici, et c'est logique : le commit a été écrit dans un contexte (son parent) et on l'applique dans un autre. Plus les deux branches ont divergé, plus le diff « ne tombe plus en face ». Si les conflits sont massifs, c'est souvent le signe qu'un cherry-pick n'est pas le bon outil : mieux vaut réécrire la correction à la main pour la branche cible.</p>
+<div class="tip">Alternative méconnue et parfois plus propre : <code>git format-patch</code> pour produire un fichier <code>.patch</code>, puis <code>git am</code> pour l'appliquer ailleurs (jour 25). Cela permet de relire, modifier ou archiver le correctif entre les deux opérations — utile quand la transplantation demande des ajustements.</div>`,
+  exercises: [
+    { type: "qcm", q: "git cherry-pick E crée…", opts: ["Un déplacement de E", "Un nouveau commit, de même contenu mais d'empreinte différente", "Une branche", "Une fusion"], a: 1, exp: "Le diff de E est recalculé et appliqué ailleurs : c'est un autre commit." },
+    { type: "qcm", q: "Après un cherry-pick, le commit d'origine…", opts: ["Est supprimé", "Reste dans sa branche", "Devient un tag", "Est fusionné"], a: 1, exp: "D'où le risque de doublon si les deux branches se rejoignent ensuite." },
+    { type: "qcm", q: "Le cas d'usage le plus légitime :", opts: ["Fusionner deux branches", "Reporter un correctif sur une branche de version qui ne sera pas fusionnée", "Réécrire l'historique", "Annuler un commit"], a: 1, exp: "Des branches qui ne se rejoindront pas : c'est exactement le bon contexte." },
+    { type: "qcm", q: "git cherry-pick -x E …", opts: ["Annule le commit", "Ajoute au message la ligne « (cherry picked from commit …) »", "Ignore les conflits", "Applique sans committer"], a: 1, exp: "La seule trace qui relie les deux commits : à systématiser entre branches de version." },
+    { type: "qcm", q: "git cherry-pick -n E …", opts: ["Applique et committe", "Applique les modifications sans créer de commit", "Ignore le commit", "Crée une branche"], a: 1, exp: "Pratique pour ajuster avant de committer." },
+    { type: "qcm", q: "git cherry-pick A..C transplante…", opts: ["A, B et C", "B et C : A est exclu de la plage", "C seulement", "Rien"], a: 1, exp: "Comme toutes les plages en Git : la borne de gauche est exclue. A^..C inclurait A." },
+    { type: "qcm", q: "Pourquoi un cherry-pick depuis une branche qu'on va fusionner est-il risqué ?", opts: ["C'est plus lent", "La fusion rencontrera deux commits porteurs du même changement : doublons ou conflits", "Git l'interdit", "Cela supprime la branche"], a: 1, exp: "Le symptôme typique : un conflit sur une ligne que personne n'a touchée depuis." },
+    { type: "qcm", q: "git log --cherry-mark --left-right main...feature marque d'un « = »…", opts: ["Les commits en conflit", "Les commits présents des deux côtés, équivalents en contenu", "Les fusions", "Les commits supprimés"], a: 1, exp: "Le moyen de repérer les transplantations déjà effectuées." },
+    { type: "qcm", q: "Après avoir résolu un conflit de cherry-pick :", opts: ["git commit", "git add puis git cherry-pick --continue", "git merge --continue", "git rebase --continue"], a: 1, exp: "Chaque opération a sa commande de continuation." },
+    { type: "qcm", q: "Des conflits massifs lors d'un cherry-pick indiquent souvent…", opts: ["Un bug de Git", "Que les branches ont trop divergé : réécrire la correction à la main est plus sain", "Qu'il faut forcer", "Qu'il faut fusionner"], a: 1, exp: "Le diff a été écrit dans un contexte, et ne tombe plus en face dans l'autre." },
+    { type: "input", q: "Quelle option ajoute la mention de provenance au message du commit transplanté ?", a: ["-x"], ph: "une option…", exp: "-x — indispensable pour tracer les reports entre branches de version." },
+    { type: "vf", q: "git cherry-pick -m 1 permet de transplanter un commit de fusion.", a: true, exp: "-m précise quel parent sert de référence pour calculer le diff." },
+    { type: "qcm", q: "git cherry main feature affiche…", opts: ["Les conflits", "Quels commits de feature sont déjà présents dans main (« - ») ou pas (« + »)", "Les fichiers modifiés", "Les auteurs"], a: 1, exp: "Une comparaison par contenu, pas par empreinte." },
+    { type: "qcm", q: "L'alternative au cherry-pick quand il faut ajuster le correctif :", opts: ["git revert", "git format-patch puis git am", "git stash", "git reset"], a: 1, exp: "Le correctif devient un fichier relisible et modifiable entre les deux opérations." },
+    { type: "qcm", q: "Le cherry-pick est fait pour des branches…", opts: ["Qui vont fusionner", "Qui ne se rejoindront pas", "Identiques", "Distantes"], a: 1, exp: "Sinon, la fusion suffit et évite le doublon." }
+  ],
+  final: {
+    title: "Exercice final — un correctif urgent sur deux branches",
+    intro: "<p>La Ludothèque maintient <code>main</code> (développement) et <code>v2.1</code> (la version en production). Un bug critique est corrigé sur <code>main</code> par le commit <code>9c1d4b7</code>. Il faut le livrer en production aujourd'hui.</p>",
+    questions: [
+      { type: "qcm", q: "La bonne approche :", opts: ["Fusionner main dans v2.1", "cherry-pick 9c1d4b7 sur v2.1", "Refaire la correction à la main", "Attendre la prochaine version"], a: 1, exp: "Fusionner main emporterait tout le développement en cours en production." },
+      { type: "qcm", q: "L'option à ne pas oublier :", opts: ["-n", "-x, pour tracer la provenance", "--abort", "-m 1"], a: 1, exp: "Sans elle, plus rien ne relie les deux commits dans six mois." },
+      { type: "qcm", q: "Si v2.1 et main ont beaucoup divergé, le cherry-pick peut…", opts: ["Échouer silencieusement", "Provoquer des conflits, le diff ne tombant plus en face", "Supprimer des commits", "Créer une fusion"], a: 1, exp: "Plus la divergence est grande, plus le contexte du diff diffère." },
+      { type: "vf", q: "Après ce cherry-pick, fusionner v2.1 dans main plus tard risque de produire un doublon.", a: true, exp: "main contient 9c1d4b7, v2.1 contient sa copie : deux commits, un seul changement." },
+      { type: "qcm", q: "Le meilleur sens de travail pour éviter ce genre de situation :", opts: ["Corriger sur main puis reporter", "Corriger d'abord sur la branche de version la plus ancienne concernée, puis fusionner vers l'aval", "Corriger deux fois", "Ne rien reporter"], a: 1, exp: "Corriger en amont et fusionner vers l'aval évite les doublons : Git suit alors le même commit." }
+    ],
+    solution: `<pre class="pseudo"># === L'approche pragmatique : le correctif existe déjà sur main ===
+$ git switch v2.1
+$ git cherry-pick -x 9c1d4b7
+# [v2.1 4f2a8c1] Corrige le calcul de remise à 0 %
+#     (cherry picked from commit 9c1d4b7…)
+
+$ git log -1 --format=%B            # la trace de provenance est dans le message
+$ npm test
+$ git push origin v2.1
+$ git tag -a v2.1.4 -m "Correctif du calcul de remise"
+$ git push origin v2.1.4
+
+# === L'approche préférable, à adopter pour la suite ===
+# Corriger D'ABORD sur la branche la plus ancienne concernée…
+$ git switch v2.1
+$ git switch -c correctif-remise
+# … développer la correction, tester, committer …
+$ git switch v2.1 &amp;&amp; git merge correctif-remise
+$ git push origin v2.1
+
+# … puis FUSIONNER vers l'aval : le MÊME commit remonte vers main
+$ git switch main
+$ git merge v2.1
+$ git push
+
+# Résultat : un seul commit, présent dans les deux branches.
+# Aucun doublon, aucun conflit de transplantation plus tard.
+
+# === Vérifier ce qui a déjà été reporté ===
+$ git cherry -v main v2.1
+# - 9c1d4b7 Corrige le calcul de remise    ← « - » : déjà présent en face
+# + 3f8a2e1 Ajuste la pagination           ← « + » : pas encore reporté</pre>
+<p>La seconde approche — <strong>corriger en amont, fusionner vers l'aval</strong> — est le modèle des projets qui maintiennent plusieurs versions. Elle demande un peu de discipline et supprime définitivement la question des doublons.</p>
+<p>Demain : <code>rerere</code>, pour ne résoudre un conflit qu'une seule fois.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ton analyse…",
+  items: [
+  { id: "gitadv-j12", title: "Le conflit qui n'avait pas lieu d'être", level: 3,
+    checklist: [
+      "As-tu expliqué le mécanisme du doublon, du point de vue de ce que Git compare ?",
+      "As-tu proposé une commande qui permet de DÉTECTER la situation avant qu'elle ne pose problème ?",
+      "Ta solution traite-t-elle le cas présent ET la répétition du problème ?",
+      "As-tu dit dans quels cas le cherry-pick reste le bon outil ?"
+    ],
+    statement: "Sur le dépôt de la Ludothèque, un développeur signale un conflit qu'il ne comprend pas.\n\nIl y a trois semaines, il avait besoin d'une fonction utilitaire développée sur la branche « refonte-tarifs » d'un collègue. Plutôt que d'attendre, il a fait :\n\n  git switch ma-branche\n  git cherry-pick 7d4e8b2      # le commit \"Ajoute formaterMontant()\"\n\nCela a parfaitement fonctionné, et il a continué son travail. Aujourd'hui, « refonte-tarifs » a été fusionnée dans main, et il tente de rebaser sa branche sur main :\n\n  git rebase main\n\nRésultat : un conflit sur la fonction formaterMontant, dans un fichier qu'il n'a pas touché depuis trois semaines. Il dit : « le code est identique des deux côtés, je ne comprends pas ce que Git me demande ».\n\n1. Explique le mécanisme exact, en termes de ce que Git compare.\n2. Comment aurait-il pu détecter la situation avant le rebase ?\n3. Comment s'en sort-il aujourd'hui ?\n4. Qu'aurait-il fallu faire il y a trois semaines, et dans quels cas le cherry-pick reste-t-il le bon outil ?",
+    hints: [
+      "Le commit d'origine et le commit transplanté ont-ils la même empreinte ? Que compare un rebase pour savoir ce qu'il doit rejouer ?",
+      "Pour la question 2 : il existe deux commandes qui comparent deux branches par le CONTENU des commits et non par leur empreinte.",
+      "Pour la question 3 : le conflit porte sur du code identique des deux côtés. Que signifie « résoudre » dans ce cas, et existe-t-il une option de rebase faite exactement pour cela ?"
+    ],
+    solution: "1. LE MÉCANISME\n\nLe cherry-pick a créé un NOUVEAU commit. Appelons-le 7d4e8b2' : même contenu que\n7d4e8b2, mais parent différent (la pointe de ma-branche au lieu de celle de\nrefonte-tarifs), donc CONTENU HACHÉ DIFFÉRENT, donc empreinte différente (jour 1).\n\nTrois semaines plus tard, la situation est celle-ci :\n  main        contient 7d4e8b2   (arrivé par la fusion de refonte-tarifs)\n  ma-branche  contient 7d4e8b2'  (la copie)\n\nQuand il lance git rebase main, Git :\n  a) calcule l'ancêtre commun de ma-branche et main ;\n  b) liste les commits de ma-branche absents de main — c'est-à-dire, LITTÉRALEMENT,\n     ceux dont l'empreinte n'est pas dans main. 7d4e8b2' en fait partie : son empreinte\n     n'est nulle part dans main ;\n  c) rejoue donc 7d4e8b2' au-dessus de main… qui contient déjà la fonction, apportée\n     par 7d4e8b2.\n\nGit tente d'ajouter une fonction qui existe déjà, au même endroit. D'où le conflit —\net d'où son caractère déroutant : les deux versions sont identiques. Git ne compare\npas des contenus de fichiers pour décider quoi rejouer, il compare des EMPREINTES.\nDu point de vue du graphe, 7d4e8b2' est un commit inconnu de main.\n\n(Nuance utile : le rebase moderne détecte souvent ce cas tout seul et saute le commit,\nen affichant « dropping … patch contents already upstream ». Cela fonctionne quand le\ndiff est strictement identique. Ici, le fichier a probablement évolué autour de la\nfonction entre-temps, le diff ne tombe plus exactement en face, et la détection échoue.)\n\n2. DÉTECTER AVANT\n\nDeux commandes comparent les branches par le CONTENU des commits, et non par leur\nempreinte — c'est exactement ce qu'il fallait :\n\n  git cherry -v main ma-branche\n  # - 7d4e8b2' Ajoute formaterMontant()     ← « - » : le contenu est DÉJÀ dans main\n  # + 3f8a2e1  Ajoute le filtre              ← « + » : pas encore\n\n  git log --cherry-mark --left-right --oneline main...ma-branche\n  # = 7d4e8b2' Ajoute formaterMontant()      ← « = » : équivalent des deux côtés\n\nUn coup d'œil avant le rebase, et il aurait su qu'un commit de sa branche était déjà\nprésent en face sous une autre empreinte. Réflexe à retenir : avant de rebaser une\nbranche un peu ancienne, un git cherry coûte une seconde.\n\n3. S'EN SORTIR AUJOURD'HUI\n\n  Le plus simple, et le plus juste : SAUTER le commit en double.\n\n    git rebase --abort              # repartir proprement\n    git branch secours              # le filet\n    git rebase main\n    # … au conflit sur formaterMontant :\n    git rebase --skip               # ce commit n'a plus lieu d'être : son contenu est là\n    # … poursuivre normalement pour les suivants\n\n  Si plusieurs commits transplantés sont concernés, autant laisser Git faire le tri :\n\n    git rebase --abort\n    git rebase --reapply-cherry-picks main     # comportement explicite (Git récent)\n    # ou, à l'ancienne et plus robuste ici :\n    git rebase --onto main <dernier-commit-commun> ma-branche\n\n  Et la vérification qui conclut, dans tous les cas :\n\n    git diff secours ma-branche      # le contenu final doit être identique\n    npm test\n\n  Ce qu'il ne faut PAS faire : « résoudre » le conflit en gardant les deux versions.\n  Le conflit ne demande pas un arbitrage entre deux codes différents, il signale une\n  duplication. La bonne résolution est de ne rien apporter — donc --skip.\n\n4. CE QU'IL AURAIT FALLU FAIRE — ET QUAND LE CHERRY-PICK EST LÉGITIME\n\n  IL Y A TROIS SEMAINES, trois options meilleures :\n\n  a) ATTENDRE la fusion de refonte-tarifs dans main, puis rebaser. C'est la réponse\n     par défaut : le besoin n'était probablement pas si urgent.\n\n  b) SE BRANCHER SUR refonte-tarifs plutôt que de copier son commit :\n       git switch -c ma-branche refonte-tarifs\n     Sa branche aurait eu 7d4e8b2 comme ancêtre réel. À la fusion de refonte-tarifs\n     dans main, tout se serait aligné sans le moindre conflit. C'est la solution\n     élégante quand on dépend vraiment du travail de quelqu'un d'autre.\n     (Risque à accepter : si refonte-tarifs est réécrite ou abandonnée, il faudra un\n     git rebase --onto, jour 9.)\n\n  c) EXTRAIRE LA FONCTION dans un petit commit indépendant, poussé directement sur\n     main par le collègue. Si formaterMontant() est utile à deux personnes, elle n'a\n     rien à faire dans une branche de refonte : c'est un utilitaire commun.\n     C'est souvent la meilleure réponse, et elle est organisationnelle, pas technique.\n\n  LE CHERRY-PICK RESTE LE BON OUTIL quand les deux branches NE SE REJOINDRONT PAS :\n\n    - reporter un correctif de main vers une branche de version en production (v2.1),\n      qui ne sera jamais fusionnée dans main ;\n    - récupérer un ou deux commits utiles d'une branche abandonnée, dont tout le reste\n      est à jeter ;\n    - extraire un commit d'une branche expérimentale qui sera supprimée.\n\n  RÈGLE : avant tout cherry-pick, se poser une seule question —\n  « ces deux branches vont-elles fusionner un jour ? »\n  Si oui, ne pas transplanter : attendre, se brancher, ou faire remonter le commit en\n  amont. Si non, transplanter, et toujours avec -x pour garder la trace de la\n  provenance.",
+    note: "La phrase du développeur — « le code est identique des deux côtés, je ne comprends pas ce que Git me demande » — décrit précisément ce qui rend ces conflits si pénibles : ils ne portent pas sur un désaccord de contenu mais sur une duplication d'historique. Savoir les reconnaître change la réaction : au lieu de chercher quoi garder dans l'éditeur de conflit, on se demande quel commit est en trop. Et la réponse est presque toujours --skip." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 27</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 27,
+  title: "Les hooks : locaux et côté serveur",
+  subtitle: "Des scripts que Git exécute à certains moments. Les uns sont un confort que chacun peut contourner, les autres une règle que personne ne peut violer — et confondre les deux coûte cher.",
+  theory: `
+<h3>1. Où ils vivent</h3>
+<pre class="pseudo">ls .git/hooks/
+# applypatch-msg.sample  pre-commit.sample  pre-push.sample  …
+
+cp .git/hooks/pre-commit.sample .git/hooks/pre-commit
+chmod +x .git/hooks/pre-commit</pre>
+<div class="warn">Le dossier <code>.git/hooks/</code> n'est <strong>ni versionné, ni cloné, ni poussé</strong>. Un hook que tu écris n'existe que chez toi. C'est la première chose à comprendre : un hook local ne peut pas être une règle d'équipe.</div>
+<pre class="pseudo">git config core.hooksPath .githooks       # dossier VERSIONNÉ, partagé par le dépôt
+mkdir .githooks &amp;&amp; git add .githooks/pre-commit</pre>
+<p><code>core.hooksPath</code> est la façon moderne de partager des hooks : le dossier est dans le dépôt, donc cloné. Reste que chacun doit poser le réglage une fois — d'où les scripts d'amorçage, ou des outils comme <em>husky</em> et <em>pre-commit</em> qui le font pour toi.</p>
+
+<h3>2. Les hooks locaux utiles</h3>
+<pre class="pseudo">pre-commit         avant la création du commit — refuse si le code retour ≠ 0
+prepare-commit-msg pré-remplir le message
+commit-msg         valider le message (format, numéro de ticket)
+pre-push           avant l'envoi au serveur
+post-checkout      après un changement de branche
+post-merge         après une fusion</pre>
+<pre class="pseudo">#!/bin/sh
+# .githooks/pre-commit — refuse les marqueurs de conflit et les débogages
+if git diff --cached --name-only -z | xargs -0 grep -lE "^&lt;&lt;&lt;&lt;&lt;&lt;&lt; " 2&gt;/dev/null; then
+  echo "❌ Marqueur de conflit dans les fichiers ajoutés." &gt;&amp;2
+  exit 1
+fi
+if git diff --cached | grep -qE "^\\+.*console\\.log\\("; then
+  echo "❌ console.log ajouté. Retire-le ou utilise --no-verify si c'est voulu." &gt;&amp;2
+  exit 1
+fi
+exit 0</pre>
+<pre class="pseudo">#!/bin/sh
+# .githooks/commit-msg — impose le format Conventional Commits
+motif="^(feat|fix|docs|style|refactor|test|chore)(\\(.+\\))?: .{10,}"
+if ! grep -qE "$motif" "$1"; then
+  echo "❌ Message attendu : type(portée): description d'au moins 10 caractères" &gt;&amp;2
+  exit 1
+fi</pre>
+
+<h3>3. Le contournement, et pourquoi il est normal</h3>
+<pre class="pseudo">git commit --no-verify        saute pre-commit et commit-msg
+git push --no-verify          saute pre-push</pre>
+<p><code>--no-verify</code> existe volontairement : un hook local est une <strong>aide</strong>, pas une barrière. Il attrape les oublis — le <code>console.log</code>, le marqueur de conflit, le message mal formé — et se laisse écarter quand on sait ce qu'on fait. Un hook local qui empêche vraiment de travailler sera désactivé, et ne protégera plus rien.</p>
+
+<h3>4. Les hooks côté serveur : la vraie règle</h3>
+<pre class="pseudo">pre-receive     avant d'accepter un push — refuse TOUT le push
+update          une fois par référence poussée
+post-receive    après acceptation : notifications, déploiement</pre>
+<pre class="pseudo">#!/bin/sh
+# hooks/pre-receive — sur le serveur : refuse tout push forcé sur main
+while read ancien nouveau ref; do
+  [ "$ref" = "refs/heads/main" ] || continue
+  [ "$ancien" = "0000000000000000000000000000000000000000" ] &amp;&amp; continue
+  if ! git merge-base --is-ancestor "$ancien" "$nouveau"; then
+    echo "❌ Push non fast-forward refusé sur main." &gt;&amp;2
+    exit 1
+  fi
+done</pre>
+<p>Celui-là, personne ne le contourne : il s'exécute sur le serveur, après réception. Sur une forge, son équivalent porte un autre nom — <strong>règles de protection de branche</strong> — mais c'est le même mécanisme.</p>
+
+<h3>5. Choisir le bon niveau</h3>
+<pre class="pseudo">CE QUI EST UNE AIDE            → hook LOCAL
+  formatage, marqueurs oubliés, console.log, format du message
+
+CE QUI EST UNE RÈGLE           → hook SERVEUR / protection de branche
+  pas de push forcé sur main, pas de suppression, revue obligatoire,
+  intégration continue verte, pas de secret dans le code
+
+CE QUI DEMANDE DU TEMPS        → INTÉGRATION CONTINUE
+  suite de tests complète, construction, analyse statique</pre>
+<div class="tip">Erreur fréquente : mettre la suite de tests complète en <code>pre-commit</code>. Au bout de trois jours, tout le monde tape <code>--no-verify</code> par réflexe — et les hooks utiles sont contournés en même temps. Un hook local doit s'exécuter en <strong>moins de deux secondes</strong>. Le reste appartient à l'intégration continue.</div>`,
+  exercises: [
+    { type: "qcm", q: "Le dossier .git/hooks/ est…", opts: ["Versionné et cloné", "Local : ni versionné, ni cloné, ni poussé", "Partagé par le serveur", "Synchronisé automatiquement"], a: 1, exp: "Un hook local n'existe que chez celui qui l'a écrit." },
+    { type: "qcm", q: "core.hooksPath permet…", opts: ["De désactiver les hooks", "D'utiliser un dossier de hooks versionné dans le dépôt", "D'exécuter les hooks sur le serveur", "De signer les commits"], a: 1, exp: "Chacun doit tout de même poser le réglage une fois." },
+    { type: "qcm", q: "Le hook pre-commit s'exécute…", opts: ["Après le commit", "Avant la création du commit, et le refuse si le code retour est non nul", "Au push", "Au clone"], a: 1, exp: "C'est le plus utilisé des hooks locaux." },
+    { type: "qcm", q: "Le hook commit-msg sert à…", opts: ["Écrire le message", "Valider le message, par exemple son format", "Signer le commit", "Envoyer une notification"], a: 1, exp: "Il reçoit en argument le chemin du fichier contenant le message." },
+    { type: "qcm", q: "git commit --no-verify …", opts: ["Force le commit sans vérification des hooks locaux", "Supprime les hooks", "Ignore les conflits", "Signe le commit"], a: 0, exp: "Et c'est voulu : un hook local est une aide, pas une barrière." },
+    { type: "qcm", q: "Un hook local qui empêche vraiment de travailler…", opts: ["Protège mieux", "Sera contourné par réflexe, et les hooks utiles avec lui", "Est impossible", "S'exécute quand même"], a: 1, exp: "D'où la règle : moins de deux secondes." },
+    { type: "qcm", q: "Le hook pre-receive s'exécute…", opts: ["Chez le développeur", "Sur le serveur, avant d'accepter le push", "Après le déploiement", "Au clone"], a: 1, exp: "Celui-là, personne ne le contourne." },
+    { type: "qcm", q: "Sur une forge, l'équivalent d'un hook pre-receive est…", opts: ["Un hook local", "Les règles de protection de branche", "L'intégration continue", "Un tag"], a: 1, exp: "Même mécanisme, autre nom et interface graphique." },
+    { type: "qcm", q: "« Pas de push forcé sur main » relève…", opts: ["D'un hook local", "D'un hook serveur ou d'une protection de branche", "De l'intégration continue", "D'une convention écrite"], a: 1, exp: "C'est une règle : elle ne doit dépendre de personne." },
+    { type: "qcm", q: "La suite de tests complète doit s'exécuter…", opts: ["En pre-commit", "En intégration continue", "En commit-msg", "Au clone"], a: 1, exp: "Trop lente pour un hook local : elle ferait généraliser --no-verify." },
+    { type: "input", q: "Quel réglage désigne un dossier de hooks versionné ?", a: ["core.hooksPath", "hooksPath"], ph: "un réglage…", exp: "git config core.hooksPath .githooks." },
+    { type: "vf", q: "Un hook local peut garantir qu'aucun secret n'entre dans le dépôt.", a: false, exp: "Il aide ; seul un contrôle côté serveur garantit quelque chose." },
+    { type: "qcm", q: "post-receive sert typiquement à…", opts: ["Refuser un push", "Déclencher des notifications ou un déploiement après acceptation", "Valider le message", "Formater le code"], a: 1, exp: "Il s'exécute après coup : il ne peut plus rien refuser." },
+    { type: "qcm", q: "Un hook doit renvoyer quel code pour bloquer l'opération ?", opts: ["0", "Un code non nul", "125", "Aucun"], a: 1, exp: "Comme toute commande Unix : 0 signifie succès." },
+    { type: "qcm", q: "Durée maximale raisonnable pour un hook pre-commit :", opts: ["Une minute", "Moins de deux secondes", "Dix secondes", "Peu importe"], a: 1, exp: "Au-delà, il est contourné, et il ne sert donc plus à rien." }
+  ],
+  final: {
+    title: "Exercice final — outiller la convention de l'équipe",
+    intro: "<p>L'équipe de la Ludothèque veut faire appliquer quatre règles : messages de commit au format <em>Conventional Commits</em>, aucun <code>console.log</code> livré, aucun secret dans le dépôt, et aucun push forcé sur <code>main</code>.</p>",
+    questions: [
+      { type: "qcm", q: "Le format des messages relève…", opts: ["D'un hook serveur", "D'un hook local commit-msg, complété par un contrôle en intégration continue", "De l'intégration continue seule", "D'une convention écrite"], a: 1, exp: "Local pour le confort immédiat, serveur ou CI pour la garantie." },
+      { type: "qcm", q: "Le console.log relève…", opts: ["D'un hook local pre-commit", "D'un hook serveur", "D'un tag", "De rien"], a: 0, exp: "Une aide : rapide, et contournable quand c'est volontaire." },
+      { type: "qcm", q: "Les secrets relèvent…", opts: ["D'un hook local seulement", "D'un contrôle côté serveur ou en intégration continue, car c'est une règle", "D'un .gitignore", "D'une convention"], a: 1, exp: "Un hook local aide, mais un secret qui passe est un incident de sécurité." },
+      { type: "qcm", q: "Le push forcé sur main relève…", opts: ["D'un hook local pre-push", "D'une protection de branche côté serveur", "De l'intégration continue", "D'une règle écrite"], a: 1, exp: "C'est la seule mesure que personne ne peut contourner (jour 23)." },
+      { type: "vf", q: "Les quatre règles peuvent être appliquées uniquement par des hooks locaux.", a: false, exp: "Un hook local se contourne par --no-verify : il ne garantit rien." }
+    ],
+    solution: `<pre class="pseudo"># === NIVEAU 1 : hooks LOCAUX, versionnés, rapides ===
+$ mkdir .githooks
+$ git config core.hooksPath .githooks       # à mettre dans le script d'amorçage
+
+# .githooks/commit-msg
+#!/bin/sh
+motif="^(feat|fix|docs|style|refactor|test|chore)(\\(.+\\))?: .{10,}"
+grep -qE "$motif" "$1" || {
+  echo "❌ Format attendu : type(portée): description (10 caractères minimum)" &gt;&amp;2
+  exit 1
+}
+
+# .githooks/pre-commit
+#!/bin/sh
+fichiers=$(git diff --cached --name-only --diff-filter=ACM)
+[ -z "$fichiers" ] &amp;&amp; exit 0
+# marqueurs de conflit
+echo "$fichiers" | xargs grep -lE "^&lt;&lt;&lt;&lt;&lt;&lt;&lt; " 2&gt;/dev/null &amp;&amp; {
+  echo "❌ Marqueur de conflit dans les fichiers ajoutés." &gt;&amp;2; exit 1; }
+# console.log
+git diff --cached | grep -qE "^\\+.*console\\.log\\(" &amp;&amp; {
+  echo "❌ console.log ajouté (--no-verify si c'est volontaire)." &gt;&amp;2; exit 1; }
+# secrets évidents — une aide, pas une garantie
+git diff --cached | grep -qE "^\\+.*(api[_-]?key|secret|password)\\s*[=:]\\s*['\\\"][^'\\\"]{8,}" &amp;&amp; {
+  echo "❌ Secret probable détecté." &gt;&amp;2; exit 1; }
+exit 0
+# durée : &lt; 1 seconde ✅
+
+# === NIVEAU 2 : le serveur, pour ce qui est une RÈGLE ===
+# Protection de branche sur main :
+#   - pushs directs interdits (tout passe par une Pull Request)
+#   - pushs forcés interdits
+#   - suppression interdite
+#   - intégration continue verte et une approbation obligatoires
+
+# === NIVEAU 3 : intégration continue, pour ce qui prend du temps ===
+#   - suite de tests complète
+#   - analyse de secrets sur tout l'historique du push (gitleaks, trufflehog)
+#   - vérification du format des messages de la branche
+#   - analyse statique et couverture
+
+# === LE SCRIPT D'AMORÇAGE, qui rend le niveau 1 effectif ===
+# scripts/setup.sh, exécuté par la documentation d'installation
+git config core.hooksPath .githooks
+git config --global pull.rebase true
+git config --global merge.conflictStyle zdiff3
+git config --global alias.pushf "push --force-with-lease"</pre>
+<p>Les quatre règles sont couvertes deux fois : une fois en <strong>aide immédiate</strong> chez le développeur, une fois en <strong>garantie</strong> côté serveur. C'est la seule façon d'obtenir à la fois le confort et la certitude.</p>
+<p>Demain : <strong>atelier</strong> — assembler la convention d'équipe complète et l'outiller.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris tes hooks…",
+  items: [
+  { id: "gitadv-j27", title: "Le hook qui a fait fuir l'équipe", level: 3,
+    checklist: [
+      "As-tu mesuré ou estimé le coût réel du hook actuel, en temps ?",
+      "As-tu redistribué chaque contrôle au bon niveau, en justifiant ?",
+      "Ta solution garantit-elle encore ce que le hook voulait garantir ?",
+      "As-tu prévu comment faire adopter la nouvelle configuration ?"
+    ],
+    statement: "Il y a six mois, un développeur de la Ludothèque a mis en place un hook pre-commit partagé. Il exécute, à chaque commit : le formateur sur tout le projet, l'analyse statique complète, la suite de tests unitaires, et la vérification du format du message. Durée moyenne : 95 secondes.\n\nAujourd'hui :\n— la moitié de l'équipe a ajouté alias gc='git commit --no-verify' dans sa configuration ;\n— deux personnes ont supprimé le réglage core.hooksPath ;\n— les commits sont devenus énormes, parce que personne ne veut attendre 95 secondes plusieurs fois par heure ;\n— un console.log et deux clés d'API sont malgré tout arrivés dans main le mois dernier.\n\nLe développeur qui l'a écrit propose de « renforcer le hook pour empêcher --no-verify ».\n\n1. Explique pourquoi le dispositif actuel a produit l'inverse de son objectif.\n2. Réponds à la proposition de renforcement.\n3. Redistribue les quatre contrôles au bon niveau, avec les scripts.\n4. Comment faire adopter la nouvelle configuration par une équipe devenue méfiante ?",
+    hints: [
+      "Calcule le coût quotidien : combien de commits par jour et par personne, multipliés par 95 secondes, multipliés par le nombre de développeurs ?",
+      "Pour la question 2 : --no-verify peut-il techniquement être bloqué depuis un hook local ? Et même si c'était possible, que ferait l'équipe ensuite ?",
+      "Pour la question 3 : les quatre contrôles n'ont ni la même durée ni le même enjeu. Lesquels doivent GARANTIR et lesquels doivent seulement AIDER ?"
+    ],
+    solution: "1. POURQUOI LE DISPOSITIF A PRODUIT L'INVERSE\n\n  LE COÛT, chiffré. Cinq développeurs, une quinzaine de commits par jour chacun si\n  l'on commite normalement : 15 × 95 s ≈ 24 minutes par personne et par jour, soit\n  deux heures par jour pour l'équipe. Personne n'accepte cela — donc personne ne l'a\n  accepté.\n\n  LES TROIS RÉACTIONS OBSERVÉES sont toutes rationnelles :\n    a) l'alias --no-verify : le coût est supprimé, et TOUS les contrôles avec lui —\n       y compris ceux qui prenaient 200 millisecondes et qui étaient utiles ;\n    b) la suppression de core.hooksPath : même chose, en plus définitif ;\n    c) LES GROS COMMITS : la réaction la plus coûteuse, et la moins visible. Pour payer\n       95 secondes deux fois par jour au lieu de quinze, on accumule. Résultat :\n       des commits fourre-tout, impossibles à relire, à revert et à bisecter (jours 10,\n       14, 19). Le hook a dégradé la qualité de l'historique — exactement ce que le\n       reste de la démarche cherchait à améliorer.\n\n  ET LE PIRE : deux clés d'API sont passées quand même. Le contrôle existait, mais\n  contourné par --no-verify, il n'a rien attrapé. Le dispositif a donné à l'équipe le\n  SENTIMENT d'être protégée, sans la protection. C'est plus dangereux que pas de hook\n  du tout, parce que personne ne cherchait ailleurs.\n\n  LA CAUSE PROFONDE : avoir placé au niveau « aide locale » des contrôles qui relèvent\n  de la « garantie serveur », et y avoir mis des traitements longs. Un hook local doit\n  être quasi instantané, sans quoi il se transforme en interrupteur général.\n\n2. RÉPONSE À LA PROPOSITION DE RENFORCEMENT\n\n  NON, pour deux raisons.\n\n  TECHNIQUEMENT, C'EST IMPOSSIBLE. --no-verify est traité par Git AVANT l'appel du\n  hook : le hook n'est tout simplement pas exécuté, il ne peut donc rien détecter.\n  Et même en contournant par un autre biais, il resterait git config core.hooksPath\n  /dev/null, la suppression du dossier, ou un git commit depuis un autre outil.\n  Un hook local s'exécute sur la machine du développeur, avec ses droits : il ne peut\n  par construction rien lui imposer.\n\n  STRATÉGIQUEMENT, C'EST LA MAUVAISE DIRECTION. L'équipe n'a pas contourné le hook par\n  mauvaise volonté : elle l'a contourné parce qu'il rendait le travail impraticable.\n  Le renforcer ferait monter d'un cran une course que l'auteur ne peut pas gagner, et\n  achèverait de discréditer l'outillage. La question n'est pas « comment les empêcher\n  de contourner ? » mais « pourquoi ont-ils eu besoin de contourner ? ».\n\n  CE QUE JE LUI DIS : son besoin est légitime — deux clés d'API dans main lui donnent\n  raison. Mais un contrôle qui doit GARANTIR quelque chose ne peut pas vivre sur la\n  machine de celui qu'il contrôle. Il faut le déplacer côté serveur, où il sera\n  réellement efficace, et alléger radicalement ce qui reste en local.\n\n3. LA REDISTRIBUTION\n\n  NIVEAU LOCAL — moins de 2 secondes, une AIDE, contournable\n\n    .githooks/pre-commit  (≈ 300 ms)\n      #!/bin/sh\n      fichiers=$(git diff --cached --name-only --diff-filter=ACM)\n      [ -z \"$fichiers\" ] && exit 0\n      # formatage des SEULS fichiers ajoutés, pas du projet entier\n      echo \"$fichiers\" | grep -E '\\.(js|ts|css)$' | xargs -r npx prettier --write\n      echo \"$fichiers\" | grep -E '\\.(js|ts|css)$' | xargs -r git add\n      # marqueurs de conflit\n      echo \"$fichiers\" | xargs -r grep -lE \"^<<<<<<< \" 2>/dev/null && {\n        echo \"❌ Marqueur de conflit.\" >&2; exit 1; }\n      # console.log\n      git diff --cached | grep -qE \"^\\+.*console\\.log\\(\" && {\n        echo \"❌ console.log ajouté (--no-verify si volontaire).\" >&2; exit 1; }\n      exit 0\n\n    .githooks/commit-msg  (≈ 50 ms)\n      #!/bin/sh\n      grep -qE \"^(feat|fix|docs|style|refactor|test|chore)(\\(.+\\))?: .{10,}\" \"$1\" || {\n        echo \"❌ Format : type(portée): description (10 caractères min).\" >&2; exit 1; }\n\n    Points clés : on ne formate QUE les fichiers ajoutés (pas le projet entier), et on\n    a retiré l'analyse statique et les tests. On passe de 95 s à moins d'une seconde.\n\n  NIVEAU SERVEUR — la GARANTIE, non contournable\n\n    Protection de branche sur main :\n      - pushs directs interdits, tout passe par Pull Request ;\n      - pushs forcés et suppressions interdits ;\n      - intégration continue verte obligatoire ;\n      - au moins une approbation.\n\n    Et un hook pre-receive (ou une étape de CI bloquante) pour les SECRETS :\n      analyse de tous les commits du push avec un outil dédié (gitleaks, trufflehog),\n      pas une expression régulière artisanale. Le push est refusé si un secret est\n      détecté.\n      → C'est la seule mesure qui aurait arrêté les deux clés d'API.\n\n  NIVEAU INTÉGRATION CONTINUE — ce qui prend du temps, en parallèle\n      - suite de tests complète ;\n      - analyse statique complète ;\n      - vérification du format de TOUS les messages de la branche ;\n      - couverture, analyse des dépendances.\n    Tout cela tourne pendant que le développeur fait autre chose : le coût perçu est nul.\n\n  RÉSULTAT : les quatre contrôles sont toujours là. Deux d'entre eux sont désormais\n  GARANTIS au lieu d'être espérés, et le coût local est passé de 95 secondes à moins\n  d'une.\n\n4. FAIRE ADOPTER PAR UNE ÉQUIPE MÉFIANTE\n\n  a) COMMENCER PAR RECONNAÎTRE LE PROBLÈME, publiquement. « Le hook actuel coûte deux\n     heures par jour à l'équipe, et il n'a pas empêché les deux clés d'API. On s'est\n     trompé de niveau. » Sans cela, la nouvelle proposition sera reçue comme la\n     précédente.\n\n  b) ANNONCER LE CHIFFRE : 95 secondes → moins d'une seconde. C'est l'argument qui\n     porte, et il est vérifiable immédiatement.\n\n  c) SUPPRIMER D'ABORD, AJOUTER ENSUITE. Retirer le hook actuel le premier jour, sans\n     rien mettre à la place pendant une semaine. Laisser l'équipe constater le\n     soulagement, puis proposer les hooks légers. Introduire les deux mouvements le\n     même jour fait retomber la méfiance sur le nouveau dispositif.\n\n  d) RENDRE L'INSTALLATION AUTOMATIQUE : le réglage core.hooksPath dans le script\n     d'amorçage (npm run setup), pas dans une page de documentation. Ce qui demande\n     une action manuelle ne sera pas fait par les deux personnes qui l'ont déjà\n     désinstallé.\n\n  e) MESURER ET PUBLIER, au bout d'un mois : durée moyenne des hooks, nombre de\n     commits par jour et par personne (il doit remonter), taille moyenne des commits\n     (elle doit baisser), nombre de secrets bloqués côté serveur. Ces chiffres\n     montrent que le nouveau dispositif fait ce que l'ancien prétendait faire.\n\n  f) ET NE PAS INTERDIRE LES ALIAS --no-verify. Ils deviendront inutiles d'eux-mêmes\n     quand le hook coûtera 300 millisecondes. Un dispositif bien calibré n'a pas\n     besoin d'être défendu contre ses utilisateurs.",
+    note: "Le point (c) — supprimer d'abord, ajouter ensuite — est un conseil de conduite du changement plus que de technique, et c'est souvent lui qui décide du succès. Une équipe qui a contourné un outil pendant six mois n'évalue pas le suivant sur ses mérites : elle l'évalue sur son souvenir. Laisser un intervalle sans rien, pendant lequel chacun constate que la gêne a disparu, change la disposition avec laquelle la proposition suivante sera reçue. C'est aussi une façon de prouver qu'on a compris le problème." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jour 4</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 4,
+  title: "Le reflog : le filet de sécurité",
+  subtitle: "Git ne supprime presque rien : il cesse de référencer. Le reflog garde la trace de tout ce qui a été référencé un jour — et c'est ce qui rend les manipulations du cours sans danger.",
+  theory: `
+<h3>1. Ce que le reflog enregistre</h3>
+<p>Chaque fois qu'une référence <strong>se déplace</strong> — <code>HEAD</code>, une branche — Git écrit une ligne dans un journal local :</p>
+<pre class="pseudo">git reflog
+# 9c1d4b7 HEAD@{0}: rebase (finish): returning to refs/heads/feature
+# 3f8a2e1 HEAD@{1}: rebase (pick): Ajoute le filtre
+# 7b2c9d4 HEAD@{2}: checkout: moving from main to feature
+# 2e5f1a8 HEAD@{3}: commit: Corrige le prix à NaN
+# 8d4b6c2 HEAD@{4}: reset: moving to HEAD~2      ← le reset d'hier
+
+git reflog show main          # le journal de la branche main seule
+git reflog show --date=iso    # avec des dates lisibles</pre>
+<p>Ces journaux vivent dans <code>.git/logs/</code>. Ils sont <strong>purement locaux</strong> : ils ne sont ni poussés, ni clonés, ni partagés. Le reflog d'un collègue ne te sauvera pas, et un dépôt fraîchement cloné a un reflog presque vide.</p>
+
+<h3>2. Récupérer</h3>
+<pre class="pseudo"># « J'ai fait un reset --hard de trop »
+git reflog
+git reset --hard HEAD@{1}           # revenir à l'état d'avant
+
+# « J'ai supprimé une branche par erreur »
+git reflog                           # trouver son dernier commit
+git switch -c feature-tarifs 3f8a2e1
+
+# « Mon rebase a tout cassé »
+git reflog                           # repérer « rebase (start) »
+git reset --hard HEAD@{5}            # l'état juste avant le rebase
+# ou, plus simple pendant le rebase :
+git rebase --abort
+
+# « J'avais des commits en HEAD détachée »
+git reflog
+git switch -c sauvetage 7b2c9d4</pre>
+<p>Retiens le geste, il sert tout le temps : <strong><code>git reflog</code>, repérer la ligne d'avant l'accident, <code>git reset --hard</code> dessus</strong>.</p>
+
+<h3>3. ORIG_HEAD et les autres références automatiques</h3>
+<pre class="pseudo">ORIG_HEAD      où HEAD se trouvait avant la dernière opération risquée
+               (merge, rebase, reset, pull)
+git reset --hard ORIG_HEAD          # annuler un merge ou un pull malheureux
+
+MERGE_HEAD     pendant une fusion en cours : l'autre côté
+CHERRY_PICK_HEAD, REBASE_HEAD, REVERT_HEAD    pendant l'opération correspondante</pre>
+<p><code>ORIG_HEAD</code> est le raccourci du cas le plus fréquent : « <em>je viens de faire un <code>pull</code> qui a tout mélangé</em> ». Il ne couvre <strong>qu'une seule</strong> opération en arrière — au-delà, c'est le reflog.</p>
+
+<h3>4. Ce que le reflog ne couvre pas</h3>
+<ul>
+  <li><strong>Les modifications non ajoutées à l'index.</strong> Le reflog suit les références, pas le répertoire de travail. Un <code>git restore fichier</code> malheureux reste irrécupérable (jour 3).</li>
+  <li><strong>Les objets déjà nettoyés.</strong> Les entrées de reflog expirent : 90 jours par défaut pour les commits accessibles, <strong>30 jours</strong> pour les inaccessibles (<code>gc.reflogExpire</code>, <code>gc.reflogExpireUnreachable</code>).</li>
+  <li><strong>Les dépôts fraîchement clonés</strong>, qui n'ont pas d'historique de déplacements.</li>
+  <li><strong>Un <code>git gc --prune=now</code> agressif</strong>, qui supprime immédiatement les objets inaccessibles.</li>
+</ul>
+
+<h3>5. Quand le reflog ne suffit pas : fsck</h3>
+<pre class="pseudo">git fsck --lost-found
+# dangling commit 4a7f2b9…         ← un commit que plus aucune référence n'atteint
+# dangling blob   9e3c1d8…         ← un contenu ajouté à l'index, jamais committé
+
+git show 4a7f2b9                    # l'examiner
+git switch -c sauvetage 4a7f2b9     # le rattacher au graphe</pre>
+<p><code>fsck</code> parcourt <strong>tous les objets</strong> de la base, y compris ceux qu'aucune référence ni aucun reflog n'atteint. C'est le dernier recours, et il fonctionne tant que <code>gc</code> n'est pas passé.</p>
+<div class="tip">Le réflexe à installer dès aujourd'hui : <strong>avant toute manipulation risquée, poser une branche témoin</strong> — <code>git branch sauvegarde-avant-rebase</code>. Elle coûte 41 octets, elle rend la récupération triviale, et elle se supprime en une commande quand tout s'est bien passé. Les développeurs expérimentés n'ont pas moins d'accidents : ils en ont de moins coûteux.</div>
+<div class="warn">Le reflog est un confort local, pas une sauvegarde. Il ne protège ni d'un disque défaillant, ni d'un <code>rm -rf</code> sur le dossier du projet, ni d'un dépôt jamais poussé. La vraie sauvegarde, c'est un <code>push</code> sur un serveur — ou un <code>git bundle</code> (jour 25).</div>`,
+  exercises: [
+    { type: "qcm", q: "Le reflog enregistre…", opts: ["Toutes les modifications de fichiers", "Les déplacements des références comme HEAD et les branches", "Les commandes tapées", "Les pushs"], a: 1, exp: "Un journal des positions successives des références, dans .git/logs/." },
+    { type: "qcm", q: "Le reflog est…", opts: ["Partagé avec le dépôt distant", "Purement local : jamais poussé ni cloné", "Stocké dans les commits", "Global à la machine"], a: 1, exp: "Le reflog d'un collègue ne te sauvera pas, et un clone neuf en a un presque vide." },
+    { type: "qcm", q: "Après un reset --hard malheureux, la séquence de récupération est…", opts: ["git revert", "git reflog, repérer la ligne d'avant, git reset --hard dessus", "git clone", "git fsck uniquement"], a: 1, exp: "Le geste à automatiser : c'est le même dans neuf cas sur dix." },
+    { type: "qcm", q: "HEAD@{3} désigne…", opts: ["Le troisième commit", "La position de HEAD il y a trois déplacements", "Trois branches", "Le commit racine"], a: 1, exp: "C'est une position dans le journal, pas une génération dans le graphe." },
+    { type: "qcm", q: "ORIG_HEAD contient…", opts: ["Le premier commit du dépôt", "La position de HEAD avant la dernière opération risquée", "L'origine distante", "Le tag initial"], a: 1, exp: "Défini par merge, rebase, reset et pull — et une seule opération en arrière." },
+    { type: "qcm", q: "Pour annuler un pull qui a tout mélangé :", opts: ["git pull --undo", "git reset --hard ORIG_HEAD", "git revert HEAD", "git clone à nouveau"], a: 1, exp: "Le cas d'usage type d'ORIG_HEAD." },
+    { type: "qcm", q: "Une branche supprimée par erreur se récupère…", opts: ["Depuis la corbeille", "Via le reflog, en recréant une branche sur son dernier commit", "Impossible", "Avec git revert"], a: 1, exp: "git switch -c nom &lt;empreinte trouvée dans le reflog&gt;." },
+    { type: "qcm", q: "Que ne couvre PAS le reflog ?", opts: ["Les commits amendés", "Les modifications jamais ajoutées à l'index", "Les branches supprimées", "Les rebases"], a: 1, exp: "Il suit les références, pas le répertoire de travail." },
+    { type: "qcm", q: "Au bout de combien de temps les entrées concernant des commits inaccessibles expirent-elles par défaut ?", opts: ["7 jours", "30 jours", "90 jours", "Jamais"], a: 1, exp: "90 jours pour les accessibles, 30 pour les inaccessibles : gc.reflogExpireUnreachable." },
+    { type: "qcm", q: "git fsck --lost-found sert à…", opts: ["Réparer le disque", "Lister les objets qu'aucune référence n'atteint", "Nettoyer le dépôt", "Vérifier le réseau"], a: 1, exp: "Le dernier recours, tant que gc n'est pas passé." },
+    { type: "input", q: "Quelle référence automatique retient la position d'avant un merge ou un pull ?", a: ["ORIG_HEAD"], ph: "un nom…", exp: "ORIG_HEAD — une seule opération en arrière." },
+    { type: "vf", q: "Le reflog remplace une sauvegarde.", a: false, exp: "Il ne protège ni d'un disque perdu, ni d'un dossier supprimé : seul un push ou un bundle le fait." },
+    { type: "qcm", q: "La précaution la plus efficace avant une manipulation risquée :", opts: ["Faire un git gc", "Créer une branche témoin : git branch sauvegarde-avant-rebase", "Cloner le dépôt", "Désactiver le reflog"], a: 1, exp: "41 octets, et la récupération devient triviale." },
+    { type: "qcm", q: "git gc --prune=now a pour effet…", opts: ["De rendre le reflog plus complet", "De supprimer immédiatement les objets inaccessibles, donc de fermer la fenêtre de récupération", "D'accélérer les commits", "De pousser les objets"], a: 1, exp: "À n'utiliser que quand on est certain de ne rien vouloir récupérer." },
+    { type: "qcm", q: "Pendant un rebase qui tourne mal, la solution la plus simple est…", opts: ["git reflog puis reset", "git rebase --abort", "git reset --hard", "Supprimer .git"], a: 1, exp: "Tant que le rebase est en cours, --abort restaure exactement l'état de départ." }
+  ],
+  final: {
+    title: "Exercice final — trois accidents, trois récupérations",
+    intro: "<p>Trois situations vécues sur le dépôt de la Ludothèque, dans la même journée.</p>",
+    questions: [
+      { type: "qcm", q: "« J'ai fait git reset --hard HEAD~5 au lieu de HEAD~1. »", opts: ["Les commits sont perdus", "git reflog puis git reset --hard sur la ligne d'avant", "git revert", "Recloner"], a: 1, exp: "Les commits existent toujours comme objets : seule la branche a bougé." },
+      { type: "qcm", q: "« J'ai supprimé la branche feature-tarifs, non poussée. »", opts: ["Elle est perdue", "git reflog donne son dernier commit ; git switch -c la recrée", "git branch --restore", "Impossible sans sauvegarde"], a: 1, exp: "La suppression d'une branche ne supprime aucun commit." },
+      { type: "qcm", q: "« J'ai fait git restore catalogue.js et perdu une heure de travail non ajouté. »", opts: ["git reflog le retrouve", "Rien à faire : le reflog ne suit pas le répertoire de travail", "ORIG_HEAD", "git fsck le retrouve toujours"], a: 1, exp: "Sauf si un git add avait été fait : le blob serait alors dans les objets (git fsck)." },
+      { type: "vf", q: "Dans les deux premiers cas, aucun objet n'avait été supprimé au moment de l'accident.", a: true, exp: "Seules des références avaient bougé — c'est exactement ce que le reflog enregistre." },
+      { type: "qcm", q: "La précaution qui aurait évité de s'inquiéter dans les trois cas :", opts: ["Désactiver reset --hard", "Une branche témoin avant l'opération, et un git add fréquent", "Pousser après chaque commande", "Utiliser un client graphique"], a: 1, exp: "La branche témoin couvre les deux premiers, le git add fréquent couvre le troisième." }
+    ],
+    solution: `<pre class="pseudo"># ACCIDENT 1 — reset --hard de trop
+$ git reflog
+# 8d4b6c2 HEAD@{0}: reset: moving to HEAD~5
+# 2e5f1a8 HEAD@{1}: commit: Ajoute le filtre par catégorie   ← l'état d'avant
+$ git reset --hard HEAD@{1}
+$ git log --oneline -3                       # tout est revenu
+
+# ACCIDENT 2 — branche supprimée
+$ git branch -D feature-tarifs
+# Deleted branch feature-tarifs (was 3f8a2e1).   ← Git donne l'empreinte !
+$ git switch -c feature-tarifs 3f8a2e1
+# … et si le message a défilé :
+$ git reflog | grep feature-tarifs
+$ git fsck --lost-found                      # en dernier recours
+
+# ACCIDENT 3 — restore sur du travail non ajouté
+$ git fsck --lost-found
+# dangling blob 9e3c1d8…                     ← SEULEMENT si un git add avait eu lieu
+$ git cat-file -p 9e3c1d8 &gt; catalogue.js
+# Sinon : rien. Le travail n'a jamais existé pour Git.
+
+# LA PRÉCAUTION, à prendre avant, pas après
+$ git branch sauvegarde-$(date +%F-%H%M)     # 41 octets, quelques secondes
+$ git rebase -i HEAD~10                       # … la manipulation risquée …
+$ git branch -D sauvegarde-2026-09-21-1430    # quand tout va bien</pre>
+<p>Les deux premiers accidents se règlent en dix secondes parce que Git n'avait rien supprimé — seules des <strong>références</strong> avaient bougé. Le troisième est le seul vraiment destructeur, parce qu'il touche au répertoire de travail, la zone dont Git ne garde aucune trace.</p>
+<p>Demain : les <strong>références</strong> elles-mêmes — branches, tags, remotes — et ce qu'elles sont vraiment.</p>`
+  }
+};
+</script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  placeholder: "Écris ta procédure…",
+  items: [
+  { id: "gitadv-j04", title: "La procédure de sauvetage de l'équipe", level: 3,
+    checklist: [
+      "Ta procédure commence-t-elle par une étape qui empêche d'aggraver la situation ?",
+      "Traites-tu séparément ce qui touche les références et ce qui touche le répertoire de travail ?",
+      "As-tu prévu le cas où le reflog ne suffit pas ?",
+      "Est-elle utilisable par quelqu'un en panique, sans réfléchir ?"
+    ],
+    statement: "Ton équipe perd régulièrement du temps sur des accidents Git. On te demande d'écrire la page « Au secours, Git » du guide interne : une procédure que n'importe qui puisse suivre dans l'urgence, sans comprendre le modèle.\n\nElle doit couvrir les six situations les plus fréquentes :\n1. « J'ai fait un reset --hard et j'ai perdu des commits. »\n2. « J'ai supprimé une branche par erreur. »\n3. « Mon rebase a tout cassé. »\n4. « J'ai committé sur la mauvaise branche. »\n5. « J'ai écrasé le travail d'un collègue avec un push --force. »\n6. « J'ai perdu des modifications non committées. »\n\nÉcris la procédure. Commence par une règle d'or valable dans tous les cas. Pour chaque situation : le diagnostic en une phrase, les commandes, et ce qu'il ne faut surtout pas faire. Termine par les deux habitudes qui rendent la page presque inutile.",
+    hints: [
+      "La règle d'or doit empêcher d'AGGRAVER : quelle est la première chose que fait quelqu'un en panique, et pourquoi est-ce souvent la pire ?",
+      "Cinq de ces six situations ont la même cause profonde : une référence a bougé, rien n'a été supprimé. Laquelle est différente, et pourquoi mérite-t-elle un traitement à part ?",
+      "Pour la 5 : que reste-t-il chez le collègue dont le travail a été écrasé sur le serveur ?"
+    ],
+    solution: "AU SECOURS, GIT — procédure d'urgence\n\n══════════════════════════════════════════════════════════════\nRÈGLE D'OR : ARRÊTE-TOI. NE TAPE PLUS RIEN.\n══════════════════════════════════════════════════════════════\nEn panique, le réflexe est d'enchaîner les commandes trouvées sur un forum. C'est ainsi\nqu'une situation récupérable en dix secondes devient une vraie perte : chaque commande\nsupplémentaire peut écraser l'index, déplacer une référence, ou déclencher un ménage.\n\nAvant TOUTE tentative de réparation, deux commandes sans danger :\n\n  git branch secours-$(date +%F-%H%M)     # une branche témoin sur l'état actuel\n  cp -r .git /tmp/git-secours             # une copie brute du dossier .git\n\nEt une chose à ne JAMAIS faire dans l'urgence :\n  git gc --prune=now        ← ferme la fenêtre de récupération, définitivement\n  rm -rf .git               ← évidemment\n  supprimer le dossier et recloner \"pour repartir propre\" ← on perd ce qui n'est pas poussé\n\nEnsuite seulement, trouve ta situation ci-dessous.\n\n──────────────────────────────────────────────────────────────\n1. RESET --HARD DE TROP\n──────────────────────────────────────────────────────────────\nDiagnostic : la branche a reculé ; les commits existent toujours, plus rien ne les\ndésigne.\n\n  git reflog                     # repérer la ligne JUSTE AVANT le reset\n  git reset --hard HEAD@{1}      # ajuster le numéro selon ce que tu lis\n  git log --oneline -5           # vérifier avant de souffler\n\nNe surtout pas : refaire un reset \"pour voir\", ni committer par-dessus.\n\n──────────────────────────────────────────────────────────────\n2. BRANCHE SUPPRIMÉE\n──────────────────────────────────────────────────────────────\nDiagnostic : supprimer une branche ne supprime aucun commit ; seul le fichier de 41\noctets a disparu.\n\n  # Git a affiché l'empreinte au moment de la suppression :\n  #   Deleted branch feature-tarifs (was 3f8a2e1).\n  git switch -c feature-tarifs 3f8a2e1\n\n  # Message perdu dans le défilement :\n  git reflog | grep -i feature-tarifs\n  git fsck --lost-found          # dernier recours\n\n──────────────────────────────────────────────────────────────\n3. REBASE QUI A TOUT CASSÉ\n──────────────────────────────────────────────────────────────\nDiagnostic : deux cas très différents selon que le rebase est terminé ou non.\n\n  # a) Il est ENCORE EN COURS (le prompt affiche |REBASE ou git status le dit) :\n  git rebase --abort             # restauration exacte de l'état de départ\n\n  # b) Il est TERMINÉ :\n  git reflog                     # chercher la ligne \"rebase (start)\"\n  git reset --hard HEAD@{n}      # n = la ligne JUSTE AVANT le start\n\nNe surtout pas : lancer un second rebase pour \"rattraper\" le premier.\n\n──────────────────────────────────────────────────────────────\n4. COMMITTÉ SUR LA MAUVAISE BRANCHE\n──────────────────────────────────────────────────────────────\nDiagnostic : rien n'est perdu, il s'agit seulement de déplacer des commits.\n\n  # Cas simple : le ou les derniers commits, pas encore poussés\n  git branch bonne-branche             # marque l'état actuel\n  git reset --hard HEAD~2              # 2 = nombre de commits à déplacer\n  git switch bonne-branche             # le travail est là\n\n  # Si la bonne branche existe déjà :\n  git log --oneline -2                 # noter les empreintes\n  git switch bonne-branche\n  git cherry-pick <empreinte1> <empreinte2>\n  git switch mauvaise-branche\n  git reset --hard HEAD~2\n\n  # Si c'est DÉJÀ POUSSÉ : ne pas réécrire, annuler proprement\n  git revert <empreinte>               # puis recommitter sur la bonne branche\n\n──────────────────────────────────────────────────────────────\n5. PUSH --FORCE QUI A ÉCRASÉ LE TRAVAIL D'UN COLLÈGUE\n──────────────────────────────────────────────────────────────\nDiagnostic : sur le SERVEUR, la référence a reculé. Mais les commits écrasés existent\nencore quelque part — presque toujours dans le dépôt LOCAL du collègue, qui n'a rien\nperdu tant qu'il n'a pas fait de pull.\n\n  1. PRÉVENIR L'ÉQUIPE TOUT DE SUITE, avant que quiconque ne fasse git pull.\n     Un pull sur une branche réécrite est ce qui transforme l'incident en désordre\n     général.\n  2. Chez le collègue, ou chez toi si tu avais ses commits :\n       git reflog show origin/nom-de-branche     # l'ancienne position\n       git push --force-with-lease origin <ancienne-empreinte>:nom-de-branche\n  3. Sur beaucoup de serveurs, un journal des références existe côté serveur\n     (reflog de la branche distante, ou l'onglet Activity sur GitHub) : il donne\n     l'empreinte d'avant.\n  4. En dernier recours : quelqu'un dont le clone est à jour pousse son état.\n\nNe surtout pas : faire un git pull \"pour synchroniser\" avant d'avoir sauvegardé\nl'état local. C'est exactement ce qui détruit la copie de secours.\n\n──────────────────────────────────────────────────────────────\n6. MODIFICATIONS NON COMMITTÉES PERDUES\n──────────────────────────────────────────────────────────────\nDiagnostic : LE SEUL CAS VRAIMENT DIFFÉRENT. Les cinq précédents ne touchaient que des\nréférences ; celui-ci touche le répertoire de travail, dont Git ne garde aucune trace.\nLe reflog ne peut rien.\n\n  # Un git add avait-il été fait, même il y a longtemps ?\n  git fsck --lost-found\n  git cat-file -p <empreinte du blob> | head -40     # identifier le bon\n  git cat-file -p <empreinte du blob> > monfichier.js\n\n  # Un git stash avait-il été fait puis \"perdu\" ?\n  git fsck --lost-found | grep commit\n  git stash list\n\n  # Rien de tout cela ? Chercher hors de Git :\n  #   historique local de l'éditeur (VS Code : Timeline / Local History)\n  #   dossier de sauvegarde automatique de l'IDE\n  #   corbeille du système\n\nSi rien n'a jamais été ajouté à l'index et que l'éditeur n'a pas d'historique local,\nle travail est perdu. C'est la seule situation de cette page sans issue technique.\n\n══════════════════════════════════════════════════════════════\nLES DEUX HABITUDES QUI RENDENT CETTE PAGE PRESQUE INUTILE\n══════════════════════════════════════════════════════════════\n\n1. UNE BRANCHE TÉMOIN AVANT TOUTE MANIPULATION D'HISTORIQUE.\n     git branch secours-avant-rebase\n   41 octets, deux secondes. Elle transforme les situations 1, 3 et 4 en une seule\n   commande : git reset --hard secours-avant-rebase. On la supprime quand tout va bien.\n\n2. git add SOUVENT, MÊME SANS COMMITTER.\n   git add écrit de vrais objets dans .git/objects. C'est le seul mécanisme qui protège\n   le répertoire de travail — donc la seule parade à la situation 6, la seule qui n'a\n   pas de solution après coup.\n   Et pour un travail qu'on veut mettre de côté : git stash, qui crée de vrais commits.\n\n(Et une troisième, valable pour la 5 : ne jamais utiliser git push --force, mais\ntoujours git push --force-with-lease — c'est le sujet du jour 23.)",
+    note: "La structure de cette page compte autant que son contenu : la règle d'or vient en premier parce que, dans la pratique, la majorité des pertes définitives ne viennent pas de l'accident initial — parfaitement récupérable — mais des quatre commandes tapées ensuite dans la panique. « Arrête-toi, pose une branche témoin, copie .git » est un conseil qu'on peut suivre sans rien comprendre à Git, et c'est précisément ce qu'il faut dans l'urgence." }
+  ]
+};
+</script>
+<script src="exo-ecriture.js"></script>
+</body>
+</html>
