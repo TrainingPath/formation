@@ -21,7 +21,7 @@ echo str_repeat('=', 40) . "\\n";
 echo "       BIENVENUE A LA LUDOTHEQUE\\n";
 echo "   Achat & location de jeux de societe\\n";
 echo str_repeat('=', 40) . "\\n";`,
-      note: "PHP s'ouvre avec <?php et se mêle au HTML. echo est l'équivalent de print (Python) ou System.out.println (Java). Dès la leçon 12, on produira de vraies pages web."
+      note: "PHP s'ouvre avec &lt;?php et se mêle au HTML. echo est l'équivalent de print (Python) ou System.out.println (Java). Dès la leçon 12, on produira de vraies pages web."
     },
     2: {
       titre: "représenter un jeu",
@@ -228,7 +228,7 @@ echo "Valeur du stock : $valeur EUR";`,
       etat: "Tournant PHP : on entre dans le web. L'utilisateur doit pouvoir demander une location via un formulaire.",
       objectif: "Crée un formulaire HTML (méthode POST) pour choisir un jeu et un nombre de jours, et un script PHP qui lit $_POST et calcule le prix de la location.",
       hints: [
-        "Le formulaire : <form method=\"post\"> ... <input name=\"jours\"> </form>.",
+        "Le formulaire : &lt;form method=\"post\"&gt; ... &lt;input name=\"jours\"&gt; &lt;/form&gt;.",
         "Côté PHP : $_POST['jeu'] et (int) $_POST['jours']."
       ],
       solution: `<form method="post">
@@ -269,7 +269,7 @@ if ($erreurs) {
     // Affichage SECURISE : on echappe le HTML
     echo "Location de " . htmlspecialchars($nom) . " pour $jours jours";
 }`,
-      note: "htmlspecialchars empêche les attaques XSS (injection de <script>). Valider les bornes et échapper à l'affichage sont deux réflexes de sécurité indispensables."
+      note: "htmlspecialchars empêche les attaques XSS (injection de &lt;script&gt;). Valider les bornes et échapper à l'affichage sont deux réflexes de sécurité indispensables."
     },
     14: {
       titre: "un panier en session",

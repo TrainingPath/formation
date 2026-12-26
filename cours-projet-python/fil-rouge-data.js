@@ -167,7 +167,7 @@ def prix_location(jeu, nb_jours=7):
     7: {
       titre: "l'API REST du catalogue",
       etat: "Le métier existe. On ouvre le catalogue au monde : une API JSON propre, sans exposer les modèles bruts.",
-      objectif: "Avec Django REST Framework : un JeuSerializer (id, titre, prix_location, est_louable, nom de la catégorie) et les routes GET /api/jeux/ et GET /api/jeux/<id>/ en lecture seule.",
+      objectif: "Avec Django REST Framework : un JeuSerializer (id, titre, prix_location, est_louable, nom de la catégorie) et les routes GET /api/jeux/ et GET /api/jeux/&lt;id&gt;/ en lecture seule.",
       hints: [
         "class JeuSerializer(serializers.ModelSerializer): categorie = serializers.CharField(source='categorie.nom')",
         "class JeuViewSet(ReadOnlyModelViewSet): queryset = Jeu.objects.select_related('categorie')",
@@ -360,7 +360,7 @@ def louer(client, jeu_id, nb_jours=7):
       hints: [
         "return render(request, 'catalogue.html', {'jeux': services.jeux_louables()})",
         "{% for jeu in jeux %} … {{ jeu.titre }} … {% endfor %}",
-        "<form method=\"post\" action=\"{% url 'louer' jeu.id %}\">{% csrf_token %}"
+        "&lt;form method=\"post\" action=\"{% url 'louer' jeu.id %}\"&gt;{% csrf_token %}"
       ],
       solution: `def catalogue(request):
     return render(request, "catalogue.html",

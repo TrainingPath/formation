@@ -14,7 +14,7 @@ var FIL = {
       etat: "Le projet démarre : rien n'existe encore. La ludothèque doit se présenter quand on lance le programme.",
       objectif: "Écris un programme complet qui affiche une bannière d'accueil : le nom « La Ludotheque » et sa promesse (achat &amp; location), encadrée par des lignes de séparation.",
       hints: [
-        "N'oublie pas #include <stdio.h>, int main(void) et return 0;.",
+        "N'oublie pas #include &lt;stdio.h&gt;, int main(void) et return 0;.",
         "printf(\"...\\n\") affiche une ligne ; c'est à toi d'ajouter le \\n.",
         "Pour une ligne de séparation, un printf d'une suite de = suffit."
       ],
@@ -35,7 +35,7 @@ int main(void) {
       objectif: "Déclare les variables d'un jeu : nom (on l'affichera en dur pour l'instant), prixAchat et prixLocation (double), stock (int), et un booléen disponible calculé depuis le stock. Affiche-les avec les bons spécificateurs.",
       hints: [
         "En C, le type est explicite : double prixAchat = 44.90;",
-        "int disponible = stock > 0;  (0 ou 1) ; ou bool avec #include <stdbool.h>.",
+        "int disponible = stock > 0;  (0 ou 1) ; ou bool avec #include &lt;stdbool.h&gt;.",
         "Affiche les réels avec %.2f et l'entier avec %d."
       ],
       solution: `#include <stdio.h>
@@ -197,7 +197,7 @@ int main(void) {
       etat: "Nos jeux n'ont pas encore de nom en mémoire. Manipulons du texte.",
       objectif: "Stocke le nom d'un jeu dans un tableau de char, affiche-le avec %s et sa longueur avec strlen. Compare-le à \"Catan\" avec strcmp.",
       hints: [
-        "#include <string.h> pour strlen et strcmp.",
+        "#include &lt;string.h&gt; pour strlen et strcmp.",
         "char nom[] = \"Catan\"; laisse la place au '\\0'.",
         "On compare avec strcmp(nom, \"Catan\") == 0, jamais avec ==."
       ],
@@ -466,7 +466,7 @@ int main(void) {
         printf("%-8s %.2f\\n", cat[i].nom, cat[i].prix);
     return 0;
 }`,
-      note: "qsort trie n'importe quel type grâce à la fonction de comparaison. Pour des double, on compare explicitement (x<y, x>y) plutôt que de renvoyer une soustraction."
+      note: "qsort trie n'importe quel type grâce à la fonction de comparaison. Pour des double, on compare explicitement (x&lt;y, x&gt;y) plutôt que de renvoyer une soustraction."
     },
     19: {
       titre: "fiabiliser la mémoire",

@@ -350,7 +350,7 @@ builder.Services.AddAuthorization(o =>
       hints: [
         "@jeu.Titre échappe ; jamais @Html.Raw(...) sur une saisie (cours Sécurité l.3).",
         "Middleware : Content-Security-Policy, X-Frame-Options: DENY, X-Content-Type-Options: nosniff.",
-        "Le tag helper <form asp-*> injecte l'antiforgery ; [ValidateAntiForgeryToken] côté action."
+        "Le tag helper &lt;form asp-*&gt; injecte l'antiforgery ; [ValidateAntiForgeryToken] côté action."
       ],
       solution: `@* Views/Catalogue/Index.cshtml *@
 @foreach (var jeu in Model) {

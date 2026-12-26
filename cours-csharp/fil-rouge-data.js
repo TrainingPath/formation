@@ -102,7 +102,7 @@ Console.WriteLine($"Prix pour un {role} : {prix:F2} €");`,
 double[] prix = { 44.90, 34.90, 29.90 };
 for (int i = 0; i < noms.Length; i++)
     Console.WriteLine($"{i + 1}. {noms[i]} — {prix[i]:F2} €");`,
-      note: "En C#, .Length donne la taille du tableau. Dès la leçon 10 on passera à List<T>, qui peut grandir."
+      note: "En C#, .Length donne la taille du tableau. Dès la leçon 10 on passera à List&lt;T&gt;, qui peut grandir."
     },
     7: {
       titre: "le catalogue en tableau",
@@ -116,7 +116,7 @@ for (int i = 0; i < noms.Length; i++)
 Console.WriteLine($"Jeux au catalogue : {catalogue.Length}");
 foreach (string jeu in catalogue)
     Console.WriteLine($" - {jeu}");`,
-      note: "Le tableau C# a une taille FIXE : on ne peut pas y « ajouter » un élément. C'est la limite que List<T> lèvera à la leçon 10 (comme la liste Python dès le début)."
+      note: "Le tableau C# a une taille FIXE : on ne peut pas y « ajouter » un élément. C'est la limite que List&lt;T&gt; lèvera à la leçon 10 (comme la liste Python dès le début)."
     },
     8: {
       titre: "extraire des méthodes",
@@ -163,9 +163,9 @@ foreach (string n in noms)
     10: {
       titre: "filtrer les jeux disponibles",
       etat: "Passons à une collection dynamique et filtrons le catalogue.",
-      objectif: "Utilise une List<string>, ajoute/retire des jeux avec Add/Remove, affiche-en le nombre. (On introduira le filtrage fin avec LINQ à la leçon 18.)",
+      objectif: "Utilise une List&lt;string&gt;, ajoute/retire des jeux avec Add/Remove, affiche-en le nombre. (On introduira le filtrage fin avec LINQ à la leçon 18.)",
       hints: [
-        "List<string> catalogue = new() { \"Catan\", ... };",
+        "List&lt;string&gt; catalogue = new() { \"Catan\", ... };",
         "catalogue.Add(\"Azul\"); catalogue.Remove(\"Dixit\"); catalogue.Count"
       ],
       solution: `List<string> catalogue = new() { "Catan", "Carcassonne", "Dixit" };
@@ -174,7 +174,7 @@ catalogue.Remove("Dixit");    // retire
 Console.WriteLine($"Jeux disponibles : {catalogue.Count}");
 foreach (string jeu in catalogue)
     Console.WriteLine($" - {jeu}");`,
-      note: "List<T> est le tableau qui grandit : Add, Remove, Count. C'est l'équivalent de la liste Python et de l'ArrayList de Java."
+      note: "List&lt;T&gt; est le tableau qui grandit : Add, Remove, Count. C'est l'équivalent de la liste Python et de l'ArrayList de Java."
     },
     11: {
       titre: "algorithmes sur le catalogue",
@@ -350,7 +350,7 @@ catch (StockInsuffisantException e)
       hints: [
         "using System.Text.Json;",
         "File.WriteAllText(\"catalogue.json\", JsonSerializer.Serialize(liste));",
-        "JsonSerializer.Deserialize<List<Jeu>>(File.ReadAllText(...))"
+        "JsonSerializer.Deserialize&lt;List&lt;Jeu&gt;>(File.ReadAllText(...))"
       ],
       solution: `using System.Text.Json;
 
@@ -370,9 +370,9 @@ Console.WriteLine($"Jeux recharges : {recharge.Count}");`,
     18: {
       titre: "indexer et requêter (LINQ)",
       etat: "Retrouver un jeu par id et interroger le catalogue : Dictionary et LINQ sont faits pour ça.",
-      objectif: "Indexe les jeux par id dans un Dictionary<int, Jeu>. Avec LINQ, sélectionne les jeux en stock et calcule le prix moyen.",
+      objectif: "Indexe les jeux par id dans un Dictionary&lt;int, Jeu&gt;. Avec LINQ, sélectionne les jeux en stock et calcule le prix moyen.",
       hints: [
-        "var parId = new Dictionary<int, Jeu>(); parId[1] = ...;",
+        "var parId = new Dictionary&lt;int, Jeu&gt;(); parId[1] = ...;",
         "catalogue.Where(j => j.Stock > 0) ; catalogue.Average(j => j.PrixAchat)"
       ],
       solution: `using System.Linq;
@@ -415,9 +415,9 @@ Console.WriteLine($"Role : {Role.Client} — Retard : {retard} j — Penalite : 
     20: {
       titre: "🏁 assembler la Ludothèque",
       etat: "Toutes les briques existent : réunissons-les en une application cohérente.",
-      objectif: "Assemble une classe Ludotheque contenant une List<Jeu>, capable d'ajouter un jeu, de le louer (gestion du stock via exception) et d'afficher le catalogue. Fais tourner un scénario.",
+      objectif: "Assemble une classe Ludotheque contenant une List&lt;Jeu&gt;, capable d'ajouter un jeu, de le louer (gestion du stock via exception) et d'afficher le catalogue. Fais tourner un scénario.",
       hints: [
-        "La Ludotheque possède private List<Jeu> _catalogue = new();",
+        "La Ludotheque possède private List&lt;Jeu&gt; _catalogue = new();",
         "Méthodes : Ajouter(Jeu), Louer(string nom), Afficher().",
         "Réutilise Jeu et sa méthode Louer() de la leçon 13."
       ],
@@ -451,7 +451,7 @@ ludo.Afficher();`,
       objectif: "Ajoute un journal des transactions et un rapport administrateur : chaque opération est enregistrée (jeu, type, montant), et l'admin peut afficher le chiffre d'affaires total (via LINQ) et le nombre de transactions.",
       hints: [
         "record Transaction(string Jeu, string Type, double Montant);",
-        "Stocke-les dans une List<Transaction>.",
+        "Stocke-les dans une List&lt;Transaction&gt;.",
         "transactions.Sum(t => t.Montant) ; réserve le rapport au rôle admin."
       ],
       solution: `record Op(string Jeu, string Type, double Montant);

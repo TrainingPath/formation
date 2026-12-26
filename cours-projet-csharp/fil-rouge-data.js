@@ -33,7 +33,7 @@ var FIL = {
       objectif: "Configure la chaîne de connexion SQL Server dans appsettings.json et enregistre le DbContext dans Program.cs. Ajoute un endpoint /ping qui renvoie « pong ».",
       hints: [
         "appsettings.json : \"ConnectionStrings\": { \"Default\": \"Server=...;Database=Ludotheque;...\" }.",
-        "Program.cs : builder.Services.AddDbContext<AppDbContext>(o => o.UseSqlServer(...)).",
+        "Program.cs : builder.Services.AddDbContext&lt;AppDbContext&gt;(o => o.UseSqlServer(...)).",
         "app.MapGet(\"/ping\", () => \"pong\")."
       ],
       solution: `// appsettings.json
@@ -54,7 +54,7 @@ app.MapGet("/ping", () => "pong");`,
       objectif: "Écris l'entité Jeu (avec les deux stocks et les clés étrangères) et déclare son DbSet dans AppDbContext, puis indique les commandes qui créent et appliquent la migration.",
       hints: [
         "Une classe C# par table ; clés étrangères par propriétés de navigation.",
-        "public DbSet<Jeu> Jeux => Set<Jeu>(); dans AppDbContext.",
+        "public DbSet&lt;Jeu&gt; Jeux => Set&lt;Jeu&gt;(); dans AppDbContext.",
         "dotnet ef migrations add Init ; dotnet ef database update."
       ],
       solution: `public class Jeu {
@@ -82,9 +82,9 @@ public DbSet<Jeu> Jeux => Set<Jeu>();
       etat: "Le schéma existe. On complète les entités et leurs relations.",
       objectif: "Écris les entités Categorie (avec une collection de Jeux) et Fournisseur, et ajoute leurs DbSet au AppDbContext.",
       hints: [
-        "public class Categorie { public int Id; public string Libelle; public List<Jeu> Jeux; }",
-        "Propriété de navigation inverse : List<Jeu> côté Categorie.",
-        "DbSet<Categorie> Categories, DbSet<Fournisseur> Fournisseurs."
+        "public class Categorie { public int Id; public string Libelle; public List&lt;Jeu&gt; Jeux; }",
+        "Propriété de navigation inverse : List&lt;Jeu&gt; côté Categorie.",
+        "DbSet&lt;Categorie&gt; Categories, DbSet&lt;Fournisseur&gt; Fournisseurs."
       ],
       solution: `public class Categorie {
     public int Id { get; set; }
@@ -99,7 +99,7 @@ public class Fournisseur {
 // AppDbContext
 public DbSet<Categorie> Categories => Set<Categorie>();
 public DbSet<Fournisseur> Fournisseurs => Set<Fournisseur>();`,
-      note: "Les entités reflètent le MCD : Categorie possède plusieurs Jeux (relation 1:N), matérialisée par la collection List<Jeu>. EF Core déduit les clés étrangères des propriétés de navigation. Chaque DbSet expose une table interrogeable en LINQ."
+      note: "Les entités reflètent le MCD : Categorie possède plusieurs Jeux (relation 1:N), matérialisée par la collection List&lt;Jeu&gt;. EF Core déduit les clés étrangères des propriétés de navigation. Chaque DbSet expose une table interrogeable en LINQ."
     },
     5: {
       titre: "interroger avec LINQ",
@@ -144,7 +144,7 @@ var parCategorie = await _db.Jeux
         await _db.SaveChangesAsync();
     }
 }`,
-      note: "Le service porte la logique métier et l'isole du web et de la base. SaveChangesAsync valide les modifications en une transaction implicite. On l'enregistre dans le conteneur (AddScoped<CatalogueService>) pour l'injecter dans les contrôleurs."
+      note: "Le service porte la logique métier et l'isole du web et de la base. SaveChangesAsync valide les modifications en une transaction implicite. On l'enregistre dans le conteneur (AddScoped&lt;CatalogueService&gt;) pour l'injecter dans les contrôleurs."
     },
     7: {
       titre: "l'API REST du catalogue",
@@ -205,7 +205,7 @@ app.UseExceptionHandler(a => a.Run(async ctx => {
       etat: "Le catalogue tourne. On introduit les utilisateurs et leurs trois profils avec ASP.NET Core Identity.",
       objectif: "Configure Identity avec des rôles, et prévois l'enum/les constantes des trois rôles : Client, Vendeur, Administrateur. Le mot de passe est haché par Identity.",
       hints: [
-        "builder.Services.AddIdentityCore<Utilisateur>().AddRoles<IdentityRole>()...",
+        "builder.Services.AddIdentityCore&lt;Utilisateur&gt;().AddRoles&lt;IdentityRole&gt;()...",
         "Des constantes de rôles : public static class Roles { public const string Admin = \"Administrateur\"; ... }.",
         "Identity gère le hachage des mots de passe et l'unicité de l'email."
       ],
@@ -396,7 +396,7 @@ public class ClientModel : PageModel {
       hints: [
         "Un AppDbContext InMemory : UseInMemoryDatabase(...).",
         "[Fact] public async Task Louer_Decremente_Le_Stock().",
-        "await Assert.ThrowsAsync<StockInsuffisantException>(() => service.LouerAsync(...))."
+        "await Assert.ThrowsAsync&lt;StockInsuffisantException&gt;(() => service.LouerAsync(...))."
       ],
       solution: `public class LocationServiceTests {
     private AppDbContext Db() {
@@ -430,7 +430,7 @@ public class ClientModel : PageModel {
       etat: "Le métier est testé unitairement. On vérifie la chaîne complète via de vraies requêtes HTTP.",
       objectif: "Écris un test d'intégration avec WebApplicationFactory qui appelle GET /api/jeux et vérifie le statut 200 et la présence d'un jeu.",
       hints: [
-        "class ApiTests : IClassFixture<WebApplicationFactory<Program>>.",
+        "class ApiTests : IClassFixture&lt;WebApplicationFactory&lt;Program&gt;>.",
         "var client = factory.CreateClient();",
         "var resp = await client.GetAsync(\"/api/jeux\"); resp.EnsureSuccessStatusCode();"
       ],
@@ -454,7 +454,7 @@ public class ClientModel : PageModel {
       etat: "L'application marche et est testée ; on la rend prête pour de vrais utilisateurs.",
       objectif: "Applique trois réflexes : journaliser les opérations (ILogger), éviter le N+1 (Include), et sortir les secrets du code (User Secrets en dev, variables d'environnement en prod).",
       hints: [
-        "Injecter ILogger<LocationService> ; _logger.LogInformation(\"Location jeu={Id}\", idJeu).",
+        "Injecter ILogger&lt;LocationService&gt; ; _logger.LogInformation(\"Location jeu={Id}\", idJeu).",
         "Include(j => j.Categorie) pour charger la relation en une requête.",
         "En dev : dotnet user-secrets ; en prod : variables d'environnement, jamais dans appsettings versionné."
       ],

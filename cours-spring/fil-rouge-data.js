@@ -82,7 +82,7 @@ class CatalogueService {
       etat: "Exposons le catalogue en JSON.",
       objectif: "Crée un @RestController avec GET /jeux qui renvoie la liste des jeux : Spring la sérialise automatiquement en JSON.",
       hints: [
-        "@GetMapping(\"/jeux\") public List<Jeu> liste() { return service.tous(); }",
+        "@GetMapping(\"/jeux\") public List&lt;Jeu&gt; liste() { return service.tous(); }",
         "Un objet Java renvoyé devient du JSON via Jackson."
       ],
       solution: `@RestController
@@ -117,7 +117,7 @@ public List<Jeu> rechercher(@RequestParam String q) {
         .filter(j -> j.nom().toLowerCase().contains(q.toLowerCase()))
         .toList();
 }`,
-      note: "@PathVariable lit un segment d'URL (/jeux/2), @RequestParam lit la query string (?q=cat). Django utilise <int:id> et request.GET, Laravel {id} et $request->query."
+      note: "@PathVariable lit un segment d'URL (/jeux/2), @RequestParam lit la query string (?q=cat). Django utilise &lt;int:id&gt; et request.GET, Laravel {id} et $request->query."
     },
     6: {
       titre: "créer un jeu (POST + JSON)",
@@ -177,7 +177,7 @@ public class Jeu {
       etat: "Manipulons les jeux en base sans écrire de SQL.",
       objectif: "Crée un JeuRepository qui étend JpaRepository, et utilise-le dans le service pour lister, créer et supprimer des jeux.",
       hints: [
-        "interface JeuRepository extends JpaRepository<Jeu, Long> {}",
+        "interface JeuRepository extends JpaRepository&lt;Jeu, Long&gt; {}",
         "repo.findAll(), repo.save(jeu), repo.deleteById(id)"
       ],
       solution: `public interface JeuRepository extends JpaRepository<Jeu, Long> {}
@@ -198,7 +198,7 @@ class CatalogueService {
       etat: "Ajoutons recherche, filtre « en stock » et tri.",
       objectif: "Dans le repository, déclare des requêtes dérivées : jeux en stock, recherche par nom, tri par prix. Ajoute une @Query si besoin.",
       hints: [
-        "List<Jeu> findByStockGreaterThan(int min);",
+        "List&lt;Jeu&gt; findByStockGreaterThan(int min);",
         "findByNomContainingIgnoreCaseOrderByPrixLocationAsc(String nom);"
       ],
       solution: `public interface JeuRepository extends JpaRepository<Jeu, Long> {
@@ -216,7 +216,7 @@ class CatalogueService {
       objectif: "Ajoute une entité Categorie (@ManyToOne depuis Jeu), une entité Utilisateur (avec rôle) et une entité Transaction (@ManyToOne vers Jeu et Utilisateur, type achat/location).",
       hints: [
         "@ManyToOne private Categorie categorie;",
-        "@OneToMany(mappedBy = \"jeu\") private List<Transaction> transactions;"
+        "@OneToMany(mappedBy = \"jeu\") private List&lt;Transaction&gt; transactions;"
       ],
       solution: `@Entity
 public class Transaction {

@@ -35,10 +35,10 @@ urlpatterns = [
     2: {
       titre: "les URLs du catalogue",
       etat: "L'accueil répond. Définissons les adresses du catalogue.",
-      objectif: "Ajoute deux routes : /jeux/ (la liste) et /jeux/<int:id>/ (le détail d'un jeu). Crée les vues correspondantes (réponses en dur pour l'instant).",
+      objectif: "Ajoute deux routes : /jeux/ (la liste) et /jeux/&lt;int:id&gt;/ (le détail d'un jeu). Crée les vues correspondantes (réponses en dur pour l'instant).",
       hints: [
         "path(\"jeux/\", views.liste, name=\"liste\")",
-        "path(\"jeux/<int:id>/\", views.detail, name=\"detail\")"
+        "path(\"jeux/&lt;int:id&gt;/\", views.detail, name=\"detail\")"
       ],
       solution: `# ludo/urls.py
 from django.urls import path
@@ -55,7 +55,7 @@ def liste(request):
     return HttpResponse("Catalogue des jeux")
 def detail(request, id):
     return HttpResponse(f"Détail du jeu {id}")`,
-      note: "Le routage relie une URL à une vue. <int:id> capture un identifiant. C'est l'équivalent des routes Laravel (Route::get) et des @GetMapping de Spring."
+      note: "Le routage relie une URL à une vue. &lt;int:id&gt; capture un identifiant. C'est l'équivalent des routes Laravel (Route::get) et des @GetMapping de Spring."
     },
     3: {
       titre: "la vue du catalogue",
@@ -127,7 +127,7 @@ def detail(request, id):
       etat: "L'utilisateur doit pouvoir agir : ajoutons un formulaire pour louer un jeu.",
       objectif: "Crée un formulaire (POST) avec {% csrf_token %} pour choisir un nombre de jours, et une vue qui lit request.POST et calcule le prix de la location.",
       hints: [
-        "Le template : <form method=\"post\">{% csrf_token %} ... </form>",
+        "Le template : &lt;form method=\"post\"&gt;{% csrf_token %} ... &lt;/form&gt;",
         "La vue : if request.method == 'POST': jours = int(request.POST['jours'])"
       ],
       solution: `# detail.html

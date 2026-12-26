@@ -183,7 +183,7 @@ TEST(Validation, Duree) {
     9: {
       titre: "utilisateurs, rôles et authentification durcie",
       etat: "Les erreurs sont structurées. On ajoute les comptes et une authentification sérieuse.",
-      objectif: "Modélise enum class Role et une classe Utilisateur. Écris AuthService::login renvoyant std::optional<Utilisateur> : hash comparé (jamais de mot de passe en clair), message neutre en cas d'échec.",
+      objectif: "Modélise enum class Role et une classe Utilisateur. Écris AuthService::login renvoyant std::optional&lt;Utilisateur&gt; : hash comparé (jamais de mot de passe en clair), message neutre en cas d'échec.",
       hints: [
         "enum class Role { Client, Vendeur, Admin };",
         "Requête préparée sur le login ; compare des hash.",

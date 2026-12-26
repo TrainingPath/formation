@@ -118,9 +118,9 @@ public class Jeu {
     5: {
       titre: "les repositories Spring Data",
       etat: "Les entités sont prêtes. On veut lire et écrire en base sans SQL manuel.",
-      objectif: "Crée JeuRepository (extends JpaRepository<Jeu, Long>) avec une requête dérivée trouvant les jeux disponibles à la location (stockLocation > 0) et une recherche par titre contenant un mot.",
+      objectif: "Crée JeuRepository (extends JpaRepository&lt;Jeu, Long&gt;) avec une requête dérivée trouvant les jeux disponibles à la location (stockLocation > 0) et une recherche par titre contenant un mot.",
       hints: [
-        "interface JeuRepository extends JpaRepository<Jeu, Long>.",
+        "interface JeuRepository extends JpaRepository&lt;Jeu, Long&gt;.",
         "Requête dérivée : findByStockLocationGreaterThan(int n).",
         "Recherche : findByTitreContainingIgnoreCase(String mot)."
       ],
@@ -358,9 +358,9 @@ public class CatalogueWebController {
     15: {
       titre: "recherche, filtres et pagination",
       etat: "Le catalogue s'affiche, mais il peut devenir long. On le rend navigable.",
-      objectif: "Ajoute une recherche par titre et une pagination : le controller accepte un mot-clé et un numéro de page, et le repository renvoie une Page<Jeu> via Pageable.",
+      objectif: "Ajoute une recherche par titre et une pagination : le controller accepte un mot-clé et un numéro de page, et le repository renvoie une Page&lt;Jeu&gt; via Pageable.",
       hints: [
-        "Signature repository : Page<Jeu> findByTitreContainingIgnoreCase(String q, Pageable p).",
+        "Signature repository : Page&lt;Jeu&gt; findByTitreContainingIgnoreCase(String q, Pageable p).",
         "Controller : @RequestParam(defaultValue=\"\") String q, @RequestParam(defaultValue=\"0\") int page.",
         "PageRequest.of(page, 10)."
       ],

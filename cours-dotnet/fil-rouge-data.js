@@ -29,7 +29,7 @@ app.Run();`,
       etat: "Posons dès maintenant la pratique clé de .NET : enregistrer et injecter les services.",
       objectif: "Crée un CatalogueService, enregistre-le dans le conteneur DI (builder.Services), et fais-le injecter dans un endpoint.",
       hints: [
-        "builder.Services.AddScoped<CatalogueService>();",
+        "builder.Services.AddScoped&lt;CatalogueService&gt;();",
         "app.MapGet(\"/etat\", (CatalogueService s) => s.Message());"
       ],
       solution: `class CatalogueService
@@ -68,7 +68,7 @@ class CatalogueService
       objectif: "Crée un [ApiController] avec GET /jeux qui renvoie la liste des jeux : ASP.NET la sérialise en JSON.",
       hints: [
         "[ApiController] [Route(\"jeux\")] sur la classe.",
-        "[HttpGet] public IEnumerable<Jeu> Liste() => _service.Tous();"
+        "[HttpGet] public IEnumerable&lt;Jeu&gt; Liste() => _service.Tous();"
       ],
       solution: `[ApiController]
 [Route("jeux")]
@@ -101,7 +101,7 @@ public ActionResult<Jeu> Detail(int id)
 [HttpGet]
 public IEnumerable<Jeu> Rechercher([FromQuery] string? q) =>
     _service.Tous().Where(j => q == null || j.Nom.Contains(q, StringComparison.OrdinalIgnoreCase));`,
-      note: "La route {id} lie un segment d'URL ; [FromQuery] lit la query string (?q=cat). NotFound() renvoie 404. Django : <int:id> + request.GET ; Spring : @PathVariable/@RequestParam."
+      note: "La route {id} lie un segment d'URL ; [FromQuery] lit la query string (?q=cat). NotFound() renvoie 404. Django : &lt;int:id&gt; + request.GET ; Spring : @PathVariable/@RequestParam."
     },
     6: {
       titre: "créer un jeu (POST + JSON)",
@@ -140,10 +140,10 @@ public ActionResult<Jeu> Creer([FromBody] Jeu jeu)
     8: {
       titre: "le DbContext et l'entité Jeu (EF Core)",
       etat: "Passons aux vraies données avec Entity Framework Core.",
-      objectif: "Crée une entité Jeu (Id, Nom, PrixAchat, PrixLocation, Stock) et un LudoDbContext avec un DbSet<Jeu>. Enregistre le contexte dans la DI.",
+      objectif: "Crée une entité Jeu (Id, Nom, PrixAchat, PrixLocation, Stock) et un LudoDbContext avec un DbSet&lt;Jeu&gt;. Enregistre le contexte dans la DI.",
       hints: [
         "class Jeu { public int Id { get; set; } public string Nom { get; set; } ... }",
-        "builder.Services.AddDbContext<LudoDbContext>(...);"
+        "builder.Services.AddDbContext&lt;LudoDbContext&gt;(...);"
       ],
       solution: `public class Jeu
 {
@@ -209,7 +209,7 @@ public IEnumerable<Jeu> Liste([FromQuery] string? q)
       objectif: "Ajoute une entité Categorie (Jeu y référence une FK + propriété de navigation), un Utilisateur (avec rôle) et une Transaction (Jeu + Client + type achat/location).",
       hints: [
         "public int CategorieId { get; set; } public Categorie? Categorie { get; set; }",
-        "public List<Transaction> Transactions { get; set; } = new();"
+        "public List&lt;Transaction&gt; Transactions { get; set; } = new();"
       ],
       solution: `public class Transaction
 {
@@ -290,7 +290,7 @@ var cs  = builder.Configuration.GetConnectionString("Db");
       etat: "Sécurisons les évolutions avec des tests automatiques.",
       objectif: "Écris un test d'intégration (WebApplicationFactory + xUnit) : GET /jeux répond 200.",
       hints: [
-        "WebApplicationFactory<Program> crée un serveur de test.",
+        "WebApplicationFactory&lt;Program&gt; crée un serveur de test.",
         "var res = await client.GetAsync(\"/jeux\"); res.EnsureSuccessStatusCode();"
       ],
       solution: `public class JeuTests : IClassFixture<WebApplicationFactory<Program>>
@@ -354,7 +354,7 @@ public IActionResult Stats() => Ok(_service.Stats());`,
       etat: "En plus de l'API JSON, offrons une vraie page web du catalogue.",
       objectif: "Avec Razor Pages, crée une page Catalogue qui liste les jeux (foreach), alimentée par le service.",
       hints: [
-        "PageModel avec une propriété List<Jeu> Jeux ; OnGet() la remplit.",
+        "PageModel avec une propriété List&lt;Jeu&gt; Jeux ; OnGet() la remplit.",
         "Dans le .cshtml : @foreach (var jeu in Model.Jeux) { ... }"
       ],
       solution: `// Catalogue.cshtml.cs
@@ -375,7 +375,7 @@ public class CatalogueModel : PageModel
       objectif: "Active Swagger (documentation interactive de l'API) et journalise chaque location avec ILogger.",
       hints: [
         "builder.Services.AddEndpointsApiExplorer(); AddSwaggerGen(); app.UseSwagger()/UseSwaggerUI().",
-        "ILogger<JeuController> injecté ; _logger.LogInformation(...)."
+        "ILogger&lt;JeuController&gt; injecté ; _logger.LogInformation(...)."
       ],
       solution: `// Program.cs
 builder.Services.AddEndpointsApiExplorer();

@@ -32,7 +32,7 @@ Makefile      compile et lie tous les .c`,
       etat: "L'architecture est posée. Établissons la connexion à la base avec le connecteur C de MySQL.",
       objectif: "Écris une fonction db_connect() qui ouvre une connexion MySQL avec mysql_init/mysql_real_connect, vérifie l'erreur, et renvoie le pointeur MYSQL*. Indique la ligne de compilation.",
       hints: [
-        "#include <mysql/mysql.h> ; compile avec $(mysql_config --cflags --libs).",
+        "#include &lt;mysql/mysql.h&gt; ; compile avec $(mysql_config --cflags --libs).",
         "MYSQL *c = mysql_init(NULL); puis mysql_real_connect(c, host, user, pass, db, 0, NULL, 0).",
         "Si la connexion échoue, affiche mysql_error(c) et renvoie NULL."
       ],

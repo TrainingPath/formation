@@ -409,7 +409,7 @@ spring:
       etat: "Le métier et la sécurité sont solides. On soigne l'expérience et on resserre la qualité automatique.",
       objectif: "Ajoute recherche (findByTitreContainingIgnoreCase) et pagination (Pageable, état dans l'URL) sans N+1 (@EntityGraph / JOIN FETCH), verrouille les performances par un test qui compte les requêtes (Hibernate statistics), et durcis Spotless (format --check) en CI.",
       hints: [
-        "Page<Jeu> findByTitreContainingIgnoreCase(String q, Pageable p) ; PageRequest.of(page, 10).",
+        "Page&lt;Jeu&gt; findByTitreContainingIgnoreCase(String q, Pageable p) ; PageRequest.of(page, 10).",
         "Test anti-N+1 : SessionFactory statistics -> getPrepareStatementCount() == attendu.",
         "ci.yml : mvn spotless:check (le format tranche le style une fois pour toutes)."
       ],

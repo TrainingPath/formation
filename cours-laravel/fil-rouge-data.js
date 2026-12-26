@@ -112,7 +112,7 @@ public function show($id)
       etat: "L'utilisateur doit pouvoir agir : ajoutons un formulaire de location.",
       objectif: "Crée un formulaire (POST) avec @csrf pour saisir le nombre de jours, une route POST /jeux/{id}/louer et une méthode qui lit $request et calcule le prix.",
       hints: [
-        "<form method=\"post\"> @csrf ... </form>",
+        "&lt;form method=\"post\"&gt; @csrf ... &lt;/form&gt;",
         "Route::post('/jeux/{id}/louer', [JeuController::class, 'louer']);"
       ],
       solution: `{{-- show.blade.php --}}

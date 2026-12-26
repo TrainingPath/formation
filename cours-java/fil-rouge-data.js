@@ -125,7 +125,7 @@ System.out.println("Jeux au catalogue : " + catalogue.length);
 for (String jeu : catalogue) {
     System.out.println(" - " + jeu);
 }`,
-      note: "Le tableau Java a une taille FIXE. Pour un catalogue qui grandit, on passera à ArrayList (leçon 10), l'équivalent de la liste Python et de List<T> en C#."
+      note: "Le tableau Java a une taille FIXE. Pour un catalogue qui grandit, on passera à ArrayList (leçon 10), l'équivalent de la liste Python et de List&lt;T&gt; en C#."
     },
     8: {
       titre: "extraire des méthodes",
@@ -176,10 +176,10 @@ for (String n : noms) {
     10: {
       titre: "filtrer avec une ArrayList",
       etat: "Passons à une collection dynamique.",
-      objectif: "Utilise une ArrayList<String>, ajoute/retire des jeux (add/remove), affiche-en le nombre et liste-les.",
+      objectif: "Utilise une ArrayList&lt;String&gt;, ajoute/retire des jeux (add/remove), affiche-en le nombre et liste-les.",
       hints: [
         "import java.util.ArrayList; import java.util.List;",
-        "List<String> catalogue = new ArrayList<>(); catalogue.add(\"...\");"
+        "List&lt;String&gt; catalogue = new ArrayList<>(); catalogue.add(\"...\");"
       ],
       solution: `import java.util.ArrayList;
 import java.util.List;
@@ -193,7 +193,7 @@ System.out.println("Jeux disponibles : " + catalogue.size());
 for (String jeu : catalogue) {
     System.out.println(" - " + jeu);
 }`,
-      note: "ArrayList est le tableau qui grandit : add, remove, size(). C'est l'équivalent de la liste Python et de List<T> en C#."
+      note: "ArrayList est le tableau qui grandit : add, remove, size(). C'est l'équivalent de la liste Python et de List&lt;T&gt; en C#."
     },
     11: {
       titre: "algorithmes sur le catalogue",
@@ -390,9 +390,9 @@ for (String ligne : lues) {
     18: {
       titre: "indexer et compter",
       etat: "Retrouver un jeu par id et compter les locations : HashMap est parfait.",
-      objectif: "Indexe les jeux par id dans un HashMap<Integer, String>. Compte le nombre de locations par jeu avec un HashMap<String, Integer> (merge).",
+      objectif: "Indexe les jeux par id dans un HashMap&lt;Integer, String&gt;. Compte le nombre de locations par jeu avec un HashMap&lt;String, Integer&gt; (merge).",
       hints: [
-        "Map<Integer, String> parId = new HashMap<>(); parId.put(1, \"Catan\");",
+        "Map&lt;Integer, String&gt; parId = new HashMap<>(); parId.put(1, \"Catan\");",
         "compte.merge(nom, 1, Integer::sum) incrémente le compteur."
       ],
       solution: `import java.util.HashMap;
@@ -437,9 +437,9 @@ System.out.println("Role " + Role.CLIENT + " — Retard " + retard + " j — Pen
     20: {
       titre: "🏁 assembler la Ludothèque",
       etat: "Toutes les briques existent : réunissons-les.",
-      objectif: "Assemble une classe Ludotheque contenant une List<Jeu>, capable d'ajouter un jeu, de le louer (gestion du stock) et d'afficher le catalogue. Fais tourner un scénario.",
+      objectif: "Assemble une classe Ludotheque contenant une List&lt;Jeu&gt;, capable d'ajouter un jeu, de le louer (gestion du stock) et d'afficher le catalogue. Fais tourner un scénario.",
       hints: [
-        "private List<Jeu> catalogue = new ArrayList<>();",
+        "private List&lt;Jeu&gt; catalogue = new ArrayList<>();",
         "Méthodes : ajouter(Jeu), louer(String nom), afficher().",
         "Réutilise Jeu et sa méthode louer() de la leçon 13."
       ],
@@ -478,7 +478,7 @@ ludo.afficher();`,
       objectif: "Ajoute un journal des transactions et un rapport administrateur : chaque opération est enregistrée (jeu, type, montant), et l'admin peut afficher le chiffre d'affaires total (via un stream) et le nombre de transactions.",
       hints: [
         "record Op(String jeu, String type, double montant) {}",
-        "Stocke-les dans une List<Op>.",
+        "Stocke-les dans une List&lt;Op&gt;.",
         "journal.stream().mapToDouble(Op::montant).sum() ; réserve au rôle admin."
       ],
       solution: `import java.util.ArrayList;

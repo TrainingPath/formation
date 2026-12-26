@@ -12,7 +12,7 @@ var FIL = {
       etat: "Le projet démarre : rien n'existe. La ludothèque doit se présenter au lancement.",
       objectif: "Écris un programme C++ qui affiche une bannière d'accueil (nom + promesse) encadrée par des lignes de séparation, avec std::cout.",
       hints: [
-        "#include <iostream> ; int main() { ... }",
+        "#include &lt;iostream&gt; ; int main() { ... }",
         "std::cout << \"...\" << \"\\n\";",
         "Une boucle ou std::string(40,'=') pour la ligne."
       ],
@@ -121,7 +121,7 @@ int main() {
       etat: "Manipulons du texte, en comparant le style C et std::string.",
       objectif: "Montre une chaîne char[] avec strlen/strcmp (style C), puis la même chose avec std::string (== et .size()). Souligne la sûreté de std::string.",
       hints: [
-        "#include <cstring> pour strlen/strcmp.",
+        "#include &lt;cstring&gt; pour strlen/strcmp.",
         "char nom[] = \"Catan\"; strlen(nom); strcmp(nom, \"Catan\").",
         "std::string s = \"Catan\"; s == \"Catan\"; s.size();"
       ],
@@ -415,7 +415,7 @@ double tarif(const Jeu& j, int jours) {
       etat: "Rendons les données persistantes dans un fichier.",
       objectif: "Écris les jeux (nom;prix) d'un tableau dans « catalogue.txt » avec std::ofstream, en vérifiant l'ouverture.",
       hints: [
-        "#include <fstream> ; std::ofstream f(\"catalogue.txt\");",
+        "#include &lt;fstream&gt; ; std::ofstream f(\"catalogue.txt\");",
         "if (!f) return 1;",
         "f << jeu.nom << ';' << jeu.prix << '\\n';"
       ],
@@ -467,7 +467,7 @@ int main() {
       objectif: "Utilise std::qsort (ou une fonction de comparaison passée en pointeur) pour trier un tableau de double, ou écris ta propre fonction de tri prenant un pointeur de fonction de comparaison.",
       hints: [
         "Un pointeur de fonction : int (*cmp)(const void*, const void*).",
-        "std::qsort(t, n, sizeof(double), cmp);  (#include <cstdlib>)",
+        "std::qsort(t, n, sizeof(double), cmp);  (#include &lt;cstdlib&gt;)",
         "cmp reconvertit les void* en double* et compare."
       ],
       solution: `#include <iostream>
@@ -555,7 +555,7 @@ int main() {
     c.lister();
     return 0;
 }`,
-      note: "Ce Catalogue reimplemente a la main ce que std::vector fait tout seul : capacite, agrandissement (new[]/copie/delete[]), liberation. Le comparer a la version moderne (un simple std::vector<Jeu>) montre tout ce que la STL t'epargne."
+      note: "Ce Catalogue reimplemente a la main ce que std::vector fait tout seul : capacite, agrandissement (new[]/copie/delete[]), liberation. Le comparer a la version moderne (un simple std::vector&lt;Jeu&gt;) montre tout ce que la STL t'epargne."
     },
     21: {
       titre: "bilan et comparaison",

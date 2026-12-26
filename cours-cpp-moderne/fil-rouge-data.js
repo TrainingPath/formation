@@ -13,7 +13,7 @@ var FIL = {
       etat: "Le projet démarre : rien n'existe encore. La ludothèque doit se présenter au lancement.",
       objectif: "Écris un programme C++ complet qui affiche une bannière d'accueil (nom + promesse achat &amp; location), encadrée par des lignes de séparation, avec std::cout.",
       hints: [
-        "#include <iostream> ; int main() { ... }",
+        "#include &lt;iostream&gt; ; int main() { ... }",
         "std::cout << \"...\" << \"\\n\"; ou std::cout << ... << std::endl;",
         "std::string(40, '=') crée une ligne de 40 signes égal."
       ],
@@ -59,7 +59,7 @@ int main() {
       etat: "Un jeu est décrit. Calculons le coût d'une location de plusieurs jours.",
       objectif: "Calcule prix par jour × jours, avec 10 % de remise dès 3 jours. Affiche le total à 2 décimales (std::fixed, std::setprecision).",
       hints: [
-        "#include <iomanip> pour setprecision.",
+        "#include &lt;iomanip&gt; pour setprecision.",
         "std::cout << std::fixed << std::setprecision(2) << total;",
         "total *= 0.9; applique -10 %."
       ],
@@ -146,9 +146,9 @@ int main() {
     7: {
       titre: "le catalogue (std::vector)",
       etat: "Un seul jeu ne suffit pas. Stockons plusieurs prix dans un vector.",
-      objectif: "Déclare un std::vector<double> de prix, ajoute-en avec push_back, parcours-le avec un for-range, et affiche total et moyenne.",
+      objectif: "Déclare un std::vector&lt;double&gt; de prix, ajoute-en avec push_back, parcours-le avec un for-range, et affiche total et moyenne.",
       hints: [
-        "std::vector<double> prix = {44.90, 12.50, 39.0};",
+        "std::vector&lt;double&gt; prix = {44.90, 12.50, 39.0};",
         "for (double p : prix) somme += p;",
         "prix.size() donne le nombre d'éléments."
       ],
@@ -362,9 +362,9 @@ int main() {
     14: {
       titre: "un affichage générique (template)",
       etat: "Écrivons du code qui marche pour n'importe quel type, sans le dupliquer.",
-      objectif: "Écris une fonction template afficher<T>(const T& valeur) qui affiche n'importe quelle valeur, et teste-la avec un int, un double et un std::string.",
+      objectif: "Écris une fonction template afficher&lt;T&gt;(const T& valeur) qui affiche n'importe quelle valeur, et teste-la avec un int, un double et un std::string.",
       hints: [
-        "template <typename T> void afficher(const T& v) { std::cout << v << \"\\n\"; }",
+        "template &lt;typename T&gt; void afficher(const T& v) { std::cout << v << \"\\n\"; }",
         "Le compilateur génère une version par type utilisé.",
         "Appelle afficher(42), afficher(3.14), afficher(std::string(\"hi\"))."
       ],
@@ -382,14 +382,14 @@ int main() {
     afficher(std::string("Catan"));
     return 0;
 }`,
-      note: "Un template génère du code pour chaque type utilisé : une seule écriture, mille usages. C'est le fondement de la STL (vector<T>, map<K,V>...)."
+      note: "Un template génère du code pour chaque type utilisé : une seule écriture, mille usages. C'est le fondement de la STL (vector&lt;T&gt;, map&lt;K,V&gt;...)."
     },
     15: {
       titre: "le catalogue par identifiant (std::map)",
       etat: "Retrouvons un jeu instantanément par son numéro grâce à une map.",
-      objectif: "Range des jeux dans une std::map<int, std::string> (id → nom), ajoute-en, teste la présence d'un id (.count / .find) et parcours la map.",
+      objectif: "Range des jeux dans une std::map&lt;int, std::string&gt; (id → nom), ajoute-en, teste la présence d'un id (.count / .find) et parcours la map.",
       hints: [
-        "std::map<int, std::string> cat; cat[1] = \"Catan\";",
+        "std::map&lt;int, std::string&gt; cat; cat[1] = \"Catan\";",
         "if (cat.count(1)) ... ; ou auto it = cat.find(1);",
         "for (const auto& [id, nom] : cat) ...  (structured bindings, C++17)"
       ],
@@ -414,9 +414,9 @@ int main() {
     16: {
       titre: "trier et chercher (algorithmes + lambdas)",
       etat: "Utilisons les algorithmes de la STL plutôt que d'écrire nos boucles.",
-      objectif: "Trie un std::vector<double> de prix en ordre décroissant avec std::sort et une lambda, puis trouve le premier prix > 30 avec std::find_if.",
+      objectif: "Trie un std::vector&lt;double&gt; de prix en ordre décroissant avec std::sort et une lambda, puis trouve le premier prix > 30 avec std::find_if.",
       hints: [
-        "#include <algorithm> ; std::sort(v.begin(), v.end(), [](double a, double b){ return a > b; });",
+        "#include &lt;algorithm&gt; ; std::sort(v.begin(), v.end(), [](double a, double b){ return a > b; });",
         "Une lambda [](params){ corps } est une fonction anonyme.",
         "std::find_if(v.begin(), v.end(), [](double p){ return p > 30; })."
       ],
@@ -442,10 +442,10 @@ int main() {
     17: {
       titre: "posséder sans fuite (unique_ptr)",
       etat: "Gérons des objets alloués dynamiquement sans jamais fuir ni oublier delete.",
-      objectif: "Crée un std::vector<std::unique_ptr<Jeu>> (le catalogue possède les jeux), ajoute des jeux avec std::make_unique, et parcours-les. Aucun delete manuel.",
+      objectif: "Crée un std::vector&lt;std::unique_ptr&lt;Jeu&gt;> (le catalogue possède les jeux), ajoute des jeux avec std::make_unique, et parcours-les. Aucun delete manuel.",
       hints: [
-        "#include <memory> ; auto j = std::make_unique<Jeu>(\"Catan\", 44.90);",
-        "vector<unique_ptr<Jeu>> : le vector possède les jeux.",
+        "#include &lt;memory&gt; ; auto j = std::make_unique&lt;Jeu&gt;(\"Catan\", 44.90);",
+        "vector&lt;unique_ptr&lt;Jeu&gt;> : le vector possède les jeux.",
         "push_back(std::move(j)) car unique_ptr ne se copie pas."
       ],
       solution: `#include <iostream>
@@ -474,7 +474,7 @@ int main() {
       etat: "Refusons proprement une opération invalide au lieu de renvoyer des codes.",
       objectif: "Écris une fonction valider_jours(int) qui lance std::invalid_argument si la durée n'est pas entre 1 et 30, et attrape l'exception dans main avec try/catch.",
       hints: [
-        "#include <stdexcept> ; throw std::invalid_argument(\"...\").",
+        "#include &lt;stdexcept&gt; ; throw std::invalid_argument(\"...\").",
         "try { valider_jours(0); } catch (const std::exception& e) { ... }",
         "e.what() donne le message."
       ],
@@ -501,7 +501,7 @@ int main() {
       etat: "Rendons les données persistantes en écrivant dans un fichier.",
       objectif: "Écris les jeux d'un catalogue (id, nom, prix) dans un fichier « catalogue.txt » avec std::ofstream, une ligne par jeu (champs séparés par ;). Vérifie l'ouverture.",
       hints: [
-        "#include <fstream> ; std::ofstream f(\"catalogue.txt\");",
+        "#include &lt;fstream&gt; ; std::ofstream f(\"catalogue.txt\");",
         "if (!f) { ... erreur ... }",
         "f << id << ';' << nom << ';' << prix << '\\n';"
       ],
@@ -527,9 +527,9 @@ int main() {
     20: {
       titre: "le gestionnaire complet",
       etat: "Assemblons les briques : une classe Catalogue avec un menu.",
-      objectif: "Écris une classe Catalogue qui contient un std::vector<Jeu>, avec ajouter(Jeu) et lister() const, puis une petite boucle de menu (ajouter / lister / quitter) dans main.",
+      objectif: "Écris une classe Catalogue qui contient un std::vector&lt;Jeu&gt;, avec ajouter(Jeu) et lister() const, puis une petite boucle de menu (ajouter / lister / quitter) dans main.",
       hints: [
-        "class Catalogue { std::vector<Jeu> jeux_; public: void ajouter(const Jeu&); void lister() const; };",
+        "class Catalogue { std::vector&lt;Jeu&gt; jeux_; public: void ajouter(const Jeu&); void lister() const; };",
         "Le menu : do { ... } while (choix != 0);",
         "Lire un nom avec espaces : std::getline (après std::cin >> choix, penser à ignorer le \\n)."
       ],
@@ -562,9 +562,9 @@ int main() {
     21: {
       titre: "bilan et suite du parcours",
       etat: "La Ludothèque tient debout en C++ moderne : classes, STL, RAII, exceptions, fichiers.",
-      objectif: "Écris une fonction libre prixMoyen(const std::vector<Jeu>&) qui renvoie le prix moyen du catalogue avec std::accumulate, et le nom du jeu le plus cher avec std::max_element.",
+      objectif: "Écris une fonction libre prixMoyen(const std::vector&lt;Jeu&gt;&) qui renvoie le prix moyen du catalogue avec std::accumulate, et le nom du jeu le plus cher avec std::max_element.",
       hints: [
-        "#include <numeric> ; std::accumulate(v.begin(), v.end(), 0.0, [](double s, const Jeu& j){ return s + j.prix; }).",
+        "#include &lt;numeric&gt; ; std::accumulate(v.begin(), v.end(), 0.0, [](double s, const Jeu& j){ return s + j.prix; }).",
         "std::max_element(v.begin(), v.end(), [](const Jeu& a, const Jeu& b){ return a.prix < b.prix; }).",
         "max_element renvoie un itérateur : déréférence-le."
       ],

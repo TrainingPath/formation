@@ -118,7 +118,7 @@ catalogue.append("Azul")      # nouvel arrivage
 print("Jeux au catalogue :", len(catalogue))
 for jeu in catalogue:
     print(" -", jeu)`,
-      note: "La liste Python est dynamique (taille variable). Compare avec les tableaux fixes de C#/Java (leçon 7 de ces cours) et List<T>/ArrayList (leçon 10)."
+      note: "La liste Python est dynamique (taille variable). Compare avec les tableaux fixes de C#/Java (leçon 7 de ces cours) et List&lt;T&gt;/ArrayList (leçon 10)."
     },
     8: {
       titre: "extraire des fonctions",

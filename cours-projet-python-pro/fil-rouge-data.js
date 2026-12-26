@@ -210,7 +210,7 @@ class JeuViewSet(viewsets.ReadOnlyModelViewSet):
       etat: "L'API lit. Avant qu'elle n'écrive, on blinde les entrées et on traduit les erreurs — sécurité et robustesse d'un seul geste.",
       objectif: "Écris la validation (Form/serializer : prix positifs, stocks >= 0, bornes), traduis les exceptions en HTTP (400/404/409 sans fuite technique), et ajoute un test par cas d'erreur. Rappelle la règle « toute entrée est hostile ».",
       hints: [
-        "clean_<champ> / validators ; liste d'autorisation plutôt qu'interdiction (cours Sécurité l.11).",
+        "clean_&lt;champ&gt; / validators ; liste d'autorisation plutôt qu'interdiction (cours Sécurité l.11).",
         "DoesNotExist -> 404 ; StockInsuffisant -> 409 ; ValidationError -> 400. Messages génériques.",
         "Un test par branche d'erreur : la CI les verrouille."
       ],

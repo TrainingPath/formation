@@ -461,7 +461,7 @@ $ docker run -d -p 8000:8000 --env-file .env.prod tonuser/ludotheque:1.0.0
       objectif: "Passe en revue l'observation de la Ludothèque : logs (suivis, horodatés), docker compose ps, inspect (config effective, IP, santé), stats (CPU/RAM), et un exec de diagnostic (manage.py check).",
       hints: [
         "docker compose logs -f --tail 50 app — suivre les derniers logs.",
-        "docker inspect --format '{{.State.Health.Status}}' <conteneur>",
+        "docker inspect --format '{{.State.Health.Status}}' &lt;conteneur&gt;",
         "docker stats --no-stream — l'instantané CPU/mémoire."
       ],
       solution: `$ docker compose ps                    # état + santé des services

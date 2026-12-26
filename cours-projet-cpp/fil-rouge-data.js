@@ -29,11 +29,11 @@ CMakeLists.txt          compile et lie le connecteur`,
     2: {
       titre: "se connecter a MySQL",
       etat: "L'architecture est posee. Etablissons la connexion via MySQL Connector/C++.",
-      objectif: "Écris une fonction db_connect() qui ouvre une connexion MySQL avec le driver Connector/C++ et renvoie un std::unique_ptr<sql::Connection>. Sélectionne la base « ludotheque ».",
+      objectif: "Écris une fonction db_connect() qui ouvre une connexion MySQL avec le driver Connector/C++ et renvoie un std::unique_ptr&lt;sql::Connection&gt;. Sélectionne la base « ludotheque ».",
       hints: [
-        "#include <mysql_driver.h>, <mysql_connection.h>, <cppconn/statement.h>.",
+        "#include &lt;mysql_driver.h&gt;, &lt;mysql_connection.h&gt;, &lt;cppconn/statement.h&gt;.",
         "auto* driver = sql::mysql::get_mysql_driver_instance();",
-        "std::unique_ptr<sql::Connection> con(driver->connect(host, user, pass)); con->setSchema(\"ludotheque\");"
+        "std::unique_ptr&lt;sql::Connection&gt; con(driver->connect(host, user, pass)); con->setSchema(\"ludotheque\");"
       ],
       solution: `#include <mysql_driver.h>
 #include <mysql_connection.h>
@@ -105,10 +105,10 @@ public:
     5: {
       titre: "lire le catalogue (depot)",
       etat: "Modele pret. Lisons les jeux depuis MySQL et construisons des objets Jeu.",
-      objectif: "Écris JeuRepository::findAll(con) qui exécute un SELECT et renvoie un std::vector<Jeu> construit depuis le ResultSet (res->next(), res->getInt/getString/getDouble).",
+      objectif: "Écris JeuRepository::findAll(con) qui exécute un SELECT et renvoie un std::vector&lt;Jeu&gt; construit depuis le ResultSet (res->next(), res->getInt/getString/getDouble).",
       hints: [
-        "std::unique_ptr<sql::Statement> stmt(con->createStatement());",
-        "std::unique_ptr<sql::ResultSet> res(stmt->executeQuery(\"SELECT ...\"));",
+        "std::unique_ptr&lt;sql::Statement&gt; stmt(con->createStatement());",
+        "std::unique_ptr&lt;sql::ResultSet&gt; res(stmt->executeQuery(\"SELECT ...\"));",
         "while (res->next()) jeux.emplace_back(res->getInt(\"id\"), res->getString(\"nom\"), ...);"
       ],
       solution: `#include <cppconn/statement.h>
@@ -234,10 +234,10 @@ public:
     10: {
       titre: "authentifier un utilisateur",
       etat: "Les comptes existent. Ecrivons la connexion : verifier login + mot de passe.",
-      objectif: "Écris AuthService::login(con, login, mdp) qui récupère le hash par requête préparée, compare le hash du mot de passe saisi, et renvoie un std::optional<Utilisateur> (vide si échec).",
+      objectif: "Écris AuthService::login(con, login, mdp) qui récupère le hash par requête préparée, compare le hash du mot de passe saisi, et renvoie un std::optional&lt;Utilisateur&gt; (vide si échec).",
       hints: [
         "Requête préparée : SELECT ... WHERE login = ? (setString).",
-        "std::optional<Utilisateur> : vide en cas d'échec (message neutre).",
+        "std::optional&lt;Utilisateur&gt; : vide en cas d'échec (message neutre).",
         "On compare des hash, jamais des mots de passe en clair."
       ],
       solution: `#include <optional>
@@ -424,7 +424,7 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
       etat: "L'appli est complete. En C++, la memoire se gere par le RAII — verifions qu'il n'y a aucune fuite.",
       objectif: "Montre pourquoi ce projet n'a quasiment aucun new/delete : std::vector, std::string, std::unique_ptr gèrent tout. Écris une fonction qui charge le catalogue et le renvoie par valeur (RVO), sans allocation manuelle.",
       hints: [
-        "std::vector<Jeu> gère sa mémoire ; unique_ptr ferme les objets Connector/C++.",
+        "std::vector&lt;Jeu&gt; gère sa mémoire ; unique_ptr ferme les objets Connector/C++.",
         "Renvoyer un vector par valeur est efficace (RVO / move).",
         "Tester avec -fsanitize=address : zéro fuite attendue."
       ],
@@ -448,7 +448,7 @@ int main() {
       etat: "Le projet marche. Protegeons-le des regressions avec des tests (GoogleTest / Catch2).",
       objectif: "Écris quelques tests des fonctions pures des services (tarif, peutLouer) avec un framework (ex. GoogleTest : TEST/EXPECT_EQ), sans toucher à la base.",
       hints: [
-        "#include <gtest/gtest.h> ; TEST(TarifTest, RemiseDes3Jours) { ... }",
+        "#include &lt;gtest/gtest.h&gt; ; TEST(TarifTest, RemiseDes3Jours) { ... }",
         "EXPECT_DOUBLE_EQ(CatalogueService::tarif(j, 4), 18.0);",
         "On teste les fonctions pures (sans MySQL) : rapides et fiables."
       ],
