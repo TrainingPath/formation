@@ -72,7 +72,8 @@ En plus des quatre points ci-dessus :
 ## 4. Vérifier avant de pousser
 
 ```powershell
-cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
+cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\Claude-site-Formation"
+node _dates.js
 node _coherence.js
 node _check_affichage.js
 node _check_qcm.js
@@ -81,11 +82,12 @@ node _verify_all.js
 
 Code retour 0 : tout va bien. Sinon, chacun donne la liste de ses écarts ; celle de
 `_coherence.js` est préfixée par sa catégorie — `[LIEN]`, `[COMPTEUR]`,
-`[STRUCT]`, `[ORPHELIN]`, `[SIGNALEMENT]` — ce qui pointe directement la section
+`[STRUCT]`, `[ORPHELIN]`, `[SIGNALEMENT]`, `[DATE]` — ce qui pointe directement la section
 concernée de ce mémo.
 
 | Commande | Ce qu'elle garantit | Durée |
 |---|---|---|
+| `_dates.js` | écrit la date du jour en bas des pages modifiées ; à lancer juste avant `git add` | 2 s |
 | `_coherence.js` | liens, compteurs, structure des cours | 1 s |
 | `_check_affichage.js` | ce que l'élève lit : balises, `\`, accents, syntaxe des scripts | 10 s |
 | `_check_qcm.js` | options affichées, mode examen, bonne réponse trop souvent la plus longue | 1 s |

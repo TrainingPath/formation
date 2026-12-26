@@ -34,6 +34,9 @@ if "%MSG%"=="" (
     exit /b 1
 )
 
+REM  _dates.js met la date du jour en bas des pages modifiees.
+where node >nul 2>nul && node _dates.js
+
 echo.
 echo ===== CE QUI SERA COMMITE =====
 git status --short

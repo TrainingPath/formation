@@ -13,7 +13,7 @@
 ### 1. Fais l'inventaire
 
 ```powershell
-cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
+cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\Claude-site-Formation"
 node -e "const fs=require('fs'),p=require('path');for(const d of fs.readdirSync('.').filter(x=>x.startsWith('cours-')&&fs.existsSync(p.join(x,'entrainement.js')))){const f=fs.readdirSync(d).filter(x=>/^(lecon|jour)\d+\.html$/.test(x)).sort();const m=f.filter(x=>!fs.readFileSync(p.join(d,x),'utf8').includes('var ENTRAINEMENT'));console.log(d.padEnd(22)+(f.length-m.length)+'/'+f.length+(m.length?'  manquantes: '+m.join(' '):''))}"
 ```
 
@@ -344,8 +344,9 @@ Un cours n'a la section que s'il contient `entrainement.js`. Pour l'équiper :
 ## VÉRIFICATION — OBLIGATOIRE AVANT DE RENDRE LA MAIN
 
 ```powershell
-cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
+cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\Claude-site-Formation"
 node _verify_entrainement.js
+node _dates.js
 node _coherence.js
 ```
 

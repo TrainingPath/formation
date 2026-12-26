@@ -34,6 +34,8 @@ if exist ".git\index.lock" (
 )
 
 REM --- 2. Y a-t-il quelque chose a envoyer ? --------------------------------
+REM  _dates.js met la date du jour en bas des pages modifiees.
+where node >nul 2>nul && node _dates.js
 git add -A
 if errorlevel 1 (
     echo [ERREUR] git add a echoue. Rien n'a ete envoye.

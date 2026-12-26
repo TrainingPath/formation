@@ -62,6 +62,9 @@ Ouvre `index.html` dans un navigateur, ou consulte la version en ligne publiée 
 
 La progression (scores des exercices) est enregistrée localement dans le navigateur.
 
+Chaque page affiche en bas la **date de sa dernière modification**. `_dates.js` la tient à jour :
+`publier.bat` le lance avant chaque envoi.
+
 ### Connexion Internet : quand est-elle nécessaire ?
 
 Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercices auto-corrigés,

@@ -362,12 +362,22 @@ function checkSignalement() {
     (configure ? "CONFIGURÉ" : "PAS ENCORE CONFIGURÉ (aucun lien affiché — voulu)"));
 }
 
+// ---------- dates de dernière modification ----------
+function checkDates() {
+  let pages;
+  try { pages = Object.keys(require("./_dates.js")()); }
+  catch (e) { notes.push("Dates : non vérifiées, git ne répond pas ici."); return; }
+  if (pages.length) fail("DATE", pages.length + " page(s) sans date à jour (" + pages.slice(0, 3).join(", ") +
+    (pages.length > 3 ? "…" : "") + ") : lance node _dates.js, publier.bat le fait tout seul.");
+}
+
 // ---------- exécution ----------
 checkLinks();
 checkCounters();
 checkStructure();
 checkOrphans();
 checkSignalement();
+checkDates();
 
 console.log("=== _coherence.js — rapport ===");
 for (const n of notes) console.log("· " + n);
