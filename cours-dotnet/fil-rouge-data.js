@@ -374,14 +374,13 @@ public class CatalogueModel : PageModel
       etat: "Rendons l'API documentée et traçable.",
       objectif: "Active Swagger (documentation interactive de l'API) et journalise chaque location avec ILogger.",
       hints: [
-        "builder.Services.AddEndpointsApiExplorer(); AddSwaggerGen(); app.UseSwagger()/UseSwaggerUI().",
+        "builder.Services.AddOpenApi(); app.MapOpenApi(); puis app.UseSwaggerUI() pointé sur /openapi/v1.json (paquet Swashbuckle.AspNetCore.SwaggerUI).",
         "ILogger&lt;JeuController&gt; injecté ; _logger.LogInformation(...)."
       ],
       solution: `// Program.cs
-builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
-app.UseSwagger();
-app.UseSwaggerUI();      // interface interactive sur /swagger
+builder.Services.AddOpenApi();
+app.MapOpenApi();        // le document JSON sur /openapi/v1.json
+app.UseSwaggerUI(o => o.SwaggerEndpoint("/openapi/v1.json", "v1"));   // interface interactive sur /swagger
 
 // contrôleur
 private readonly ILogger<JeuController> _logger;
