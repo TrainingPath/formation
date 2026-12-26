@@ -128,7 +128,8 @@
     var exo = el("div", "exo");
     exo.appendChild(el("div", "q", x.statement));
     exo.appendChild(el("p", "solnote", "Écris ta réponse ci-dessous (sauvegardée automatiquement)." +
-      (isRunnable ? " Clique sur ▶ pour l'exécuter et lancer les tests." : "") +
+      (isRunnable ? " Clique sur ▶ pour l'exécuter et lancer les tests." :
+        x.moteur ? " Elle ne tourne pas dans la page : essaie-la dans " + (x.moteur === "mysql" ? "MySQL" : "PostgreSQL") + "." : "") +
       " Utilise les indices si tu bloques, et ne regarde la solution qu'après avoir vraiment essayé."));
 
     var ta = document.createElement("textarea");
@@ -272,7 +273,7 @@
         abody.appendChild(el("p", null, "Sortie attendue (compare-la avec la tienne, caractère pour caractère) :"));
         var pe2 = el("pre"); pe2.textContent = x.atoi.expected; abody.appendChild(pe2);
       }
-      if (ATOI_UNCERTIFIED) {
+      if (ATOI_UNCERTIFIED && !x.lang) {   // avec lang, _verify.js a exécuté le corrigé
         var anote = el("p", null, "ℹ️ Sortie relue mais non certifiée par une exécution réelle (outil indisponible ici) : si la tienne diffère alors que ton code te semble juste, fie-toi à ton exécution.");
         anote.style.cssText = "font-style:italic;color:#7a6a3a";
         abody.appendChild(anote);
@@ -326,6 +327,7 @@
     var solBtn = el("button", "reveal", "👁 Voir la solution"); exo.appendChild(solBtn);
     var sol = el("div", "solution"); var pre = el("pre", "pseudo"); var codeEl = document.createElement("code"); codeEl.textContent = x.solution; pre.appendChild(codeEl); sol.appendChild(pre);
     if (x.note) sol.appendChild(el("p", "solnote", "💬 " + x.note));
+    if (x.sqlnote && !isRunnable) sol.appendChild(el("div", "sqlnote", "ℹ️ " + x.sqlnote));
     exo.appendChild(sol);
     solBtn.addEventListener("click", function () { var open = sol.classList.toggle("show"); solBtn.textContent = open ? "🙈 Masquer la solution" : "👁 Voir la solution"; });
 
