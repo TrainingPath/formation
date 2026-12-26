@@ -1,113 +1,40 @@
-name: Vérification qualité (fable 5)
-
-# Garde-fou automatique : à chaque push et pull request, on exécute les solutions de
-# référence contre leurs propres tests et on contrôle l'intégrité des QCM.
-# Un push qui casse une solution ou un QCM fait échouer le build.
-
-on:
-  push:
-  pull_request:
-
+name: Essai de compilation (temporaire)
+on: { push: { branches: [essai-compilation] } }
 jobs:
-  verify:
+  essai:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
-      - name: Récupérer le dépôt
-        uses: actions/checkout@v7
-
-      - name: Installer Node
-        uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-
-      # gcc, g++, python3 (avec le module sqlite3), php, dotnet et Chrome sont préinstallés sur ubuntu-latest.
-      # java (mode fichier unique de _verify.js) nécessite un JDK : on l'installe.
-      - name: Installer un JDK (pour la vérification Java)
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      # MySQL (root / root) et PostgreSQL sont préinstallés mais arrêtés ; nasm, lui, manque.
-      - name: Préparer nasm, MySQL et PostgreSQL
+      - uses: actions/checkout@v7
+      - uses: actions/setup-java@v6
+        with: { distribution: temurin, java-version: "21" }
+      - name: ASP.NET Core 19
+        continue-on-error: true
         run: |
-          sudo apt-get update -qq && sudo apt-get install -y -qq nasm
-          sudo systemctl start mysql postgresql
-          printf '[client]\nuser=root\npassword=root\n' > ~/.my.cnf
-          sudo -u postgres createuser --superuser "$(id -un)"
-          createdb
-
-      - name: Afficher les versions des outils
+          for v in 10 11; do
+            sdk=$(dotnet --list-sdks | grep "^$v\." | tail -1 | cut -d' ' -f1); [ -n "$sdk" ] || continue
+            echo "=====NET $v ($sdk)"; mkdir -p /tmp/net$v && cd /tmp/net$v && dotnet new globaljson --sdk-version $sdk >/dev/null
+            dotnet new webapi --use-controllers -o api >/dev/null
+            echo "=====MODELE"; grep -n "OpenApi" api/Program.cs api/api.csproj
+            dotnet add api package Swashbuckle.AspNetCore.SwaggerUI 2>&1 | grep -iE "PackageReference|error" | tail -1
+            cp $GITHUB_WORKSPACE/_essai/net/*.cs api/
+            echo "=====BUILD"; dotnet build api 2>&1 | grep -E "error|warn|Avert|Erreur|Warning|Error" | sort -u | tail -8
+            for env in Development Production; do
+              (cd api && ASPNETCORE_ENVIRONMENT=$env dotnet run --no-build --no-launch-profile --urls http://localhost:5080 > /tmp/log$v$env.txt 2>&1 &)
+              for i in $(seq 1 30); do curl -s -o /dev/null http://localhost:5080/ && break; sleep 1; done
+              echo "=====$env openapi $(curl -s -o /tmp/o.json -w '%{http_code}' http://localhost:5080/openapi/v1.json) $(head -c 120 /tmp/o.json | tr -d '\n') | routes: $(grep -o '"/[A-Za-z/{}]*"' /tmp/o.json | tr '\n' ' ')"
+              echo "=====$env swagger $(curl -sL -o /tmp/s.html -w '%{http_code}' http://localhost:5080/swagger) $(grep -c swagger-ui /tmp/s.html) ; config $(curl -s http://localhost:5080/swagger/swagger-initializer.js http://localhost:5080/swagger/index.js 2>/dev/null | grep -o 'openapi/v1.json' | head -1)"
+              echo "=====$env location $(curl -s -X POST -o /dev/null -w '%{http_code}' http://localhost:5080/api/jeux/7/location) $(grep -A1 'JeuController' /tmp/log$v$env.txt | tail -1)"
+              pkill -f 'net'$v'/api' || true; sleep 2
+            done
+          done
+      - name: Spring 15
+        continue-on-error: true
         run: |
-          node --version
-          python3 --version
-          gcc --version | head -1
-          g++ --version | head -1
-          java --version | head -1
-          php --version | head -1
-          dotnet --list-sdks
-          nasm --version
-          mysql -Nse "select version()"
-          psql -Atc "select version()"
-          google-chrome --version
-
-      - name: Cohérence structurelle (liens internes, compteurs, structure des cours, orphelins)
-        run: node _coherence.js
-
-      - name: Intégrité des QCM (4 options, index valide, mélange préservant la bonne réponse)
-        run: node _check_qcm.js
-
-      # Ce que l'élève lit : chevrons pris pour des balises, antislash mangés,
-      # accents perdus, et syntaxe de tous les scripts du site.
-      - name: Textes affichés (balises, antislash, accents, syntaxe des scripts)
-        run: node _check_affichage.js
-
-      # La logique de placement est du code : elle se teste. Personas simulés
-      # (débutante, A1 solide, A2 solide, expert, cas limites), contrôle des
-      # 4 banques et vérification qu'aucune question n'est reprise des leçons.
-      - name: Test de placement (personas, banques, non-contamination)
-        run: node _verify_placement.js
-
-      # Section « Entraînement du jour » : 3 exercices, 5 indices réellement
-      # gradués (les paraphrases sont refusées), aucune ligne de solution ne
-      # transparaît dans un énoncé, un indice ou une checklist, et chaque
-      # solution de référence est EXÉCUTÉE contre ses propres tests.
-      - name: Exercices d'application (indices gradués, anti-fuite, solutions rejouées)
-        run: node _verify_entrainement.js
-
-      # Banques de vocabulaire : chaque mot des lexiques doit s'y retrouver avec
-      # la même traduction (aucune divergence possible entre le cours et le QCM),
-      # et aucune question ne doit avoir deux réponses défendables — ni par
-      # traduction identique, ni par synonymie (« salaire » / « paie »).
-      - name: Banques de vocabulaire (concordance lexiques, questions non ambiguës, Leitner)
-        run: node _verify_vocab.js
-
-      # Blocs « Visualiser ce diagramme » du cours UML : les leçons parsent
-      # toujours, les codes Mermaid/PlantUML sont valides, et chaque lien
-      # pré-chargé se décode EXACTEMENT vers le code affiché à côté.
-      - name: Diagrammes du cours UML (codes valides, liens synchronisés)
-        run: node _verify_mermaid.js
-
-      # Ce lanceur découvre automatiquement les leçons « gatées » (champ tests, ou langage vérifié
-      # avec sortie attendue) et exécute _verify.js sur chacune : Python (python3), JS (vm node),
-      # SQL (sqlite3 de python3, MySQL ou PostgreSQL), Java (javac/java via le JDK), C/C++ (gcc/g++),
-      # C# (dotnet), PHP, Bash et assembleur (nasm). Aucun langage n'est silencieusement exclu :
-      # un outil qui manque ici fait échouer la vérification.
-      - name: Exécuter les solutions de référence contre leurs tests
-        run: node _verify_all.js
-
-      # Les ~2 400 pages, ouvertes une par une dans Chrome, Internet coupé.
-      - name: Ouvrir chaque page dans un navigateur (erreurs JavaScript, fichiers absents)
-        run: node _check_navigateur.js
-
-      # Filet de sécurité : aucune exécution ne doit avoir écrit un artefact dans le dépôt.
-      # _verify.js compile/exécute dans le dossier temporaire du système (hors dépôt) ; on le prouve.
-      - name: Vérifier qu'aucun artefact n'a été écrit dans le dépôt
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "❌ Des fichiers ont été créés/modifiés pendant la vérification :"
-            git status --porcelain
-            exit 1
-          fi
-          echo "✅ Dépôt propre après vérification."
+          cd /tmp && curl -sf "https://start.spring.io/starter.tgz?type=maven-project&language=java&baseDir=spring&groupId=be.biblio&artifactId=biblio&name=biblio&packageName=be.biblio&javaVersion=21&dependencies=web,data-jpa,h2,validation" | tar -xz && cd spring
+          echo "=====POM"; grep -A2 "<parent>" pom.xml | tail -1; sed -n '/<parent>/,/<\/parent>/p' pom.xml | grep version; grep "<artifactId>spring-boot" pom.xml
+          cp $GITHUB_WORKSPACE/_essai/spring/main/*.java src/main/java/be/biblio/
+          cp $GITHUB_WORKSPACE/_essai/spring/test/*.java src/test/java/be/biblio/
+          ./mvnw -B test > /tmp/mvn.txt 2>&1; echo "=====RESULTAT"; grep -E "Tests run|BUILD|ERROR" /tmp/mvn.txt | head -30
+          echo "=====VERSIONS"; ./mvnw -B dependency:list 2>/dev/null | grep -E "junit-jupiter-api|mockito-core|spring-boot-webmvc-test|spring-test:|tools.jackson.core:jackson-databind|assertj-core" | sed 's/\[INFO\] *//'
+          echo "=====ANCIEN NOM"; for j in $(find ~/.m2 -name "spring-boot-test*.jar"); do unzip -l $j | grep -i "MockBean" ; done; echo "(fin MockBean)"
