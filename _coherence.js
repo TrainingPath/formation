@@ -6,13 +6,15 @@
  *
  * Contrôles :
  *   A. Liens internes  : tout href="...html" en MARKUP (hors <script>/<pre>/<code>)
- *      pointe vers un fichier qui existe. Les liens générés en JS (fil-rouge :
+ *      pointe vers un fichier qui existe, et chaque script ou feuille de style appelé aussi. Les liens générés en JS (fil-rouge :
  *      'lecon'+pad(n)+'.html') et les liens d'exemple dans le code enseigné (<pre>/<code>)
  *      sont exclus STRUCTURELLEMENT (on retire ces blocs avant l'analyse), pas par liste blanche.
  *   B. Compteurs       : scommes des <span class="count"> de l'accueil == nb de dossiers cours-* ;
  *      chaque compteur de catégorie == nb de cours atteignables depuis son hub ;
- *      pied « N cours » de chaque parcours-*.html == nb de cartes de cours ;
- *      pied « N cours » de chaque hub == nb de cours atteignables.
+ *      pied « N parcours · N cours · N jours » de chaque page == ce qu'elle liste vraiment ;
+ *      durée affichée sur chaque carte de cours == nb de fichiers leçon ;
+ *      tableau du README == compteurs de l'accueil ;
+ *      leçons du cœur et total de chaque parcours, dans orientation.html == cartes du parcours.
  *   C. Structure cours : pour chaque cours-*, len(TITLES) == nb de fichiers leçon ==
  *      borne de navigation (engine.js) == max(WEEKS.to), et WEEKS couvre 1..N sans trou.
  *   D. Orphelins       : chaque dossier cours-* est atteignable (lié) depuis l'accueil.
@@ -38,14 +40,16 @@ function courseDirs() {
     .filter(n => n.startsWith("cours-") && fs.existsSync(path.join(ROOT, n, "index.html")) &&
                  fs.statSync(path.join(ROOT, n)).isDirectory());
 }
-// retire <script>, <pre>, <code> (blocs de code / JS) pour ne garder que le markup "vrai"
+// retire <pre>, <code> et le JS écrit dans la page, pour ne garder que le markup "vrai"
+// (les balises <script src="…"> restent : ce sont des liens comme les autres)
 function stripCode(html) {
   return html
-    .replace(/<script[\s\S]*?<\/script>/gi, " ")
+    .replace(/<script(?![^>]*\ssrc=)[\s\S]*?<\/script>/gi, " ")
     .replace(/<pre[\s\S]*?<\/pre>/gi, " ")
     .replace(/<code[\s\S]*?<\/code>/gi, " ");
 }
-function pad(n) { return (n < 10 ? "0" : "") + n; }
+// carte d'un cours : [1] son dossier, [2] ce qu'elle affiche
+const CARTE_COURS = /<a class="course" href="(cours-[^"\/]+)\/index\.html"[^>]*>([\s\S]*?)<\/a>/g;
 
 // ---------- A. Liens internes ----------
 function checkLinks() {
@@ -71,7 +75,7 @@ function checkLinks() {
       if (/^(https?:|mailto:|tel:|javascript:|#|data:)/i.test(target)) continue;
       target = target.split("#")[0].split("?")[0];
       if (!target) continue;
-      if (!/\.html$/i.test(target)) continue; // on ne valide que les liens de page
+      if (!/\.(html|js|css)$/i.test(target)) continue;
       const resolved = path.resolve(path.dirname(f), target);
       checked++;
       if (!fs.existsSync(resolved)) {
@@ -79,7 +83,7 @@ function checkLinks() {
       }
     }
   }
-  notes.push("Liens .html vérifiés : " + checked);
+  notes.push("Liens .html, .js et .css vérifiés : " + checked);
 }
 
 // ---------- graphe : cours atteignables depuis une page ----------
@@ -192,18 +196,51 @@ function checkCounters() {
   for (const d of dirs) if (!covered.has(d)) fail("COMPTEUR", d + " : dans aucune catégorie de l'accueil");
   notes.push("Compteurs accueil : somme = " + sum + " (dossiers cours-* = " + dirs.size + ")");
 
-  // pied « N cours » : parcours-*.html (nombre pris DANS le <footer>) == nb de cartes de cours
+  // Pied « N parcours · N cours · N jours » : une page de catégorie compte les cours
+  // qui lui appartiennent, les autres comptent leurs propres cartes.
+  const lecons = c => countLessonFiles(path.join(ROOT, c));
+  const somme = cours => [...cours].reduce((n, c) => n + lecons(c), 0);
   for (const f of listHtml(ROOT)) {
     const base = path.basename(f);
-    if (!/^parcours-/.test(base)) continue;
     const html = read(f) || "";
-    const footMatch = html.match(/<footer[^>]*>([\s\S]*?)<\/footer>/i);
-    if (!footMatch) { fail("COMPTEUR", base + " : pas de <footer>"); continue; }
-    const declared = parseInt((footMatch[1].match(/(\d+)\s*cours/) || [])[1], 10);
-    if (isNaN(declared)) continue;
-    const cards2 = courseLinksIn(f).size;
-    if (cards2 !== declared) {
-      fail("COMPTEUR", base + " : pied « " + declared + " cours » ≠ " + cards2 + " cartes de cours");
+    const pied = (html.match(/<footer[^>]*>([\s\S]*?)<\/footer>/i) || ["", ""])[1];
+    if (/^parcours-/.test(base) && !pied) fail("COMPTEUR", base + " : pas de <footer>");
+    const cours = ownedBy[base] || courseLinksIn(f);
+    const reels = {
+      parcours: [...pageLinksIn(f)].filter(p => /^parcours-/.test(p)).length,
+      cours: cours.size,
+      jours: somme(cours),
+    };
+    for (const mot in reels) {
+      const m = pied.match(new RegExp("(?:^|· )(\\d+) " + mot + "\\b"));
+      if (m && +m[1] !== reels[mot]) {
+        fail("COMPTEUR", base + " : pied « " + m[1] + " " + mot + " » ≠ " + reels[mot]);
+      }
+    }
+    // « 31 jours · … » ou « 21 leçons · … » sur une carte de cours
+    for (const m of html.matchAll(CARTE_COURS)) {
+      const duree = m[2].match(/<p class="meta">(\d+) (?:jours|leçons)/);
+      if (duree && +duree[1] !== lecons(m[1])) {
+        fail("COMPTEUR", base + " : la carte « " + m[1] + " » annonce " + duree[1] + " leçons ≠ " + lecons(m[1]));
+      }
+    }
+  }
+
+  // README : une ligne par catégorie, dans l'ordre de l'accueil
+  const lignes = [...(read(path.join(ROOT, "README.md")) || "").matchAll(/^\| [^|]+ \| (\d+) \|/gm)].map(m => +m[1]);
+  if (lignes.join() !== cards.map(c => c.num).join()) {
+    fail("COMPTEUR", "README : " + lignes.join(", ") + " ≠ accueil : " + cards.map(c => c.num).join(", "));
+  }
+
+  // orientation.html : « N leçons au cœur du parcours », « N avec toutes les options »
+  const annonces = [...(read(path.join(ROOT, "orientation.html")) || "").matchAll(/href: "(parcours-[^"]+)", coeur: (\d+), total: (\d+)/g)];
+  if (!annonces.length) fail("COMPTEUR", "orientation.html : durée des parcours illisible (href, coeur, total)");
+  for (const m of annonces) {
+    const cartes = [...(read(path.join(ROOT, m[1])) || "").matchAll(CARTE_COURS)];
+    const coeur = somme(cartes.filter(c => /cœur du bachelier/.test(c[2])).map(c => c[1]));
+    const total = somme(cartes.map(c => c[1]));
+    if (+m[2] !== coeur || +m[3] !== total) {
+      fail("COMPTEUR", "orientation.html : " + m[1] + " annonce " + m[2] + " / " + m[3] + " leçons ≠ " + coeur + " / " + total);
     }
   }
 }
