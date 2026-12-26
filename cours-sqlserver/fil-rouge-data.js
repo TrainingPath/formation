@@ -99,14 +99,14 @@ OFFSET 5 ROWS FETCH NEXT 5 ROWS ONLY;`,
     7: {
       titre: "fonctions T-SQL",
       etat: "On enrichit l'affichage avec des fonctions intégrées.",
-      objectif: "Affiche, pour chaque jeu : le titre en majuscules (UPPER), sa longueur (LEN), le prix TTC (prixLocation * 1.2 converti en DECIMAL), et remplace un fournisseur NULL par 'inconnu' (ISNULL).",
+      objectif: "Affiche, pour chaque jeu : le titre en majuscules (UPPER), sa longueur (LEN), le prix TTC (prixLocation * 1.21 converti en DECIMAL), et remplace un fournisseur NULL par 'inconnu' (ISNULL).",
       hints: [
         "UPPER(titre), LEN(titre).",
-        "CAST(prixLocation * 1.2 AS DECIMAL(6,2)) ; ISNULL(colonne, 'inconnu')."
+        "CAST(prixLocation * 1.21 AS DECIMAL(6,2)) ; ISNULL(colonne, 'inconnu')."
       ],
       solution: `SELECT UPPER(titre)                         AS titre_maj,
        LEN(titre)                           AS longueur,
-       CAST(prixLocation * 1.2 AS DECIMAL(6,2)) AS ttc,
+       CAST(prixLocation * 1.21 AS DECIMAL(6,2)) AS ttc,
        ISNULL(CAST(idFournisseur AS NVARCHAR), 'inconnu') AS fournisseur
 FROM JEU;`,
       note: "T-SQL fournit UPPER/LEN (chaînes), GETDATE() (date), ISNULL (remplace NULL), CAST/CONVERT (conversion de type). ISNULL est le pendant de COALESCE (mais à 2 arguments)."

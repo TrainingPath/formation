@@ -492,16 +492,16 @@ int main() {
       etat: "Fixons des constantes proprement, en comparant l'ancien et le moderne.",
       objectif: "Montre une constante en #define (préprocesseur, style C) et son équivalent const/constexpr (typé, préféré en C++), par exemple la TVA et une capacité MAX.",
       hints: [
-        "#define TVA 0.20  (substitution de texte, sans type)",
-        "const double tva = 0.20;  constexpr int MAX = 100;",
+        "#define TVA 0.21  (substitution de texte, sans type)",
+        "const double tva = 0.21;  constexpr int MAX = 100;",
         "En C++, on prefere const/constexpr (types, portee)."
       ],
       solution: `#include <iostream>
 
-#define TVA_MACRO 0.20             // style C : substitution de texte, sans type
+#define TVA_MACRO 0.21             // style C : substitution de texte, sans type
 
 int main() {
-    const double tva = 0.20;       // typee, respecte la portee
+    const double tva = 0.21;       // typee, respecte la portee
     constexpr int MAX = 100;       // connue a la compilation
     double ht = 44.90;
 
