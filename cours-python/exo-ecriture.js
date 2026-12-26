@@ -3,7 +3,7 @@
    - "python" (défaut si tests présents) : exécution via Pyodide (chargé à la demande), input() simulé (item.stdin),
      sortie exposée aux tests dans __output__ ;
    - "sql" : exécution via sql.js / SQLite WASM (chargé à la demande) ; item.schema crée les tables, la requête de
-     l'élève est exécutée et affichée ; tests = [{query?, expect, label}] comparés au résultat ;
+     l'élève est exécutée et affichée ; tests = [{query?, expect, ordreLibre?, label}] ;
    - "js" : exécution dans une <iframe> sandboxée avec prévisualisation live ; tests DOM = [{code, label}] où
      `document` et `window` désignent l'iframe.
    Le bouton ▶ n'apparaît QUE pour un item réellement exécutable (lang python/sql/js avec des tests / du code).
@@ -107,7 +107,11 @@
     for (var i = 0; i < lines.length; i++) { var l = lines[i]; if (l.indexOf('File "<exec>"') !== -1 || l.indexOf("/lib/python") !== -1) continue; if (l.toLowerCase().indexOf("pyodide") !== -1) continue; keep.push(l); }
     return (keep.join("\n").trim()) || String(msg).trim();
   }
-  function rowsEqual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
+  /* libre = l'énoncé n'impose pas de tri : l'ordre des lignes ne compte pas. */
+  function rowsEqual(a, b, libre) {
+    function plat(rows) { var l = rows.map(function (r) { return JSON.stringify(r); }); return (libre ? l.sort() : l).join("\n"); }
+    return plat(a) === plat(b);
+  }
 
   ECRITURE.items.forEach(function (x) {
     var lang = x.lang || "python";
@@ -213,15 +217,14 @@
         if (tests.length && !studentErr) {
           var passed = 0;
           tests.forEach(function (t) {
-            var q = t.query || code, label = t.label || "test", ok = false, tmp = null;
+            // Sans query, un des résultats de l'élève doit être expect ;
+            // avec query, on interroge la base APRÈS sa réponse (CREATE, INSERT, UPDATE…).
+            var ok = false;
             try {
-              var target = db;
-              if (t.seed) { tmp = new SQL.Database(); if (x.schema) tmp.run(x.schema); target = tmp; }
-              var r = target.exec(q); var rows = (r && r.length) ? r[0].values.map(function (row) { return row.slice(); }) : [];
-              ok = (t.expect === undefined) ? true : rowsEqual(rows, t.expect);
+              var jeux = t.query ? db.exec(t.query) : res;
+              ok = (jeux.length ? jeux : [{ values: [] }]).some(function (r) { return rowsEqual(r.values, t.expect, t.ordreLibre); });
             } catch (e) { ok = false; }
-            if (tmp) tmp.close();
-            addTestLine(ok, label); if (ok) passed++;
+            addTestLine(ok, t.label || "test"); if (ok) passed++;
           });
           markPass(passed, tests.length);
         } else if (tests.length && studentErr) { out.appendChild(el("div", "testsum ko", "❌ Tests non lancés : corrige d'abord l'erreur SQL.")); }

@@ -8,8 +8,12 @@
    Formats attendus par langage :
    - python : { solution:"…", stdin:[…]?, tests:[{code, label}] }  (assertions Python ; __output__ = sortie)
    - js     : { solution:"…", tests:[{code, label}] }                (assertions JS ; document DOM via jsdom si dispo)
-   - sql    : { schema:"…CREATE/INSERT…", solution:"…SELECT…", tests:[{ query?, expect }] }
-              expect = tableau de lignes attendues ; si query absent, on teste le résultat de `solution`. */
+   - sql    : { schema:"…CREATE/INSERT…", solution:"…SELECT…", tests:[{ query?, expect, ordreLibre? }] }
+              expect = tableau de lignes attendues.
+              Exercice « écris un SELECT » : PAS de query — un des résultats de l'élève doit être expect,
+              et l'énoncé doit donc dire les colonnes voulues (ordreLibre:true si aucun tri n'est demandé).
+              Exercice qui modifie la base (CREATE, INSERT, UPDATE…) : query l'interroge APRÈS la réponse.
+   Contre-épreuve : une réponse vide ne doit jamais passer tous les tests d'un exercice. */
 const fs = require("fs");
 const { spawnSync } = require("child_process");
 
@@ -25,10 +29,13 @@ let allOk = true;
 (ECR.items || []).forEach(function (x) {
   if (x.runnable === false) { console.log(file, x.id, "END_VERIFY disabled"); return; }
   const lang = x.lang || "python";
+  const teste = { python: verifyPython, js: verifyJs, sql: verifySql }[lang];
   let res;
-  if (lang === "python") res = verifyPython(x);
-  else if (lang === "js") res = verifyJs(x);
-  else if (lang === "sql") res = verifySql(x);
+  if (teste) {
+    res = teste(x);
+    if (res.ok && teste(Object.assign({}, x, { solution: { python: "pass", js: "void 0;", sql: "SELECT 1" }[lang] })).ok)
+      res = { ok: false, msg: "  une réponse vide passe tous les tests : ils ne regardent pas la réponse de l'élève" };
+  }
   else if (lang === "java") res = verifyJava(x);
   else if (lang === "c") res = verifyCompiled(x, "c");
   else if (lang === "cpp") res = verifyCompiled(x, "cpp");
@@ -206,30 +213,28 @@ import sqlite3, json
 schema = ${pyStr(x.schema || "")}
 sol = ${pyStr(x.solution || "")}
 tests = json.loads(${JSON.stringify(JSON.stringify(x.tests))})
+def jeux(cur, code):
+    # Comme sql.js dans la page : un jeu de lignes par instruction qui en renvoie.
+    out, bout = [], ""
+    for morceau in (code + "\\n;").split(";"):
+        bout += morceau + ";"
+        if sqlite3.complete_statement(bout):
+            rows = [list(r) for r in cur.execute(bout).fetchall()]
+            if rows: out.append(rows)
+            bout = ""
+    return out or [[]]
+def plat(rows, libre):
+    rows = [[int(v) if isinstance(v, float) and v == int(v) else v for v in r] for r in rows]
+    return sorted(rows, key=repr) if libre else rows
 passed = 0
 for t in tests:
-    # Chaque test repart d'une base FRAÎCHE (schéma + données de départ) pour être indépendant :
-    # une requête de test explicite s'évalue sur les données de départ, sauf si afterSolution=true.
     con = sqlite3.connect(":memory:"); cur = con.cursor()
     try:
         cur.executescript(schema)
-    except Exception as e:
-        print("  SCHEMA_ERROR:", repr(e)); continue
-    q = t.get('query')
-    try:
-        if q is None:
-            # pas de requête explicite : la solution EST la réponse à exécuter (un SELECT)
-            rows = [list(r) for r in cur.execute(sol).fetchall()]
-        else:
-            # Par défaut on applique la solution puis on vérifie son effet (cas CREATE/INSERT/UPDATE…).
-            # seed=true : la requête de test est auto-portante et s'évalue sur les données de départ.
-            if not t.get('seed'):
-                cur.executescript(sol)
-            rows = [list(r) for r in cur.execute(q).fetchall()]
-        exp = t.get('expect')
-        if exp is not None:
-            exp = [list(r) for r in exp]
-            assert rows == exp, "got %r expected %r" % (rows, exp)
+        eleve = jeux(cur, sol)
+        obtenus = jeux(cur, t['query']) if t.get('query') else eleve
+        libre = t.get('ordreLibre')
+        assert any(plat(r, libre) == plat(t['expect'], libre) for r in obtenus), "got %r expected %r" % (obtenus, t['expect'])
         passed += 1
     except Exception as e:
         print("  FAIL:", t.get('label','test'), "->", repr(e))
