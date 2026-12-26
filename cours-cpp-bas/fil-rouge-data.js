@@ -48,7 +48,7 @@ int main() {
               << ", loc " << prixLocation << "/j, stock " << stock << "\\n";
     return 0;
 }`,
-      note: "const char* est la chaine « a la C » : un pointeur vers des caracteres. On verra ses limites (leçon 6) et pourquoi std::string est plus sur."
+      note: "const char* est la chaîne « à la C » : un pointeur vers des caractères. On verra ses limites (leçon 6) et pourquoi std::string est plus sûr."
     },
     3: {
       titre: "l'adresse d'un prix (pointeur)",
@@ -69,7 +69,7 @@ int main() {
     std::cout << prix << "\\n"; // 39.9
     return 0;
 }`,
-      note: "Le pointeur du C existe aussi en C++ : &prix donne l'adresse, *p la valeur pointee. C'est le mecanisme brut que les references (leçon 4) et les smart pointers rendent plus surs."
+      note: "Le pointeur du C existe aussi en C++ : &prix donne l'adresse, *p la valeur pointée. C'est le mécanisme brut que les références (leçon 4) et les smart pointers rendent plus sûrs."
     },
     4: {
       titre: "référence ou pointeur pour modifier",
@@ -92,7 +92,7 @@ int main() {
     std::cout << a << " " << b << "\\n";  // 40 40
     return 0;
 }`,
-      note: "Pointeur et reference modifient l'original. La reference est plus sure (jamais nulle, pas de *) : en C++, on la prefere quand on n'a pas besoin de la souplesse du pointeur."
+      note: "Pointeur et référence modifient l'original. La référence est plus sûre (jamais nulle, pas de *) : en C++, on la préfère quand on n'a pas besoin de la souplesse du pointeur."
     },
     5: {
       titre: "le catalogue en tableau",
@@ -114,7 +114,7 @@ int main() {
     std::cout << "Total " << somme << " | Moyenne " << somme / n << "\\n";
     return 0;
 }`,
-      note: "Le tableau C est un bloc contigu ; prix[i] equivaut a *(prix + i) (arithmetique de pointeurs). Aucune verification de bornes : c'est a toi d'y veiller, contrairement a std::vector."
+      note: "Le tableau C est un bloc contigu ; prix[i] équivaut à *(prix + i) (arithmétique de pointeurs). Aucune vérification de bornes : c'est à toi d'y veiller, contrairement à std::vector."
     },
     6: {
       titre: "le nom du jeu (chaînes)",
@@ -138,7 +138,7 @@ int main() {
     std::cout << nom.size() << " " << (nom == "Catan") << "\\n";
     return 0;
 }`,
-      note: "En C, une chaine est un char[] termine par '\\0' : strlen/strcmp, aucune borne. std::string gere tout (==, .size(), pas de debordement). On comprend ainsi POURQUOI std::string existe."
+      note: "En C, une chaîne est un char[] terminé par '\\0' : strlen/strcmp, aucune borne. std::string gère tout (==, .size(), pas de débordement). On comprend ainsi POURQUOI std::string existe."
     },
     7: {
       titre: "réapprovisionner (par référence)",
@@ -159,7 +159,7 @@ int main() {
     std::cout << "Stock : " << stock << "\\n";  // 8
     return 0;
 }`,
-      note: "La reference (int&) remplace le pointeur (int*) du C pour modifier un argument : plus simple a l'appel, pas de risque de pointeur nul. On la prefere quand la modification est le seul but."
+      note: "La référence (int&) remplace le pointeur (int*) du C pour modifier un argument : plus simple à l'appel, pas de risque de pointeur nul. On la préfère quand la modification est le seul but."
     },
     8: {
       titre: "la structure Jeu",
@@ -167,7 +167,7 @@ int main() {
       objectif: "Définis un struct Jeu (nom, prix, stock, membres publics), remplis-en un et affiche-le. Explique la différence struct/class.",
       hints: [
         "struct Jeu { std::string nom; double prix; int stock; };",
-        "struct = membres publics par defaut ; class = prives.",
+        "struct = membres publics par défaut ; class = privés.",
         "Jeu j{\"Catan\", 44.90, 3}; puis j.nom, j.prix..."
       ],
       solution: `#include <iostream>
@@ -184,7 +184,7 @@ int main() {
     std::cout << j.nom << " : " << j.prix << " (stock " << j.stock << ")\\n";
     return 0;
 }`,
-      note: "En C++, struct et class sont presque identiques : struct rend les membres publics par defaut, class prives. On utilise struct pour un simple agregat, class quand on veut encapsuler."
+      note: "En C++, struct et class sont presque identiques : struct rend les membres publics par défaut, class privés. On utilise struct pour un simple agrégat, class quand on veut encapsuler."
     },
     9: {
       titre: "allouer un jeu (new / delete)",
@@ -192,7 +192,7 @@ int main() {
       objectif: "Alloue un Jeu avec new, utilise-le via ->, puis libère-le avec delete. Rappelle qu'un new = un delete.",
       hints: [
         "Jeu* j = new Jeu{\"Catan\", 44.90, 3};",
-        "Acces via j->nom (fleche, car pointeur).",
+        "Accès via j->nom (flèche, car pointeur).",
         "delete j; a la fin (sinon fuite). Remets j = nullptr."
       ],
       solution: `#include <iostream>
@@ -207,7 +207,7 @@ int main() {
     j = nullptr;          // bonne habitude
     return 0;
 }`,
-      note: "new alloue sur le tas et renvoie un pointeur ; delete libere. A chaque new doit correspondre un delete, sinon fuite. En C++ moderne, unique_ptr fait ce delete a ta place — ici on le fait a la main pour comprendre."
+      note: "new alloue sur le tas et renvoie un pointeur ; delete libère. À chaque new doit correspondre un delete, sinon fuite. En C++ moderne, unique_ptr fait ce delete à ta place — ici on le fait à la main pour comprendre."
     },
     10: {
       titre: "un catalogue dynamique (new[])",
@@ -215,7 +215,7 @@ int main() {
       objectif: "Demande n, alloue un tableau de n double avec new[], remplis-le, affiche la somme, puis libère avec delete[].",
       hints: [
         "double* prix = new double[n];",
-        "Remplir avec une boucle ; ne pas depasser n.",
+        "Remplir avec une boucle ; ne pas dépasser n.",
         "delete[] prix; (delete[] pour un tableau, pas delete)."
       ],
       solution: `#include <iostream>
@@ -236,7 +236,7 @@ int main() {
     delete[] prix;      // delete[] pour un tableau alloue par new[]
     return 0;
 }`,
-      note: "new[] alloue un tableau, delete[] le libere : ne jamais mélanger delete et delete[]. En C++ moderne, on utiliserait std::vector qui gere tout ça — ici on voit le mecanisme brut."
+      note: "new[] alloue un tableau, delete[] le libère : ne jamais mélanger delete et delete[]. En C++ moderne, on utiliserait std::vector qui gère tout ça — ici on voit le mécanisme brut."
     },
     11: {
       titre: "une classe qui possède une ressource",
@@ -268,16 +268,16 @@ int main() {
     std::cout << c.get(0) << "\\n";
     return 0;               // ~Catalogue() libere automatiquement
 }`,
-      note: "Le constructeur acquiert la ressource (new[]), le destructeur la libere (delete[]) : c'est le RAII, mais ecrit a la main. Attention : une telle classe DOIT gerer sa copie (leçon 12) — sinon deux objets liberent le meme tableau."
+      note: "Le constructeur acquiert la ressource (new[]), le destructeur la libère (delete[]) : c'est le RAII, mais écrit à la main. Attention : une telle classe DOIT gérer sa copie (leçon 12) — sinon deux objets libèrent le même tableau."
     },
     12: {
       titre: "la règle de trois (copie profonde)",
       etat: "Notre Catalogue possède un pointeur : sa copie par défaut est dangereuse.",
       objectif: "Ajoute à Catalogue un constructeur de copie qui fait une COPIE PROFONDE (nouveau tableau), pour éviter que deux objets partagent le même pointeur.",
       hints: [
-        "Copie par defaut = copie du pointeur (les deux liberent le meme => double free).",
+        "Copie par défaut = copie du pointeur (les deux libèrent le même => double free).",
         "Constructeur de copie : Catalogue(const Catalogue& o) { prix_ = new double[o.n_]; copier... }",
-        "La regle de trois : destructeur + constructeur de copie + operateur= vont ensemble."
+        "La règle de trois : destructeur + constructeur de copie + opérateur= vont ensemble."
       ],
       solution: `#include <iostream>
 #include <algorithm>
@@ -306,7 +306,7 @@ int main() {
     std::cout << a.get(0) << " " << b.get(0) << "\\n";  // 44.9 99 (independants)
     return 0;
 }`,
-      note: "Sans constructeur de copie, b = a copierait juste le pointeur : a et b liberaient le meme tableau (double free) et se marcheraient dessus. La regle de trois (destructeur, copie, affectation) va toujours ensemble pour une classe a pointeur brut."
+      note: "Sans constructeur de copie, b = a copierait juste le pointeur : a et b libéreraient le même tableau (double free) et se marcheraient dessus. La règle de trois (destructeur, copie, affectation) va toujours ensemble pour une classe à pointeur brut."
     },
     13: {
       titre: "l'opérateur d'affectation",
@@ -314,8 +314,8 @@ int main() {
       objectif: "Ajoute à Catalogue l'opérateur= qui libère l'ancien tableau, en alloue un nouveau et copie, en gérant l'auto-affectation (a = a).",
       hints: [
         "Catalogue& operator=(const Catalogue& o) { if (this == &o) return *this; ... }",
-        "Libere prix_ actuel, alloue new double[o.n_], copie, renvoie *this.",
-        "Le test this == &o evite de se detruire soi-meme."
+        "Libère prix_ actuel, alloue new double[o.n_], copie, renvoie *this.",
+        "Le test this == &o évite de se détruire soi-même."
       ],
       solution: `#include <iostream>
 #include <algorithm>
@@ -348,7 +348,7 @@ int main() {
     std::cout << b.get(0) << "\\n";  // 44.9
     return 0;
 }`,
-      note: "L'operateur= complete la regle de trois : il libere l'ancienne ressource avant d'en copier une nouvelle, et gere l'auto-affectation (a = a). En C++ moderne, un membre std::vector rendrait tout cela automatique — d'ou l'interet de la STL."
+      note: "L'opérateur= complète la règle de trois : il libère l'ancienne ressource avant d'en copier une nouvelle, et gère l'auto-affectation (a = a). En C++ moderne, un membre std::vector rendrait tout cela automatique — d'où l'intérêt de la STL."
     },
     14: {
       titre: "héritage et fonctions virtuelles",
@@ -377,7 +377,7 @@ int main() {
     delete u;                              // grace au destructeur virtuel, ~Vendeur puis ~Utilisateur
     return 0;
 }`,
-      note: "virtual active la table des fonctions virtuelles (vtable) : u->remise() appelle la version du type reel. Le destructeur virtuel est OBLIGATOIRE : sans lui, delete u ne detruirait que la partie Utilisateur (fuite/comportement indefini)."
+      note: "virtual active la table des fonctions virtuelles (vtable) : u->remise() appelle la version du type réel. Le destructeur virtuel est OBLIGATOIRE : sans lui, delete u ne détruirait que la partie Utilisateur (fuite/comportement indéfini)."
     },
     15: {
       titre: "organiser en .h / .cpp",
@@ -434,7 +434,7 @@ int main() {
     // f ferme automatiquement (RAII) : un des rares confort deja present
     return 0;
 }`,
-      note: "std::ofstream ecrit avec << et se ferme tout seul (RAII) : meme en style bas niveau, les flux C++ evitent le fopen/fclose du C. On teste toujours l'ouverture."
+      note: "std::ofstream écrit avec << et se ferme tout seul (RAII) : même en style bas niveau, les flux C++ évitent le fopen/fclose du C. On teste toujours l'ouverture."
     },
     17: {
       titre: "traquer les fuites",
@@ -442,7 +442,7 @@ int main() {
       objectif: "Reprends une allocation new[] et montre le cycle correct (allouer, vérifier, utiliser, delete[]). Indique la commande valgrind / sanitizer.",
       hints: [
         "delete[] pour ce qui vient de new[].",
-        "Remets le pointeur a nullptr apres delete.",
+        "Remets le pointeur à nullptr après delete.",
         "Test : valgrind ./app  ou  g++ -g -fsanitize=address ..."
       ],
       solution: `#include <iostream>
@@ -459,7 +459,7 @@ int main() {
 }
 // Tester : valgrind --leak-check=full ./app
 //     ou : g++ -g -fsanitize=address prog.cpp -o prog ; ./prog`,
-      note: "En style bas niveau, chaque new[] a son delete[], et on reste dans les bornes. valgrind et l'AddressSanitizer confirment l'absence de fuite et d'acces invalide — indispensables quand on gere la memoire a la main."
+      note: "En style bas niveau, chaque new[] a son delete[], et on reste dans les bornes. valgrind et l'AddressSanitizer confirment l'absence de fuite et d'accès invalide — indispensables quand on gère la mémoire à la main."
     },
     18: {
       titre: "trier avec un pointeur de fonction",
@@ -485,7 +485,7 @@ int main() {
     std::cout << "\\n";
     return 0;
 }`,
-      note: "Un pointeur de fonction passe un comportement en parametre : std::qsort (herite du C) l'utilise pour comparer. En C++ moderne, on prefererait std::sort avec une lambda — plus sur et plus lisible. Ici, on voit le mecanisme brut."
+      note: "Un pointeur de fonction passe un comportement en paramètre : std::qsort (hérité du C) l'utilise pour comparer. En C++ moderne, on préférerait std::sort avec une lambda — plus sûr et plus lisible. Ici, on voit le mécanisme brut."
     },
     19: {
       titre: "constantes : #define, const, constexpr",
@@ -494,7 +494,7 @@ int main() {
       hints: [
         "#define TVA 0.21  (substitution de texte, sans type)",
         "const double tva = 0.21;  constexpr int MAX = 100;",
-        "En C++, on prefere const/constexpr (types, portee)."
+        "En C++, on préfère const/constexpr (typés, portée)."
       ],
       solution: `#include <iostream>
 
@@ -509,7 +509,7 @@ int main() {
     std::cout << ht * (1 + TVA_MACRO) << "\\n";
     return 0;
 }`,
-      note: "#define fait une substitution de texte sans type ni portee : source de bugs. En C++, const et constexpr sont types et respectent la portee — on les prefere. constexpr garantit meme un calcul a la compilation."
+      note: "#define fait une substitution de texte sans type ni portée : source de bugs. En C++, const et constexpr sont typés et respectent la portée — on les préfère. constexpr garantit même un calcul à la compilation."
     },
     20: {
       titre: "le gestionnaire complet",
@@ -555,7 +555,7 @@ int main() {
     c.lister();
     return 0;
 }`,
-      note: "Ce Catalogue reimplemente a la main ce que std::vector fait tout seul : capacite, agrandissement (new[]/copie/delete[]), liberation. Le comparer a la version moderne (un simple std::vector&lt;Jeu&gt;) montre tout ce que la STL t'epargne."
+      note: "Ce Catalogue réimplémente à la main ce que std::vector fait tout seul : capacité, agrandissement (new[]/copie/delete[]), libération. Le comparer à la version moderne (un simple std::vector&lt;Jeu&gt;) montre tout ce que la STL t'épargne."
     },
     21: {
       titre: "bilan et comparaison",
@@ -586,7 +586,7 @@ int main() {
 // Version moderne (rappel) :
 //   std::accumulate(v.begin(), v.end(), 0.0,
 //       [](double s, const Jeu& j){ return s + j.prix; }) / v.size();`,
-      note: "Bravo : tu as construit la Ludotheque au plus pres de la machine (pointeurs, tableaux, new/delete, regle de trois). Tu sais maintenant ce que la STL et le RAII automatisent — et pourquoi le C++ moderne les prefere. La suite du parcours reutilise ces bases."
+      note: "Bravo : tu as construit la Ludothèque au plus près de la machine (pointeurs, tableaux, new/delete, règle de trois). Tu sais maintenant ce que la STL et le RAII automatisent — et pourquoi le C++ moderne les préfère. La suite du parcours réutilise ces bases."
     }
   }
 };

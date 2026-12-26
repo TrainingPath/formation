@@ -24,11 +24,11 @@ JeuRepository.*         acces MySQL (Connector/C++) : SELECT/INSERT/UPDATE
 modele/ (Jeu, Utilisateur, Location)  les classes du domaine
 Db.*                    connexion MySQL partagee (RAII)
 CMakeLists.txt          compile et lie le connecteur`,
-      note: "Comme dans les autres piles : la regle metier vit dans les services, jamais dans l'UI ni le depot. En C++, chaque module est une classe (.h/.cpp), et le RAII gere la duree de vie des ressources."
+      note: "Comme dans les autres piles : la règle métier vit dans les services, jamais dans l'UI ni le dépôt. En C++, chaque module est une classe (.h/.cpp), et le RAII gère la durée de vie des ressources."
     },
     2: {
       titre: "se connecter a MySQL",
-      etat: "L'architecture est posee. Etablissons la connexion via MySQL Connector/C++.",
+      etat: "L'architecture est posée. Établissons la connexion via MySQL Connector/C++.",
       objectif: "Écris une fonction db_connect() qui ouvre une connexion MySQL avec le driver Connector/C++ et renvoie un std::unique_ptr&lt;sql::Connection&gt;. Sélectionne la base « ludotheque ».",
       hints: [
         "#include &lt;mysql_driver.h&gt;, &lt;mysql_connection.h&gt;, &lt;cppconn/statement.h&gt;.",
@@ -72,10 +72,10 @@ CREATE TABLE jeu (
   categorie_id   INT,
   FOREIGN KEY (categorie_id) REFERENCES categorie(id)
 );`,
-      note: "DECIMAL(6,2) pour l'argent (jamais FLOAT en base). Les deux stocks viennent du MCD : vente et location sont independants. Ce schema est identique a la version C — la difference sera dans le code C++ qui l'exploite."
+      note: "DECIMAL(6,2) pour l'argent (jamais FLOAT en base). Les deux stocks viennent du MCD : vente et location sont indépendants. Ce schéma est identique à la version C — la différence sera dans le code C++ qui l'exploite."
     },
     4: {
-      titre: "le modele en classes",
+      titre: "le modèle en classes",
       etat: "Le schema existe. Miroitons-le cote C++ avec des classes du domaine.",
       objectif: "Définis une classe Jeu (encapsulée) reflétant la table : membres privés (id, nom, prix, stocks), constructeur et getters const. Une ligne de la base = un objet Jeu.",
       hints: [
@@ -100,11 +100,11 @@ public:
     int stockLocation() const { return stockLocation_; }
     bool estDisponibleLocation() const { return stockLocation_ > 0; }
 };`,
-      note: "La classe encapsule l'etat (membres prives) et n'expose que des methodes const. Un objet Jeu naît toujours valide (constructeur). C'est le pont entre la ligne SQL et le code — comme la struct en C, mais avec encapsulation."
+      note: "La classe encapsule l'état (membres privés) et n'expose que des méthodes const. Un objet Jeu naît toujours valide (constructeur). C'est le pont entre la ligne SQL et le code — comme la struct en C, mais avec encapsulation."
     },
     5: {
       titre: "lire le catalogue (depot)",
-      etat: "Modele pret. Lisons les jeux depuis MySQL et construisons des objets Jeu.",
+      etat: "Modèle prêt. Lisons les jeux depuis MySQL et construisons des objets Jeu.",
       objectif: "Écris JeuRepository::findAll(con) qui exécute un SELECT et renvoie un std::vector&lt;Jeu&gt; construit depuis le ResultSet (res->next(), res->getInt/getString/getDouble).",
       hints: [
         "std::unique_ptr&lt;sql::Statement&gt; stmt(con->createStatement());",
@@ -132,7 +132,7 @@ std::vector<Jeu> JeuRepository::findAll(sql::Connection& con) {
       note: "Le depot mappe chaque ligne (ResultSet) en objet Jeu, poussé dans un std::vector. unique_ptr ferme le Statement et le ResultSet automatiquement. emplace_back construit le Jeu directement dans le vector. Le service ne voit jamais de SQL."
     },
     6: {
-      titre: "ecrire sans se faire injecter",
+      titre: "écrire sans se faire injecter",
       etat: "On lit le catalogue. Pour ajouter un jeu depuis une saisie, protégeons-nous de l'injection.",
       objectif: "Écris un INSERT avec un PreparedStatement (Connector/C++) : liaison des paramètres nom (setString) et prix (setDouble). Explique pourquoi c'est plus sûr que concaténer.",
       hints: [
@@ -151,16 +151,16 @@ void JeuRepository::ajouter(sql::Connection& con,
     pstmt->setDouble(2, prix);
     pstmt->executeUpdate();       // INSERT/UPDATE : executeUpdate
 }`,
-      note: "Le PreparedStatement lie les valeurs par des ? : une saisie ne peut jamais etre interpretee comme du SQL. C'est LA parade a l'injection, comme les requetes preparees en C — mais ici en objets, avec fermeture automatique."
+      note: "Le PreparedStatement lie les valeurs par des ? : une saisie ne peut jamais être interprétée comme du SQL. C'est LA parade à l'injection, comme les requêtes préparées en C — mais ici en objets, avec fermeture automatique."
     },
     7: {
-      titre: "la couche service : une regle",
-      etat: "Le depot sait lire et ecrire. Placons la premiere regle metier dans les services.",
+      titre: "la couche service : une règle",
+      etat: "Le dépôt sait lire et écrire. Plaçons la première règle métier dans les services.",
       objectif: "Écris CatalogueService::peutLouer(const Jeu&) (renvoie true si stock de location > 0) et tarif(const Jeu&, int jours) (-10 % dès 3 jours). Fonctions pures, sans SQL ni écran.",
       hints: [
         "bool peutLouer(const Jeu& j) { return j.estDisponibleLocation(); }",
         "double tarif(const Jeu& j, int jours) { double t = j.prixLocation()*jours; if (jours>=3) t*=0.9; return t; }",
-        "La regle « stock nul → refus » vit UNE seule fois, ici."
+        "La règle « stock nul → refus » vit UNE seule fois, ici."
       ],
       solution: `class CatalogueService {
 public:
@@ -173,11 +173,11 @@ public:
         return t;
     }
 };`,
-      note: "Les services ne connaissent ni l'ecran ni la base : ils decident. Ces methodes pures (const Jeu&) se testent sans MySQL et sont reutilisables (UI, API, tests). La regle est centralisee, pas dupliquee."
+      note: "Les services ne connaissent ni l'écran ni la base : ils décident. Ces méthodes pures (const Jeu&) se testent sans MySQL et sont réutilisables (UI, API, tests). La règle est centralisée, pas dupliquée."
     },
     8: {
       titre: "valider et signaler les erreurs",
-      etat: "Le metier grandit. Uniformisons la validation et la remontee d'erreurs — en C++, avec des exceptions.",
+      etat: "Le métier grandit. Uniformisons la validation et la remontée d'erreurs — en C++, avec des exceptions.",
       objectif: "Définis des exceptions métier (ex. StockInsuffisant, SaisieInvalide dérivant de std::runtime_error) et une fonction qui valide une durée (1 à 30 jours) en lançant l'exception adaptée.",
       hints: [
         "class SaisieInvalide : public std::runtime_error { using std::runtime_error::runtime_error; };",
@@ -197,7 +197,7 @@ void validerDuree(int jours) {
     if (jours < 1 || jours > 30)
         throw SaisieInvalide("La duree doit etre entre 1 et 30 jours");
 }`,
-      note: "En C++, on signale les erreurs metier par des EXCEPTIONS typees (derivant de std::exception). Elles separent le chemin normal du chemin d'erreur, et le RAII garantit qu'aucune ressource ne fuit quand une exception remonte."
+      note: "En C++, on signale les erreurs métier par des EXCEPTIONS typées (dérivant de std::exception). Elles séparent le chemin normal du chemin d'erreur, et le RAII garantit qu'aucune ressource ne fuit quand une exception remonte."
     },
     9: {
       titre: "utilisateurs et roles",
@@ -229,11 +229,11 @@ public:
     int id() const { return id_; }
     Role role() const { return role_; }
 };`,
-      note: "enum class (enumeration fortement typee) est preferable a l'enum du C : Role::Admin ne se convertit pas silencieusement en int et n'entre pas en collision de noms. Le mot de passe n'est jamais stocke en clair, seulement son hash."
+      note: "enum class (énumération fortement typée) est préférable à l'enum du C : Role::Admin ne se convertit pas silencieusement en int et n'entre pas en collision de noms. Le mot de passe n'est jamais stocké en clair, seulement son hash."
     },
     10: {
       titre: "authentifier un utilisateur",
-      etat: "Les comptes existent. Ecrivons la connexion : verifier login + mot de passe.",
+      etat: "Les comptes existent. Écrivons la connexion : vérifier login + mot de passe.",
       objectif: "Écris AuthService::login(con, login, mdp) qui récupère le hash par requête préparée, compare le hash du mot de passe saisi, et renvoie un std::optional&lt;Utilisateur&gt; (vide si échec).",
       hints: [
         "Requête préparée : SELECT ... WHERE login = ? (setString).",
@@ -256,11 +256,11 @@ std::optional<Utilisateur> AuthService::login(
     return Utilisateur(res->getInt("id"), login,
                        static_cast<Role>(res->getInt("role")));
 }`,
-      note: "std::optional exprime elegamment « un utilisateur ou rien » : vide en cas d'echec, sans code d'erreur ni pointeur nul. On compare des hash (jamais le mdp en clair), avec un message neutre pour ne pas renseigner un attaquant."
+      note: "std::optional exprime élégamment « un utilisateur ou rien » : vide en cas d'échec, sans code d'erreur ni pointeur nul. On compare des hash (jamais le mdp en clair), avec un message neutre pour ne pas renseigner un attaquant."
     },
     11: {
       titre: "autoriser selon le role",
-      etat: "On sait qui est connecte. Controlons ce que chaque role peut faire.",
+      etat: "On sait qui est connecté. Contrôlons ce que chaque rôle peut faire.",
       objectif: "Écris des fonctions d'autorisation (peutGererStock, peutAdministrer) basées sur Role, et montre un service qui refuse (lance une exception ou renvoie une erreur) si le rôle est insuffisant.",
       hints: [
         "bool peutGererStock(const Utilisateur& u) { return u.role() == Role::Vendeur || u.role() == Role::Admin; }",
@@ -284,11 +284,11 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
         throw AccesRefuse("Reservation reservee au vendeur/admin");   // refuse d'abord
     // ... deleguer au depot ...
 }`,
-      note: "L'autorisation se verifie dans les services, a chaque operation sensible, AVANT d'agir. On centralise les regles d'acces (peutGererStock…) pour ne pas les disperser. Le refus passe par une exception typee (AccesRefuse)."
+      note: "L'autorisation se vérifie dans les services, à chaque opération sensible, AVANT d'agir. On centralise les règles d'accès (peutGererStock…) pour ne pas les disperser. Le refus passe par une exception typée (AccesRefuse)."
     },
     12: {
       titre: "louer un jeu (transaction)",
-      etat: "Coeur du metier : louer doit decrementer le stock ET creer la location, tout ou rien.",
+      etat: "Cœur du métier : louer doit décrémenter le stock ET créer la location, tout ou rien.",
       objectif: "Écris LocationService::louer qui, dans une TRANSACTION (con.setAutoCommit(false), commit/rollback), vérifie le stock, insère la location et décrémente stock_location. Le RAII/catch garantit le rollback en cas d'erreur.",
       hints: [
         "con.setAutoCommit(false); ... con.commit(); (ou con.rollback() en cas d'exception).",
@@ -313,7 +313,7 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
     }
     con.setAutoCommit(true);
 }`,
-      note: "La transaction garantit l'atomicite : impossible de retirer du stock sans enregistrer la location. Le try/catch fait le rollback sur toute exception puis relance : c'est le pendant C++ du START TRANSACTION/ROLLBACK, integre aux exceptions."
+      note: "La transaction garantit l'atomicité : impossible de retirer du stock sans enregistrer la location. Le try/catch fait le rollback sur toute exception puis relance : c'est le pendant C++ du START TRANSACTION/ROLLBACK, intégré aux exceptions."
     },
     13: {
       titre: "acheter un jeu (prix fige)",
@@ -340,11 +340,11 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
     }
     con.setAutoCommit(true);
 }`,
-      note: "On fige le prix paye dans la ligne de vente (j.prixAchat() au moment de l'achat) : si le tarif change demain, l'historique reste exact. Deux stocks separes = deux operations, meme schema transactionnel."
+      note: "On fige le prix payé dans la ligne de vente (j.prixAchat() au moment de l'achat) : si le tarif change demain, l'historique reste exact. Deux stocks séparés = deux opérations, même schéma transactionnel."
     },
     14: {
       titre: "l'interface console",
-      etat: "Le metier est solide. Donnons-lui une interface : un menu qui appelle les services.",
+      etat: "Le métier est solide. Donnons-lui une interface : un menu qui appelle les services.",
       objectif: "Écris une boucle de menu (do-while) qui propose catalogue / louer / acheter / quitter, délègue chaque action au service, et affiche les erreurs via try/catch (e.what()). L'UI n'applique aucune règle.",
       hints: [
         "std::cin >> choix ; puis appeler le service dans un try.",
@@ -372,7 +372,7 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
         }
     } while (choix != 0);
 }`,
-      note: "L'UI ne fait que lire, deleguer au service et afficher. Les erreurs metier (exceptions) sont attrapees ici et traduites en message via e.what(). Tout le raisonnement reste dans les services : ce decouplage rend le projet maintenable."
+      note: "L'UI ne fait que lire, déléguer au service et afficher. Les erreurs métier (exceptions) sont attrapées ici et traduites en message via e.what(). Tout le raisonnement reste dans les services : ce découplage rend le projet maintenable."
     },
     15: {
       titre: "recherche, filtres, pagination",
@@ -397,7 +397,7 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
     while (res->next()) jeux.emplace_back(/* ... mapping ... */);
     return jeux;
 }`,
-      note: "LIKE CONCAT('%',?,'%') avec un parametre lie : pas d'injection possible, meme avec un % ou une apostrophe. LIMIT/OFFSET pagine cote base (on ne rapatrie que la page). L'offset se calcule a partir du numero de page (base 1)."
+      note: "LIKE CONCAT('%',?,'%') avec un paramètre lié : pas d'injection possible, même avec un % ou une apostrophe. LIMIT/OFFSET pagine côté base (on ne rapatrie que la page). L'offset se calcule à partir du numéro de page (base 1)."
     },
     16: {
       titre: "les trois espaces",
@@ -417,11 +417,11 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
         std::cout << "7) Gerer les comptes 8) Statistiques\\n";
     std::cout << "0) Quitter\\n";
 }`,
-      note: "L'affichage s'adapte au role pour le confort, mais la vraie barriere reste le controle dans les services (leçon 11) : cacher un bouton ne suffit pas. On reutilise peutGererStock/peutAdministrer pour rester coherent."
+      note: "L'affichage s'adapte au rôle pour le confort, mais la vraie barrière reste le contrôle dans les services (leçon 11) : cacher un bouton ne suffit pas. On réutilise peutGererStock/peutAdministrer pour rester cohérent."
     },
     17: {
-      titre: "maitriser la memoire (RAII)",
-      etat: "L'appli est complete. En C++, la memoire se gere par le RAII — verifions qu'il n'y a aucune fuite.",
+      titre: "maîtriser la mémoire (RAII)",
+      etat: "L'appli est complète. En C++, la mémoire se gère par le RAII — vérifions qu'il n'y a aucune fuite.",
       objectif: "Montre pourquoi ce projet n'a quasiment aucun new/delete : std::vector, std::string, std::unique_ptr gèrent tout. Écris une fonction qui charge le catalogue et le renvoie par valeur (RVO), sans allocation manuelle.",
       hints: [
         "std::vector&lt;Jeu&gt; gère sa mémoire ; unique_ptr ferme les objets Connector/C++.",
@@ -441,11 +441,11 @@ int main() {
     return 0;                             // tout est libere automatiquement
 }
 // Tester : g++ -g -fsanitize=address ... ; ./app  -> aucune fuite`,
-      note: "Contrairement au C (malloc/free) et au C++ bas niveau (new/delete), ici la memoire se gere TOUTE SEULE : std::vector, std::string, std::unique_ptr liberent en fin de portee (RAII). Le sanitizer ne signale aucune fuite, sans effort particulier."
+      note: "Contrairement au C (malloc/free) et au C++ bas niveau (new/delete), ici la mémoire se gère TOUTE SEULE : std::vector, std::string, std::unique_ptr libèrent en fin de portée (RAII). Le sanitizer ne signale aucune fuite, sans effort particulier."
     },
     18: {
       titre: "des tests unitaires",
-      etat: "Le projet marche. Protegeons-le des regressions avec des tests (GoogleTest / Catch2).",
+      etat: "Le projet marche. Protégeons-le des régressions avec des tests (GoogleTest / Catch2).",
       objectif: "Écris quelques tests des fonctions pures des services (tarif, peutLouer) avec un framework (ex. GoogleTest : TEST/EXPECT_EQ), sans toucher à la base.",
       hints: [
         "#include &lt;gtest/gtest.h&gt; ; TEST(TarifTest, RemiseDes3Jours) { ... }",
@@ -467,7 +467,7 @@ TEST(DisponibiliteTest, StockNul) {
     Jeu vide(2, "Uno", 12.5, 2.0, 0, 0);
     EXPECT_FALSE(CatalogueService::peutLouer(vide));
 }`,
-      note: "On teste d'abord les fonctions PURES (services sans base ni ecran) : rapides, deterministes. GoogleTest/Catch2 offrent des assertions (EXPECT_EQ, EXPECT_DOUBLE_EQ) et un rapport clair. Ecrire le test en meme temps que la regle est le bon reflexe."
+      note: "On teste d'abord les fonctions PURES (services sans base ni écran) : rapides, déterministes. GoogleTest/Catch2 offrent des assertions (EXPECT_EQ, EXPECT_DOUBLE_EQ) et un rapport clair. Écrire le test en même temps que la règle est le bon réflexe."
     },
     19: {
       titre: "logs, config et secrets",
@@ -476,7 +476,7 @@ TEST(DisponibiliteTest, StockNul) {
       hints: [
         "const char* p = std::getenv(\"DB_PASSWORD\"); if (!p) throw ...;",
         "Ne jamais committer un mot de passe.",
-        "Log : std::cerr << \"[INFO] ...\\n\" (sans secret ni donnee perso)."
+        "Log : std::cerr << \"[INFO] ...\\n\" (sans secret ni donnée perso)."
       ],
       solution: `#include <cstdlib>
 #include <stdexcept>
@@ -495,11 +495,11 @@ std::unique_ptr<sql::Connection> db_connect_env() {
     std::cerr << "[INFO] Connecte a " << name << "\\n";   // sans secret
     return con;
 }`,
-      note: "Les secrets sortent du code (std::getenv) : on peut publier le code sans fuite. Un secret manquant fait echouer le demarrage (exception) plutot que de prendre une valeur devinable. Les logs vont sur std::cerr, jamais de mot de passe ni de donnee personnelle."
+      note: "Les secrets sortent du code (std::getenv) : on peut publier le code sans fuite. Un secret manquant fait échouer le démarrage (exception) plutôt que de prendre une valeur devinable. Les logs vont sur std::cerr, jamais de mot de passe ni de donnée personnelle."
     },
     20: {
       titre: "construire pour la mise en service",
-      etat: "Tout est pret. Ecrivons le CMakeLists qui compile l'appli et lie le connecteur.",
+      etat: "Tout est prêt. Écrivons le CMakeLists qui compile l'appli et lie le connecteur.",
       objectif: "Écris un CMakeLists.txt minimal : projet C++17, exécutable depuis les sources, liaison de MySQL Connector/C++, et avertissements activés.",
       hints: [
         "cmake_minimum_required, project, set(CMAKE_CXX_STANDARD 17).",
@@ -520,7 +520,7 @@ target_compile_options(ludo PRIVATE -Wall -Wextra)
 target_link_libraries(ludo mysqlcppconn)   # MySQL Connector/C++
 
 # Construire : cmake -S . -B build && cmake --build build ; ./build/ludo`,
-      note: "CMake organise un vrai projet C++ multi-fichiers : il gere la compilation, les options (-Wall -Wextra) et la liaison du connecteur (mysqlcppconn). Un simple 'cmake --build' reconstruit ce qui a change — la base de l'industrialisation (version outillee)."
+      note: "CMake organise un vrai projet C++ multi-fichiers : il gère la compilation, les options (-Wall -Wextra) et la liaison du connecteur (mysqlcppconn). Un simple 'cmake --build' reconstruit ce qui a changé — la base de l'industrialisation (version outillée)."
     },
     21: {
       titre: "bilan de l'assemblage",
@@ -541,7 +541,7 @@ target_link_libraries(ludo mysqlcppconn)   # MySQL Connector/C++
        JeuRepository::decrementerStockLocation(12)
        con.commit()  (ou rollback + throw si exception)
   -> l'Ui affiche le succes, ou attrape l'exception (e.what())`,
-      note: "Bravo : tu as construit une application C++ complete, en couches objet, sure (requetes preparees, transactions, exceptions) et sans fuite (RAII). La version outillee (Niveau 8) reprendra ce projet avec Git, Docker et CI/CD des le premier commit."
+      note: "Bravo : tu as construit une application C++ complète, en couches objet, sûre (requêtes préparées, transactions, exceptions) et sans fuite (RAII). La version outillée (Niveau 8) reprendra ce projet avec Git, Docker et CI/CD dès le premier commit."
     }
   }
 };

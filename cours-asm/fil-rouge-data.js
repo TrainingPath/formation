@@ -23,7 +23,7 @@ _start:
     mov rdi, 0          ; code de retour 0
     syscall
 ; nasm -f elf64 prog.asm -o prog.o && ld prog.o -o prog ; ./prog ; echo $?`,
-      note: "En x86-64 Linux, on demande un service au noyau en mettant le NUMERO du syscall dans rax, les arguments dans rdi, rsi, rdx… puis l'instruction syscall. exit (60) termine le programme. En ARM64 : mov x8, 93 ; mov x0, 0 ; svc 0."
+      note: "En x86-64 Linux, on demande un service au noyau en mettant le NUMÉRO du syscall dans rax, les arguments dans rdi, rsi, rdx… puis l'instruction syscall. exit (60) termine le programme. En ARM64 : mov x8, 93 ; mov x0, 0 ; svc 0."
     },
     2: {
       titre: "mettre un prix dans un registre",
