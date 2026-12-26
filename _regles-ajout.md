@@ -60,6 +60,9 @@ En plus des quatre points ci-dessus :
   `<pre>` ou `<code>` sont exclus de l'analyse — les exemples de code enseigné et
   les liens construits en JS (`'lecon' + pad(n) + '.html'`) ne sont donc pas
   concernés.
+- **Ce qui s'affiche passe par du HTML et du JavaScript.** Dans une leçon, on écrit
+  `List&lt;int&gt;` (sinon « <int> » disparaît), `"C:\\Windows"` (sinon « \ »
+  disparaît), et les accents partout. `_check_affichage.js` refuse le reste.
 - **Aucun lien vers une issue GitHub.** Le site est public ; obliger un visiteur à
   créer un compte GitHub pour signaler une erreur a été écarté. Le canal unique est
   le formulaire configuré dans `signalement.js`.
@@ -71,16 +74,31 @@ En plus des quatre points ci-dessus :
 ```powershell
 cd "C:\Users\DELL\Desktop\bachelier en informatique\Cours\fable 5"
 node _coherence.js
+node _check_affichage.js
+node _check_qcm.js
+node _verify_all.js
 ```
 
-Sortie attendue : `✅ Aucune incohérence détectée (N cours).` et code retour 0.
-Sinon, la liste des écarts est préfixée par sa catégorie — `[LIEN]`, `[COMPTEUR]`,
+Code retour 0 : tout va bien. Sinon, chacun donne la liste de ses écarts ; celle de
+`_coherence.js` est préfixée par sa catégorie — `[LIEN]`, `[COMPTEUR]`,
 `[STRUCT]`, `[ORPHELIN]`, `[SIGNALEMENT]` — ce qui pointe directement la section
 concernée de ce mémo.
 
-`node _verify_all.js` lance l'ensemble des vérificateurs (solutions de référence
-réellement exécutées, intégrité des QCM, banques de vocabulaire, filet
-anti-artefact).
+| Commande | Ce qu'elle garantit | Durée |
+|---|---|---|
+| `_coherence.js` | liens, compteurs, structure des cours | 1 s |
+| `_check_affichage.js` | ce que l'élève lit : balises, `\`, accents, syntaxe des scripts | 10 s |
+| `_check_qcm.js` | options affichées, mode examen, bonne réponse trop souvent la plus longue | 1 s |
+| `_verify_all.js` | exercices d'écriture : chaque corrigé est exécuté | 1 min |
+| `_verify_entrainement.js` | entraînements : indices, fuites, corrigés exécutés ou compilés | 1 à 3 min |
+| `_check_navigateur.js` | chaque page s'ouvre dans Chrome sans erreur (Node 22) | 2 à 3 min |
+
+Un outil absent du poste (nasm, .NET, MySQL…) fait ignorer ses exercices, et le
+rapport le dit. GitHub, lui, les a tous : le vert n'y laisse rien de côté.
+
+Le format des tests d'un exercice d'écriture est décrit en tête de `_verify.js`.
+**En SQL, un test compare le résultat de l'élève** : l'énoncé doit donc nommer les
+colonnes attendues, et `ordreLibre: true` s'ajoute quand aucun tri n'est demandé.
 
 ---
 

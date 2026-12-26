@@ -30,15 +30,21 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
 
 À **chaque push et chaque pull request**, une **GitHub Action** (`.github/workflows/verify.yml`) vérifie le site :
 
-- **Les solutions de référence sont réellement exécutées contre leurs propres tests** — Python, JavaScript et
-  SQL, mais aussi **C, C++ et Java compilés** sur le runner (`gcc`/`g++`/`javac`). Un exercice dont la solution
-  ne passe plus ses tests fait **échouer le build**.
+- **Les solutions de référence sont réellement exécutées contre leurs propres tests** — Python, JavaScript,
+  SQL (SQLite, **MySQL et PostgreSQL**), PHP, Bash, et aussi **C, C++, Java, C# et assembleur**, compilés sur
+  le runner. Un exercice dont la solution ne passe plus ses tests fait **échouer le build** ; un exercice
+  qu'une réponse vide suffirait à valider aussi.
+- **Chaque page s'ouvre dans un vrai navigateur** : `_check_navigateur.js` les visite toutes dans Chrome et
+  refuse la première erreur JavaScript, comme le premier fichier réclamé et absent.
+- **Ce que l'élève lit est contrôlé**, pas seulement ce que contiennent les fichiers : `_check_affichage.js`
+  refuse un `<` pris pour une balise, un `\` mangé, un texte français sans accents, un script illisible.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux
   ou une structure de cours incohérente fait **échouer le build**.
-- **L'intégrité des QCM** est contrôlée : index de bonne réponse valide, et le mélange déterministe des options
-  préserve bien la bonne réponse.
+- **L'intégrité des QCM** est contrôlée : index de bonne réponse valide, options ni vides ni identiques une fois
+  affichées, et le mélange déterministe des options préserve bien la bonne réponse. La part des questions où la
+  bonne réponse est la plus longue ne peut plus que **baisser** (`_seuils-qcm.js`).
 - **Les banques de vocabulaire** sont contrôlées par `_verify_vocab.js`. Chaque mot des lexiques des cours doit
   se retrouver dans la banque **avec la même traduction** : le cours et le QCM ne peuvent pas diverger. Puis le
   vérificateur fait tourner le vrai moteur et **génère les ~5 100 questions possibles**, dans les deux sens, pour

@@ -76,7 +76,7 @@ async function onglet(base) {
   await new Promise(ok => serveur.listen(0, "127.0.0.1", ok));
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), "chrome-"));
   const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profil, "--no-first-run",
-    "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--disable-background-timer-throttling", ...(process.getuid && !process.getuid() ? ["--no-sandbox"] : []), "about:blank"],
+    "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--disable-background-timer-throttling", ...(process.env.CI || (process.getuid && !process.getuid()) ? ["--no-sandbox"] : []), "about:blank"],
     { stdio: ["ignore", "ignore", "pipe"] });
   const adresse = await new Promise((ok, non) => {
     let sortie = "";

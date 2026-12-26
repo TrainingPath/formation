@@ -204,8 +204,8 @@ qui ne l'est pas).
 | `php` | ✅ | `php` CLI | `tests` obligatoires |
 | `c` | ✅ | `gcc` | `tests` obligatoires |
 | `cpp` | ⚠️ **à brancher** | `g++` | voir ci-dessous — g++ est **déjà** sur le runner |
-| `asm` | ❌ | `nasm` absent | **aucun `tests`** + `note` de transparence |
-| `csharp` | ❌ | — | **aucun `tests`** + `note` de transparence |
+| `asm` | compilé seulement | `nasm` | **aucun `tests`** + `note` de transparence |
+| `csharp` | compilé seulement | .NET 10 | **aucun `tests`** + `note` de transparence |
 | `pseudocode` | ❌ | — | **aucun `tests`** + `note` de transparence |
 | `sql`, `js` | ❌ ici | — | **aucun `tests`** (exécutés par `_verify.js`, pas par celui-ci) |
 

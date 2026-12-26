@@ -3,7 +3,7 @@ chcp 65001 >nul
 cd /d "%~dp0"
 
 REM ===========================================================================
-REM  _verifier.cmd - lance les deux verificateurs du site et affiche l'etat git
+REM  _verifier.cmd - lance les verificateurs du site et affiche l'etat git
 REM  ---------------------------------------------------------------------------
 REM  A lancer par double-clic, ou depuis un terminal a la racine du depot.
 REM  Copie la sortie complete et colle-la dans la conversation : elle contient
@@ -46,6 +46,11 @@ echo.
 
 echo ===== COHERENCE DU SITE =====
 node _coherence.js
+echo.
+
+echo ===== TEXTES AFFICHES ET QUESTIONS =====
+node _check_affichage.js
+node _check_qcm.js
 echo.
 
 echo ===== ETAT GIT =====

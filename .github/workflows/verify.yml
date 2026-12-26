@@ -11,23 +11,32 @@ on:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - name: Récupérer le dépôt
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Installer Node
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: "20"
+          node-version: "24"
 
-      # gcc, g++ et python3 (avec le module sqlite3) sont préinstallés sur ubuntu-latest.
+      # gcc, g++, python3 (avec le module sqlite3), php, dotnet et Chrome sont préinstallés sur ubuntu-latest.
       # java (mode fichier unique de _verify.js) nécessite un JDK : on l'installe.
       - name: Installer un JDK (pour la vérification Java)
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "21"
+
+      # MySQL (root / root) et PostgreSQL sont préinstallés mais arrêtés ; nasm, lui, manque.
+      - name: Préparer nasm, MySQL et PostgreSQL
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq nasm
+          sudo systemctl start mysql postgresql
+          printf '[client]\nuser=root\npassword=root\n' > ~/.my.cnf
+          sudo -u postgres createuser --superuser "$(id -un)"
+          createdb
 
       - name: Afficher les versions des outils
         run: |
@@ -36,12 +45,23 @@ jobs:
           gcc --version | head -1
           g++ --version | head -1
           java --version | head -1
+          php --version | head -1
+          dotnet --list-sdks
+          nasm --version
+          mysql -Nse "select version()"
+          psql -Atc "select version()"
+          google-chrome --version
 
       - name: Cohérence structurelle (liens internes, compteurs, structure des cours, orphelins)
         run: node _coherence.js
 
       - name: Intégrité des QCM (4 options, index valide, mélange préservant la bonne réponse)
         run: node _check_qcm.js
+
+      # Ce que l'élève lit : chevrons pris pour des balises, antislash mangés,
+      # accents perdus, et syntaxe de tous les scripts du site.
+      - name: Textes affichés (balises, antislash, accents, syntaxe des scripts)
+        run: node _check_affichage.js
 
       # La logique de placement est du code : elle se teste. Personas simulés
       # (débutante, A1 solide, A2 solide, expert, cas limites), contrôle des
@@ -69,12 +89,17 @@ jobs:
       - name: Diagrammes du cours UML (codes valides, liens synchronisés)
         run: node _verify_mermaid.js
 
-      # Ce lanceur découvre automatiquement les leçons « gatées » (champ tests, ou lang java/c/cpp
+      # Ce lanceur découvre automatiquement les leçons « gatées » (champ tests, ou langage vérifié
       # avec sortie attendue) et exécute _verify.js sur chacune : Python (python3), JS (vm node),
-      # SQL (sqlite3 de python3), Java (javac/java via le JDK), C/C++ (gcc/g++). Aucun langage
-      # n'est silencieusement exclu : ce qui est vérifiable dans cet environnement l'est réellement.
+      # SQL (sqlite3 de python3, MySQL ou PostgreSQL), Java (javac/java via le JDK), C/C++ (gcc/g++),
+      # C# (dotnet), PHP, Bash et assembleur (nasm). Aucun langage n'est silencieusement exclu :
+      # un outil qui manque ici fait échouer la vérification.
       - name: Exécuter les solutions de référence contre leurs tests
         run: node _verify_all.js
+
+      # Les ~2 400 pages, ouvertes une par une dans Chrome, Internet coupé.
+      - name: Ouvrir chaque page dans un navigateur (erreurs JavaScript, fichiers absents)
+        run: node _check_navigateur.js
 
       # Filet de sécurité : aucune exécution ne doit avoir écrit un artefact dans le dépôt.
       # _verify.js compile/exécute dans le dossier temporaire du système (hors dépôt) ; on le prouve.
