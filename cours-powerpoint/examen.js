@@ -38,7 +38,7 @@
   }
 
   function extractDAY(html) {
-    var m = html.match(/var DAY = ([\s\S]*?);\s*<\/script>/);
+    var m = html.match(/var DAY = ([\s\S]*?);\s*(?:var ECRITURE\b|<\/script>)/);
     if (!m) return null;
     try { return eval("(" + m[1] + ")"); } catch (e) { return null; }
   }
@@ -133,7 +133,7 @@
         getAnswer = function () {
           if (inp.value.trim() === "") return null;
           var acc = Array.isArray(ex.a) ? ex.a : [ex.a];
-          return { ok: acc.some(function (a) { return norm(a) === norm(inp.value); }), good: acc[0] };
+          return { ok: acc.some(function (a) { return norm(a) === norm(inp.value); }), good: escapeHtml(acc[0]) };
         };
       }
       var fb = el("div", "feedback");
@@ -154,13 +154,13 @@
         var a = st.getAnswer();
         if (a === null) {
           st.fb.className = "feedback show ko";
-          st.fb.innerHTML = "⚠️ Pas de réponse — " + '<span>bonne réponse : <strong>' + escapeHtml(st.ex.type === "qcm" ? bestQcm(st.ex) : (st.ex.type === "vf" ? (st.ex.a ? "Vrai" : "Faux") : (Array.isArray(st.ex.a) ? st.ex.a[0] : st.ex.a))) + "</strong></span>";
+          st.fb.innerHTML = "⚠️ Pas de réponse — " + '<span>bonne réponse : <strong>' + (st.ex.type === "qcm" ? bestQcm(st.ex) : (st.ex.type === "vf" ? (st.ex.a ? "Vrai" : "Faux") : escapeHtml(Array.isArray(st.ex.a) ? st.ex.a[0] : st.ex.a))) + "</strong></span>";
         } else {
           answered++;
           if (a.ok) score++;
           st.box.className = "exo " + (a.ok ? "done-ok" : "done-ko");
           st.fb.className = "feedback show " + (a.ok ? "ok" : "ko");
-          st.fb.innerHTML = (a.ok ? "✅ Bonne réponse !" : "❌ Ce n'est pas ça. Bonne réponse : <strong>" + escapeHtml(String(a.good)) + "</strong>") +
+          st.fb.innerHTML = (a.ok ? "✅ Bonne réponse !" : "❌ Ce n'est pas ça. Bonne réponse : <strong>" + a.good + "</strong>") +
             (st.ex.exp ? '<div class="exp">' + st.ex.exp + "</div>" : "");
         }
       });
