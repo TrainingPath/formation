@@ -8683,10 +8683,12 @@ un corrigé, comme le demande `_prompt-exercices-application.md`.
 GitHub au vert avec MySQL, PostgreSQL, .NET 10, NASM et Chrome : 229 exercices
 d'écriture et 594 corrigés d'entraînement rejoués, 2 445 pages ouvertes.
 
+Le même jour, un essai séparé sur une machine GitHub a compilé ce qui ne l'avait pas été :
+.NET 19 et API 14 avec .NET 10 et 11, Spring 15 avec Spring Boot 4.2.1 (tous les tests de
+la leçon passent). TypeScript 24 et 29 : versions 6 et 7. Rien à corriger.
+
 **Pas vérifié :**
 
-- .NET 19 et API 14 (OpenAPI), Spring 15 (`@MockitoBean`) : corrigés d'après la
-  documentation, **pas compilés**, faute d'accès à NuGet et à Maven.
 - SQL avancé 12, 27, 28 et le premier exercice du 31 : non rejouables tels quels (date du
   jour, requêtes qui doivent échouer, variantes à choisir).
 - C# 28 : demande xUnit, donc NuGet.
@@ -8701,3 +8703,44 @@ d'écriture et 594 corrigés d'entraînement rejoués, 2 445 pages ouvertes.
   puisque 54 d'entre eux l'ont été.
 - `engine.js`, `examen.js` et `exo-ecriture.js` existent en 84 copies : chaque correction
   a dû y être faite 84 fois. C'est le lot 3 de la proposition.
+
+---
+
+## Ajout — la date de dernière modification, en bas de chaque page
+
+26 décembre 2026. Chaque page se termine par « Dernière modification de la page :
+26 décembre 2026 ». La date est écrite dans la page elle-même : elle s'affiche hors ligne
+et sans JavaScript.
+
+Les dates de départ viennent de l'historique : le dernier envoi qui a changé la page, du
+20 juillet au 26 décembre 2026. L'envoi qui a posé les dates ne compte pas. Les pages de
+fil rouge, de vocabulaire et de test de niveau gardent leur contenu dans un fichier à
+part : c'est la plus récente des deux dates qui compte.
+
+**Pour la suite, `node _dates.js` juste avant `git add`** : les pages modifiées prennent la
+date du jour, les autres gardent la leur. `publier.bat` et `_commiter.cmd` le lancent, et
+`_coherence.js` signale une page oubliée (`[DATE]`).
+
+### Ce qui n'a pas marché
+
+**La première mise en page recouvrait du texte.** Une marge négative logeait la date dans
+le vide sous le contenu. Sur les 84 sommaires, ce vide n'existe pas : la date s'écrivait
+par-dessus les « Sources et références ». Aucun contrôle ne l'aurait vu, seule une capture
+d'écran l'a montré.
+
+**Sur une copie Windows classique, l'outil réécrivait 2 366 pages à chaque lancement**, à
+cause des fins de ligne que Git y change. Trouvé en essayant une telle copie avant l'envoi.
+
+### À savoir
+
+- `document.lastModified` semblait plus simple, mais GitHub Pages y met la date de la
+  dernière publication, la même pour toutes les pages.
+- Les sommaires affichent toujours « Dernière révision : Août 2026 ». Cette mention parle
+  du cours entier et se modifie à la main.
+
+### Vérification
+
+2 445 pages, une date et une seule dans chacune, et rien d'autre de changé, comparé octet
+par octet. 437 pages de toutes sortes regardées en largeur de téléphone : la date ne
+touche aucun autre texte. Contre-essais : leçon modifiée, page ajoutée, page supprimée,
+données du fil rouge changées, copie Windows, copie sans historique, dossier sans Git.
