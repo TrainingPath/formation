@@ -1,0 +1,101 @@
+#!/usr/bin/env node
+/* Ouvre CHAQUE page du site dans un vrai navigateur, et relève ce que les autres contrôles ne
+   peuvent pas voir : une erreur JavaScript, ou un fichier du site réclamé par la page et absent.
+   Rien à installer : Chrome (ou Edge), et Node 22 ou plus récent, dont le client WebSocket suffit à
+   piloter le navigateur. Internet est coupé : un CDN en panne ne doit pas accuser le site.
+   Usage : node _check_navigateur.js [dossier du site]      CHROME=chemin si Chrome est ailleurs. */
+"use strict";
+const fs = require("fs");
+const http = require("http");
+const os = require("os");
+const path = require("path");
+const { spawn } = require("child_process");
+
+const ROOT = path.resolve(process.argv[2] || __dirname);
+const CHROME = [process.env.CHROME, "/usr/bin/google-chrome",
+  "C:/Program Files/Google/Chrome/Application/chrome.exe",
+  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(f => f && fs.existsSync(f));
+const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml" };
+
+const pages = ["", ...fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, "index.html")))]
+  .flatMap(d => fs.readdirSync(path.join(ROOT, d)).filter(f => f.endsWith(".html")).map(f => (d ? d + "/" : "") + f));
+const total = pages.length;
+const problemes = [];
+
+const serveur = http.createServer((q, r) => {
+  const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]));
+  fs.readFile(f, (e, contenu) => { r.writeHead(e ? 404 : 200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(contenu); });
+});
+
+/* Le protocole de Chrome : des messages JSON, numérotés quand on attend une réponse. */
+let ws, numero = 0;
+const reponses = new Map(), evenements = new Map();
+const demander = (method, params, sessionId) => new Promise((ok, non) => {
+  reponses.set(++numero, m => m.error ? non(new Error(method + " : " + m.error.message)) : ok(m.result));
+  ws.send(JSON.stringify({ id: numero, method, params, sessionId }));
+});
+function recevoir({ data }) {
+  const m = JSON.parse(data);
+  if (m.id) { reponses.get(m.id)(m); reponses.delete(m.id); }
+  else if (evenements.has(m.sessionId)) evenements.get(m.sessionId)(m.method, m.params);
+}
+
+async function onglet(base) {
+  const { targetId } = await demander("Target.createTarget", { url: "about:blank" });
+  const { sessionId } = await demander("Target.attachToTarget", { targetId, flatten: true });
+  const cdp = (method, params) => demander(method, params, sessionId);
+  let page, chargee;
+  const ko = quoi => problemes.push(page + " : " + quoi);
+  evenements.set(sessionId, (method, p) => {
+    if (method === "Page.loadEventFired") chargee();
+    else if (method === "Page.javascriptDialogOpening") { ko("ouvre une boîte de dialogue, « " + p.message + " »"); cdp("Page.handleJavaScriptDialog", { accept: false }); }
+    else if (method === "Runtime.exceptionThrown") {
+      const e = p.exceptionDetails;
+      ko(((e.exception && e.exception.description) || e.text).split("\n")[0] + " (" + (e.url || page).replace(base, "") + ":" + (e.lineNumber + 1) + ")");
+    } else if (method === "Network.responseReceived" && p.response.status >= 400 && p.response.url.startsWith(base) && !p.response.url.endsWith("/favicon.ico")) {
+      ko("fichier absent, " + p.response.url.replace(base, ""));
+    }
+  });
+  await Promise.all(["Page.enable", "Runtime.enable", "Network.enable"].map(m => cdp(m)));
+  while ((page = pages.pop())) {
+    const chargement = new Promise(ok => { chargee = ok; });
+    const visite = cdp("Page.navigate", { url: base + page }).then(() => chargement)
+      // Un tour de plus, pour les erreurs qui partent juste après le chargement.
+      .then(() => cdp("Runtime.evaluate", { expression: "new Promise(r => setTimeout(r, 30))", awaitPromise: true }));
+    if (await Promise.race([visite, new Promise(ok => setTimeout(ok, 30000, "bloquée"))]) === "bloquée") {
+      ko("ne finit pas de charger");
+      demander("Target.closeTarget", { targetId });
+      return onglet(base);
+    }
+  }
+}
+
+(async () => {
+  if (!CHROME) throw new Error("Chrome introuvable : indique son chemin dans la variable CHROME");
+  if (typeof WebSocket === "undefined") throw new Error("Node 22 ou plus récent est nécessaire (ici " + process.version + ")");
+  await new Promise(ok => serveur.listen(0, "127.0.0.1", ok));
+  const profil = fs.mkdtempSync(path.join(os.tmpdir(), "chrome-"));
+  const chrome = spawn(CHROME, ["--headless=new", "--remote-debugging-port=0", "--user-data-dir=" + profil, "--no-first-run",
+    "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE 127.0.0.1", "--disable-background-timer-throttling", ...(process.getuid && !process.getuid() ? ["--no-sandbox"] : []), "about:blank"],
+    { stdio: ["ignore", "ignore", "pipe"] });
+  const adresse = await new Promise((ok, non) => {
+    let sortie = "";
+    chrome.stderr.on("data", d => { sortie += d; const m = sortie.match(/ws:\/\/\S+/); if (m) ok(m[0]); });
+    chrome.on("exit", () => non(new Error("Chrome s'est arrêté : " + sortie.slice(-300))));
+  });
+  ws = new WebSocket(adresse);
+  ws.onmessage = recevoir;
+  await new Promise(ok => { ws.onopen = ok; });
+  await Promise.all([...os.cpus(), ...os.cpus()].map(() => onglet("http://127.0.0.1:" + serveur.address().port + "/")));
+  const fermeture = new Promise(ok => { chrome.removeAllListeners("exit"); chrome.on("exit", ok); });
+  demander("Browser.close");
+  await fermeture;
+  fs.rmSync(profil, { recursive: true, force: true, maxRetries: 5 });
+
+  console.log("Pages ouvertes : " + total);
+  if (problemes.length) {
+    console.log("❌ " + problemes.length + " problème(s), les 60 premiers :");
+    problemes.slice(0, 60).forEach(p => console.log("   - " + p));
+  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent.");
+  process.exit(problemes.length ? 1 : 0);
+})().catch(e => { console.error("❌ " + e.message); process.exit(1); });

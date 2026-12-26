@@ -7,7 +7,7 @@ const path = require("path");
 const { spawnSync } = require("child_process");
 
 module.exports = function () {
-  const sdks = (spawnSync("dotnet", ["--list-sdks"], { encoding: "utf8" }).stdout || "").trim().split("\n");
+  const sdks = (spawnSync("dotnet", ["--list-sdks"], { encoding: "utf8" }).stdout || "").trim().split(/\r?\n/);
   const sdk = (sdks.filter(l => l.startsWith("10.")).pop() || "").match(/^(\S+) \[(.+)\]$/);
   if (!sdk) return null;
   const packs = path.join(sdk[2], "..", "packs", "Microsoft.NETCore.App.Ref");

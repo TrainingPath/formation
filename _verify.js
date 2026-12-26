@@ -324,17 +324,16 @@ function verifyBash(x) {
 function verifyCommande(x) {
   if (!x.atoi || x.atoi.expected === undefined) return { skip: "no-atoi" };
   const fichier = x.atoi.cmd.match(/\S+\.(?:asm|php)\b/)[0];
-  return executer({ [fichier]: x.solution }, "bash", ["-c", x.atoi.cmd], x.atoi.expected, fichier.endsWith(".asm") ? "nasm" : "php");
+  return executer({ [fichier]: x.solution }, fichier.endsWith(".asm") ? "nasm" : "php", null, x.atoi.cmd, x.atoi.expected);
 }
 
 /* ---------- C# : compilé toujours, exécuté quand l'énoncé annonce une sortie ----------
    Exécuté en français de Belgique, comme chez l'élève : un double s'y affiche avec une virgule. */
 function verifyCsharp(x) {
-  const compiler = require("./_csharp.js")();
-  if (!compiler) return absent("dotnet");
+  const compilation = require("./_csharp.js")();
+  if (!compilation) return absent("dotnet");
   const sources = { "prog.cs": x.solution, "prog.runtimeconfig.json": JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.NETCore.App", version: "10.0.0" } } }) };
-  const lancer = x.atoi && x.atoi.expected !== undefined ? "dotnet exec prog.dll" : "true";
-  return executer(sources, "bash", ["-c", '"$@" >&2 && ' + lancer, "csc", ...compiler], x.atoi ? x.atoi.expected : "", "dotnet");
+  return executer(sources, "dotnet", compilation, "dotnet exec prog.dll", x.atoi ? x.atoi.expected : undefined);
 }
 
 /* ---------- MySQL et PostgreSQL : les corrigés que SQLite ne sait pas jouer ----------
@@ -361,17 +360,23 @@ function verifyMoteur(x) {
 /* ---------- utilitaires ---------- */
 // Outil absent : toléré sur un poste de travail, jamais sur GitHub, où le vert doit tout couvrir.
 function absent(outil) { return process.env.CI ? { ok: false, msg: "outil absent : " + outil } : { skip: "no-" + outil }; }
-// Écrit les sources dans un dossier jetable, y lance la commande et compare la sortie à celle annoncée.
-function executer(sources, commande, args, attendu, outil) {
-  const os = require("os"), path = require("path");
+// Écrit les sources dans un dossier jetable, compile s'il le faut, lance la commande et compare la
+// sortie à celle annoncée. Sans sortie annoncée, compiler suffit.
+function executer(sources, outil, compilation, commande, attendu) {
   if (spawnSync(outil, ["--version"]).error) return absent(outil);
+  const os = require("os"), path = require("path");
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verif"));
   for (const nom in sources) fs.writeFileSync(path.join(dir, nom), sources[nom]);
-  const r = spawnSync(commande, args, { encoding: "utf8", timeout: 60000, cwd: dir, env: Object.assign({}, process.env, { XDEBUG_MODE: "off", LC_ALL: "fr_BE.UTF-8" }) });
-  fs.rmSync(dir, { recursive: true, force: true });
+  const options = { encoding: "utf8", timeout: 60000, cwd: dir, env: Object.assign({}, process.env, { XDEBUG_MODE: "off", LC_ALL: "fr_BE.UTF-8" }) };
   const net = s => String(s || "").replace(/\r/g, "").replace(/\s+$/, "");
-  if (net(r.stdout) === net(attendu)) return { ok: true, passed: 1, total: 1 };
-  return { ok: false, msg: "got:\n" + net(r.stdout) + "\n--- expected:\n" + net(attendu) + "\n--- stderr:\n" + net(r.stderr) };
+  try {
+    const c = compilation && spawnSync(compilation[0], compilation.slice(1), options);
+    if (c && c.status !== 0) return { ok: false, msg: "compile error:\n" + net(c.stdout + c.stderr) };
+    if (attendu === undefined) return { ok: true, passed: 1, total: 1 };
+    const r = spawnSync(commande, Object.assign({ shell: true }, options));
+    if (net(r.stdout) === net(attendu)) return { ok: true, passed: 1, total: 1 };
+    return { ok: false, msg: "got:\n" + net(r.stdout) + "\n--- expected:\n" + net(attendu) + "\n--- stderr:\n" + net(r.stderr) };
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 }
 function parsePass(out) {
   const mm = out.match(/PASS (\d+) (\d+)/);
