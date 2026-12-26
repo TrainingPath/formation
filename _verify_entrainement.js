@@ -26,7 +26,10 @@
  *                        de référence est EXÉCUTÉE et doit passer ses tests.
  *                        Si l'outil du langage manque sur cette machine, les
  *                        corrigés concernés ne sont pas rejoués — et le rapport
- *                        le dit, plutôt que de laisser croire à un vert complet.
+ *                        le dit, plutôt que de laisser croire à un vert complet
+ *                        (sur GitHub, où tous les outils sont là, c'est un échec).
+ *                        C# et assembleur n'ont pas de tests : leur corrigé doit
+ *                        au moins compiler (COMPILABLES).
  *   7. Unicité         — numéros et clés localStorage uniques dans tout le site.
  */
 "use strict";
@@ -54,6 +57,13 @@ const EXECUTABLES = {
   c:      { outil: "gcc",     sonde: ["gcc", ["--version"]] },
   cpp:    { outil: "g++",     sonde: ["g++", ["--version"]] },
 };
+// Langages sans tests : aucun n'est montré à l'élève, mais le corrigé doit passer
+// son propre outil. Un corrigé qui ne compile pas n'en est pas un.
+const COMPILABLES = {
+  csharp: { outil: "dotnet",  sonde: ["dotnet", ["--version"]], source: "prog.cs", commande: () => require("./_csharp.js")() },
+  asm:    { outil: "nasm",    sonde: ["nasm", ["-v"]], source: "prog.asm", commande: () => ["nasm", "-felf64", "prog.asm", "-o", "prog.o"] },
+};
+const OUTILS = Object.assign({}, EXECUTABLES, COMPILABLES);
 
 /* Version majeure de l'outil, ou null si on ne sait pas la lire.
    ATTENTION : `java -version` ecrit sur stderr, pas sur stdout. Une premiere
@@ -61,17 +71,17 @@ const EXECUTABLES = {
    ce qui desactivait silencieusement le controle — exactement le genre de
    garde-fou qui rassure sans rien garder. On lit les DEUX flux. */
 function versionMajeure(lang) {
-  const s = EXECUTABLES[lang].sonde;
+  const s = OUTILS[lang].sonde;
   const r = require("child_process").spawnSync(s[0], s[1], { encoding: "utf8", timeout: 30000 });
   const brut = String((r.stdout || "") + "\n" + (r.stderr || ""));
   const m = brut.match(/version "?(\d+)/) || brut.match(/\b(\d+)\.\d+\.\d+/);
   return m ? parseInt(m[1], 10) : null;
 }
 function outilPresent(lang) {
-  const s = EXECUTABLES[lang].sonde;
+  const s = OUTILS[lang].sonde;
   try { execFileSync(s[0], s[1], { stdio: "ignore", timeout: 30000 }); }
   catch (e) { return false; }
-  const min = EXECUTABLES[lang].versionMin;
+  const min = OUTILS[lang].versionMin;
   if (min) {
     const v = versionMajeure(lang);
     if (v !== null && v < min) {
@@ -90,7 +100,7 @@ function outilPresent(lang) {
 const empreintes = {};
 function empreinteOutil(lang) {
   if (empreintes[lang] === undefined) {
-    const s = EXECUTABLES[lang].sonde;
+    const s = OUTILS[lang].sonde;
     try {
       const r = require("child_process").execFileSync(s[0], s[1],
         { encoding: "utf8", timeout: 30000, stdio: ["ignore", "pipe", "pipe"] });
@@ -529,6 +539,25 @@ print(json.dumps(echecs))
 const RUNNER_C = runnerCompile("c", "prog.c", "gcc", "-std=c17");
 const RUNNER_CPP = runnerCompile("cpp", "prog.cpp", "g++", "-std=c++17");
 
+/* C# et assembleur : compiler suffit, il n'y a pas de tests à passer. */
+function runnerCompilable({ source, commande }) {
+  return `
+import json, sys, os, subprocess, tempfile, concurrent.futures
+lot = json.load(open(sys.argv[1], encoding="utf-8"))
+
+def joue(x):
+    d = tempfile.mkdtemp(prefix="entr-")
+    open(os.path.join(d, "${source}"), "w", encoding="utf-8").write(x["solution"])
+    r = subprocess.run(${JSON.stringify(commande())}, capture_output=True, text=True,
+                       encoding="utf-8", timeout=90, cwd=d)
+    lignes = [l for l in (r.stdout + r.stderr).splitlines() if "error" in l] or ["code de retour %d" % r.returncode]
+    return None if r.returncode == 0 else [x["ref"], "la solution de reference ne compile pas : " + lignes[0]]
+
+with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
+    print(json.dumps([e for e in ex.map(joue, lot) if e]))
+`;
+}
+
 const RUNNERS = {
   python: RUNNER,
   java: RUNNER_JAVA,
@@ -542,7 +571,7 @@ function executerLot(lang, lot) {
   const f = path.join(require("os").tmpdir(), "entr-" + lang + "-" + process.pid + ".json");
   const r = path.join(require("os").tmpdir(), "entr-runner-" + lang + "-" + process.pid + ".py");
   fs.writeFileSync(f, JSON.stringify(lot), "utf8");
-  fs.writeFileSync(r, RUNNERS[lang], "utf8");
+  fs.writeFileSync(r, RUNNERS[lang] || runnerCompilable(COMPILABLES[lang]), "utf8");
   try {
     const out = execFileSync("python3", [r, f], { encoding: "utf8", timeout: 120000 });
     return JSON.parse(out);
@@ -718,9 +747,11 @@ function verifierLecon(fichier, E) {
       ko(id + " : langage " + lang + " NON exécuté par la CI, mais un champ `tests` " +
          "est présent — un test qui ne tourne jamais est un mensonge affiché");
     }
-    if (executable && aDesTests) {
+    // xUnit vient de NuGet : sans projet, ces corrigés-là ne se compilent pas.
+    const compilable = COMPILABLES[lang] && !/^using Xunit;/m.test(x.solution);
+    if ((executable && aDesTests) || compilable) {
       if (!aExecuter.has(lang)) aExecuter.set(lang, []);
-      aExecuter.get(lang).push({ ref: id, solution: x.solution, tests: x.tests, stdin: x.stdin || [] });
+      aExecuter.get(lang).push({ ref: id, solution: x.solution, tests: x.tests || [], stdin: x.stdin || [] });
     }
   });
 
@@ -757,8 +788,9 @@ const nonRejoues = [];
 for (const [lang, lot] of aExecuter) {
   const nTests = lot.reduce((n, x) => n + x.tests.length, 0);
   if (!outilPresent(lang)) {
-    nonRejoues.push(lang + " (" + EXECUTABLES[lang].outil + " absent de cette machine) : " +
+    nonRejoues.push(lang + " (" + OUTILS[lang].outil + " absent de cette machine) : " +
       lot.length + " corrigé(s), " + nTests + " test(s)");
+    if (process.env.CI) ko("[" + lang + "] outil absent sur GitHub : " + OUTILS[lang].outil);
     continue;
   }
 
@@ -790,11 +822,11 @@ for (const [lang, lot] of aExecuter) {
     ecrireCache();
   }
 
-  let note = lang + " : " + aRejouer.length + " solution(s) de référence exécutées";
+  let note = lang + " : " + aRejouer.length + " solution(s) de référence " + (EXECUTABLES[lang] ? "exécutées" : "compilées");
   if (sautes) {
     note += ", " + sautes + " inchangée(s) depuis une vérification réussie";
   }
-  notes.push(note + " · " + nTests + " test(s) couverts");
+  notes.push(note + (nTests ? " · " + nTests + " test(s) couverts" : ""));
 }
 ecrireCache();
 

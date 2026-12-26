@@ -1,8 +1,9 @@
-/* Vérificateur universel des exercices d'écriture (Python / JS / SQL).
+/* Vérificateur universel des exercices d'écriture.
    Usage : node _verify.js cours-XXX/leconNN.html
    Extrait l'objet ECRITURE et, pour chaque item, exécute la solution de référence + ses tests,
    afin de garantir que les tests écrits sont corrects (la solution DOIT passer 100 % de ses tests).
-   Le langage est donné par item.lang ("python" par défaut, ou "js", "sql").
+   Le langage est donné par item.lang : "python" par défaut, "js" et "sql", qui tournent aussi dans
+   la page ; "java", "c", "cpp", "csharp", "php", "asm" et "bash", vérifiés seulement ici.
    Affiche, par item : "<fichier> <id> END_VERIFY pass:N/N" (ou FAIL avec le détail).
 
    Formats attendus par langage :
@@ -13,6 +14,8 @@
               Exercice « écris un SELECT » : PAS de query — un des résultats de l'élève doit être expect,
               et l'énoncé doit donc dire les colonnes voulues (ordreLibre:true si aucun tri n'est demandé).
               Exercice qui modifie la base (CREATE, INSERT, UPDATE…) : query l'interroge APRÈS la réponse.
+              Corrigé que SQLite ne sait pas jouer : runnable:false et moteur:"mysql" ou "postgresql".
+   - autres : { solution:"…", atoi:{ cmd, expected } }  (la sortie annoncée à l'élève doit être la vraie)
    Contre-épreuve : une réponse vide ne doit jamais passer tous les tests d'un exercice. */
 const fs = require("fs");
 const { spawnSync } = require("child_process");
@@ -27,11 +30,12 @@ try { ECR = eval("(" + m[1] + ")"); } catch (e) { console.log(file, "END_VERIFY 
 
 let allOk = true;
 (ECR.items || []).forEach(function (x) {
-  if (x.runnable === false) { console.log(file, x.id, "END_VERIFY disabled"); return; }
+  if (x.runnable === false && !x.moteur) { console.log(file, x.id, "END_VERIFY disabled"); return; }
   const lang = x.lang || "python";
   const teste = { python: verifyPython, js: verifyJs, sql: verifySql }[lang];
   let res;
-  if (teste) {
+  if (x.moteur) res = verifyMoteur(x);
+  else if (teste) {
     res = teste(x);
     if (res.ok && teste(Object.assign({}, x, { solution: { python: "pass", js: "void 0;", sql: "SELECT 1" }[lang] })).ok)
       res = { ok: false, msg: "  une réponse vide passe tous les tests : ils ne regardent pas la réponse de l'élève" };
@@ -40,6 +44,8 @@ let allOk = true;
   else if (lang === "c") res = verifyCompiled(x, "c");
   else if (lang === "cpp") res = verifyCompiled(x, "cpp");
   else if (lang === "bash") res = verifyBash(x);
+  else if (lang === "asm" || lang === "php") res = verifyCommande(x);
+  else if (lang === "csharp") res = verifyCsharp(x);
   else res = { ok: false, msg: "lang inconnu: " + lang };
   if (res.skip) { console.log(file, x.id, "END_VERIFY " + res.skip); return; }
   if (res.ok) console.log(file, x.id, "END_VERIFY pass:" + res.passed + "/" + res.total);
@@ -314,7 +320,59 @@ function verifyBash(x) {
   return { ok: false, msg: "got:\n" + got + "\n--- expected:\n" + exp + (r.stderr ? "\n--- stderr:\n" + r.stderr.trim() : "") };
 }
 
+/* ---------- Assembleur et PHP : la commande annoncée à l'élève, telle quelle ---------- */
+function verifyCommande(x) {
+  if (!x.atoi || x.atoi.expected === undefined) return { skip: "no-atoi" };
+  const fichier = x.atoi.cmd.match(/\S+\.(?:asm|php)\b/)[0];
+  return executer({ [fichier]: x.solution }, "bash", ["-c", x.atoi.cmd], x.atoi.expected, fichier.endsWith(".asm") ? "nasm" : "php");
+}
+
+/* ---------- C# : compilé toujours, exécuté quand l'énoncé annonce une sortie ----------
+   Exécuté en français de Belgique, comme chez l'élève : un double s'y affiche avec une virgule. */
+function verifyCsharp(x) {
+  const compiler = require("./_csharp.js")();
+  if (!compiler) return absent("dotnet");
+  const sources = { "prog.cs": x.solution, "prog.runtimeconfig.json": JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.NETCore.App", version: "10.0.0" } } }) };
+  const lancer = x.atoi && x.atoi.expected !== undefined ? "dotnet exec prog.dll" : "true";
+  return executer(sources, "bash", ["-c", '"$@" >&2 && ' + lancer, "csc", ...compiler], x.atoi ? x.atoi.expected : "", "dotnet");
+}
+
+/* ---------- MySQL et PostgreSQL : les corrigés que SQLite ne sait pas jouer ----------
+   Même contrat que les SELECT de la page : un des résultats du corrigé doit être expect. Les deux
+   clients écrivent chaque résultat en tableau HTML (-H), et c'est ce qu'on relit. */
+function verifyMoteur(x) {
+  const [client, options, neuf] = {
+    mysql: ["mysql", ["-H", "--default-character-set=utf8mb4"], "DROP DATABASE IF EXISTS verif_corriges; CREATE DATABASE verif_corriges; USE verif_corriges;"],
+    postgresql: ["psql", ["-H", "-X", "-q", "-v", "ON_ERROR_STOP=1", "-P", "null=NULL"], "DROP SCHEMA IF EXISTS verif_corriges CASCADE; CREATE SCHEMA verif_corriges; SET search_path = verif_corriges;"],
+  }[x.moteur];
+  const r = spawnSync(client, options, { input: [neuf, x.schema, x.solution].join("\n"), encoding: "utf8", timeout: 30000 });
+  if (r.error || /Can't connect|Access denied|connection to server/.test(r.stderr)) return absent(x.moteur);
+  if (r.status !== 0) return { ok: false, msg: r.stderr };
+  const cellule = v => v === null ? "NULL" : /^-?\d+(\.\d+)?$/.test(v) ? String(+v) : String(v);   // 45.50 = 45.5
+  const texte = html => html.replace(/&nbsp;/g, " ").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&amp;/g, "&");
+  const plat = (lignes, libre) => { const l = lignes.map(r => JSON.stringify(r.map(cellule))); return (libre ? l.sort() : l).join("\n"); };
+  const jeux = [...r.stdout.matchAll(/<table[\s\S]*?<\/table>/gi)].map(t => [...t[0].matchAll(/<tr[\s\S]*?<\/tr>/gi)].slice(1)
+    .map(l => [...l[0].matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map(c => texte(c[1]))));
+  const rates = x.tests.filter(t => !jeux.some(j => plat(j, t.ordreLibre) === plat(t.expect, t.ordreLibre)));
+  if (!rates.length) return { ok: true, passed: x.tests.length, total: x.tests.length };
+  return { ok: false, msg: rates.map(t => "  FAIL: " + t.label + " -> got " + JSON.stringify(jeux) + " expected " + JSON.stringify(t.expect)).join("\n") };
+}
+
 /* ---------- utilitaires ---------- */
+// Outil absent : toléré sur un poste de travail, jamais sur GitHub, où le vert doit tout couvrir.
+function absent(outil) { return process.env.CI ? { ok: false, msg: "outil absent : " + outil } : { skip: "no-" + outil }; }
+// Écrit les sources dans un dossier jetable, y lance la commande et compare la sortie à celle annoncée.
+function executer(sources, commande, args, attendu, outil) {
+  const os = require("os"), path = require("path");
+  if (spawnSync(outil, ["--version"]).error) return absent(outil);
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "verif"));
+  for (const nom in sources) fs.writeFileSync(path.join(dir, nom), sources[nom]);
+  const r = spawnSync(commande, args, { encoding: "utf8", timeout: 60000, cwd: dir, env: Object.assign({}, process.env, { XDEBUG_MODE: "off", LC_ALL: "fr_BE.UTF-8" }) });
+  fs.rmSync(dir, { recursive: true, force: true });
+  const net = s => String(s || "").replace(/\r/g, "").replace(/\s+$/, "");
+  if (net(r.stdout) === net(attendu)) return { ok: true, passed: 1, total: 1 };
+  return { ok: false, msg: "got:\n" + net(r.stdout) + "\n--- expected:\n" + net(attendu) + "\n--- stderr:\n" + net(r.stderr) };
+}
 function parsePass(out) {
   const mm = out.match(/PASS (\d+) (\d+)/);
   if (mm && mm[1] === mm[2]) return { ok: true, passed: +mm[1], total: +mm[2] };
