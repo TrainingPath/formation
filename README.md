@@ -5,13 +5,16 @@ Chaque leçon propose de la théorie, des exercices auto-corrigés et des exerci
 
 ## Contenu
 
-| Catégorie | Contenu |
-| --- | --- |
-| 💻 Programmation | 40 cours : algorithmique, langages (Java, C#, PHP, Python, C, C++, assembleur), frameworks, bases de données, projets full-stack, outillage et sécurité |
-| 🧠 Analyse | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) |
-| 🖥️ Système d'exploitation | Linux · Active Directory (interface graphique et scripts PowerShell) |
-| 📊 Office | Excel (débutant et avancé/pro), Word, PowerPoint |
-| 🗣️ Langues | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
+| Catégorie | Cours | Contenu |
+| --- | --- | --- |
+| 💻 Programmation | 39 | Algorithmique, langages (Java, C#, PHP, Python, C, C++, assembleur), frameworks, bases de données, projets full-stack, outillage et sécurité |
+| 🧠 Analyse | 2 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) |
+| 🖥️ Système d'exploitation | 3 | Linux · Active Directory (interface graphique et scripts PowerShell) |
+| 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
+| 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
+| 🗣️ Langues | 16 | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
+| 🎓 Spécialisations | 7 | Terminal, TypeScript, SGBD avancé, Git (bases et avancé), GitHub (débutant et avancé) |
+| 📚 Cours | 3 | Initiation aux bases de données, projet SGBD en Java et en C# |
 
 ## Par où commencer ? (un parcours à la fois)
 
