@@ -61,7 +61,7 @@ const EXECUTABLES = {
 // son propre outil. Un corrigé qui ne compile pas n'en est pas un. label-orphan : sans lui, NASM
 // prend une instruction mal tapée (« syscal ») pour une étiquette et l'accepte.
 const COMPILABLES = {
-  csharp: { outil: "dotnet",  sonde: ["dotnet", ["--version"]], source: "prog.cs", commande: () => require("./_csharp.js")() },
+  csharp: { outil: "SDK .NET 10", sonde: ["dotnet", ["--version"]], source: "prog.cs", commande: () => require("./_csharp.js")() },
   asm:    { outil: "nasm",    sonde: ["nasm", ["-v"]], source: "prog.asm", commande: () => ["nasm", "-felf64", "-Werror=label-orphan", "prog.asm", "-o", "prog.o"] },
 };
 const OUTILS = Object.assign({}, EXECUTABLES, COMPILABLES);
@@ -82,6 +82,7 @@ function outilPresent(lang) {
   const s = OUTILS[lang].sonde;
   try { execFileSync(s[0], s[1], { stdio: "ignore", timeout: 30000 }); }
   catch (e) { return false; }
+  if (COMPILABLES[lang] && !COMPILABLES[lang].commande()) return false;   // .NET présent, mais pas le 10
   const min = OUTILS[lang].versionMin;
   if (min) {
     const v = versionMajeure(lang);
