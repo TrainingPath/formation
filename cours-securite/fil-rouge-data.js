@@ -518,7 +518,7 @@ X_FRAME_OPTIONS = "DENY"
 
       # 4. Image (leçon 12, 16)
       - name: Image
-        run: trivy image --exit-code 1 --severity CRITICAL ludotheque:${{ github.sha }}
+        run: trivy image --exit-code 1 --severity CRITICAL ludotheque:\${{ github.sha }}
 
 # Ce job rejoint tests/qualite/image dans la protection de branche (CI/CD l.14) :
 # une CRITIQUE -> job rouge -> merge et livraison bloqués.
