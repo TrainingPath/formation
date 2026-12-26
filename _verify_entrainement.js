@@ -387,10 +387,14 @@ def joue(x):
     try:
         # -d display_errors=1 : une notice silencieuse est une faute qu'on veut voir.
         # -d error_reporting=E_ALL : PHP se tait par defaut sur trop de choses.
+        # XDEBUG_MODE=off : charge (c'est le cas sur le runner GitHub), Xdebug
+        # remplace var_dump() et ajoute une ligne « fichier:ligne » a la sortie.
+        # Six corriges justes etaient refuses la-bas, et seulement la-bas.
         r = subprocess.run(["php", "-d", "display_errors=1",
                             "-d", "error_reporting=E_ALL", src],
                            input=entree, capture_output=True,
-                           text=True, encoding="utf-8", timeout=90, cwd=d)
+                           text=True, encoding="utf-8", timeout=90, cwd=d,
+                           env=dict(os.environ, XDEBUG_MODE="off"))
     except subprocess.TimeoutExpired:
         return (x, d, None, "la solution de reference ne termine pas (90 s)")
     if r.returncode != 0:
