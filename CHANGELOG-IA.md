@@ -8598,3 +8598,106 @@ code exécutable. Hors périmètre : langues, bureautique, réseau, Cisco, UML, 
 Chacun de ces cours est dépourvu de `entrainement.js` : le vérificateur les saute
 intégralement, et son « ✅ » ne dit rien d'eux. Le fichier devra y être copié
 avant le premier lot, comme cela avait été fait pour `cours-asm` au lot 41.
+
+---
+
+## Correctif — remise en état des 84 cours : ce que les contrôles ne voyaient pas
+
+26 décembre 2026, branche `reparations-lot-1`. C'est le premier lot, « Réparer », de la
+proposition d'amélioration du même mois. Point de départ : une analyse des 84 cours,
+puis la liste de ses défauts, réparés un par un. Chaque famille de défauts laisse
+derrière elle un contrôle qui l'aurait arrêtée.
+
+### Ce qui a été réparé
+
+| Où | Défaut | Ampleur |
+|---|---|---|
+| C++, C#, .NET surtout | `<T>`, `<iostream>` ou `<token>` avalés par le navigateur | 781 textes, dont 205 questions |
+| PHP 13, 14, 28, 30, 31 | un `</script>` écrit tel quel cassait la page | 5 leçons |
+| Sécurité | une erreur de syntaxe faisait disparaître le fil rouge | 21 leçons |
+| .NET, Laravel, Spring | le mode examen ignorait leurs leçons sans le dire | 54 leçons |
+| Exercices SQL | les tests interrogeaient la base, jamais la réponse de l'élève : `SELECT 1` les validait | 22 exercices |
+| Exercices SQL | notes écrites, jamais affichées ; elles apparaissent avec la solution | 54 notes |
+| SQL avancé, et SQL 5 et 20 | corrigés refusés par la base, jeux de données étrangers à l'énoncé, apostrophes perdues ; au jour 29, la fusion des doublons **perdait des montants** | 24 leçons |
+| Assembleur 14, 15, 16, 20, 21 | un commentaire en `#`, que NASM refuse | 5 corrigés |
+| Terminal, Active Directory, réseau, regex | antislash mangés : `C:WindowsSystem32` | 330, dans 67 leçons |
+| Anglais A1 et B1, Allemand B1 | accents et trémas perdus | 45 leçons |
+| 40 cours | consignes, grilles et notes sans accents | environ 900 textes |
+| Excel, Excel avancé | formules justes refusées à cause d'une espace, d'un `▸` ou d'un tiret | 108 réponses |
+| .NET 19, API 14, Spring 15, TypeScript 24 et 29 | code refusé par les versions actuelles | 5 leçons |
+| C, C++, PHP, SQL, Excel | TVA à 20 % au lieu de 21 % | environ 20 leçons |
+| Orientation, README, Programmation, projets C++ | C# jamais proposé, compteurs et étiquettes faux | 5 fichiers |
+| Encadrés | balises orphelines ou jamais refermées | 195 |
+| Fil rouge | l'étiquette collait au texte : « PROJETLa Ludothèque » | 31 cours |
+| `_to_delete/` | fichiers temporaires publiés avec le site | 110 fichiers |
+
+### Les contrôles ajoutés
+
+- **`_check_affichage.js`** — ce que l'élève lit : balises perdues, antislash mangés,
+  accents absents, syntaxe de tous les scripts. Le dictionnaire des accents, c'est le
+  site lui-même : un mot nu dont la forme accentuée revient cinquante fois plus souvent
+  est suspect.
+- **`_check_navigateur.js`** — les 2 445 pages, ouvertes une par une dans Chrome.
+- **`_check_qcm.js`** — lit les leçons avec la lecture du mode examen, compare les
+  options **telles qu'elles s'affichent**, et plafonne la part des questions où la bonne
+  réponse est la plus longue. Le plafond de chaque cours ne peut que baisser.
+- **`_verify.js`** — exécute aussi C#, PHP, assembleur, MySQL et PostgreSQL, et refuse un
+  exercice qu'une réponse vide validerait.
+- **`_verify_entrainement.js`** — compile les corrigés C# et assembleur.
+- **`_coherence.js`** — les fichiers `.js` et `.css` appelés, les totaux des pieds de
+  page, les durées des cartes et le README.
+
+### Ce qui a marché
+
+**Rejouer chaque contrôle sur l'ancienne version du site.** Un contrôle qui n'a jamais
+échoué n'a jamais été testé. Sur l'ancien site, `_check_affichage.js` relève
+1 153 écarts et `_check_navigateur.js` 40 erreurs, dont les cinq leçons de PHP, les
+pages de Sécurité, et deux pages qui ouvraient pour de bon la boîte `alert(1)` de leur
+propre exemple d'attaque.
+
+**Exécuter une fois les 63 corrigés d'entraînement en assembleur.** Le lot 47 regrettait
+qu'aucun n'ait jamais tourné. C'est fait : 54 s'exécutent sans planter et leur code de
+sortie est bien l'un des nombres du texte ; 8 sont des fragments, et 17.3 est écrit pour
+un autre assembleur. Le `sub rsp, 8` de 21.3, désigné comme le point le plus fragile du
+cours, est juste.
+
+### Ce qui n'a pas marché
+
+**Le premier envoi a échoué sur GitHub**, et l'échec n'était pas nouveau : la
+vérification de `main` était rouge depuis le 6 août. Deux causes : l'outil de débogage
+Xdebug, présent là-bas seulement, bavardait dans la sortie, et deux corrigés PHP
+contenaient une écriture que PHP et Python récents déconseillent. **Un rouge permanent ne
+prévient plus de rien** : une nouvelle panne n'y aurait rien changé.
+
+**Les passes automatiques d'accents se trompent.** `a` ou `à`, un mot anglais, un nom de
+variable : tout a été relu à la main, puis un comparateur a prouvé que seuls des accents
+avaient changé.
+
+**Deux de mes contrôles laissaient passer ce qu'ils devaient arrêter.** Un corrigé C# qui
+ne compilait pas passait si l'énoncé n'annonçait aucune sortie ; NASM prenait `syscal`
+pour une étiquette et l'acceptait. Trouvés à la relecture et en cassant volontairement
+un corrigé, comme le demande `_prompt-exercices-application.md`.
+
+### Vérification
+
+GitHub au vert avec MySQL, PostgreSQL, .NET 10, NASM et Chrome : 229 exercices
+d'écriture et 594 corrigés d'entraînement rejoués, 2 445 pages ouvertes.
+
+**Pas vérifié :**
+
+- .NET 19 et API 14 (OpenAPI), Spring 15 (`@MockitoBean`) : corrigés d'après la
+  documentation, **pas compilés**, faute d'accès à NuGet et à Maven.
+- SQL avancé 12, 27, 28 et le premier exercice du 31 : non rejouables tels quels (date du
+  jour, requêtes qui doivent échouer, variantes à choisir).
+- C# 28 : demande xUnit, donc NuGet.
+- Assembleur 1, 17, 18 et projet assembleur 5, 7 : fragments ou autre syntaxe.
+
+### Suite
+
+- 78 cours sur 84 ont encore une bonne réponse trop souvent la plus longue (74 % en
+  moyenne, but : 40 %). C'est le lot 4 de la proposition.
+- Environ 81 corrigés gardent des commentaires de code sans accents.
+- Les notes « ce corrigé n'a pas été exécuté » du cours d'assembleur sont à reprendre,
+  puisque 54 d'entre eux l'ont été.
+- `engine.js`, `examen.js` et `exo-ecriture.js` existent en 84 copies : chaque correction
+  a dû y être faite 84 fois. C'est le lot 3 de la proposition.
