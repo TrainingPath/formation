@@ -8,8 +8,10 @@
 
   /* ---------- utilitaires ---------- */
   function norm(s) {
-    return String(s).toLowerCase().trim()
-      .replace(/\s+/g, " ")
+    s = String(s).toLowerCase().trim();
+    // Excel ignore les espaces d'une formule, sauf entre guillemets ; et « > » se tape, pas « ▸ »
+    if (s.charAt(0) === "=") s = s.replace(/"[^"]*"|\s+/g, function (m) { return m.charAt(0) === '"' ? m : ""; });
+    return s.replace(/\s*[▸>]\s*/g, ">").replace(/\s+/g, " ")
       .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
       .replace(/,/g, ".");
   }
