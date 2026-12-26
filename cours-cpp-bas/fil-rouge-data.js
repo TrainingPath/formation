@@ -384,7 +384,7 @@ int main() {
       etat: "Le code grossit : séparons déclarations et définitions.",
       objectif: "Écris jeu.h (déclaration de la struct/classe Jeu et d'une fonction) avec un include guard, et jeu.cpp (définition). Donne la commande de compilation.",
       hints: [
-        "jeu.h : #ifndef JEU_H / #define JEU_H / declarations / #endif (ou #pragma once).",
+        "jeu.h : #ifndef JEU_H / #define JEU_H / déclarations / #endif (ou #pragma once).",
         "jeu.cpp : #include \"jeu.h\" puis les definitions.",
         "g++ -std=c++17 main.cpp jeu.cpp -o app"
       ],
@@ -408,7 +408,7 @@ double tarif(const Jeu& j, int jours) {
 }
 
 // Compiler avec main.cpp : g++ -std=c++17 -Wall main.cpp jeu.cpp -o app`,
-      note: "Comme en C : declarations dans le .h (avec include guard ou #pragma once), definitions dans le .cpp, guillemets pour tes en-tetes. On compile tous les .cpp ensemble."
+      note: "Comme en C : déclarations dans le .h (avec include guard ou #pragma once), définitions dans le .cpp, guillemets pour tes en-têtes. On compile tous les .cpp ensemble."
     },
     16: {
       titre: "sauvegarder le catalogue (fstream)",

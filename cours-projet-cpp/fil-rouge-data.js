@@ -49,7 +49,7 @@ std::unique_ptr<sql::Connection> db_connect() {
       note: "Le Connector/C++ expose des objets (Connection, PreparedStatement, ResultSet). En les tenant dans des std::unique_ptr, on obtient la fermeture automatique (RAII) : pas de close() a oublier, contrairement au C."
     },
     3: {
-      titre: "du MCD au schema SQL",
+      titre: "du MCD au schéma SQL",
       etat: "La connexion fonctionne. Traduisons le MCD Merise en tables SQL.",
       objectif: "Écris le SQL de création des tables jeu (id, nom, prix_achat, prix_location, stock_vente, stock_location, categorie_id) et categorie (id, nom), avec la clé étrangère.",
       hints: [
@@ -76,7 +76,7 @@ CREATE TABLE jeu (
     },
     4: {
       titre: "le modèle en classes",
-      etat: "Le schema existe. Miroitons-le cote C++ avec des classes du domaine.",
+      etat: "Le schéma existe. Miroitons-le côté C++ avec des classes du domaine.",
       objectif: "Définis une classe Jeu (encapsulée) reflétant la table : membres privés (id, nom, prix, stocks), constructeur et getters const. Une ligne de la base = un objet Jeu.",
       hints: [
         "class Jeu { std::string nom_; double prixLocation_; int stockLocation_; ... };",
@@ -103,7 +103,7 @@ public:
       note: "La classe encapsule l'état (membres privés) et n'expose que des méthodes const. Un objet Jeu naît toujours valide (constructeur). C'est le pont entre la ligne SQL et le code — comme la struct en C, mais avec encapsulation."
     },
     5: {
-      titre: "lire le catalogue (depot)",
+      titre: "lire le catalogue (dépôt)",
       etat: "Modèle prêt. Lisons les jeux depuis MySQL et construisons des objets Jeu.",
       objectif: "Écris JeuRepository::findAll(con) qui exécute un SELECT et renvoie un std::vector&lt;Jeu&gt; construit depuis le ResultSet (res->next(), res->getInt/getString/getDouble).",
       hints: [
@@ -129,7 +129,7 @@ std::vector<Jeu> JeuRepository::findAll(sql::Connection& con) {
     }
     return jeux;   // RVO : pas de copie inutile
 }`,
-      note: "Le depot mappe chaque ligne (ResultSet) en objet Jeu, poussé dans un std::vector. unique_ptr ferme le Statement et le ResultSet automatiquement. emplace_back construit le Jeu directement dans le vector. Le service ne voit jamais de SQL."
+      note: "Le dépôt mappe chaque ligne (ResultSet) en objet Jeu, poussé dans un std::vector. unique_ptr ferme le Statement et le ResultSet automatiquement. emplace_back construit le Jeu directement dans le vector. Le service ne voit jamais de SQL."
     },
     6: {
       titre: "écrire sans se faire injecter",
@@ -317,7 +317,7 @@ void StockService::reapprovisionner(const Utilisateur& u, sql::Connection& con,
     },
     13: {
       titre: "acheter un jeu (prix fige)",
-      etat: "La location marche. L'achat suit la meme logique, sur le stock de vente.",
+      etat: "La location marche. L'achat suit la même logique, sur le stock de vente.",
       objectif: "Écris AchatService::acheter : transaction, contrôle de stock_vente, insertion d'une vente au prix figé (le prix_achat du moment), décrément du stock.",
       hints: [
         "On enregistre le prix_achat au moment de la vente (il pourrait changer après).",
@@ -524,7 +524,7 @@ target_link_libraries(ludo mysqlcppconn)   # MySQL Connector/C++
     },
     21: {
       titre: "bilan de l'assemblage",
-      etat: "La Ludothèque C++ est complete : classes, depot MySQL, services, roles, transactions, RAII, tests.",
+      etat: "La Ludothèque C++ est complète : classes, dépôt MySQL, services, rôles, transactions, RAII, tests.",
       objectif: "Récapitule le flux complet d'une location « à travers les couches », de la saisie console jusqu'au commit MySQL, en nommant la classe responsable de chaque étape.",
       hints: [
         "Ui → LocationService → JeuRepository/LocationRepository → MySQL.",
