@@ -340,10 +340,10 @@ var Exercices = (function () {
   /* Un exemple commenté, ou un tableau de vocabulaire, se lit sur deux colonnes sans défiler de côté.
      « Deviner d'abord » cache les explications : on les découvre une par une. */
   function separer(l, etiquettes) {                                                          // [exemple, "", traduction]
-    const m = etiquettes && l.match(/^(\s*\S[^:]*?)\s+(:\s.*)$/);
-    if (m) return [m[1], "", m[2]];
-    const cols = colonnes(l), fin = paireDeColonnes(cols) ? cols.slice(1).join(" ") : cols.length === 3 && /^(→|->)/.test(cols[2]) ? cols[2] : "";
-    return fin && [l.slice(0, l.lastIndexOf(paireDeColonnes(cols) ? cols[1] : cols[2])), "", fin];
+    const cols = colonnes(l), m = (etiquettes && l.match(/^(\s*\S[^:]*?)\s+(:\s.*)$/))
+      || (paireDeColonnes(cols) && l.match(/^(\s*\S.*?)\s{2,}(\S.*)$/))
+      || (cols.length === 3 && l.match(/^(\s*\S.*\S)\s{2,}((?:→|->).*)$/));
+    return m && [m[1], "", m[2]];
   }
   function annoter(pre) {
     const lignes = texte(pre.innerHTML).replace(/\n$/, "").split("\n"), nues = lignes.filter(l => l.trim() && !COMMENTEE.test(l));
