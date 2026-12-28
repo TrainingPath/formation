@@ -8770,8 +8770,9 @@ Textes, questions, niveaux et badges sont propres à ce site.
   retravailler, et une sauvegarde à emporter sur un autre appareil.
 - **Un défi par semaine** dans chaque cours, et un sommaire qui dit où reprendre.
 - **Deux thèmes**, sur toutes les pages. Au départ, le site suit le réglage de l'appareil.
-- Les exemples commentés s'affichent sur deux colonnes, sans défiler de côté pour lire
-  l'explication. « Deviner d'abord » la cache.
+- Les exemples commentés et les listes de vocabulaire s'affichent sur deux colonnes, sans
+  défiler de côté. « Deviner d'abord » cache la deuxième. Les dessins faits de caractères
+  restent tels quels.
 
 Les leçons et les 84 moteurs ne changent pas : cinq fichiers partagés rangent ce qu'ils
 construisent, et une seule ligne les branche dans chaque page. `_dates.js` la pose, sans

@@ -37,13 +37,21 @@ var Exercices = (function () {
   const colonnes = ligne => ligne.trim().split(/\s{2,}/);
   const propre = s => serre(s).replace(/^(<--|<-|←|->|→|…|\.\.\.|[—–#'!:]\s|\/\/)\s*/g, "").replace(/\s*(…|\.\.\.)$/, "");
 
+  /* « das Haus     la maison » : un tableau à deux colonnes, dont la deuxième parle français. */
+  const entete = lignes => {                                                                 // « PSEUDOCODE   JAVA »
+    const tete = ((lignes[0] && commentaire(lignes[0])) || [lignes[0] || ""])[0];
+    return /\S\s{3,}\S/.test(tete) && tete === tete.toUpperCase() && /\p{Lu}{3}/u.test(tete) && !/[;{}()="]/.test(tete);
+  };
+  function deuxColonnes(lignes) {
+    const droites = lignes.map(colonnes).filter(c => c.length === 2 || c.length === 3).map(c => c[c.length - 1]);
+    return !entete(lignes) && droites.length > 0 && droites.reduce((n, d) => n + Math.sign(francais(d)), 0) >= droites.length / 3;
+  }
+  const paireDeColonnes = cols => cols.length === 2 || (cols.length === 3 && /^\(/.test(cols[2]));
+
   function pairesDuBloc(lignes) {
     const P = [];
     const ajouter = (genre, g, d) => P.push({ genre, g: serre(g).replace(/^(\d+[.)]|\[ \]|▸|→)\s+/, ""), d: propre(d.replace(/\s{2,}(\/\/|#|--|;|←)\s+/g, " — ")) });
-    const tete = ((lignes[0] && commentaire(lignes[0])) || [lignes[0] || ""])[0];
-    const tableau = /\S\s{3,}\S/.test(tete) && tete === tete.toUpperCase() && /\p{Lu}{3}/u.test(tete) && !/[;{}()="]/.test(tete);      // « PSEUDOCODE   JAVA »
-    const droites = lignes.map(colonnes).filter(c => c.length === 2 || c.length === 3).map(c => c[c.length - 1]);
-    const traduit = !tableau && droites.length && droites.reduce((n, d) => n + Math.sign(francais(d)), 0) >= droites.length / 3;
+    const tableau = entete(lignes), traduit = deuxColonnes(lignes);
 
     lignes.forEach((brute, i) => {
       if (tableau && !i) return;
@@ -74,7 +82,7 @@ var Exercices = (function () {
         if (juste) { ajouter("terme", m[1], m[3]); return; }
       }
       if (COMMENTEE.test(brute)) return;
-      if (traduit && (cols.length === 2 || (cols.length === 3 && /^\(/.test(cols[2])))) {
+      if (traduit && paireDeColonnes(cols)) {
         ajouter("mot", cols[0], cols.slice(1).join(" ").replace(/^\((.*)\)$/, "$1"));
       } else if (cols.length === 4 && francais(cols[1]) > 0 && francais(cols[3]) > 0) { ajouter("mot", cols[0], cols[1]); ajouter("mot", cols[2], cols[3]); }
       // Une phrase étrangère, puis sa traduction à la ligne suivante.
@@ -326,16 +334,28 @@ var Exercices = (function () {
     return b;
   }
 
-  /* Un exemple commenté se lit sur deux colonnes, le code et son explication, sans défiler de côté.
+  /* Un dessin fait de caractères (boîtes, branches, colonnes larges) ne supporte pas qu'on déplace ses morceaux. Une arborescence, si. */
+  const dessin = lignes => lignes.some(l => /[─┌┐┘┬┴┼║═●]|\+-{2,}|-{2,}\+/.test(l.replace(/[├└]─+/g, "")) || (/^[\s|│\\/]*[|│\\/][\s|│\\/]*$/.test(l) && l.trim() !== "//") || /^.{50,}$/.test((l.match(/^.*\S\s{3,}\S.*\S\s{3,}\S+/) || [""])[0]));
+
+  /* Un exemple commenté, ou un tableau de vocabulaire, se lit sur deux colonnes sans défiler de côté.
      « Deviner d'abord » cache les explications : on les découvre une par une. */
+  function separer(l, etiquettes) {                                                          // [exemple, "", traduction]
+    const m = etiquettes && l.match(/^(\s*\S[^:]*?)\s+(:\s.*)$/);
+    if (m) return [m[1], "", m[2]];
+    const cols = colonnes(l), fin = paireDeColonnes(cols) ? cols.slice(1).join(" ") : cols.length === 3 && /^(→|->)/.test(cols[2]) ? cols[2] : "";
+    return fin && [l.slice(0, l.lastIndexOf(paireDeColonnes(cols) ? cols[1] : cols[2])), "", fin];
+  }
   function annoter(pre) {
-    const lignes = texte(pre.innerHTML).replace(/\n$/, "").split("\n"), C = lignes.map(l => COMMENTEE.test(l) ? null : commentaire(l)), nombre = C.filter(Boolean).length;
-    if (!nombre || pre.querySelector("a, button")) return;
+    const lignes = texte(pre.innerHTML).replace(/\n$/, "").split("\n"), nues = lignes.filter(l => l.trim() && !COMMENTEE.test(l));
+    const traduit = deuxColonnes(nues) && nues.filter(l => colonnes(l).length > 2 && !separer(l)).length * 3 <= nues.length;    // un vrai tableau à trois colonnes reste tel quel
+    const etiquettes = nues.some(l => /\S\s{2,}:\s/.test(l));                                  // « Phase 1   : revoir… »
+    const C = lignes.map(l => COMMENTEE.test(l) ? null : commentaire(l) || (traduit ? separer(l, etiquettes) : null)), nombre = C.filter(Boolean).length;
+    if (!nombre || pre.querySelector("a, button") || dessin(lignes.map((l, i) => C[i] ? C[i][0] : l))) return;
     pre.classList.add("annote"); pre.textContent = "";
     const notes = [];
     lignes.forEach((l, i) => {
       const c = C[i], code = el("span", "l"), x = el("span", "x");
-      code.textContent = c ? c[0].trimEnd() : l; if (c) { x.textContent = c[2]; notes.push(x); } else code.classList.add("seule");
+      code.textContent = c ? c[0].trimEnd() : l; code.style.setProperty("--retrait", l.search(/\S|$/)); if (c) { x.textContent = c[2]; notes.push(x); } else code.classList.add("seule");
       pre.append(code, ...(c ? [x] : []), "\n");
     });
     if (nombre < 3) return;
