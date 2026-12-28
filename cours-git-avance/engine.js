@@ -201,7 +201,7 @@
       var key = "gitadv31-j" + DAY.num;
       var prev = parseInt(localStorage.getItem(key) || "0", 10);
       if (pts > prev) localStorage.setItem(key, String(pts));
-      localStorage.setItem("ghadv31-total-j" + DAY.num, String(totalQuestions));
+      localStorage.setItem("gitadv31-total-j" + DAY.num, String(totalQuestions));
     } catch (e) { /* stockage indisponible : sans gravité */ }
   }
 

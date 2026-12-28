@@ -27,7 +27,7 @@
   document.title = "Jour " + DAY.num + " — " + DAY.title;
 
   var header = el("header", "day-header",
-    '<div class="kicker">Réseau — Fondamentaux & LAN — 31 jours</div>' +
+    '<div class="kicker">UML — 31 jours</div>' +
     "<h1>Jour " + DAY.num + " · " + DAY.title + "</h1>" +
     '<p class="subtitle">' + (DAY.subtitle || "") + "</p>");
   wrap.appendChild(header);
