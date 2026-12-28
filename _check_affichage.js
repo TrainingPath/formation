@@ -10,6 +10,7 @@
                     le site est le sien. Un mot nu dont la forme accentuée revient cinquante fois
                     plus souvent (« requete » pour « requête ») est suspect ; deux dans un texte
                     qui n'a pas un seul accent, c'est un texte dépouillé.
+     E. Gammes    — les exercices tirés des exemples (exercices.js) ont tous une réponse, et une seule.
    Usage : node _check_affichage.js [dossier du site]. Sort en erreur au moindre écart, n'écrit rien. */
 "use strict";
 const fs = require("fs");
@@ -17,6 +18,7 @@ const path = require("path");
 const vm = require("vm");
 
 const ROOT = path.resolve(process.argv[2] || __dirname);
+const Exercices = fs.existsSync(path.join(ROOT, "exercices.js")) ? require(path.join(ROOT, "exercices.js")) : null;
 const problemes = [];
 const ko = (cat, ou, quoi) => problemes.push("[" + cat + "] " + ou + " : " + quoi);
 
@@ -55,6 +57,20 @@ const ECHAPPEMENT = /\\(?:u(?:\{|[0-9a-fA-F]{4})|x[0-9a-fA-F]{2}|[nrtbfv0'"`\\\/
 function antislashPerdu(code) {
   for (const [c] of code.matchAll(CHAINE)) for (const e of c.matchAll(ECHAPPEMENT))
     if (e[0] === "\\") return "« " + c.slice(Math.max(0, e.index - 20), e.index + 20).replace(/\s+/g, " ") + " »";
+  return null;
+}
+
+/* ---------- E. gammes : trois tirages par leçon, toujours les mêmes d'une fois à l'autre ---------- */
+let graine = 1;
+const alea = () => (graine = graine * 16807 % 2147483647) / 2147483647;
+function gammesFausses(jour) {
+  for (let i = 0; i < 3; i++) {
+    const { relier, completer, ordre, memoire } = Exercices.gammes(jour, alea), uniques = l => new Set(l).size === l.length;
+    if (relier.length < 3 || !uniques(relier.map(p => p.g)) || !uniques(relier.map(p => p.d))) return "à relier : moins de trois paires, ou deux pareilles";
+    for (const t of completer) if (t.avant + t.bon + t.apres !== t.paire.g || !t.choix.includes(t.bon) || t.choix.length !== 4 || !uniques(t.choix)) return "à compléter : « " + t.paire.g + " »";
+    for (const o of ordre) if (o.morceaux.length < 3 || o.melange.join() === o.morceaux.join() || o.melange.slice().sort().join() !== o.morceaux.slice().sort().join()) return "à reconstruire : « " + o.morceaux.join(" ") + " »";
+    for (const p of memoire) if (Exercices.compare(p.g, p.g) !== 2 || !p.d) return "de mémoire : « " + p.g + " »";
+  }
   return null;
 }
 
@@ -102,6 +118,8 @@ for (const dossier of ["", ...fs.readdirSync(ROOT).filter(d => fs.existsSync(pat
       const perdu = antislashPerdu(code);
       if (perdu) ko("ANTISLASH", nom, perdu);
     }
+    const fausse = Exercices && page.DAY && page.DAY.theory && gammesFausses(page.DAY);
+    if (fausse) ko("GAMMES", nom, fausse);
     for (const racine in AFFICHES) if (page[racine]) visiter(nom + " " + racine, racine, null, page[racine]);
   }
 }

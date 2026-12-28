@@ -367,7 +367,7 @@ function checkDates() {
   let pages;
   try { pages = Object.keys(require("./_dates.js")()); }
   catch (e) { notes.push("Dates : non vérifiées, git ne répond pas ici."); return; }
-  if (pages.length) fail("DATE", pages.length + " page(s) sans date à jour (" + pages.slice(0, 3).join(", ") +
+  if (pages.length) fail("DATE", pages.length + " fichier(s) sans date à jour ou sans la ligne commune (" + pages.slice(0, 3).join(", ") +
     (pages.length > 3 ? "…" : "") + ") : lance node _dates.js, publier.bat le fait tout seul.");
 }
 

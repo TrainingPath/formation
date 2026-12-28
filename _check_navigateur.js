@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 /* Ouvre CHAQUE page du site dans un vrai navigateur, et relève ce que les autres contrôles ne
-   peuvent pas voir : une erreur JavaScript, ou un fichier du site réclamé par la page et absent.
+   peuvent pas voir : une erreur JavaScript, un fichier du site réclamé par la page et absent, une
+   leçon dont une question se perd dans le parcours ou refuse sa bonne réponse.
    Rien à installer : Chrome (ou Edge), et Node 22 ou plus récent, dont le client WebSocket suffit à
    piloter le navigateur. Internet est coupé : un CDN en panne ne doit pas accuser le site.
    Usage : node _check_navigateur.js [dossier du site]      CHROME=chemin si Chrome est ailleurs. */
@@ -26,6 +27,26 @@ const serveur = http.createServer((q, r) => {
   const f = path.join(ROOT, decodeURIComponent(q.url.split("?")[0]));
   fs.readFile(f, (e, contenu) => { r.writeHead(e ? 404 : 200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(contenu); });
 });
+
+/* Dans la page, une fois construite : rend la liste de ce qui ne va pas. */
+const CONTROLE = `(async () => {
+  if (typeof Carnet === "undefined") return ["sans la barre du haut : lance node _dates.js"];
+  for (let i = 0; Carnet.LECON && !(window.Parcours && Parcours.pret) && i < 300; i++) await new Promise(r => setTimeout(r, 30));
+  if (Carnet.SOMMAIRE && !document.querySelector(".suivi")) return ["le sommaire n'est pas mis en forme"];
+  if (!Carnet.LECON) return [];
+  if (!window.Parcours || !Parcours.pret) return ["le parcours ne se construit pas"];
+  const ko = [], ecrans = Parcours.etapes.flatMap(e => e.ecrans), rangees = ecrans.flatMap(s => s.question ? [s.question] : s.questions || []);
+  if (rangees.length !== Parcours.questions.size || new Set(rangees).size !== rangees.length) ko.push("une question manque dans le parcours, ou s'y trouve deux fois");
+  if (ecrans.some(s => !s.textContent.trim() && !s.classList.contains("bilan"))) ko.push("un écran vide dans le parcours");
+  const lettres = s => s.replace(/[^\\p{L}\\d]/gu, ""), avant = document.createElement("div");
+  avant.innerHTML = DAY.theory;
+  const apres = Parcours.etapes.find(e => e.id === "decouverte").ecrans.map(s => { const c = s.cloneNode(true); c.querySelectorAll(".exo, .a-toi, .conseil, .lien, .mb").forEach(x => x.remove()); return c.textContent; }).join("");
+  if (lettres(avant.textContent) !== lettres(apres)) ko.push("un morceau de la théorie se perd en route");
+  Parcours.remettre(true);
+  const refusees = [...Parcours.questions].filter(([b]) => !b.classList.contains("done-ok")).map(([, { id }]) => id);
+  if (refusees.length) ko.push("bonne réponse refusée, " + refusees.join(", "));
+  return ko;
+})()`;
 
 /* Le protocole de Chrome : des messages JSON, numérotés quand on attend une réponse. */
 let ws, numero = 0;
@@ -61,7 +82,9 @@ async function onglet(base) {
     const chargement = new Promise(ok => { chargee = ok; });
     const visite = cdp("Page.navigate", { url: base + page }).then(() => chargement)
       // Un tour de plus, pour les erreurs qui partent juste après le chargement.
-      .then(() => cdp("Runtime.evaluate", { expression: "new Promise(r => setTimeout(r, 30))", awaitPromise: true }));
+      .then(() => cdp("Runtime.evaluate", { expression: "new Promise(r => setTimeout(r, 30))", awaitPromise: true }))
+      .then(() => cdp("Runtime.evaluate", { expression: CONTROLE, awaitPromise: true, returnByValue: true }))
+      .then(({ result, exceptionDetails: e }) => { if (e) ko("le contrôle s'arrête, " + ((e.exception && e.exception.description) || e.text).split("\n").slice(0, 2).join(" ")); else result.value.forEach(ko); });
     if (await Promise.race([visite, new Promise(ok => setTimeout(ok, 30000, "bloquée"))]) === "bloquée") {
       ko("ne finit pas de charger");
       demander("Target.closeTarget", { targetId });
@@ -96,6 +119,6 @@ async function onglet(base) {
   if (problemes.length) {
     console.log("❌ " + problemes.length + " problème(s), les 60 premiers :");
     problemes.slice(0, 60).forEach(p => console.log("   - " + p));
-  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent.");
+  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent, chaque leçon se parcourt en entier.");
   process.exit(problemes.length ? 1 : 0);
 })().catch(e => { console.error("❌ " + e.message); process.exit(1); });
