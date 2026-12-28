@@ -1,7 +1,8 @@
 # Mes formations
 
 Un site de formation statique : programmation, système d'exploitation, bureautique et langues.
-Chaque leçon propose de la théorie, des exercices auto-corrigés et des exercices d'écriture.
+Chaque leçon avance par petites étapes : on découvre, on essaie tout de suite, on s'entraîne, et ce qui
+est appris revient en révision au bon moment.
 
 ## Contenu
 
@@ -26,6 +27,35 @@ dans laquelle tu piocheras selon tes besoins ponctuels.
 La page **`orientation.html`** (lien « Trouver mon parcours » sur l'accueil) pose 3 questions et recommande
 un parcours unique avec un planning réaliste. Reviens-y quand ton objectif change.
 
+## Une leçon, étape par étape
+
+| Étape | Ce qu'on y fait |
+| --- | --- |
+| ⚡ Échauffement | trois questions des leçons d'avant |
+| 📘 Découverte | la théorie, un écran à la fois, avec une question juste après |
+| ✅ Vérification | les autres questions, une par une ; celles qu'on rate reviennent une fois |
+| 🎵 Gammes | relier, compléter, reconstruire, puis retrouver de mémoire les exemples de la leçon |
+| 🏆 Défi | l'exercice final |
+| ✍️ Pratique | les exercices d'écriture, l'entraînement et le fil rouge |
+| 🎯 Bilan | les étoiles, l'essentiel à retenir, une fiche à imprimer |
+
+On reprend là où on s'était arrêté. « Voir la leçon sur une seule page », en bas, rend l'ancienne présentation.
+
+Autour des leçons : la **révision du jour** (`revision.html`) ramène chaque élément après 1, 2, 4, 8 puis
+16 jours, **Mes progrès** (`progres.html`) montre le chemin, les badges et les leçons à retravailler, et chaque
+semaine d'un cours se termine par un **défi** (`defi.html`). Le bouton en haut à droite passe du **thème clair au
+thème sombre** ; au départ, le site suit le réglage de l'appareil.
+
+Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons :
+
+| Fichier | Rôle |
+| --- | --- |
+| `commun.css`, `commun.js` | les deux thèmes, la barre du haut, la mémoire des progrès ; une ligne dans chaque page |
+| `parcours.js` | range en étapes ce que le moteur du cours a construit |
+| `exercices.js` | fabrique les gammes à partir des exemples de la théorie |
+| `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
+| `catalogue.js` | la liste des cours, écrite par `_dates.js` |
+
 ## Qualité vérifiée automatiquement (intégration continue)
 
 À **chaque push et chaque pull request**, une **GitHub Action** (`.github/workflows/verify.yml`) vérifie le site :
@@ -35,9 +65,12 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
   le runner. Un exercice dont la solution ne passe plus ses tests fait **échouer le build** ; un exercice
   qu'une réponse vide suffirait à valider aussi.
 - **Chaque page s'ouvre dans un vrai navigateur** : `_check_navigateur.js` les visite toutes dans Chrome et
-  refuse la première erreur JavaScript, comme le premier fichier réclamé et absent.
+  refuse la première erreur JavaScript, comme le premier fichier réclamé et absent. Dans chaque leçon, il
+  s'assure que le parcours contient toute la théorie et toutes les questions, une fois chacune, et que
+  chaque question accepte sa bonne réponse.
 - **Ce que l'élève lit est contrôlé**, pas seulement ce que contiennent les fichiers : `_check_affichage.js`
-  refuse un `<` pris pour une balise, un `\` mangé, un texte français sans accents, un script illisible.
+  refuse un `<` pris pour une balise, un `\` mangé, un texte français sans accents, un script illisible, une
+  gamme sans réponse ou avec deux réponses possibles.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux
@@ -60,10 +93,11 @@ est bloqué avant d'atteindre le site en ligne.
 Le site est entièrement statique : **aucune installation** à faire.
 Ouvre `index.html` dans un navigateur, ou consulte la version en ligne publiée avec GitHub Pages.
 
-La progression (scores des exercices) est enregistrée localement dans le navigateur.
+La progression est enregistrée localement dans le navigateur. `progres.html` permet d'en télécharger une
+sauvegarde et de la recharger sur un autre appareil.
 
-Chaque page affiche en bas la **date de sa dernière modification**. `_dates.js` la tient à jour :
-`publier.bat` le lance avant chaque envoi.
+Chaque page affiche en bas la **date de sa dernière modification**. `_dates.js` la tient à jour, et ajoute à une
+page neuve la ligne qui charge le thème et la barre du haut : `publier.bat` le lance avant chaque envoi.
 
 ### Connexion Internet : quand est-elle nécessaire ?
 
@@ -75,8 +109,8 @@ clair et tout le reste continue de marcher normalement.
 
 ### Ouvrir le site en local
 
-Ouvrir un simple fichier (`file://`) suffit pour lire les leçons. En revanche, le **mode examen**
-lit les autres leçons via `fetch()`, ce que les navigateurs bloquent en `file://`. Pour l'utiliser
+Ouvrir un simple fichier (`file://`) suffit pour lire les leçons. En revanche, le **mode examen** et les
+**défis** lisent les autres leçons via `fetch()`, ce que les navigateurs bloquent en `file://`. Pour l'utiliser
 en local, lance un petit serveur dans le dossier du site puis ouvre l'adresse indiquée :
 
 ```

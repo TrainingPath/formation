@@ -8744,3 +8744,81 @@ cause des fins de ligne que Git y change. Trouvé en essayant une telle copie av
 par octet. 437 pages de toutes sortes regardées en largeur de téléphone : la date ne
 touche aucun autre texte. Contre-essais : leçon modifiée, page ajoutée, page supprimée,
 données du fil rouge changées, copie Windows, copie sans historique, dossier sans Git.
+
+---
+
+## Refonte — chaque leçon devient un parcours, et le site a deux thèmes
+
+28 décembre 2026. Demande : rendre les 84 cours plus efficaces et plus agréables en
+s'inspirant d'un autre site de formation, et pouvoir choisir un thème clair ou sombre.
+
+**Rien n'est copié de cet autre site.** Il est fait à partir de supports de cours protégés
+et demande de ne pas être diffusé ; celui-ci est public. Seules ses mécaniques ont servi :
+avancer par petites étapes, pratiquer tout de suite, réviser le bon jour, voir ses efforts.
+Textes, questions, niveaux et badges sont propres à ce site.
+
+### Ce qui change
+
+- **Une leçon se fait en sept étapes** : échauffement, découverte (un écran par notion,
+  chacun suivi d'une question), vérification, gammes, défi, pratique, bilan. On reprend là
+  où on s'était arrêté, et l'ancienne page reste disponible en bas de chaque leçon.
+- **Les gammes viennent des exemples déjà écrits.** `git status   # montre les fichiers
+  modifiés` donne quatre exercices : relier, compléter, remettre dans l'ordre, retrouver de
+  mémoire. Les 2 174 leçons en ont.
+- **La révision du jour** ramène chaque élément 1, 2, 4, 8 puis 16 jours plus tard.
+- **Mes progrès** : les pas, les niveaux, treize badges, les jours d'affilée, les leçons à
+  retravailler, et une sauvegarde à emporter sur un autre appareil.
+- **Un défi par semaine** dans chaque cours, et un sommaire qui dit où reprendre.
+- **Deux thèmes**, sur toutes les pages. Au départ, le site suit le réglage de l'appareil.
+- Les exemples commentés s'affichent sur deux colonnes, sans défiler de côté pour lire
+  l'explication. « Deviner d'abord » la cache.
+
+Les leçons et les 84 moteurs ne changent pas : cinq fichiers partagés rangent ce qu'ils
+construisent, et une seule ligne les branche dans chaque page. `_dates.js` la pose, sans
+la compter comme une modification : les pages gardent leur date. Les anciens scores
+comptent toujours.
+
+### Corrigé au passage
+
+- Les 31 leçons d'UML s'annonçaient « Réseau — Fondamentaux & LAN ».
+- Git avancé enregistrait un de ses scores sous le nom de GitHub avancé.
+- Projet SGBD 27 posait une question dont la bonne réponse était un texte vide, refusé par
+  le moteur : personne ne pouvait la réussir.
+- Le texte blanc sur les couleurs claires (PHP, Spring…) manquait de contraste.
+
+### Ce qui n'a pas marché
+
+**Le parcours démarrait parfois avant que la page soit construite.** Une leçon sur mille
+environ, seulement quand la machine était chargée : à la main, je ne l'aurais jamais vu.
+C'est `_check_navigateur.js`, à qui j'avais demandé de parcourir chaque leçon, qui l'a
+attrapé. Vérifié ensuite avec un réseau volontairement lent.
+
+**Les premières gammes contenaient des pièges.** L'en-tête d'un tableau pris pour un
+exemple, une ligne coupée à son premier `<=`, deux réponses possibles dans 22 leçons.
+`_check_affichage.js` refuse désormais une gamme sans réponse ou à deux réponses.
+
+**Un thème sombre ne se fait pas en changeant quelques variables.** Une soixantaine de
+règles écrites dans les moteurs et des centaines de styles dans les pages fixent leur
+couleur. Le contraste de chaque texte a été mesuré sur toutes les pages, dans les deux
+thèmes : neuf sortes de défauts restaient, corrigées.
+
+### Vérification
+
+2 448 pages ouvertes dans Chrome. Dans chaque leçon : toute la théorie est là, chaque
+question apparaît une fois et accepte sa bonne réponse. Douze leçons faites en entier par
+un robot qui se trompe une fois sur quatre, puis rechargées. La révision suivie sur un
+mois simulé. 384 pages en largeur de téléphone, rien ne dépasse. Quelques pages dans
+WebKit, le moteur de Safari.
+
+**Pas vérifié :**
+
+- Firefox : aucun disponible ici.
+- Les gammes ont été relues sur environ 150 leçons, pas sur les 2 174.
+- Les durées annoncées sont des estimations.
+
+### Suite
+
+- `defi.html` et le mode examen ont besoin de la version en ligne : un fichier ouvert seul
+  ne peut pas en lire un autre.
+- Faire entendre les mots dans les 16 cours de langues.
+- `engine.js`, `examen.js` et `exo-ecriture.js` existent toujours en 84 copies.

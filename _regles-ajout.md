@@ -26,6 +26,16 @@ motif `href="lecon' + pad(...)` ou `href="jour' + pad(...)`. Ne pas le deviner :
 un cours en `jour` qui reçoit un `lecon12.html` verra ce fichier ignoré du compte,
 et les quatre compteurs divergeront.
 
+**Ce qui se fait tout seul** — une leçon s'écrit comme avant : `parcours.js` la range en
+étapes à l'ouverture. Deux habitudes rendent le résultat meilleur :
+
+- un `<h3>` par notion : chaque `<h3>` de la théorie devient un écran, suivi de la
+  question qui lui ressemble le plus ;
+- dans les exemples, une ligne, deux espaces, puis son explication :
+  `git status   # montre les fichiers modifiés`. Les gammes viennent de là. Pour une
+  langue, `das Haus   la maison` suffit. Cinq lignes de ce genre au moins par leçon,
+  sinon les gammes puisent dans les questions.
+
 **Contiguïté des semaines** — `WEEKS` est vérifié séquentiellement : la première
 entrée doit démarrer à `from: 1`, chaque entrée suivante à `to + 1` de la
 précédente, et la dernière doit finir exactement sur `N`.
@@ -63,6 +73,9 @@ En plus des quatre points ci-dessus :
 - **Ce qui s'affiche passe par du HTML et du JavaScript.** Dans une leçon, on écrit
   `List&lt;int&gt;` (sinon « <int> » disparaît), `"C:\\Windows"` (sinon « \ »
   disparaît), et les accents partout. `_check_affichage.js` refuse le reste.
+- **Les couleurs passent par les variables** (`var(--card)`, `var(--ink)`, `var(--trait)`,
+  `var(--accent-fond)`…), définies pour les deux thèmes dans `commun.css`. Une couleur
+  écrite en dur est lisible dans un thème et pas dans l'autre.
 - **Aucun lien vers une issue GitHub.** Le site est public ; obliger un visiteur à
   créer un compte GitHub pour signaler une erreur a été écarté. Le canal unique est
   le formulaire configuré dans `signalement.js`.
@@ -87,13 +100,13 @@ concernée de ce mémo.
 
 | Commande | Ce qu'elle garantit | Durée |
 |---|---|---|
-| `_dates.js` | écrit la date du jour en bas des pages modifiées ; à lancer juste avant `git add` | 2 s |
+| `_dates.js` | finit les pages : date du jour en bas de celles qui ont changé, ligne commune en tête des neuves, `catalogue.js` ; à lancer juste avant `git add` | 2 s |
 | `_coherence.js` | liens, compteurs, structure des cours | 1 s |
-| `_check_affichage.js` | ce que l'élève lit : balises, `\`, accents, syntaxe des scripts | 10 s |
+| `_check_affichage.js` | ce que l'élève lit : balises, `\`, accents, syntaxe des scripts, gammes | 10 s |
 | `_check_qcm.js` | options affichées, mode examen, bonne réponse trop souvent la plus longue | 1 s |
 | `_verify_all.js` | exercices d'écriture : chaque corrigé est exécuté | 1 min |
 | `_verify_entrainement.js` | entraînements : indices, fuites, corrigés exécutés ou compilés | 1 à 3 min |
-| `_check_navigateur.js` | chaque page s'ouvre dans Chrome sans erreur (Node 22) | 2 à 3 min |
+| `_check_navigateur.js` | chaque page s'ouvre dans Chrome sans erreur, chaque leçon se parcourt en entier (Node 22) | 3 à 5 min |
 
 Un outil absent du poste (nasm, .NET, MySQL…) fait ignorer ses exercices, et le
 rapport le dit. GitHub, lui, les a tous : le vert n'y laisse rien de côté.
