@@ -12,6 +12,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le Registre | `cours-sql` | la Ludothèque, tour des magiciens, où chaque jeu garde un dragon endormi | `tour` |
 | Le Golem | `cours-java` | la galerie sous la montagne, puis la vallée des dragons | `grotte` |
 | La Fausse Note | `cours-csharp` | l'Opéra des Glaces, taillé dans le dernier glacier du nord | `opera` |
+| Le Vol des étoiles | `cours-algorithmes` | l'Observatoire, au bout de mille marches, puis un puits et un lac gelé | `observatoire` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -104,6 +105,29 @@ placard, et « Bravo ». Les dragons : Aria (la diva, loge 7), Grave (la basse, 
 Triolet (trois têtes). Indices à ne pas contredire : la tisane déjà prête (4), l'orgue qui inspire (3), les tuyaux numérotés
 comme les loges (7), le clapet (8), SILENCE en acrostiche (9), « crac » quand Tison chante (10), aucun tuyau pour le do dièse (11).
 
+## Le secret du Vol des étoiles
+
+« Vol », comme *voler* quelque chose, ou comme *s'envoler*. Zénith a lu le titre du rouleau dans le premier sens ; son
+jumeau **Nadir**, dans le second. Ils ne se parlent plus depuis trente ans. **Personne n'a volé les étoiles : elles volent.**
+Ce sont des dragonnes de lumière, qui changent de ciel tous les mille ans, les yeux fermés, en triangle, comme les oies
+sauvages : une la première nuit, deux la deuxième… trente la trentième. La trente et unième, elles se posent sur le lac,
+s'il y a des lampes pour les guider. Le rouleau est le mode d'emploi de l'accueil : `preparer`, `allumer`, `accueillir`.
+
+**465 ou 464.** 1 + 2 + … + 30 = 465. Zénith n'a jamais compté que 464 étoiles : la plus petite lui a échappé. Nadir n'a
+fabriqué que 464 lampes : il n'a pas su faire la plus petite. Et il y a 465 lucioles, une par étoile « et une de trop » :
+**Dernière**, numéro 465, celle que toutes les boucles oublient, et qui demande « Et moi ? ». C'est l'erreur d'une unité,
+devenue un personnage. Elle disparaît à l'épisode 26, parce que personne ne lui a répondu, et revient au dernier, avec
+l'étoile oubliée, se glisser dans le dernier trou. Dans tout le livre, le dernier compte.
+
+**Le capitaine Verrou** a peur du noir, et interdit la lumière par devoir. Sa bougie : épisodes 4, 21, 24, et 30, où il
+est le premier à rallumer. **Babiole**, dragonne-pie, a volé cent dix-neuf cuillères, et une seule chose utile : mille clés.
+Le mot gravé sous la glace, ICI, se lit pareil d'en haut et d'en bas : c'est le jeu d'enfance des jumeaux.
+
+Le ciel du décor se vide au fil des épisodes (`observatoire`, puis `20`, `10`, `4`, `0`). Indices à ne pas contredire : le noir
+qui bouge (1), « elles ferment les yeux » (5), le souffle tiède (6), « comme une famille qui sort de table » (7), « en automne »
+(13), le son grave qui répond aux noms (15). Les étoiles nommées : la Veilleuse (la plus grande), l'Aînée, la Boiteuse,
+Petit-Clou, la Frileuse, Presque-Rien, et la Toute-Petite.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -191,9 +215,40 @@ comme les loges (7), le clapet (8), SILENCE en acrostiche (9), « crac » quand 
 | C# 29 | une copie des voix, contre le ressort de Soupir | leçon 30 : le concert commence |
 | C# 30 | l'orgue avale toutes les voix ; Croche retire son archet à Soupir | leçon 31 : il restait un abonné |
 | C# 31 | Tison casse l'orgue, Croche joue la note, la salle crie « bis », et le Maestro rit | rien : le livre est fini |
+| Algorithmique 1 | la Veilleuse s'éteint ; 465 lucioles, dont une de trop ; « le noir a bougé » | jour 2 : se souvenir du nombre d'hier |
+| Algorithmique 2 | deux étoiles de plus ; Dernière : « une, puis deux… et après ? » | jour 3 : un rouleau de mille ans |
+| Algorithmique 3 | LE VOL DES ÉTOILES ; « trier », « descendre », « trente » ; un frère | jour 4 : le capitaine Verrou |
+| Algorithmique 4 | le couvre-feu, et une main qui tremble | jour 5 : interroger Babiole |
+| Algorithmique 5 | « elles ferment les yeux », « elles avaient l'air pressées » | jour 6 : tout ce qui brille sera saisi |
+| Algorithmique 6 | un souffle tiède, immense, au-dessus du portail | jour 7 : quatre tiroirs |
+| Algorithmique 7 | elles partent de la plus grande à la plus petite | jour 8 : une loi avec des ET et des OU |
+| Algorithmique 8 | la vallée est noire ; des dizaines de lueurs au fond du puits | jour 9 : descendre tant qu'il reste des marches |
+| Algorithmique 9 | une porte : trente nombres, « Combien ? » | jour 10 : on sait d'avance combien de tours |
+| Algorithmique 10 | 465, pas 464 : « elle s'est trompée d'une » | jour 11 : frapper au moins une fois |
+| Algorithmique 11 | Nadir, le jumeau | jour 12 : des centaines de lumières |
+| Algorithmique 12 | ce sont des lampes, « une pour chacune » ; Nadir est arrêté | jour 13 : « dessine les nuits » |
+| Algorithmique 13 | un triangle, « en automne » | jour 14 : un registre de 464 cases |
+| Algorithmique 14 | il manque une case ; Zénith a « bien regardé » | jour 15 : tout relire |
+| Algorithmique 15 | elles partent toujours dans l'ordre ; à l'appel, quelque chose répond | jour 16 : mille portes |
+| Algorithmique 16 | Nadir est derrière la 731 ; Zénith parle de lui au présent | jour 17 : un point tiède sur le lac |
+| Algorithmique 17 | un trou, puis deux, puis trois | jour 18 : la carte du lac |
+| Algorithmique 18 | 465 trous, le même triangle ; « la place pour un pied de lampe » | jour 19 : un mot sous la glace |
+| Algorithmique 19 | RALLUME LES LAMPES ; ICI, lisible d'en haut | jour 20 : des morceaux qui portent un nom |
+| Algorithmique 20 | `allumer` : « un voleur n'allume pas » | jour 21 : le capitaine veut le registre |
+| Algorithmique 21 | il repart avec une copie, et une petite bougie | jour 22 : découper le problème |
+| Algorithmique 22 | `accueillir` ; le vol, comme celui des oiseaux | jour 23 : libérer Nadir en dix essais |
+| Algorithmique 23 | les chaussettes de Zénith | jour 24 : ranger les lampes dans le noir |
+| Algorithmique 24 | le capitaine vient là quand il a peur du noir ; il ferme les yeux | jour 25 : deux façons de trier |
+| Algorithmique 25 | 464 lampes, 465 trous ; il manque la plus petite | jour 26 : une lampe dans une lampe |
+| Algorithmique 26 | « Et moi ? », « chut » ; Dernière n'est plus là | jour 27 : la chercher |
+| Algorithmique 27 | elle n'est pas perdue, elle est montée | jour 28 : que tout soit prêt à temps |
+| Algorithmique 28 | mille maisons savent, aucune n'ose | jour 29 : que personne ne double |
+| Algorithmique 29 | « J'en ai oublié une. » « Moi aussi. » | jour 30 : faire tomber le plan exprès |
+| Algorithmique 30 | plus une étoile ; « et si personne ne venait ? » ; le capitaine rallume | jour 31 : minuit |
+| Algorithmique 31 | les étoiles sont des dragonnes ; Dernière revient avec la 465e ; « Et toi ? » | rien : le livre est fini |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem » et « La Fausse Note » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note » et « Le Vol des étoiles » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

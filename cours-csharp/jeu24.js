@@ -45,7 +45,7 @@ var JEU = {
         "Une des lignes a oublié d'attendre."
       ],
       reussite: "Sans <code>await</code>, on n'a que la promesse. Tison regarde son ticket, le retourne, le lèche. Puis il s'assoit à côté de Soupir, et apprend à attendre. Trois secondes.",
-      trouve: "Une <code>Task<string></code> est un ticket. <code>await</code> l'échange contre le texte."
+      trouve: "Une <code>Task&lt;string></code> est un ticket. <code>await</code> l'échange contre le texte."
     },
     {
       type: "toucher", code: true,
@@ -83,7 +83,7 @@ var JEU = {
       indices: [
         "Devant : <code>async</code>, puis le ticket, avec le type du résultat.",
         "Dedans, deux lignes : attendre, puis rendre.",
-        "<code>async Task<string> NoteAsync() {</code>, puis <code>await Task.Delay(100);</code>, puis <code>return</code>"
+        "<code>async Task&lt;string> NoteAsync() {</code>, puis <code>await Task.Delay(100);</code>, puis <code>return</code>"
       ],
       reussite: "Un tout petit son. Un peu à côté. On dirait quelqu'un qui trébuche dans un escalier et qui, au lieu de tomber, se met à danser. Personne n'avait entendu ça depuis cent ans."
     }

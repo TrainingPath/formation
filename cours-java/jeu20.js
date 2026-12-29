@@ -44,7 +44,7 @@ var JEU = {
       indices: [
         "La ligne commence comme pour n'importe quelle classe.",
         "Tu as déjà vu où se mettent les chevrons, avec <code>ArrayList</code>.",
-        "Le nom de la classe, puis <code><T></code>, puis l'accolade."
+        "Le nom de la classe, puis <code>&lt;T></code>, puis l'accolade."
       ],
       reussite: "Une planche, un couvercle, un trou à la place de l'étiquette. Grès la retourne dans tous les sens. « Et ça marche pour quoi ? » Pour tout, justement.",
       trouve: "<code>T</code> est un trou : le type sera choisi par celui qui s'en sert."
@@ -65,10 +65,10 @@ var JEU = {
       indices: [
         "Comme une <code>ArrayList</code> d'entiers, avec un autre nom devant.",
         "Le type à mettre entre chevrons s'écrit en entier, avec une majuscule.",
-        "<code>Caisse<Integer></code>, le nom, puis <code>new Caisse<>()</code>."
+        "<code>Caisse&lt;Integer></code>, le nom, puis <code>new Caisse&lt;>()</code>."
       ],
       reussite: "45, multiplié par deux, sans demander à personne de faire confiance. Tison essaie d'y glisser une clé glacée. La caisse la lui recrache dessus.",
-      trouve: "<code>Caisse<Integer></code> refuse tout le reste, dès la compilation."
+      trouve: "<code>Caisse&lt;Integer></code> refuse tout le reste, dès la compilation."
     },
     {
       type: "ecrire", comme: "code",
@@ -91,7 +91,7 @@ var JEU = {
       reussite: "Un mot, puis un nombre, avec la même méthode. Basalte regarde les trois vieilles caisses, celles qui avaient coûté trois fois le travail. « Mille ans, dit-il. Mille ans qu'on porte ça. »"
     }
   ],
-  fin: "Une seule caisse, et tout y tient : les mots, les feux, les clés, étiquetés, jamais mélangés. Éclat s'assoit dedans, et l'étiquette change toute seule : <code>Caisse<Golem></code>. Il est ravi. Dans la vallée, trente dragons de plus ont ouvert un œil.",
+  fin: "Une seule caisse, et tout y tient : les mots, les feux, les clés, étiquetés, jamais mélangés. Éclat s'assoit dedans, et l'étiquette change toute seule : <code>Caisse&lt;Golem></code>. Il est ravi. Dans la vallée, trente dragons de plus ont ouvert un œil.",
   acquis: "Tu sais écrire une classe et une méthode qui marchent pour tous les types, sans rien perdre en route.",
   suite: "« Et les gestes ? » demande Éclat, depuis sa caisse. Quels gestes ? « Pour réveiller. Suie, il faut lui souffler dessus. Ronfleur, il faut le chatouiller. Griselle, il faut lui chanter quelque chose. On peut mettre un geste dans une caisse ? » Basalte se gratte le front."
 };

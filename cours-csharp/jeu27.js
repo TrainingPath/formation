@@ -83,9 +83,9 @@ var JEU = {
       ],
       preuve: { lang: "csharp", affiche: true, sortie: "Armoire\nMoustache\nTriolet", dans: ["@", "Annoncer(new Queue<string>(new[] { \"Armoire\" })); Annoncer(new HashSet<string> { \"Moustache\" }); Annoncer(new List<string> { \"Triolet\" });"] },
       indices: [
-        "Le paramètre annonce juste « on peut me parcourir » : <code>IEnumerable<…></code>.",
+        "Le paramètre annonce juste « on peut me parcourir » : <code>IEnumerable&lt;…></code>.",
         "Dedans, une seule boucle, et un affichage.",
-        "<code>static void Annoncer(IEnumerable<string> noms) {</code>, puis <code>foreach</code>"
+        "<code>static void Annoncer(IEnumerable&lt;string> noms) {</code>, puis <code>foreach</code>"
       ],
       reussite: "« Monsieur Armoire ! Monsieur Moustache ! Monsieur Triolet, trois fois ! » L'huissier s'incline. Vous êtes dedans."
     }

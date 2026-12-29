@@ -37,7 +37,7 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
 | 🎵 Gammes | relier, compléter, reconstruire, puis retrouver de mémoire les exemples de la leçon |
 | 🏆 Défi | l'exercice final |
 | ✍️ Pratique | les exercices d'écriture, l'entraînement et le fil rouge |
-| 🐉 Jeu | dans tout le cours de SQL, et dans deux autres leçons pour l'instant : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
+| 🐉 Jeu | en SQL, Java, C# et algorithmique, et dans une leçon d'anglais : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
 | 🎯 Bilan | les étoiles, l'essentiel à retenir, une fiche à imprimer |
 
 On reprend là où on s'était arrêté. « Voir la leçon sur une seule page », en bas, rend l'ancienne présentation.
@@ -55,6 +55,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `parcours.js` | range en étapes ce que le moteur du cours a construit |
 | `exercices.js` | fabrique les gammes à partir des exemples de la théorie |
 | `jeu.js` | joue l'épisode d'une leçon (`cours-xxx/jeuNN.js`) ; chargé seulement là où il y en a un |
+| `pseudo.js` | exécute le pseudocode du cours d'algorithmique, dans la page et dans la vérification |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 

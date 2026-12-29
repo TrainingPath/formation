@@ -44,7 +44,7 @@ var JEU = {
         "<code>feux.length</code> vaut 5. La case 5 existe-t-elle ?",
         "Un signe de trop, dans la condition de la boucle."
       ],
-      reussite: "<code><=</code> l'envoyait dans une sixième case. Avec <code><</code>, il s'arrête au bord. Grès le tire du trou. Tison encourage, de loin.",
+      reussite: "<code>&lt;=</code> l'envoyait dans une sixième case. Avec <code>&lt;</code>, il s'arrête au bord. Grès le tire du trou. Tison encourage, de loin.",
       trouve: "La dernière case porte le numéro <code>length - 1</code>."
     },
     {

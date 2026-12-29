@@ -57,7 +57,7 @@ var JEU = {
       titre: "Au pied du pic", colonnes: ["nom", "feu", "nourri"],
       choix: [
         { t: ["Ambrette", 4, "true"], non: "Son feu est faible, mais elle a mangé : <code>!nourri</code> est faux, et <code>&&</code> veut les deux." },
-        { t: ["Vieux-Cuivre", 60, "false"], non: "Il n'a pas mangé, mais son feu tient bon : <code>feu < 10</code> est faux." },
+        { t: ["Vieux-Cuivre", 60, "false"], non: "Il n'a pas mangé, mais son feu tient bon : <code>feu &lt; 10</code> est faux." },
         { t: ["Suie", 4, "false"], oui: true },
         { t: ["Ronfleur", 10, "false"], non: "10 n'est pas plus petit que 10. Au bord, mais pas encore en danger." }
       ],

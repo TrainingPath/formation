@@ -31,7 +31,7 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "Elles tournent par dizaines, et chacune cherche la lampe à sa taille. Les lampes sont rangées, de la plus petite à la plus grosse. Il ne faut pas les faire attendre : elles viennent de très loin.",
+      recit: "Elles tournent par dizaines, et chacune cherche la lampe à sa taille. Nadir a la liste des lampes, triée par taille. Il ne faut pas les faire attendre : elles viennent de très loin.",
       demande: "Choisis la recherche la plus rapide.",
       montre: ["essais ← @", "Écrire(\"Trouvée en \", essais, \" coups d'œil.\")"],
       choix: [
@@ -79,7 +79,7 @@ var JEU = {
         { t: "POUR i DE 2 A n FAIRE\n    Écrire(noms[i], \" : présente\")\nFINPOUR", non: "Tu as oublié la Veilleuse ! Elle est posée juste devant toi. Elle est énorme." },
         { t: "POUR i DE 1 A n FAIRE\n    Écrire(\"noms[i] : présente\")\nFINPOUR", non: "Entre guillemets, tu écris les lettres telles quelles. Le nom doit rester dehors." }
       ],
-      preuve: { lang: "pseudo", dans: ["noms : [ \"la Veilleuse\" ][ \"l'Aînée\" ][ \"la Boiteuse\" ][ \"Petit-Clou\" ][ \"la Fileuse de brume\" ][ \"Presque-Rien\" ][ \"la Toute-Petite\" ][ \"Dernière\" ]", "n ← TAILLE(noms)", "@"], sortie: "la Veilleuse : présente\nl'Aînée : présente\nla Boiteuse : présente\nPetit-Clou : présente\nla Fileuse de brume : présente\nPresque-Rien : présente\nla Toute-Petite : présente\nDernière : présente" },
+      preuve: { lang: "pseudo", dans: ["noms : [ \"la Veilleuse\" ][ \"l'Aînée\" ][ \"la Boiteuse\" ][ \"Petit-Clou\" ][ \"la Frileuse\" ][ \"Presque-Rien\" ][ \"la Toute-Petite\" ][ \"Dernière\" ]", "n ← TAILLE(noms)", "@"], sortie: "la Veilleuse : présente\nl'Aînée : présente\nla Boiteuse : présente\nPetit-Clou : présente\nla Frileuse : présente\nPresque-Rien : présente\nla Toute-Petite : présente\nDernière : présente" },
       indices: [
         "Une boucle, de la première à la dernière. Vraiment la dernière.",
         "Le nom, c'est la case numéro <code>i</code>, sans guillemets.",

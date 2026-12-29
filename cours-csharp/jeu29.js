@@ -46,7 +46,7 @@ var JEU = {
         "Le type se met entre chevrons, juste après le nom de la méthode."
       ],
       reussite: "« Grave, boîte 11. » La voix est là, entière, à l'autre bout de l'opéra, alors qu'elle n'a pas bougé. Tison regarde sa feuille avec un respect tout neuf.",
-      trouve: "<code>Deserialize<T></code> refait un objet à partir du texte."
+      trouve: "<code>Deserialize&lt;T></code> refait un objet à partir du texte."
     },
     {
       type: "ecrire", comme: "sortie",

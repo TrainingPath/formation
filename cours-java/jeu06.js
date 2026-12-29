@@ -86,7 +86,7 @@ var JEU = {
       indices: [
         "On ne sait pas combien de souffles il faudra : quelle boucle choisir ?",
         "La condition d'abord, puis, entre accolades, ce qui change à chaque tour.",
-        "<code>while</code>, <code>chaleur < 500</code> entre parenthèses, et dans le bloc, <code>chaleur</code> multipliée par 2."
+        "<code>while</code>, <code>chaleur &lt; 500</code> entre parenthèses, et dans le bloc, <code>chaleur</code> multipliée par 2."
       ],
       reussite: "90. 180. 360. 720 ! Basalte recule d'un pas. Aucun petit dragon ne fait ça. « Je vous l'avais dit », tousse Tison, à peine plus grand qu'une bouilloire."
     }

@@ -78,9 +78,9 @@ var JEU = {
       ],
       preuve: { lang: "csharp", sortie: "S., Aria", dans: ["Plan p = new Plan(); var f = typeof(Plan).GetField(\"voix\", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance);", "f.SetValue(p, new List<Voix> { new Voix { Nom = \"S.\" }, new Voix { Nom = \"Piccolo\", Libre = true }, new Voix { Nom = \"Aria\" } });", "Console.WriteLine(string.Join(\", \", p.EnBoite().Select(v => v.Nom)));", "@", "class Voix { public string Nom; public bool Libre; }"] },
       indices: [
-        "Elle rend une <code>List<Voix></code>, et ne reçoit rien.",
+        "Elle rend une <code>List&lt;Voix></code>, et ne reçoit rien.",
         "Dedans : garder ceux qui ne sont <strong>pas</strong> libres, puis figer.",
-        "<code>public List<Voix> EnBoite() => voix.Where(…).ToList();</code>"
+        "<code>public List&lt;Voix> EnBoite() => voix.Where(…).ToList();</code>"
       ],
       reussite: "Tout est prêt. Mesure 99. Soupir lève l'archet pour jouer le do dièse. Croche tourne la tête vers lui, et, très poliment, très parfaitement, lui retire l'archet des mains."
     }

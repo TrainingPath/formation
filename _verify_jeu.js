@@ -70,6 +70,7 @@ const JUGES = {
     e.reponses.forEach(r => accepter(e, r, "« " + r + " »"));
     refuser(e, "", RIEN);
     e.faux.forEach(f => refuser(e, f.t, "« " + f.t + " »", f.non));
+    e.faux.filter(f => f.marche && e.preuve.lang === "pseudo" && !(e.exige && !RegExp(e.exige.motif).test(Pseudo.nu(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
   },
   toucher(e) {
     const textes = e.choix.map(c => String(c.t));

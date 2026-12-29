@@ -107,7 +107,7 @@ concernée de ce mémo.
 | `_check_qcm.js` | options affichées, mode examen, bonne réponse trop souvent la plus longue | 1 s |
 | `_verify_all.js` | exercices d'écriture : chaque corrigé est exécuté | 1 min |
 | `_verify_entrainement.js` | entraînements : indices, fuites, corrigés exécutés ou compilés | 1 à 3 min |
-| `_verify_jeu.js` | jeux : chacun se gagne, refuse le faux, et tout son code est exécuté | 3 s |
+| `_verify_jeu.js` | jeux : chacun se gagne, refuse le faux, et tout son code est exécuté | 1 min |
 | `_check_navigateur.js` | chaque page s'ouvre dans Chrome sans erreur, chaque leçon se parcourt en entier, chaque jeu se gagne (Node 22) | 3 à 5 min |
 
 Un outil absent du poste (nasm, .NET, MySQL…) fait ignorer ses exercices, et le
@@ -149,7 +149,7 @@ Où en est le chantier : `node _outils/jeu/inventaire.js`.
 | Champ | Ce que c'est |
 |---|---|
 | `livre`, `titre` | l'histoire du cours, puis le nom de l'épisode, unique dans tout le site |
-| `decor` | `"tour"`, `"escalier"`, `"phalenes"`, `"ciel"`, `"refuge"`, `"grotte"`, `"mer"` ou `"aube"` (dessinés dans `jeu.js`) ; `decorFin`, facultatif, le remplace à la fin |
+| `decor` | le nom d'un dessin de `DECORS`, dans `jeu.js` ; `decorFin`, facultatif, le remplace à la fin. Un décor de plus, c'est une entrée dans `DECORS`, et dans `commun.css` un fond et une couleur `--nuit` : le titre se lit dessus |
 | `avant` | une phrase de rappel ; obligatoire sauf pour la première leçon |
 | `debut`, `but` | la situation, puis ce qu'il faut réussir |
 | `base` | SQL seulement : les tables, en `CREATE` et `INSERT` que SQLite comprend |
@@ -166,9 +166,9 @@ peuvent avoir `tables` (le rappel des colonnes sous la consigne, et les touches 
 | `type` | On fait | Champs requis | Champs possibles |
 |---|---|---|---|
 | `requete` | écrire du SQL, exécuté dans la page | `solution`, `attendu: { colonnes, lignes }`, `faux: [{ t: "SELECT…", non }]` | `nomme: true` si le nom des colonnes compte, `trie: true` si l'ordre des lignes compte, `exige: { motif, non }` si un mot doit figurer dans l'ordre ; `voir` et `ensuite`, ci-dessous |
-| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne |
-| `toucher` | choisir une phrase, une ligne de code ou un enregistrement | `choix: [{ t, non }, { t, oui: true }]` | `code: true` ; ou `colonnes`, avec `titre` |
-| `ordonner` | remettre des morceaux en ordre | `morceaux: […]` | `code: true` ; `intrus: [{ t, non }]` |
+| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne ; `preuve` ; `exige`, pour le pseudocode |
+| `toucher` | choisir une phrase, une ligne de code ou un enregistrement | `choix: [{ t, non }, { t, oui: true }]` | `code: true`, avec `preuve` : les choix remplissent le trou de `montre`, ou sont les lignes d'un seul programme ; ou `colonnes`, avec `titre` |
+| `ordonner` | remettre des morceaux en ordre | `morceaux: […]` | `code: true`, avec `preuve` ; `montre` ; `intrus: [{ t, non }]` |
 
 `non` est le message d'une réponse fausse : il dit quoi corriger. Dans `faux`, on peut l'omettre quand le jeu
 sait déjà le dire (majuscules, point-virgule, retour à la ligne, nombre de lettres…) ; la vérification le vérifie.
@@ -180,12 +180,42 @@ lui, et dont le dernier résultat est montré et comparé à `attendu`. `ensuite
 d'abord d'autres ordres, que le registre accepte ou refuse : c'est ainsi que la Main grise attaque une table, et que
 les règles manquantes se voient (épisode SQL 2). Un `ROLLBACK` lancé dans `ensuite` défait ce qui n'est pas validé (épisode SQL 19).
 
-**Une page n'exécute que du SQL, et seulement dans une `requete`.** Tout autre code montré ou demandé porte donc une
-`preuve`, que `_verify_jeu.js` compile et lance : `{ lang: "java", sortie: "…" }`. Pour du SQL, `{ lang: "sql",
-voir, attendu }` : seul le bon choix, ou le bon ordre des morceaux, doit donner `attendu`. Un ordre que SQLite ne connaît
-pas (`ADD CONSTRAINT`, `DROP CONSTRAINT`, `MODIFY`…) s'écrit dans une étape `ecrire`, avec `moteur: "mysql"` ou `"postgresql"`. `dans: ["…", "@", "…"]` donne le programme
-où la réponse prend la place de `@` ; `refuse: true` dit que le programme ne compile pas, à la ligne juste.
-Essayé avec Java, C et C++ en entier, avec Python, Bash et C# sauf `refuse`. PHP reste à brancher.
+### Le code et sa preuve
+
+**Une page exécute deux choses : le SQL d'une `requete`, et le pseudocode**, avec `pseudo.js`. Tout autre code est comparé
+à la bonne réponse, et le jeu ne fait pas semblant. Dans tous les cas, `_verify_jeu.js` le joue pour de vrai, d'après `preuve` :
+
+| `preuve` | Ce que c'est |
+|---|---|
+| `lang` | `"java"`, `"csharp"`, `"pseudo"`, `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"python"` |
+| `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
+| `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
+| `entree` | ce qu'on tape au clavier, une réponse par ligne |
+| `exception` | un bout du message qui arrête le programme, quand il doit s'arrêter |
+| `refuse: true` | le programme est refusé, à la ligne du bon choix |
+| `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
+| `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
+
+**Le trou.** `@`, dans `montre` ou dans `dans`, marque la place de la réponse. La page y met un ✏️. `@Override` et `@"…"`
+restent ce qu'ils sont.
+
+**Rien d'ambigu ne passe.** Chaque réponse fausse est jouée elle aussi, et doit rater ; si elle marche sans être ce qu'on
+demande, on l'écrit : `marche: true`. Avec un trou, un seul choix peut marcher. Pour des morceaux, tous les ordres sont
+essayés jusqu'à cinq ; au-delà, on en échange deux à la fois. `node _verify_jeu.js --voir cours-X/jeuNN.js` montre ce que
+donne chaque réponse : c'est le meilleur endroit pour écrire un `non` juste.
+
+**Java et C#** sont compilés et lancés par `_outils/jeu/Banc.java` et `Banc.cs`, chaque programme dans un dossier vide.
+Sans `main`, le texte est mis dans une classe toute faite, bibliothèques comprises. Une classe de test qui `extends Essais`
+reçoit `@Test` et `assertEquals` ; en C#, écrire `Assert.` suffit pour recevoir `[Fact]` et `[Theory]`.
+
+**Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
+juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).
+Trois conseils. Que `dans` essaie plusieurs cas et écrive des phrases (« 4 rangs : 10 lampes ») : l'élève les lit. S'il faut un
+geste précis, `exige: { motif, non }` le vérifie sur la réponse en capitales, sans accents. Et `t : [ 5 ][ 2 ]` donne un tableau
+tout rempli, comme dans les leçons.
+
+**Dans un texte**, un chevron s'écrit `&lt;` : `<code>List&lt;String></code>`. Sinon la page avale la suite ;
+`_check_affichage.js` le voit. Dans `t`, `montre`, `morceaux` et `reponses`, c'est du code : rien à changer.
 
 ### Avant d'en écrire un
 

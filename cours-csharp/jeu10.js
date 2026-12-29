@@ -42,8 +42,8 @@ var JEU = {
       preuve: { lang: "csharp", sortie: "1" },
       indices: [
         "Trois lignes : fabriquer, ajouter, afficher le compte.",
-        "Le type s'écrit <code>List<string></code>, des deux côtés du <code>=</code>.",
-        "<code>new List<string>();</code>, puis <code>.Add(…)</code>, puis <code>.Count</code>."
+        "Le type s'écrit <code>List&lt;string></code>, des deux côtés du <code>=</code>.",
+        "<code>new List&lt;string>();</code>, puis <code>.Add(…)</code>, puis <code>.Count</code>."
       ],
       reussite: "Un. Piccolo hoche la tête, soulagé d'être quelque part. Derrière lui, la file avance d'un pas. Un pas de dragon, c'est long.",
       trouve: "Un tableau a une <code>Length</code>, une liste a un <code>Count</code>."

@@ -73,13 +73,13 @@ var JEU = {
         { t: "POUR i DE 1 A n FAIRE\n    Écrire(noms[n])\nFINPOUR", non: "Tu appelles toujours la même, encore et encore." },
         { t: "POUR i DE 1 A n FAIRE\n    Écrire(noms(i))\nFINPOUR", non: "Une case se désigne avec des crochets, pas avec des parenthèses." }
       ],
-      preuve: { lang: "pseudo", dans: ["noms : [ \"la Veilleuse\" ][ \"l'Aînée\" ][ \"la Boiteuse\" ][ \"Petit-Clou\" ][ \"la Fileuse de brume\" ][ \"Presque-Rien\" ]", "n ← TAILLE(noms)", "@"], sortie: "la Veilleuse\nl'Aînée\nla Boiteuse\nPetit-Clou\nla Fileuse de brume\nPresque-Rien" },
+      preuve: { lang: "pseudo", dans: ["noms : [ \"la Veilleuse\" ][ \"l'Aînée\" ][ \"la Boiteuse\" ][ \"Petit-Clou\" ][ \"la Frileuse\" ][ \"Presque-Rien\" ]", "n ← TAILLE(noms)", "@"], sortie: "la Veilleuse\nl'Aînée\nla Boiteuse\nPetit-Clou\nla Frileuse\nPresque-Rien" },
       indices: [
         "Une boucle <code>POUR</code>, de la case 1 à la dernière comprise.",
         "Dedans, on écrit une seule case : celle du tour.",
         "Le nom du tableau, et <code>i</code> entre crochets."
       ],
-      reussite: "La Veilleuse. L'Aînée. La Boiteuse. Petit-Clou. La Fileuse de brume. Presque-Rien. Les noms montent dans le noir, un par un, comme des bulles."
+      reussite: "La Veilleuse. L'Aînée. La Boiteuse. Petit-Clou. La Frileuse. Presque-Rien. Les noms montent dans le noir, un par un, comme des bulles."
     }
   ],
   fin: "Après le dernier nom, un silence. Et dans ce silence, très loin, très haut, quelque chose répond. Un son grave, immense, comme une cloche sous l'eau. Tout le monde l'a entendu. Même le capitaine Verrou, qui dira que non, et qui a fermé toutes ses fenêtres.",

@@ -46,7 +46,7 @@ var JEU = {
         "Plus petit, strictement. Pas « plus petit ou égal »."
       ],
       reussite: "Croche écoute le dernier tuyau, un pied dans le vide, et s'arrête pile. « Tout droit, dit-elle. Rien à signaler, sauf que j'ai le vertige. Je ne le savais pas. »",
-      trouve: "On parcourt un tableau avec <code>i < t.Length</code>."
+      trouve: "On parcourt un tableau avec <code>i &lt; t.Length</code>."
     },
     {
       type: "ordonner", code: true,
@@ -78,7 +78,7 @@ var JEU = {
       preuve: { lang: "csharp", affiche: true, sortie: "13 9 16 11", dans: ["int[] tuyaux = { 12, 8, 15, 10 };", "@"] },
       indices: [
         "Pour changer une case, il faut l'appeler par son numéro.",
-        "De 0 jusqu'à la dernière, avec <code>i < tuyaux.Length</code>.",
+        "De 0 jusqu'à la dernière, avec <code>i &lt; tuyaux.Length</code>.",
         "Dans la boucle, une seule chose : <code>tuyaux[i]</code>, et un de plus."
       ],
       reussite: "Le Maestro ferme les yeux, écoute, sourit. « Plus juste, même. Vous avez du talent. » Et le pire, c'est que ça te fait plaisir."

@@ -43,11 +43,11 @@ var JEU = {
       preuve: { lang: "csharp", sortie: "des miettes 4", dans: ["Console.WriteLine(new Leurre<string>(\"des miettes\").Dedans + \" \" + new Leurre<int>(4).Dedans);", "@"] },
       indices: [
         "Comme n'importe quelle classe, avec une étiquette en plus.",
-        "Tu l'as déjà vue sur <code>List<string></code> : c'est entre chevrons.",
-        "<code>class</code>, le nom, et <code><T></code> collé derrière."
+        "Tu l'as déjà vue sur <code>List&lt;string></code> : c'est entre chevrons.",
+        "<code>class</code>, le nom, et <code>&lt;T></code> collé derrière."
       ],
       reussite: "Quinze leurres. Dedans : des miettes, un soupir de Soupir, la réponse « jeudi », un bouton, un éternuement. Tison a rempli le sien lui-même, et refuse de dire avec quoi.",
-      trouve: "<code>class Nom<T></code> : une classe pour tous les types."
+      trouve: "<code>class Nom&lt;T></code> : une classe pour tous les types."
     },
     {
       type: "ordonner", code: true,
@@ -80,7 +80,7 @@ var JEU = {
       indices: [
         "Comme une méthode ordinaire, avec un trou annoncé après son nom.",
         "Ce qu'elle rend, c'est ce même <code>T</code>.",
-        "<code>static T Premier<T>(List<T> liste)</code>, puis elle rend la case 0."
+        "<code>static T Premier&lt;T>(List&lt;T> liste)</code>, puis elle rend la case 0."
       ],
       reussite: "Une méthode pour les noms, les numéros, les boîtes, et tout ce qu'on inventera demain. Le Souffleur la relit deux fois. « Ça, dit-il, je l'aurais bien dit moi-même. »"
     }

@@ -46,7 +46,7 @@ var JEU = {
         "Il entre un texte, il sort un entier."
       ],
       reussite: "Huit lettres dans « baguette ». Le bocal se referme avec un petit clac satisfait. Tison le secoue. « On entend les lettres », dit-il.",
-      trouve: "Dans <code>Func<A, B></code>, le dernier type est celui qu'on rend."
+      trouve: "Dans <code>Func&lt;A, B></code>, le dernier type est celui qu'on rend."
     },
     {
       type: "ecrire", comme: "sortie",

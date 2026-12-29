@@ -79,7 +79,7 @@ var JEU = {
       indices: [
         "Une étiquette, une méthode publique sans paramètre, une seule affirmation.",
         "« J'affirme que ceci lève… » : <code>Assert.Throws</code>, avec l'exception entre chevrons.",
-        "<code>Assert.Throws<FormatException>(() => …);</code>, avec l'appel derrière la flèche."
+        "<code>Assert.Throws&lt;FormatException>(() => …);</code>, avec l'appel derrière la flèche."
       ],
       reussite: "Vert. Et dans le noir du placard, un filet de fumée. Le do dièse casse les boîtes, à tous les coups. Soupir s'essuie les yeux. « La poussière », dit-il. Il n'y a pas de poussière."
     }

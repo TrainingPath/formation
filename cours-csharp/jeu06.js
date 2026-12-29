@@ -85,7 +85,7 @@ var JEU = {
       indices: [
         "On connaît le nombre de tours : c'est un <code>for</code>.",
         "De 1 jusqu'à 3 compris, un par un.",
-        "<code>for (int i = 1; i <= 3; i++) {</code>, puis l'affichage avec <code>$\"…{i}\"</code>."
+        "<code>for (int i = 1; i &lt;= 3; i++) {</code>, puis l'affichage avec <code>$\"…{i}\"</code>."
       ],
       reussite: "Trois reprises, et le silence. Les automates se posent, fumants, reconnaissants. Le Maestro regarde sa baguette comme si elle l'avait trahi. « …Bien, dit-il. La note finale. Grave ? »"
     }

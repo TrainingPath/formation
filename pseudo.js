@@ -254,6 +254,7 @@ var Pseudo = (function () {
       return m => { m.p.sortie += l + "\n"; };
     }
     function autre() {
+      if (FERME.has(voir().cle)) faute(voir(), "« " + voir().v + " » ne va pas ici : rien ne l'attend.");
       const j = nom("Une ligne commence par une instruction ou une variable");
       if (est("(")) { const a = appel(j, true); return m => { a(m); }; }
       if (est("=", ":") && J[k + 1].cle === "[") { prendre(); return tableau(j); }
