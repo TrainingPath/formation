@@ -1,5 +1,5 @@
 /* Transforme une leçon en parcours : échauffement, découverte écran par écran, vérification, gammes,
-   défi, pratique, bilan. Les 84 moteurs ne changent pas : ils construisent la page et comptent les
+   défi, pratique, jeu quand la leçon en a un, bilan. Les 84 moteurs ne changent pas : ils construisent la page et comptent les
    points comme avant ; ce fichier range leurs blocs en étapes et y ajoute ce qui manque.
    « Voir la leçon sur une seule page » rend la présentation d'origine. */
 Carnet.pret(function () {
@@ -102,7 +102,7 @@ Carnet.pret(function () {
 
   const GAMMES = { relier: "Relier", completer: "Compléter", ordre: "Reconstruire", memoire: "De mémoire" };
   let gammes;
-  function monter(rappels) {
+  function monter(rappels, jeu) {
     faireEtape("echauffement", "⚡", "Échauffement", rappels.map(([id, c]) => {
       const s = ecran(el("h3", "", "Tu t'en souviens ?"));
       s.append(Exercices.carte(c, ok => { Carnet.repondreCarte(id, ok); if (!ok) Carnet.ajouterCartes([[id, c]]); if (ok) Carnet.gagner(1); reussi(s, ok); }));
@@ -129,6 +129,7 @@ Carnet.pret(function () {
 
     if (defi) { defi.classList.add("ecran"); defi.questions = [...defi.querySelectorAll(".exo")]; faireEtape("defi", "🏆", "Défi", [defi]); }
     faireEtape("pratique", "✍️", "Pratique", [...wrap.querySelectorAll("section.ecriture, section.entr, section.filrouge")].map((s, i) => { s.classList.add("ecran"); reussite(s, "p" + i); return s; }));
+    faireEtape("jeu", "🐉", "Jeu", jeu);
     etapes.push({ id: "bilan", picto: "🎯", nom: "Bilan", ecrans: [el("section", "card ecran bilan")] });
   }
 
@@ -164,11 +165,11 @@ Carnet.pret(function () {
   const fait = s => s.dataset.fait || (posees(s).length && posees(s).every(b => /done-/.test(b.className)));
   function boutons() {
     const E = etapes[ici.e], s = courant(), dernier = ici.k === E.ecrans.length - 1, [retour, ou, suivant] = pied.children;
-    const attend = !fait(s) && (posees(s).length || s.querySelector(".gamme, .reussite button"));
+    const attend = !fait(s) && (posees(s).length || s.querySelector(".gamme, .reussite button, .jeu-corps"));
     retour.disabled = !ici.e && !ici.k;
     ou.textContent = E.ecrans.length > 1 ? (ici.k + 1) + " sur " + E.ecrans.length : "";
     suivant.classList.toggle("passer", !!attend);
-    suivant.textContent = E.id === "bilan" ? (n < total ? "Leçon suivante" : "Retour au sommaire") : attend ? (E.id === "pratique" ? "Plus tard" : "Passer") : dernier ? "Étape suivante : " + etapes[ici.e + 1].nom : "Continuer";
+    suivant.textContent = E.id === "bilan" ? (n < total ? "Leçon suivante" : "Retour au sommaire") : attend ? (/^(pratique|jeu)$/.test(E.id) ? "Plus tard" : "Passer") : dernier ? "Étape suivante : " + etapes[ici.e + 1].nom : "Continuer";
   }
 
   function aller(e, k, garde = true) {
@@ -262,6 +263,10 @@ Carnet.pret(function () {
   }
   const changerVue = (texteLien, vue) => { const p = el("p", "vue"); p.append(bouton("lien", texteLien, () => { Carnet.ecrire("vue", vue); location.reload(); })); wrap.append(p); };
 
+  /* L'épisode de jeu, si catalogue.js dit que la leçon en a un. Ailleurs, rien de plus n'est chargé. */
+  const lireJeu = gagne => (CATALOGUE[cours][4] || []).includes(n) ? Carnet.charger("jeu.js", cours + "/jeu" + String(n).padStart(2, "0") + ".js")
+    .then(() => [Jeu.poser(JEU, cours, n, gagne)]).catch(e => { console.error("Le jeu ne s'ouvre pas :", e); return []; }) : Promise.resolve([]);
+
   function demarrer() {
     addEventListener("click", e => {                                            // recommencer : le moteur recharge la page, le carnet oublie où on en était
       if (!e.target.closest || !e.target.closest("#resetday")) return;
@@ -272,9 +277,12 @@ Carnet.pret(function () {
     annoncerLecon();
     theorie.querySelectorAll("pre").forEach(Exercices.annoter);
     remettre();
-    if (Carnet.lire("vue") === "classique") { changerVue("Revenir au parcours par étapes", "parcours"); document.documentElement.classList.remove("prepare"); return; }
-    echauffement().then(rappels => {
-      monter(rappels);
+    if (Carnet.lire("vue") === "classique") {
+      changerVue("Revenir au parcours par étapes", "parcours"); document.documentElement.classList.remove("prepare");
+      return lireJeu(() => {}).then(jeu => wrap.querySelector(".pagefoot").before(...jeu));
+    }
+    Promise.all([echauffement(), lireJeu(s => { s.dataset.fait = "1"; boutons(); feter(); })]).then(([rappels, jeu]) => {
+      monter(rappels, jeu);
       wrap.classList.add("parcours");
       dessinerLigne();
       etapes.forEach(E => E.ecrans.forEach(s => wrap.append(s)));

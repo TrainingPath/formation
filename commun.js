@@ -157,7 +157,7 @@ var Carnet = (function () {
     setTimeout(() => a.remove(), 5000);
   }
 
-  const charger = (...fichiers) => fichiers.forEach(f => { const s = document.createElement("script"); s.async = false; s.src = BASE + f; s.onerror = () => racine.classList.remove("prepare"); document.head.append(s); });
+  const charger = (...fichiers) => Promise.all(fichiers.map(f => new Promise((ok, non) => { const s = document.createElement("script"); s.async = false; s.src = BASE + f; s.onload = ok; s.onerror = non; document.head.append(s); })));
 
   /* La barre se pose dès que <body> existe : rien ne bouge sous les yeux. */
   new MutationObserver((liste, veille) => { if (document.body) { veille.disconnect(); poserBarre(); } }).observe(racine, { childList: true });
@@ -170,10 +170,10 @@ var Carnet = (function () {
   if (LECON || SOMMAIRE) {                                         // la page prend sa forme avant d'être montrée
     racine.classList.add("prepare");
     setTimeout(() => racine.classList.remove("prepare"), 4000);
-    charger("catalogue.js", ...(LECON ? ["exercices.js", "parcours.js"] : ["sommaire.js"]));
+    charger("catalogue.js", ...(LECON ? ["exercices.js", "parcours.js"] : ["sommaire.js"])).catch(() => racine.classList.remove("prepare"));
   }
   /* Le code d'une page attend que tout soit construit, blocs ajoutés par d'autres scripts compris. */
   const pret = suite => { if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", () => setTimeout(suite)); else setTimeout(suite); };
 
-  return { BASE, LECON, SOMMAIRE, NIVEAUX, BADGES, lire, ecrire, jour, etat, niveau, gagner, cartes, dues, ajouterCartes, repondreCarte, fichier, lecon, bilanCours, ligne, annoncer, pret };
+  return { BASE, LECON, SOMMAIRE, NIVEAUX, BADGES, lire, ecrire, jour, etat, niveau, gagner, cartes, dues, ajouterCartes, repondreCarte, fichier, lecon, bilanCours, ligne, annoncer, charger, pret };
 })();

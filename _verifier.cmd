@@ -53,6 +53,10 @@ node _check_affichage.js
 node _check_qcm.js
 echo.
 
+echo ===== JEUX =====
+node _verify_jeu.js
+echo.
+
 echo ===== ETAT GIT =====
 git log --oneline -1
 git status --short

@@ -29,9 +29,10 @@ const AFFICHES = {
   ENTRAINEMENT: "titre enonce principe remarque texte reflexion indices checklist pourquoi note",
   FIL: "app titre etat objectif hints note",
   ATELIER: "titre soustitre nom txt fr qui q opts exp consigne intro",
+  JEU: "livre titre avant debut but recit demande tables indices reussite trouve non fin acquis suite",
 };
 for (const k in AFFICHES) AFFICHES[k] = new Set(AFFICHES[k].split(" "));
-const DONNEES = /\b(DAY|ECRITURE|ENTRAINEMENT|FIL|ATELIER) = [{[]/;
+const DONNEES = /\b(DAY|ECRITURE|ENTRAINEMENT|FIL|ATELIER|JEU) = [{[]/;
 
 /* ---------- B. balises ---------- */
 const EN_LIGNE = "a abbr b br code del em i ins kbd mark s small span strong sub sup u";

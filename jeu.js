@@ -1,0 +1,287 @@
+/* L'étape « Jeu » : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon.
+   Un épisode tient dans cours-xxx/jeuNN.js (var JEU) ; son format est décrit dans _regles-ajout.md.
+   1. les juges      quatre sortes d'étapes ; chaque juge rend [juste, ce qu'il faut en dire]
+   2. le registre    exécuter du SQL dans la page
+   3. la scène       le décor, le carnet d'indices, les écrans
+   parcours.js pose l'épisode dans la leçon ; _verify_jeu.js rejoue les juges hors du navigateur. */
+var Jeu = (function () {
+  "use strict";
+  const X = typeof Exercices === "undefined" ? require("./exercices.js") : Exercices;
+  const { el, bouton, net } = X;
+
+  /* ---------- 1. les juges ---------- */
+  const pluriel = (n, mot) => n + " " + mot + (n > 1 ? "s" : "");
+  const droit = s => String(s).replace(/[’‘]/g, "'").replace(/[“”]/g, '"').replace(/\u00a0|\u202f/g, " ");
+
+  const ERREURS = [
+    [/near "(.*?)": syntax error/, m => "Le registre bute sur « " + net(m[1]) + " ». Relis ce mot, et celui qui le précède."],
+    [/incomplete input/, () => "Ton ordre s'arrête trop tôt : il manque la suite."],
+    [/no such table: (\S+)/, m => "Aucune table ne s'appelle « " + net(m[1]) + " » dans le registre."],
+    [/no such column: (.+)/, (m, e) => "Aucune colonne ne s'appelle « " + net(m[1]) + " » ici." + (e.solution.includes("'") ? " Si c'est un texte, il lui faut des apostrophes." : "")],
+    [/unrecognized token: (.+)/, m => "Le registre ne sait pas lire " + net(m[1]) + "."],
+    [/UNIQUE constraint failed: \w+\.(\w+)/, m => "Refusé : dans « " + m[1] + " », une valeur ne sert qu'une fois, et celle-ci est déjà prise."],
+    [/NOT NULL constraint failed: \w+\.(\w+)/, m => "Refusé : la colonne « " + m[1] + " » ne peut pas rester vide."],
+    [/CHECK constraint failed: (.+)/, m => "Refusé par la règle « " + net(m[1]) + " »."],
+    [/FOREIGN KEY constraint failed/, () => "Refusé : un lien pointerait vers une ligne qui n'existe pas."],
+    [/(\d+) values for (\d+) columns/, m => "Tu nommes " + pluriel(+m[2], "colonne") + " et tu donnes " + pluriel(+m[1], "valeur") + "."],
+    [/table (\w+) has (\d+) columns? but (\d+) values?/, m => m[1] + " a " + pluriel(+m[2], "colonne") + " et tu donnes " + pluriel(+m[3], "valeur") + "."],
+    [/(table|view|index) (\w+) already exists/, m => "« " + m[2] + " » existe déjà dans le registre."],
+    [/duplicate column name: (\w+)/, m => "La table a déjà une colonne « " + m[1] + " »."],
+    [/ambiguous column name: (\S+)/, m => "« " + net(m[1]) + " » existe dans plusieurs tables. Dis laquelle, avec son nom devant et un point."],
+    [/misuse of aggregate/, () => "Un calcul comme COUNT ou SUM n'a pas sa place ici : à cet endroit, les lignes ne sont pas encore comptées."],
+    [/do not have the same number of result columns/, () => "Les deux SELECT doivent montrer le même nombre de colonnes."],
+    [/sub-select returns (\d+) columns/, () => "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne."],
+    [/has more than one primary key/, () => "Une table n'a qu'une clé primaire. Si elle porte sur deux colonnes, on l'écrit à la fin, avec les deux entre parenthèses."],
+    [/Cannot add a NOT NULL column/, () => "Des lignes existent déjà : une nouvelle colonne obligatoire a besoin d'une valeur par défaut, pour elles."],
+    [/clause should come after/, () => "Un seul <code>ORDER BY</code>, et tout à la fin, après le dernier SELECT."],
+    [/cannot (commit|rollback) - no transaction/, () => "Aucune transaction n'est ouverte : il n'y a rien à valider ni à annuler."],
+    [/no such function: (\S+)/, m => "Le registre ne connaît pas de fonction « " + net(m[1]) + " »."]
+  ];
+  const traduire = (brut, e) => { for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
+
+  /* r : { colonnes, lignes }, { erreur }, ou {} quand il n'y a rien à montrer. pieges : ce que donnent les ordres
+     faux prévus ; un résultat identique dit quelle erreur on a faite. L'ordre des lignes ne compte que si « trie ». */
+  function requete(e, r, pieges = []) {
+    const nom = c => c.toLowerCase(), v = x => typeof x === "number" ? Math.round(x * 1e6) / 1e6 : x;
+    const suite = lignes => lignes.map(l => JSON.stringify(l.map(v))), rang = lignes => suite(lignes).sort(), memes = (x, y) => rang(x).join() === rang(y).join();
+    const vu = x => x.erreur || (x.lignes ? (e.nomme ? x.colonnes.map(nom) : "") + (e.trie ? suite : rang)(x.lignes).join() : "");
+    const piege = e.faux.find((f, i) => f.non && pieges[i] && vu(pieges[i]) === vu(r));
+    if (piege) return [false, piege.non];
+    if (r.erreur) return [false, traduire(r.erreur, e)];
+    if (!r.lignes) return [false, "Ton ordre est passé, mais il n'y a aucune ligne à montrer. Relis ce qu'on te demande."];
+    const a = e.attendu, noms = r.colonnes.map(nom), voulus = a.colonnes.map(nom);
+    if (noms.length !== voulus.length) return [false, "On attend " + pluriel(voulus.length, "colonne") + ", et il y en a " + noms.length + "."];
+    if (!memes(r.lignes, a.lignes)) {
+      const melees = l => l.map(x => x.slice().map(String).sort());
+      if (memes(melees(r.lignes), melees(a.lignes))) return [false, "Les bonnes colonnes, mais pas dans l'ordre demandé."];
+      if (memes([...new Set(rang(r.lignes))].map(JSON.parse), a.lignes)) return [false, "Les bonnes valeurs, mais certaines reviennent plusieurs fois."];
+      const intruse = e.nomme ? -1 : noms.findIndex(n => !voulus.includes(n));
+      if (intruse >= 0) return [false, "On ne cherche pas la colonne « " + net(r.colonnes[intruse]) + " ». Vérifie ce que tu lis, et dans quelle table."];
+      if (r.lignes.length !== a.lignes.length) return [false, "On attend " + pluriel(a.lignes.length, "ligne") + ", et il y en a " + r.lignes.length + "."];
+      const i = voulus.findIndex((x, k) => !memes(r.lignes.map(l => [l[k]]), a.lignes.map(l => [l[k]])));
+      return [false, i < 0 ? "Les bonnes valeurs, mais mal associées d'une colonne à l'autre." : "Les valeurs de la " + (i ? i + 1 + "e" : "1re") + " colonne ne sont pas celles attendues."];
+    }
+    if (e.trie && suite(r.lignes).join() !== suite(a.lignes).join()) return [false, "Les bonnes lignes, mais pas dans l'ordre demandé."];
+    if (e.exige && !RegExp(e.exige.motif, "i").test(r.ordre)) return [false, e.exige.non];
+    const k = e.nomme ? voulus.findIndex((n, i) => n !== noms[i]) : -1;
+    return k < 0 ? [true] : [false, "Les valeurs sont justes ! Reste le nom : la colonne « " + net(r.colonnes[k]) + " » doit s'appeler « " + net(a.colonnes[k]) + " »."];
+  }
+
+  /* Une ligne de code : les espaces hors des guillemets ne comptent pas, les majuscules si. */
+  const code = s => droit(s).trim().split(/("[^"]*")/).map((x, i) => i % 2 ? x : x.replace(/\s+/g, " ").replace(/ ?([^\w ]) ?/g, "$1")).join("");
+  const sortie = s => droit(s).replace(/\s+$/, "").split("\n").map(l => l.trimEnd());
+  const COMPARER = {
+    code(v, a) {
+      const x = code(v), y = code(a), sans = r => x.replace(r, "") === y.replace(r, "");
+      return x === y ? [true] : [false, x.toLowerCase() === y.toLowerCase() ? "Tous les mots y sont. Regarde les majuscules et les minuscules."
+        : sans(/;$/) ? "Il ne manque que le point-virgule final." : sans(/"/g) ? "Un texte à afficher se met entre guillemets." : sans(/[()]/g) ? "Vérifie les parenthèses." : ""];
+    },
+    sql: (v, a) => COMPARER.code(...[v, a].map(s => s.toLowerCase().replace(/;\s*$/, ""))),        // le SQL se moque des majuscules
+    sortie(v, a) {
+      const x = sortie(v), y = sortie(a), i = y.findIndex((l, k) => l !== x[k]), colle = l => l.join("").replace(/\s/g, "");
+      return x.join("\n") === y.join("\n") ? [true] : [false, colle(x) === colle(y) ? "Chaque mot est juste, mais pas les retours à la ligne ou les espaces."
+        : x.length !== y.length ? "On attend " + pluriel(y.length, "ligne") + ", tu en as écrit " + x.length + "." : "La ligne " + (i + 1) + " n'est pas ce qui s'affichera."];
+    },
+    mots(v, a) {
+      const l = s => X.nu(s).replace(/[^\p{L}\d]/gu, ""), x = l(v), y = l(a), n = [...y].filter((c, i) => c === x[i]).length;
+      return x === y ? [true] : [false, x.length !== y.length ? "Il faut " + pluriel(y.length, "lettre") + ", tu en as écrit " + x.length + "." : n ? "Lettres bien placées : " + n + " sur " + y.length + "." : "Aucune lettre n'est à sa place."];
+    }
+  };
+  function ecrire(e, v) {
+    const comparer = COMPARER[e.comme || "mots"], essais = e.reponses.map(a => comparer(v, a));
+    if (essais.some(([ok]) => ok)) return [true];
+    const connue = e.faux.find(f => comparer(v, f.t)[0]);
+    return [false, (connue && connue.non) || essais[0][1] || "Ce n'est pas encore ça. Compare, signe par signe, avec ce qu'on te demande."];
+  }
+
+  const toucher = (e, i) => e.choix[i].oui ? [true] : [false, e.choix[i].non];
+
+  function ordonner(e, t) {
+    const intrus = (e.intrus || []).find(x => t.includes(x.t)), k = e.morceaux.findIndex((m, i) => m.trim() !== t[i]);
+    if (k < 0 && t.length === e.morceaux.length) return [true];
+    return [false, intrus ? intrus.non : k === t.length ? "Tout est bien placé jusqu'ici. Il manque la suite." : k ? (k > 1 ? "Les " + k + " premiers morceaux sont bien placés" : "Le premier morceau est bien placé") + ". Ça coince juste après." : "On ne commence pas par celui-là."];
+  }
+
+  const JUGES = { requete, ecrire, toucher, ordonner };
+  const juger = (e, reponse, pieges) => JUGES[e.type](e, reponse, pieges);
+
+  /* ---------- 2. le registre ---------- */
+  const SQLJS = "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";                          // la même adresse que les exercices d'écriture
+  let ouvert;
+  const ouvrir = () => ouvert = ouvert || new Promise((ok, non) => {
+    if (window.initSqlJs) return ok();
+    const s = el("script"); s.src = SQLJS + "sql-wasm.js"; s.onload = ok; s.onerror = non; document.head.append(s);
+  }).then(() => initSqlJs({ locateFile: f => SQLJS + f })).catch(x => { ouvert = null; throw x; });
+  const sql = s => droit(s).replace(/\bSTART\s+TRANSACTION\b/gi, "BEGIN");                    // SQLite ne connaît que BEGIN
+  /* Chaque ordre a sa base neuve. « ensuite » : les ordres lancés après le sien, que le registre accepte ou refuse ;
+     « voir » : ce qu'on regarde à la fin, quand l'ordre lui-même n'affiche rien. */
+  const executer = (base, ordres, { ensuite, voir } = {}) => ouvrir().then(SQL => ordres.map(ordre => {
+    const b = new SQL.Database(), passe = s => { try { b.run(s); return true; } catch (x) { return false; } };
+    try {
+      b.run(base);
+      let r = b.exec(sql(ordre)).pop(), passes;
+      if (voir) { passes = ensuite && ensuite.ordres.map(o => passe(o.t)); r = b.exec(voir).pop(); }
+      return Object.assign({ ordre, passes }, r && { colonnes: r.columns, lignes: r.values });
+    } catch (x) { return { erreur: x.message }; } finally { b.close(); }
+  }));
+
+  /* ---------- 3. la scène ---------- */
+  const lisible = html => html.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");     // jamais un « ! » tout seul en début de ligne
+  const p = (classe, html) => el("p", classe, lisible(html));
+
+  const TISON = '<svg class="tison" viewBox="0 0 120 120" aria-hidden="true"><path class="flamme" d="M97 57c8-7 15-5 21-12-1 9-5 11-3 17-6-2-11 3-18 1z" fill="#ffb545"/><path d="M38 96c-16 6-30-2-31-15 7 6 14 5 20-1l12 6z" fill="#1f7d78"/><path d="M7 81l-6-9 11 2z" fill="#ffd27a"/><path d="M46 62C30 44 20 44 12 50c8 2 9 8 8 14 6-3 10-1 12 5 5-3 10-2 14 3z" fill="#d9673f"/><ellipse cx="52" cy="86" rx="24" ry="22" fill="#2fa79d"/><ellipse cx="57" cy="90" rx="14" ry="15" fill="#ff8a3d"/><ellipse cx="58" cy="93" rx="8" ry="9" fill="#ffc861"/><path d="M38 104c-4 4-4 8 1 8h9c3 0 3-6-1-9zM62 104c-2 4 0 8 4 8h8c4 0 4-5 0-8z" fill="#1f7d78"/><path d="M58 34l-4-17 6 3 3-6 4 6 6-2-3 16z" fill="#ffd27a"/><path d="M42 50c0-14 11-22 24-22 12 0 17 7 19 14 6 1 13 5 13 12 0 8-9 11-20 11-22 2-36-1-36-15z" fill="#2fa79d"/><ellipse cx="66" cy="47" rx="7.5" ry="8.5" fill="#fff"/><ellipse class="pupille" cx="68" cy="48" rx="4" ry="5.5" fill="#1b1430"/><circle cx="91" cy="50" r="1.8" fill="#0f4a4c"/><g fill="none" stroke="#0f4a4c" stroke-width="2.5" stroke-linecap="round"><path class="sourire" d="M76 58c5 3 12 3 17 0"/><path class="moue" d="M78 60c4-3 10-3 13 0"/><path d="M58 37c4-4 10-5 14-2"/></g></svg>';
+  const halo = (x, y, r) => [r, r * .6, r * .3].map(k => '<circle cx="' + x + '" cy="' + y + '" r="' + k + '" fill="#ffb24d" opacity=".13"/>').join("");
+  const phalene = (x, y, angle, taille) => '<path transform="translate(' + x + " " + y + ") rotate(" + angle + ") scale(" + taille + ')" d="M0 0c-6-13-24-15-28-5-1 9 13 13 26 8-10 1-17 8-13 14 6 4 14-5 15-15 1 10 9 19 15 15 4-6-3-13-13-14 13 5 27 1 26-8-4-10-22-8-28 5z"/>';
+  const lampe = (x, y) => halo(x, y, 62) + '<path d="M' + x + " 0v" + (y - 6) + '" stroke="#120b10" stroke-width="2"/><path d="M' + (x - 5) + " " + (y - 6) + 'h10l4 14h-18z" fill="#ffcf6b"/>';
+  const dormeur = (x, y, taille, couleur) => '<g transform="translate(' + x + " " + y + ") scale(" + taille + ')"><path d="M-27-22l-9-7 3 12zM-17-31l-5-10-3 14zM-3-36l0-12-9 11zM11-33l5-11-12 6z" fill="#ffd27a"/><path d="M-38 1c-3-25 15-39 37-37 11 1 18 6 23 13 9-4 20 0 21 9 1 7-3 12-9 15z" fill="' + couleur + '"/><path d="M25-24l1-13 9 11z" fill="#ffd27a"/><path d="M-24 1c0-17 11-26 27-25-6 4-9 9-9 14-6 0-10 5-11 11z" fill="#120b10" opacity=".28"/><path d="M27-10c3 3 7 3 10 0" stroke="#120b10" stroke-width="2.2" fill="none" stroke-linecap="round"/><path d="M-54-3c5 13 103 13 108 0l6 21H-60z" fill="#7a4a34"/><path d="M-50 4l20 8M-20 8l22 7M12 8l24 6M44 4l8 8" stroke="#9a6446" stroke-width="2.4" stroke-linecap="round"/><path d="M-37-2c-13 3-17 13-10 19l-7 3 12 7 4-13-4 1c-4-4-1-9 6-11z" fill="' + couleur + '"/></g>';
+  const DECORS = {
+    tour: '<path d="M0 118l60-34 48 22 70-52 62 44 54-26 72 40 60-30 74 36 66-40 74 34v58H0z" fill="#251f4d"/><path d="M426 170V70l-7-4V52h9v7h9v-7h10v7h9v-7h9v14l-7 4v100zM470 170v-62h40v-9h8v-7h8v7h8v71z" fill="#120f2c"/><path d="M438 84h6v11h-6zM438 112h6v11h-6zM486 122h6v10h-6zM506 122h6v10h-6z" fill="#ffcf6b"/><path d="M0 148c90-18 180 6 300-6s230-12 340 6v22H0z" fill="#0d0b22"/><path d="M596 58c-9-1-15 3-20 9-3-7-9-12-18-13 5 4 7 9 7 14-8-3-15-2-22 3 9-1 15 2 20 7 3 6 9 9 16 8 6 0 11 4 13 9 1-7-3-13-9-16 3-8 6-15 13-21z" fill="#0d0b22"/>',
+    grotte: '<path d="M0 0h640v26l-22 26-18-20-26 38-20-30-30 22-22-30-34 40-26-34-30 20-28-30-40 34-26-30-34 24-30-30-40 30-34-26-40 22-30-24z" fill="#0c0816"/><path d="M430 170V96c0-10 8-16 18-16h4V62c0-9 7-15 16-15h24c9 0 16 6 16 15v18h4c10 0 18 6 18 16v74h-22v-34h-16v34z" fill="#4a3d56"/><path d="M462 64h12v7h-12zM486 64h12v7h-12z" fill="#ffb545"/><path d="M448 104l20 12-6 20M512 100l-14 18 8 16" stroke="#ff8a3d" stroke-width="2.4" fill="none"/><path d="M0 150h250l14 8h130l16-8h230v20H0z" fill="#0c0816"/>',
+    mer: '<path d="M330 128l26-34 20 14 30-44 34 40 22-18 40 42z" fill="#163a52"/><path d="M0 124h640v46H0z" fill="#0e2c42"/><path d="M0 138c40-8 60 6 100 0s60-8 100 0 60 6 100 0 60-8 100 0 60 6 100 0 60-8 140 0v32H0z" fill="#0a2134"/><path d="M416 132h124c6-6 8-14 6-24l-4-12 8 5 8-1 6-7 1 13c4 24-16 48-46 50h-71c-16 0-28-8-32-24z" fill="#2a1c26"/><path d="M556 108h3v3h-3z" fill="#ffd27a"/><path d="M470 132V84" stroke="#2a1c26" stroke-width="4"/><circle cx="470" cy="80" r="6" fill="#ffd27a"/><path d="M0 100c120-10 220 10 340 0s200-8 300 2v12c-120-8-200 6-300 4S120 108 0 116z" fill="#cfe3ec" opacity=".16"/>',
+    escalier: '<path d="M0 0h118l-26 74 14 50-24 46H0zM640 170v-58l-30 18-14 40z" fill="#0a0d20"/>' + halo(574, 66, 92) + '<path d="M546 90V56c0-13 12-22 28-22s28 9 28 22v34z" fill="#0a0d20"/><path d="M556 86V59c0-9 8-15 18-15s18 6 18 15v27z" fill="#ffd98a"/><path d="M226 158l50-6 4 12-50 6zM288 146l48-9 5 12-48 9zM346 137l44-3 2 12-44 4zM402 119l44-10 5 12-44 10zM458 107l42-2 1 11-42 3zM508 94l38-6 4 10-38 7zM198 128l8 3-3 7-8-2zM330 96l7 2-2 6-7-1zM430 78l6 2-2 6-6-1z" fill="#4b4276"/><path d="M226 158l50-6-6-7-48 6zM288 146l48-9-7-6-46 9zM346 137l44-3-5-7-42 4zM402 119l44-10-7-6-42 10zM458 107l42-2-5-6-40 2zM508 94l38-6-6-5-36 7z" fill="#7c70b4"/><path d="M0 167h640v3H0z" fill="#0a0d20"/>',
+    phalenes: halo(476, 108, 130) + '<path d="M296 60h44M354 60h18M296 78h26M336 78h52M302 96h30M560 58h48M590 76h30M572 150h40M300 146h26" fill="none" stroke="#5a4862" stroke-width="3" stroke-linecap="round"/><path d="M462 170v-40c5 4 9-1 14 0s9 5 14-1v41z" fill="#e9dcc0"/><path d="M476 88c9 11 12 20 8 28-3 7-13 7-16 0-3-9 3-17 8-28z" fill="#ffc861"/><path d="M476 102c4 6 5 10 3 14-2 3-5 3-7 0-1-5 2-9 4-14z" fill="#fff3cf"/><path d="M476 120v10" stroke="#120d1f" stroke-width="2"/><g fill="#f4f1ee">' + phalene(402, 92, -18, 1) + phalene(540, 74, 24, .8) + phalene(566, 128, -32, .62) + phalene(352, 126, 14, .55) + phalene(470, 54, 6, .5) + phalene(604, 96, 10, .4) + '</g><path d="M0 162h640v8H0z" fill="#120d1f"/>',
+    ciel: '<path d="M0 128c60-14 90 4 140-6s80-18 130-8 90 14 140 2 90-14 130-4 70 2 100-4v62H0z" fill="#4a3f78" opacity=".75"/><path transform="translate(-486 -52) scale(1.7)" d="M596 58c-9-1-15 3-20 9-3-7-9-12-18-13 5 4 7 9 7 14-8-3-15-2-22 3 9-1 15 2 20 7 3 6 9 9 16 8 6 0 11 4 13 9 1-7-3-13-9-16 3-8 6-15 13-21z" fill="#0d0b22"/><path d="M0 150c50-12 90-2 130-8s90-14 150-2 110 6 160-4 130-8 200 4v30H0z" fill="#0d0b22"/>',
+    refuge: lampe(356, 72) + lampe(472, 82) + lampe(584, 76) + '<path d="M0 0h640v40l-34 18-30-14-40 10-34-18-44 14-40-16-38 18-46-12-36 20-40-16-44 12-38-20-36 16-46-8-54 20z" fill="#120b10"/>' + dormeur(364, 146, .8, "#5b7fa6") + dormeur(476, 144, 1.06, "#8a5f8f") + dormeur(590, 147, .7, "#5f9a7a") + '<path d="M0 162h640v8H0z" fill="#120b10"/>',
+    aube: '<circle cx="292" cy="112" r="30" fill="#fff1c9"/><path d="M0 134l70-30 60 20 80-40 70 34 90-30 80 34 70-24 120 30v42H0z" fill="#8a5a7c"/><g transform="translate(414 16) scale(1.38)">' + TISON.replace(/^<svg[^>]*>|<path class="moue"[^>]*>|<\/svg>$/g, "") + '</g><path d="M352 170v-70l-6-4V80h8v6h8v-6h9v6h8v-6h8v16l-6 4v70zM386 170v-46h30v-8h7v-6h7v6h7v54z" fill="#4a2c4e"/><path d="M362 108h6v10h-6zM362 132h6v10h-6zM398 136h6v9h-6zM414 136h6v9h-6z" fill="#ffe08a"/><path d="M0 156c90-14 180 4 300-6s230-8 340 6v14H0z" fill="#4a2c4e"/>'
+  };
+
+  const cellule = v => v === null ? "<i>vide</i>" : net(v);
+  function tableau({ titre, colonnes, lignes }) {
+    const t = el("div", "jeu-table");
+    t.innerHTML = "<table>" + (titre ? "<caption>" + titre + "</caption>" : "") + "<thead><tr>" + colonnes.map(c => "<th>" + net(c) + "</th>").join("") + "</tr></thead><tbody>" + lignes.map(l => "<tr>" + l.map(v => "<td>" + cellule(v) + "</td>").join("") + "</tr>").join("") + "</tbody></table>";
+    return t;
+  }
+  /* Sur un petit écran, une ligne coupée reste sous son début, et « // » ne se sépare pas de ce qu'il met en commentaire. */
+  const ligne = l => '<code class="ligne" style="--retrait:' + l.search(/\S|$/) + '">' + net(l.trim().replace(/^(\/\/|#|--) /, "$1\u00a0")) + "</code>";
+  const programme = texte => el("pre", "ligne-code", texte.split("\n").map(ligne).join(""));
+
+  /* Ce que chaque sorte d'étape montre, et comment on y lit la réponse. */
+  function champ(e, nom, lignes) {
+    const c = el(lignes > 1 ? "textarea" : "input", "jeu-champ");
+    Object.assign(c, lignes > 1 ? { rows: lignes } : { type: "text" }, { spellcheck: false, autocomplete: "off", placeholder: nom });
+    ["autocapitalize", "autocorrect"].forEach(x => c.setAttribute(x, "off")); c.setAttribute("aria-label", nom);     // un téléphone ne doit pas « corriger » piege en piège
+    return { zone: [c], lire: () => c.value, vide: v => !v.trim(), figer: () => { c.readOnly = true; } };
+  }
+  const ZONES = {
+    requete(e) {                                                                              // au téléphone, les noms et les signes se posent du doigt
+      const c = champ(e, "Ton ordre SQL…", 3), t = c.zone[0], touches = el("div", "jeu-touches");
+      const noms = [e.tables || "", ...[...e.demande.matchAll(/<code>(\w+)<\/code>/g)].map(m => m[1])].join(" ").match(/\w+/g);
+      touches.append(...[...new Set(noms), ..."*,='();"].map(signe => {
+        const b = bouton("touche", signe, () => {
+          const colle = /[\w*=]/.test(signe) && /[^\s('.]$/.test(t.value.slice(0, t.selectionStart));
+          t.setRangeText((colle ? " " : "") + signe, t.selectionStart, t.selectionEnd, "end"); t.focus();
+        });
+        b.addEventListener("pointerdown", x => x.preventDefault());                           // le clavier reste ouvert
+        return b;
+      }));
+      return Object.assign(c, { zone: [t, touches], figer: () => { t.readOnly = true; touches.remove(); } });
+    },
+    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : e.comme === "code" ? "Ta ligne de code…" : "Ta réponse…", { sortie: 3, code: 2 }[e.comme] || 1),
+    toucher(e, essayer) {
+      const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
+      const marquer = (i, ok) => { b[i].closest("tr, .choix").classList.add(ok ? "ok" : "ko"); }, figer = () => b.forEach(x => { x.disabled = true; });
+      if (!e.colonnes) return { zone: b, marquer, figer };
+      const t = tableau({ titre: e.titre, colonnes: e.colonnes, lignes: e.choix.map(c => c.t) });
+      t.querySelector("thead tr").prepend(el("td")); t.querySelectorAll("tbody tr").forEach((l, i) => { const c = el("td"); c.append(b[i]); l.prepend(c); l.addEventListener("click", x => { if (x.target !== b[i]) b[i].click(); }); });
+      return { zone: [t], marquer, figer };
+    },
+    ordonner(e) {
+      const reponse = el("div", "etiquettes reponse"), reserve = el("div", "etiquettes"), textes = e.morceaux.concat((e.intrus || []).map(x => x.t)).map(t => t.trim());
+      let m; do m = X.melange(textes, Math.random); while (m.join() === textes.join());
+      const pieces = m.map(t => { const b = bouton("etiquette", net(t), () => {
+        const voisine = b.nextElementSibling || b.previousElementSibling || b;                 // au clavier, on passe à la pièce d'à côté
+        (b.parentNode === reserve ? reponse : reserve).append(b); voisine.focus({ preventScroll: true });
+      }); return b; });
+      reponse.setAttribute("aria-label", "Ta réponse, dans l'ordre"); reponse.setAttribute("role", "group"); reserve.append(...pieces);
+      return { zone: [reponse, reserve], colonne: e.code, lire: () => [...reponse.children].map(b => b.textContent), vide: t => !t.length, figer: () => pieces.forEach(b => { b.disabled = true; }) };
+    }
+  };
+  const solution = e => e.type === "requete" ? e.solution : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join(e.code ? "\n" : " ") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
+
+  /* Une étape : chercher, se tromper sans rien perdre, demander un indice, trouver, continuer. */
+  function etape(e, base, humeur, trouver, continuer) {
+    const b = el("div", "exo"), Z = ZONES[e.type](e, essayer), resultat = el("div"), retour = el("div", "feedback"), aides = el("div"), boutons = el("div", "etiquettes jeu-boutons");
+    retour.setAttribute("role", "status"); aides.setAttribute("role", "status");
+    if (Z.colonne) b.classList.add("en-colonne");
+    let vus = 0, occupe = false;
+    const dire = (h, html) => { retour.className = "feedback show " + (h === "doute" ? "ko" : "ok"); retour.innerHTML = "<div>" + lisible(html) + "</div>"; humeur(h, retour); retour.scrollIntoView({ block: "nearest" }); };
+
+    async function essayer(choix) {
+      if (occupe) return;
+      const v = Z.lire ? Z.lire() : choix;
+      if (Z.vide && Z.vide(v)) return dire("doute", (e.type === "ordonner" ? "Pose d'abord un ou deux morceaux" : "Écris d'abord ta réponse, même incomplète") + " : se tromper ne coûte rien ici.");
+      let r = v, pieges;
+      if (e.type === "requete") {
+        const regarde = e.voir && /^\s*select\b[^;]*;?\s*$/i.test(v);                          // on a le droit de regarder avant de toucher
+        occupe = true; dire("", "⏳ Le registre s'ouvre…");
+        try { [r, ...pieges] = await API.executer(base, [v, ...e.faux.map(f => f.t)], regarde ? {} : e); }
+        catch (x) { return dire("doute", "📡 Le registre est hors de portée : exécuter du SQL demande une connexion Internet. Ta place est gardée, réessaie dans un instant."); }
+        finally { occupe = false; }
+        const n = (r.lignes || []).length, titre = (e.voir && !regarde ? "Dans le registre, maintenant" : "Ce que ton ordre affiche") + (n > 15 ? " (15 lignes sur " + n + ")" : "");
+        resultat.replaceChildren(...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
+        if (regarde && !r.erreur) return dire("", "👀 Regarder avant de toucher, c'est sage. " + (n ? "Rien n'a changé pour l'instant : à toi de le faire." : "Mais il n'y a aucune ligne à voir."));
+      }
+      const [ok, message] = juger(e, r, pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
+      if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà tout ce que contient <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
+      if (Z.marquer) Z.marquer(choix, ok);
+      if (!ok) { if (!vue) boutons.append(voir); return dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
+      Z.figer(); boutons.remove(); aides.remove(); trouver();
+      dire("content", "<strong>Trouvé !</strong> " + e.reussite);
+      const suite = bouton("check jeu-suite", "Continuer", continuer); retour.after(suite); suite.scrollIntoView({ block: "nearest" }); suite.focus({ preventScroll: true });
+    }
+
+    const montrer = x => { aides.append(x); x.scrollIntoView({ block: "nearest" }); };
+    const nommer = () => { aider.textContent = "💡 Indice (" + vus + "/" + e.indices.length + ")"; aider.disabled = vus === e.indices.length; };
+    const aider = bouton("etiquette jeu-indice", "", () => { montrer(p("conseil", "💡 " + e.indices[vus++])); nommer(); });
+    let vue = false;
+    const voir = bouton("etiquette jeu-solution", "👁 Voir la solution", () => { vue = true; voir.remove(); montrer(programme(solution(e))); });
+    nommer();
+    if (Z.lire) { boutons.append(bouton("check jeu-valider", e.type === "requete" ? "▶ Lancer l'ordre" : "Vérifier", () => essayer())); b.addEventListener("keydown", t => { if (t.key === "Enter" && t.target.matches(".jeu-champ") && (t.ctrlKey || t.target.tagName === "INPUT")) { t.preventDefault(); essayer(); } }); }
+    boutons.append(aider);
+    b.append(el("div", "q", lisible(e.demande)), ...(e.tables ? [p("jeu-tables", "Dans le registre : <code>" + e.tables + "</code>")] : []), ...(e.comme === "sql" ? [p("jeu-tables", "Cet ordre-là ne s'exécute pas dans cette page : il est comparé à la bonne réponse.")] : []), ...(e.compare ? [tableau(e.compare)] : []), ...(e.montre ? [programme(e.montre.join("\n"))] : []), ...Z.zone, boutons, resultat, retour, aides);
+    return [p("jeu-recit", e.recit), b];
+  }
+
+  /* L'épisode entier : une entrée, ses étapes, une fin. « gagne » prévient la leçon. */
+  function poser(jeu, cours, n, gagne) {
+    const cle = "jeu-" + cours + "-" + n, etat = Object.assign({ e: 0 }, Carnet.lire(cle, {})), garder = () => Carnet.ecrire(cle, etat), N = jeu.etapes.length;
+    const s = el("section", "card ecran jeu"), tete = el("header"), carnet = el("div", "jeu-carnet"), corps = el("div", "jeu-corps");
+    tete.innerHTML = '<div class="jeu-ciel"><svg class="paysage" viewBox="0 0 640 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg></div>' + TISON + '<p>' + jeu.livre + ", épisode " + n + '</p><h2 tabindex="-1">' + jeu.titre + '</h2><p class="jeu-feux" role="img"></p>';
+    s.append(tete, carnet, corps); corps.tabIndex = -1;
+    const peindre = decor => { const c = tete.querySelector(".jeu-ciel"); c.dataset.decor = decor; c.firstChild.innerHTML = DECORS[decor]; };
+    const tison = tete.querySelector(".tison"), humeur = (h, ou = tete) => { s.dataset.humeur = h; ou.append(tison); };       // Tison est en haut, ou à côté de ce qu'on vient de te dire
+
+    function montrer(ecran, bouge) {
+      corps.replaceChildren(...ecran); noter();
+      if (bouge) { s.scrollIntoView({ block: "start" }); corps.focus({ preventScroll: true }); }
+    }
+    function noter() {
+      const f = tete.querySelector(".jeu-feux"), trouves = jeu.etapes.slice(0, etat.e).map(e => e.trouve).filter(Boolean);
+      f.innerHTML = jeu.etapes.map((e, i) => '<span class="' + (i < etat.e ? "allume" : "") + '">🔥</span>').join(""); f.setAttribute("aria-label", "Étapes franchies : " + etat.e + " sur " + N);
+      carnet.innerHTML = trouves.length ? "<h3>📜 Ton carnet</h3><ul>" + trouves.map(t => "<li>" + lisible(t) + "</li>").join("") + "</ul>" : "";
+    }
+    const entree = () => (peindre(jeu.decor), humeur("entree"), [...(jeu.avant ? [p("jeu-avant", "<strong>Précédemment.</strong> " + jeu.avant)] : []), p("jeu-recit", jeu.debut), p("jeu-but", "🎯 " + jeu.but), bouton("check jeu-suite", "Entrer dans l'histoire", () => montrer(courante(), true))]);
+    const courante = () => (peindre(jeu.decor), humeur(""), etape(jeu.etapes[etat.e], [jeu.base, jeu.etapes[etat.e].base].join("\n"), humeur, () => {
+      const premiere = ++etat.e === N && !etat.gagne;
+      if (premiere) etat.gagne = Carnet.jour();
+      garder(); noter();
+      if (premiere) Carnet.gagner(10);                                                        // une seule fois : rejouer ne rapporte rien
+      if (etat.e === N) gagne(s);
+    }, () => montrer(etat.e < N ? courante() : fin(), true)));
+    function fin() {
+      peindre(jeu.decorFin || jeu.decor); humeur("fin");
+      const suivant = (CATALOGUE[cours][4] || []).find(k => k > n), actions = el("div", "etiquettes"), f = [p("jeu-recit", jeu.fin), p("jeu-suivre", jeu.suite), p("jeu-but", "🎒 " + jeu.acquis)];
+      if (suivant) { const a = el("a", "etiquette", "Lire l'épisode " + suivant); a.href = Carnet.fichier(cours, suivant); actions.append(a); }
+      else f.push(p("jeu-avant", n === CATALOGUE[cours][3] ? "🏁 Fin du livre « " + jeu.livre + " »." : "La suite de cette histoire n'est pas encore écrite."));
+      actions.append(bouton("etiquette jeu-rejouer", "🔄 Rejouer l'épisode", () => { etat.e = 0; garder(); montrer(entree(), true); }));
+      return f.concat(actions);
+    }
+    montrer(etat.e >= N ? fin() : etat.e ? courante() : entree());
+    if (etat.gagne) s.dataset.fait = "1";
+    return s;
+  }
+
+  const API = { SQLJS, DECORS, juger, solution, sql, executer, poser };
+  return API;
+})();
+if (typeof module !== "undefined") module.exports = Jeu;

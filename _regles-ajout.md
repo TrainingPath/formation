@@ -91,6 +91,7 @@ node _coherence.js
 node _check_affichage.js
 node _check_qcm.js
 node _verify_all.js
+node _verify_jeu.js
 ```
 
 Code retour 0 : tout va bien. Sinon, chacun donne la liste de ses écarts ; celle de
@@ -106,7 +107,8 @@ concernée de ce mémo.
 | `_check_qcm.js` | options affichées, mode examen, bonne réponse trop souvent la plus longue | 1 s |
 | `_verify_all.js` | exercices d'écriture : chaque corrigé est exécuté | 1 min |
 | `_verify_entrainement.js` | entraînements : indices, fuites, corrigés exécutés ou compilés | 1 à 3 min |
-| `_check_navigateur.js` | chaque page s'ouvre dans Chrome sans erreur, chaque leçon se parcourt en entier (Node 22) | 3 à 5 min |
+| `_verify_jeu.js` | jeux : chacun se gagne, refuse le faux, et tout son code est exécuté | 3 s |
+| `_check_navigateur.js` | chaque page s'ouvre dans Chrome sans erreur, chaque leçon se parcourt en entier, chaque jeu se gagne (Node 22) | 3 à 5 min |
 
 Un outil absent du poste (nasm, .NET, MySQL…) fait ignorer ses exercices, et le
 rapport le dit. GitHub, lui, les a tous : le vert n'y laisse rien de côté.
@@ -129,3 +131,118 @@ structure identique. Avant d'en écrire un nouveau :
 4. Est-ce faisable en une ligne ?
 
 Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fichier.
+
+---
+
+## 6. Ajouter un jeu à une leçon
+
+Un jeu est un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon. Il tient dans un seul fichier,
+`cours-X/jeuNN.js`, qui porte le numéro de la leçon : `jeu04.js` pour `lecon04.html` ou `jour04.html`.
+**La leçon elle-même ne change pas.** `node _dates.js` note le jeu dans `catalogue.js`, et l'étape « 🐉 Jeu »
+apparaît juste avant le bilan. Sans fichier, pas d'étape. Supprimer le fichier retire le jeu.
+
+L'univers, les personnages et ce que chaque épisode a promis au suivant sont dans `_outils/jeu/HISTOIRE.md`.
+Où en est le chantier : `node _outils/jeu/inventaire.js`.
+
+### L'épisode
+
+| Champ | Ce que c'est |
+|---|---|
+| `livre`, `titre` | l'histoire du cours, puis le nom de l'épisode, unique dans tout le site |
+| `decor` | `"tour"`, `"escalier"`, `"phalenes"`, `"ciel"`, `"refuge"`, `"grotte"`, `"mer"` ou `"aube"` (dessinés dans `jeu.js`) ; `decorFin`, facultatif, le remplace à la fin |
+| `avant` | une phrase de rappel ; obligatoire sauf pour la première leçon |
+| `debut`, `but` | la situation, puis ce qu'il faut réussir |
+| `base` | SQL seulement : les tables, en `CREATE` et `INSERT` que SQLite comprend |
+| `etapes` | trois à cinq, et la dernière demande d'écrire le geste principal de la leçon |
+| `fin`, `acquis`, `suite` | le dénouement, ce qu'on sait faire, et le suspense qui fait désirer la leçon suivante |
+
+### Une étape
+
+Toutes ont `type`, `recit`, `demande`, `indices` (trois, du plus vague au plus précis, jamais la réponse) et
+`reussite`. Toutes sauf la dernière ont `trouve`, ce qui s'écrit dans le carnet et servira plus loin. Toutes
+peuvent avoir `tables` (le rappel des colonnes sous la consigne, et les touches proposées au téléphone),
+`compare` (une table à côté) et `base` (des ordres ajoutés à la base de l'épisode, pour cette étape seulement).
+
+| `type` | On fait | Champs requis | Champs possibles |
+|---|---|---|---|
+| `requete` | écrire du SQL, exécuté dans la page | `solution`, `attendu: { colonnes, lignes }`, `faux: [{ t: "SELECT…", non }]` | `nomme: true` si le nom des colonnes compte, `trie: true` si l'ordre des lignes compte, `exige: { motif, non }` si un mot doit figurer dans l'ordre ; `voir` et `ensuite`, ci-dessous |
+| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne |
+| `toucher` | choisir une phrase, une ligne de code ou un enregistrement | `choix: [{ t, non }, { t, oui: true }]` | `code: true` ; ou `colonnes`, avec `titre` |
+| `ordonner` | remettre des morceaux en ordre | `morceaux: […]` | `code: true` ; `intrus: [{ t, non }]` |
+
+`non` est le message d'une réponse fausse : il dit quoi corriger. Dans `faux`, on peut l'omettre quand le jeu
+sait déjà le dire (majuscules, point-virgule, retour à la ligne, nombre de lettres…) ; la vérification le vérifie.
+Dans une `requete`, il s'affiche dès que le résultat est le même que celui de l'ordre `t`, écrit autrement ou non :
+« Toutes les portes noires de la tour ! Il manque des parenthèses. » C'est lui qui apprend le plus.
+
+**Un ordre qui n'affiche rien** (`CREATE`, `INSERT`, `UPDATE`, `DELETE`…) a besoin de `voir` : ce qu'on lance après
+lui, et dont le dernier résultat est montré et comparé à `attendu`. `ensuite: { titre, ordres: [{ nom, t }] }` lance
+d'abord d'autres ordres, que le registre accepte ou refuse : c'est ainsi que la Main grise attaque une table, et que
+les règles manquantes se voient (épisode SQL 2). Un `ROLLBACK` lancé dans `ensuite` défait ce qui n'est pas validé (épisode SQL 19).
+
+**Une page n'exécute que du SQL, et seulement dans une `requete`.** Tout autre code montré ou demandé porte donc une
+`preuve`, que `_verify_jeu.js` compile et lance : `{ lang: "java", sortie: "…" }`. Pour du SQL, `{ lang: "sql",
+voir, attendu }` : seul le bon choix, ou le bon ordre des morceaux, doit donner `attendu`. Un ordre que SQLite ne connaît
+pas (`ADD CONSTRAINT`, `DROP CONSTRAINT`, `MODIFY`…) s'écrit dans une étape `ecrire`, avec `moteur: "mysql"` ou `"postgresql"`. `dans: ["…", "@", "…"]` donne le programme
+où la réponse prend la place de `@` ; `refuse: true` dit que le programme ne compile pas, à la ligne juste.
+Essayé avec Java, C et C++ en entier, avec Python, Bash et C# sauf `refuse`. PHP reste à brancher.
+
+### Avant d'en écrire un
+
+- **Retire l'histoire en pensée.** S'il reste la liste de questions de la « Vérification », ce n'est pas un jeu.
+- Rien de nouveau à apprendre : seulement cette leçon et les précédentes.
+- Un indice trouvé à une étape sert à la suivante ; la réponse ne se devine ni ne se recopie.
+- Des textes courts : la vérification compte les mots.
+- Personnages inventés, aucune marque, aucune personne réelle ; on tutoie, sans deviner fille ou garçon.
+- L'erreur fait sourire ou renseigne. Elle ne gronde pas, et il n'y a pas de chronomètre.
+
+### Un exemple complet
+
+`_verify_jeu.js` le vérifie comme les autres. Recopié dans `cours-sql/jeu02.js`, il se joue tel quel.
+
+```js
+var JEU = {
+  livre: "Le Registre",
+  titre: "La trappe de cuivre",
+  decor: "tour",
+  avant: "Une main grise efface le registre. Tison et toi, vous la suivez.",
+  debut: "La trace grise s'arrête sous une trappe de cuivre. Là-haut, quelque chose gratte.",
+  but: "Trouve le mot qui ouvre la trappe.",
+  base: "CREATE TABLE CLE (mot TEXT, metal TEXT); INSERT INTO CLE VALUES ('givre', 'argent'), ('orage', 'cuivre');",
+  etapes: [
+    {
+      type: "toucher",
+      recit: "Une page du registre dépasse du mur. Tison la tire avec ses dents.",
+      demande: "Touche l'enregistrement de la clé de cuivre.",
+      colonnes: ["numero", "metal"],
+      choix: [{ t: [1, "argent"], non: "Celle-là est en argent." }, { t: [2, "cuivre"], oui: true }],
+      indices: ["Un enregistrement, c'est une ligne.", "Regarde la colonne <code>metal</code>.", "C'est la dernière ligne."],
+      reussite: "La clé numéro 2. Mais son mot a été gratté.",
+      trouve: "Il faut la clé de cuivre, et son mot."
+    },
+    {
+      type: "ecrire",
+      recit: "« Quelle commande ? » demande le registre, d'une voix de vieux papier.",
+      demande: "Écris le nom de la commande qui lit une table.",
+      reponses: ["SELECT"],
+      faux: [{ t: "INSERT", non: "<code>INSERT</code> ajoute des lignes." }, { t: "LIRE", non: "Le registre ne comprend que le SQL." }],
+      indices: ["Elle ne modifie rien.", "Six lettres.", "En anglais, elle veut dire « sélectionner »."],
+      reussite: "Les pages se mettent à tourner toutes seules.",
+      trouve: "Le registre écoute."
+    },
+    {
+      type: "requete",
+      recit: "Le grattement s'arrête. Quelque chose a compris que tu arrivais.",
+      demande: "Affiche toute la table <code>CLE</code>.",
+      solution: "SELECT * FROM CLE;",
+      attendu: { colonnes: ["mot", "metal"], lignes: [["givre", "argent"], ["orage", "cuivre"]] },
+      faux: [{ t: "SELECT metal FROM CLE;" }],
+      indices: ["Toutes les colonnes d'un coup.", "Un signe veut dire « toutes » : l'étoile.", "La commande, l'étoile, <code>FROM</code>, la table."],
+      reussite: "Cuivre, orage. Tu dis le mot, et la trappe s'ouvre."
+    }
+  ],
+  fin: "Un œuf énorme roule jusqu'à tes pieds. Il est tiède.",
+  acquis: "Tu sais lire une table entière.",
+  suite: "Sur la coquille, une fissure. Et dans la fissure, un œil te regarde."
+};
+```

@@ -49,13 +49,14 @@ function envois() {
   return dates;
 }
 
-/* La liste des cours, lue dans leurs moteurs : { dossier: [icône, nom, préfixe des scores, nombre de leçons] }. */
+/* La liste des cours, lue dans leurs moteurs : { dossier: [icône, nom, préfixe des scores, nombre de leçons, leçons qui ont un jeu] }. */
 function catalogue() {
   const cours = fs.readdirSync(__dirname).filter(d => fs.existsSync(path.join(__dirname, d, "engine.js"))).map(d => {
     const lire = f => fs.readFileSync(path.join(__dirname, d, f), "utf8");
     const moteur = lire("engine.js"), texte = s => s.replace(/\\'/g, "'").replace(/&amp;/g, "&");
     const [, nom] = moteur.match(/class="kicker">(.*?)\s*[—·]\s*\d+ (?:jours|leçons)</), [, prefixe] = moteur.match(/var key = "(.*?)"/), [, icone] = lire("index.html").match(/<h1>(\S+)/);
-    return JSON.stringify(d) + ": " + JSON.stringify([icone, texte(nom), prefixe, fs.readdirSync(path.join(__dirname, d)).filter(f => /^(lecon|jour)\d+\.html$/.test(f)).length]);
+    const fichiers = fs.readdirSync(path.join(__dirname, d)), jeux = fichiers.filter(f => /^jeu\d+\.js$/.test(f)).map(f => +f.match(/\d+/)[0]);
+    return JSON.stringify(d) + ": " + JSON.stringify([icone, texte(nom), prefixe, fichiers.filter(f => /^(lecon|jour)\d+\.html$/.test(f)).length].concat(jeux.length ? [jeux] : []));
   });
   return "/* Écrit par _dates.js : ne pas modifier à la main. */\nvar CATALOGUE = {\n" + cours.join(",\n") + "\n};\n";
 }
