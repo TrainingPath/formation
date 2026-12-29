@@ -9105,3 +9105,26 @@ Cinquième cours de programmation. **Rien n'est en ligne** : tout est sur la bra
 - Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
   double-clic, et dans le fichier unique. 2 888 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
 - Neuf pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **La vérification du cours de C a échoué sur GitHub** alors qu'elle passait ici : son compilateur est plus récent (`gcc` 15), et refuse un paramètre
+  sans type, là où le mien se contentait d'un avertissement. L'étape le demande maintenant dans les deux cas. Je vérifie désormais avec deux versions de `gcc`.
+
+---
+
+## « La Dragonne aux vingt et un fils » : l'étape « Jeu » de tout le cours de C++ moderne
+
+Sixième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 84 étapes, de `std::cout` au destructeur.
+- **La page n'exécute pas le C++, et ne fait pas semblant** : elle compare. `i++` seul vaut `++i`, `std::endl` vaut `"\n"`, deux textes envoyés
+  l'un après l'autre valent un seul texte. La vérification, elle, compile et lance chaque réponse, avec le même banc d'essai que le C, en C++17.
+- Le dessin change à chaque épisode : on y voit ce que raconte l'histoire. Il n'est fait qu'au moment d'être montré.
+
+### Contrôles
+
+- 157 bonnes réponses acceptées, 327 vides ou fausses refusées avec un message utile, 310 programmes compilés et lancés, avec `gcc` 13 et 14.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Cinq pannes de plus provoquées une par une : chacune a été vue.

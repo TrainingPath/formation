@@ -75,11 +75,11 @@ var JEU = {
       faux: [
         { t: "int rangee(int porte) {\n    porte / 8;\n}", non: "Le calcul est fait, puis oublié. Il faut le rendre." },
         { t: "void rangee(int porte) {\n    return porte / 8;\n}", non: "<code>void</code> promet de ne rien rendre." },
-        { t: "rangee(int porte) {\n    return porte / 8;\n}", marche: true, non: "Et que rend-elle ? Le type se met devant le nom. Le Mur a déjà les sourcils froncés." },
-        { t: "int rangee(porte) {\n    return porte / 8;\n}", marche: true, non: "Le paramètre aussi a besoin de son type. Sans lui, le C devine, et le Mur grogne." },
+        { t: "rangee(int porte) {\n    return porte / 8;\n}", non: "Et que rend-elle ? Le type se met devant le nom. Le Mur a déjà les sourcils froncés." },
+        { t: "int rangee(porte) {\n    return porte / 8;\n}", non: "Le paramètre aussi a besoin de son type. Sans lui, le C devine, et le Mur grogne." },
         { t: "int rangee(int porte) {\n    printf(\"%d\", porte / 8);\n}", non: "Elle le crie dans le couloir ! On veut qu'elle le <em>rende</em>." }
       ],
-      preuve: { lang: "c", affiche: true, sortie: "Porte 4013 : rangee 501", dans: ["@", "int main(void) {", "    printf(\"Porte 4013 : rangee %d\\n\", rangee(4013));", "    return 0;", "}"], options: { averti: false } },
+      preuve: { lang: "c", affiche: true, sortie: "Porte 4013 : rangee 501", dans: ["@", "int main(void) {", "    printf(\"Porte 4013 : rangee %d\\n\", rangee(4013));", "    return 0;", "}"], options: { averti: true } },
       indices: [
         "Ce qu'elle rend, son nom, puis ce qu'elle reçoit entre parenthèses.",
         "Entre les accolades, une seule ligne suffit.",

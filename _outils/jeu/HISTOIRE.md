@@ -18,6 +18,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le Col-qui-Gronde | `cours-php` | l'Auberge du Col, trente couverts, au bout d'une route où personne ne passe plus | `cuisine`, `auberge` |
 | La Frontière du Vague | `cours-typescript` | le Dernier Pont, poste de douane entre Valbraise et le Vague, une brume où les choses oublient leur forme | `guichet-…`, `pont`, `etude`, `vague` |
 | Le Casse à l'envers | `cours-c` | l'Enfilade, château d'un seul couloir aux dix mille portes numérotées, et le Tas, en bas de l'escalier | `cave`, `enfilade-…`, `tas-…` |
+| La Dragonne aux vingt et un fils | `cours-cpp-moderne` | Tiens-Bon, village accroché à une falaise, où l'on met des pierres dans ses poches pour sortir | `fils-21` à `fils-0` (`-nuit`, `-orage`, `-delest`, `-amarre`), `soierie` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -272,6 +273,27 @@ Indices à ne pas contredire : la porte 4100, où l'on tourne (2, 15, 21) ; la q
 d'une voix d'enfant (9) ; « vide, et *propre* » (10), parce que la griffe et son petit plumeau (12) y passent tous les jours (14) ; le carnet d'une écriture
 d'enfant (14) ; l'ardoise DORT, REMUE, REVEILLE (17, 18). L'œil s'ouvre à l'épisode 19 (`tas-oeil`), et la bille est à sa place à l'épisode 21 (`tas-bille`).
 
+## Le secret de La Dragonne aux vingt et un fils
+
+**Organdi**, dragonne de soie, plane au-dessus de Tiens-Bon, retenue par vingt et un fils : on la prend pour le plus beau cerf-volant du royaume. Un
+fil est coupé chaque nuit, et le décor le montre : `fils-N`, à l'épisode 22 - N. Elle est **vivante** (12) : on la *déclare* cerf-volant, mais quand on lui
+dit « vole », c'est ce qu'elle est vraiment qui répond (`virtual`). Dans l'image, son œil est un bouton cousu jusqu'à l'épisode 11, un vrai ensuite.
+
+**Le Coupe-fil** est **Monsieur Delest**, le maire (11). Il est si léger que, sans les pierres de ses poches, il s'envolerait ; la nuit, il les
+laisse en tas derrière la mairie (elles sont dans les décors `-nuit` depuis le début) et marche sur les fils. Un surnom n'est pas une personne de plus : c'est la
+référence (3). Il a un troisième nom : il est le **fils de Dame Amarre**, emporté par le vent il y a trente ans. Revenu, il n'a jamais osé le dire :
+elle l'aurait attaché. Le lendemain de sa perte, Dame Amarre a trouvé une dragonne grande comme un mouchoir, et a noué le premier fil : « Celle-là, le vent
+ne l'aura pas » (19). Tout le village a fait pareil, par amour, et personne n'a pensé à défaire. D'où le jeu de mots du titre, posé dès la première
+ligne : « Vingt et un *fils* ? C'est une famille nombreuse », et qui devient grave à l'épisode 16.
+
+Dans trois semaines passe **le Grand Souffle**, avec tous les dragons du ciel. Attachée, elle se déchirera. Or ses fils tiennent aussi les toits : il faut des
+ancres pour les maisons (14). « L'objet n'est *libéré* que lorsque le dernier propriétaire le lâche » (17) : le village entend *détruit*, Delest entend *libre*. Ce
+que tout le monde partage, ce n'est pas elle, c'est **le Nœud** ; la page de son destructeur est arrachée (10), et la joueuse ou le joueur l'écrit (21).
+Au dernier moment, la main s'ouvre et le fil reste tendu : c'est *elle* qui tient, elle croyait retenir le village. « Va. Nous, on tient bon. »
+
+**Dame Faufile**, cerf-voliste, des épingles à la bouche, est la fausse piste : elle sort la nuit avec un seau, pour nourrir Organdi. **Tison**, attaché lui
+aussi, à une ficelle, est lancé et rattrapé dans la tempête (18, `throw` et `catch`).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -515,9 +537,30 @@ d'enfant (14) ; l'ardoise DORT, REMUE, REVEILLE (17, 18). L'œil s'ouvre à l'é
 | C 19 | trois lumières rallumées ; « Elle était plus petite » | leçon 20 : la seule ligne pas cochée |
 | C 20 | les gants enlevés ; « Je ne retrouve pas » | leçon 21 : « C'est moi qui l'ai » |
 | C 21 | « Dix mille » ; « Tu as grandi » ; « Rien » ; « À demain, la petite » | rien : le livre est fini ; un papier dans la poche, l'adresse pour revenir |
+| C++ moderne 1 | « vingt et un *fils* ? une famille nombreuse » ; un premier fil coupé dans la nuit | leçon 2 : le maire veut du fil solide |
+| C++ moderne 2 | 21 gravé dans la pierre, 20 dans le ciel ; le maire vérifie ses poches | leçon 3 : quelqu'un *marchait* sur un fil |
+| C++ moderne 3 | le Coupe-fil ; « un surnom, c'est quelqu'un qu'on connaît déjà » | leçon 4 : trois témoins, et le vent |
+| C++ moderne 4 | un seul homme, très léger ; Dame Amarre : « Ce qu'on aime, on l'attache » | leçon 5 : monter la garde |
+| C++ moderne 5 | il salue, il coupe, il s'en va | leçon 6 : un billet |
+| C++ moderne 6 | « Pardon. Elle est trop grande pour nous. » ; pourquoi un seau ? | leçon 7 : un panier à linge et quinze cerfs-volants |
+| C++ moderne 7 | la soie est tiède ; « ça fait poum » | leçon 8 : le grand nœud rouge |
+| C++ moderne 8 | un collier minuscule, élargi des dizaines de fois | leçon 9 : une partie du plan est *privée* |
+| C++ moderne 9 | la liste de suspects de Tison, avec un seul nom | leçon 10 : la suivre, la nuit |
+| C++ moderne 10 | le seau vide ; `~Noeud()`, et la page arrachée | leçon 11 : de la teinture bleue |
+| C++ moderne 11 | la manche du maire ; il ne pèse rien | leçon 12 : « Vous verrez *ce* qui répond » |
+| C++ moderne 12 | GRRAOU ; un œil s'ouvre | leçon 13 : le Grand Souffle, dans neuf jours |
+| C++ moderne 13 | Tison signe : « chute élégante » ; Dame Amarre s'oppose | leçon 14 : les fils tiennent aussi les toits |
+| C++ moderne 14 | quatre-vingt-trois ancres sur un seul patron | leçon 15 : une question avec des crochets |
+| C++ moderne 15 | le fil 1, c'est elle, au lendemain de la tempête | leçon 16 : cette nuit-là, le vent a pris quelqu'un |
+| C++ moderne 16 | « J'avais un *fils* » ; « on ne m'a jamais appris à en défaire un » | leçon 17 : ce que veut dire *tenir* |
+| C++ moderne 17 | *libérée* ne veut pas dire *perdue* ; la boulangère ouvre la main | leçon 18 : la ficelle de Tison casse |
+| C++ moderne 18 | lancé, puis rattrapé par une aile | leçon 19 : le journal du port |
+| C++ moderne 19 | « mon fils, sept ans, plus léger qu'une plume » : c'est lui | leçon 20 : « Parler à maman » |
+| C++ moderne 20 | elle l'attrape, puis ouvre la main ; « Tu es revenu tout seul » | leçon 21 : le premier de tous les fils |
+| C++ moderne 21 | la page était blanche ; c'est Organdi qui tenait ; « Nous, on tient bon » ; « Elle est libre. » | rien : le livre est fini ; un fil de soie pend du ciel, « C'est à cela qu'on le sait » |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague » et « Le Casse à l'envers » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers » et « La Dragonne aux vingt et un fils » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

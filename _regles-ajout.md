@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"cpp"` |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"asm"` |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -195,7 +195,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `fichiers`, `reseau` | avec `"web"` : `{ "style.css": "…" }`, et ce que répond `fetch` : `{ "https://…": données }`, `404` ou `null` pour une panne |
 | `exception` | un bout du message qui arrête le programme, quand il doit s'arrêter |
 | `requetes` | avec `"php"` : `["GET ?plat=soupe", "POST nom=Persil"]` ; la page est servie, une demande après l'autre, au même visiteur |
-| `options` | avec `"typescript"` : des options de `tsconfig.json`, par-dessus `strict` : `{ noUncheckedIndexedAccess: true }` ; `{ noCheck: true }` pour du JavaScript, que personne ne contrôle. Avec `"c"` : `{ averti: true }`, un avertissement de `gcc -Wall -Wextra` compte alors comme un refus |
+| `options` | avec `"typescript"` : des options de `tsconfig.json`, par-dessus `strict` : `{ noUncheckedIndexedAccess: true }` ; `{ noCheck: true }` pour du JavaScript, que personne ne contrôle. Avec `"c"` ou `"cpp"` : `{ averti: true }`, un avertissement de `gcc -Wall -Wextra` compte alors comme un refus |
 | `refuse: true` | le programme est refusé, à la ligne du bon choix ; `refuse: 2` quand l'outil ne le dit qu'à la ligne d'après (le point-virgule oublié) |
 | `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
 | `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
@@ -225,11 +225,12 @@ qu'un type refuse ce qu'il doit refuser, `dans` finit par `// @ts-expect-error`,
 minuteries n'attendent pas pour de vrai. Il n'y a pas de page : ce qui touche à `document` se met dans une fonction qu'on n'appelle pas, elle sera
 contrôlée quand même. La page ne compte ni les commentaires, ni le guillemet choisi, ni `;` ou `,` entre deux cases.
 
-**Le C** est compilé puis lancé par `_outils/jeu/banc-c.js`, chaque programme dans un dossier vide, avec `gcc -std=c17 -Wall -Wextra` et ses deux surveillants : une
+**Le C et le C++** sont compilés puis lancés par `_outils/jeu/banc-c.js`, chaque programme dans un dossier vide, avec `-Wall -Wextra`, en C17 ou en C++17, et ses deux surveillants : une
 case de trop, une place rendue deux fois ou jamais rendue, un pointeur nul suivi, et le programme s'arrête en le disant (`exception: "out of bounds"`,
 `"use-after-free"`, `"double-free"`, `"null pointer"`). Une fuite fait donc rater une réponse. Sans `main`, le texte est mis dans un `main` ; sans `#include`, il reçoit
-ceux de tous les jours. Plusieurs fichiers se découpent avec `// --- tarif.h ---` ; une ligne `gcc main.c tarif.c -o app` dit lesquels compiler. La page ne
-compte ni les espaces, ni les commentaires.
+ceux de tous les jours. Plusieurs fichiers se découpent avec `// --- tarif.h ---` ; une ligne `gcc main.c tarif.c -o app` dit lesquels compiler. En C++, une exception que
+personne n'attrape donne son nom (`exception: "out_of_range"`). La page ne compte ni les espaces, ni les commentaires ; `i++` seul vaut `++i`, et
+`std::endl` vaut `"\n"`.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
 juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).

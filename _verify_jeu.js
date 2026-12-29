@@ -71,6 +71,7 @@ const JUGES = {
     const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree, preuve: e.preuve }))) : [];
     e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
     if (e.comme === "code" && /^(php|typescript)$/.test((e.preuve || {}).lang)) accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
+    if (e.comme === "code" && /^(c|cpp)$/.test((e.preuve || {}).lang)) accepter(e, "/* moi */ " + e.reponses[0].replace(/\+\+(\w+)\)/g, "$1++)").replace(/\\n";/g, e.preuve.lang === "cpp" ? '" << std::endl;' : '\\n";') + " // fini", "la même réponse, avec un commentaire");
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));
     if (joue) e.faux.filter(f => f.marche && !(e.exige && !RegExp(e.exige.motif).test(joue.relire(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
@@ -157,6 +158,7 @@ const BANCS = {
   php: () => ["php", ["-d", "xdebug.mode=off", path.join(OUTILS, "banc.php")]],
   typescript: () => ["node", [path.join(OUTILS, "banc-ts.js")]],
   c: () => ["node", [path.join(OUTILS, "banc-c.js"), "c"]],
+  cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -169,7 +171,7 @@ const BANCS = {
     return ["dotnet", ["exec", path.join(ici, "prog.dll"), ...liens.map(x => x.slice(3))]];
   }
 };
-const ENVELOPPES = { c: ["int main(void) {", "@", "return 0; }"], csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+const ENVELOPPES = { c: ["int main(void) {", "@", "return 0; }"], cpp: ["int main() {", "@", "return 0; }"], csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
 /* JUnit n'est pas dans le JDK. Une classe de test qui « extends Essais » reçoit ce qu'il en faut ici, avec ses messages. */
 const JUNIT = `
 @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface Test { }
@@ -222,7 +224,7 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (/^(python|php|typescript|c)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
