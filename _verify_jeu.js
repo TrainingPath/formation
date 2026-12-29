@@ -148,7 +148,7 @@ const BANCS = {
     fs.writeFileSync(path.join(ici, "prog.runtimeconfig.json"), JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.NETCore.App", version: "10.0.0" } } }));
     const r = spawnSync(commande[0], [...commande.slice(1, -1), ...siens.map(d => "-r:" + d), path.join(OUTILS, "Banc.cs")], { cwd: ici, encoding: "utf8" });
     if (r.status !== 0) throw new Error("Banc.cs ne compile pas : " + (r.error || r.stdout));
-    return ["dotnet", ["exec", "prog.dll", ...liens.map(x => x.slice(3))]];
+    return ["dotnet", ["exec", path.join(ici, "prog.dll"), ...liens.map(x => x.slice(3))]];
   }
 };
 const ENVELOPPES = { csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
@@ -170,10 +170,43 @@ class Essais {
         System.out.println(verts + (verts > 1 ? " tests verts" : " test vert"));
     }
 }`;
+/* xUnit non plus n'est pas dans le SDK. Essais.Jouer(typeof(…)) lance les [Fact], et chaque [InlineData] des [Theory]. */
+const XUNIT = `
+class FactAttribute : Attribute { }
+class TheoryAttribute : Attribute { }
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)] class InlineDataAttribute : Attribute { public object[] Valeurs; public InlineDataAttribute(params object[] v) { Valeurs = v; } }
+static class Assert
+{
+    public static void Equal(object attendu, object obtenu) { if (!Equals(attendu, obtenu)) throw new Exception($"Assert.Equal() Failure: Expected: {attendu} Actual: {obtenu}"); }
+    public static void True(bool b) => Equal(true, b);
+    public static void False(bool b) => Equal(false, b);
+    public static void NotNull(object o) { if (o == null) throw new Exception("Assert.NotNull() Failure"); }
+    public static void Throws<T>(Action geste) where T : Exception
+    {
+        try { geste(); } catch (T) { return; }
+        throw new Exception("Assert.Throws() Failure: No exception was thrown");
+    }
+}
+static class Essais
+{
+    public static void Jouer(Type c)
+    {
+        int verts = 0;
+        foreach (var m in c.GetMethods())
+        {
+            var essais = m.IsDefined(typeof(FactAttribute), false) ? new[] { new object[0] }
+                : m.IsDefined(typeof(TheoryAttribute), false) ? m.GetCustomAttributes(typeof(InlineDataAttribute), false).Select(a => ((InlineDataAttribute)a).Valeurs).ToArray() : new object[0][];
+            foreach (var valeurs in essais)
+                try { m.Invoke(Activator.CreateInstance(c), valeurs); verts++; } catch (Exception e) { Console.WriteLine("rouge : " + (e.InnerException ?? e).Message); }
+        }
+        Console.WriteLine(verts + (verts > 1 ? " tests verts" : " test vert"));
+    }
+}`;
 function banc(lang, programmes) {
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
-  const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-"));                                            // les fichiers qu'un programme écrit restent là
-  const r = spawnSync(...BANCS[lang](ici), { cwd: ici, input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
+  const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), table = path.join(ici, "table");           // les fichiers qu'un programme écrit restent là
+  fs.mkdirSync(table);
+  const r = spawnSync(...BANCS[lang](ici), { cwd: table, input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
   fs.rmSync(ici, { recursive: true, force: true });
   if (r.error && !process.env.CI) return null;                                                           // l'outil manque sur ce poste
   if (r.error || r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr));
@@ -183,13 +216,13 @@ function banc(lang, programmes) {
 /* Les programmes d'une étape. « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce
    qu'elle ne montre pas (preuve.dans). Sans méthode main, le texte est mis dans une classe toute faite. */
 const ordres = m => m.length < 6 ? dispositions(m) : [m, ...m.flatMap((x, i) => m.slice(i + 1).map((y, k) => { const l = m.slice(); l[i] = y; l[i + 1 + k] = x; return l; }))];     // au-delà de cinq, on se contente d'échanger deux morceaux
-const TROU = /@(?!\w)/, percer = (lignes, r) => lignes && lignes.some(l => TROU.test(l)) ? lignes.join("\n").replace(TROU, () => r) : r;
+const TROU = /@(?![\w"])/, percer = (lignes, r) => lignes && lignes.some(l => TROU.test(l)) ? lignes.join("\n").replace(TROU, () => r) : r;
 function programmes(e, base) {
   const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
-  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); if (/\bextends Essais\b/.test(t)) return t + JUNIT; return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
+  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
   const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({

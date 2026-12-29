@@ -193,7 +193,7 @@ var Jeu = (function () {
   }
   /* Sur un petit écran, une ligne coupée reste sous son début, et « // » ne se sépare pas de ce qu'il met en commentaire. */
   const ligne = l => '<code class="ligne" style="--retrait:' + l.search(/\S|$/) + '">' + net(l.trim().replace(/^(\/\/|#|--) /, "$1\u00a0")) + "</code>";
-  const programme = texte => el("pre", "ligne-code", texte.replace(/@(?!\w)/, "✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
+  const programme = texte => el("pre", "ligne-code", texte.replace(/@(?![\w"])/, "✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
 
   /* Ce que chaque sorte d'étape montre, et comment on y lit la réponse. */
   function champ(e, nom, lignes) {

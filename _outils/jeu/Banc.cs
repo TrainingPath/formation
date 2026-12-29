@@ -53,6 +53,7 @@ static class Banc
         var liens = bibliotheques.Select(b => (MetadataReference)MetadataReference.CreateFromFile(b)).ToArray();
         for (string l; (l = Console.ReadLine()) != null;)
         {
+            foreach (string reste in Directory.GetFiles(".")) File.Delete(reste);   // chacun part d'un dossier vide
             string[] p = l.Split(' ', 2);
             TextReader entree = Console.In;
             string rendu = Essayer(liens, Lire(p[0]), Lire(p[1]));

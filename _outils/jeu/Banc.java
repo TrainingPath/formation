@@ -78,6 +78,7 @@ public class Banc {
         BufferedReader entree = new BufferedReader(new InputStreamReader(System.in));
         System.setErr(new PrintStream(OutputStream.nullOutputStream()));
         for (String l; (l = entree.readLine()) != null; ) {
+            for (File reste : new File(".").listFiles()) reste.delete();       // chacun part d'un dossier vide
             String[] p = l.split(" ", 2);
             System.out.println(essayer(javac, lire(p[0]), lire(p[1])));
         }
