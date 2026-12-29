@@ -61,7 +61,7 @@ var JEU = {
       demande: "Affiche <strong>toute</strong> la table <code>REFUGE</code> : chaque colonne, chaque ligne.",
       solution: "SELECT * FROM REFUGE;",
       attendu: { colonnes: ["dragon", "grotte", "mot", "garde"], lignes: [["Vieux-Givre", "Dent creuse", "silence", "loup de pierre"], ["Brise-Lame", "Puits des Vents", "marée", "hibou de fer"], ["Cendrelune", "Grotte des Échos", "braise", "main grise"]] },
-      faux: ["SELECT * FROM JEU;", "SELECT dragon FROM REFUGE;"],
+      faux: [{ t: "SELECT * FROM JEU;" }, { t: "SELECT dragon FROM REFUGE;" }],
       indices: [
         "Lire sans rien modifier, c'est le travail d'une seule commande.",
         "Un signe veut dire « toutes les colonnes » : l'étoile <code>*</code>.",
@@ -76,7 +76,7 @@ var JEU = {
       demande: "Affiche seulement la grotte et le mot, dans cet ordre, pour toutes les lignes de <code>REFUGE</code>.",
       solution: "SELECT grotte, mot FROM REFUGE;",
       attendu: { colonnes: ["grotte", "mot"], lignes: [["Dent creuse", "silence"], ["Puits des Vents", "marée"], ["Grotte des Échos", "braise"]] },
-      faux: ["SELECT * FROM REFUGE;", "SELECT mot, grotte FROM REFUGE;", "SELECT grotte mot FROM REFUGE;"],
+      faux: [{ t: "SELECT * FROM REFUGE;" }, { t: "SELECT mot, grotte FROM REFUGE;" }, { t: "SELECT grotte mot FROM REFUGE;" }],
       indices: [
         "Cette fois, plus d'étoile : on nomme les colonnes qu'on veut.",
         "Les noms exacts des colonnes sont dans ton carnet. Entre les deux, il faut un signe.",

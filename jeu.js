@@ -17,29 +17,47 @@ var Jeu = (function () {
     [/near "(.*?)": syntax error/, m => "Le registre bute sur « " + net(m[1]) + " ». Relis ce mot, et celui qui le précède."],
     [/incomplete input/, () => "Ton ordre s'arrête trop tôt : il manque la suite."],
     [/no such table: (\S+)/, m => "Aucune table ne s'appelle « " + net(m[1]) + " » dans le registre."],
-    [/no such column: (.+)/, m => "Aucune colonne ne s'appelle « " + net(m[1]) + " » dans cette table."],
-    [/unrecognized token: (.+)/, m => "Le registre ne sait pas lire " + net(m[1]) + "."]
+    [/no such column: (.+)/, (m, e) => "Aucune colonne ne s'appelle « " + net(m[1]) + " » ici." + (e.solution.includes("'") ? " Si c'est un texte, il lui faut des apostrophes." : "")],
+    [/unrecognized token: (.+)/, m => "Le registre ne sait pas lire " + net(m[1]) + "."],
+    [/UNIQUE constraint failed: \w+\.(\w+)/, m => "Refusé : dans « " + m[1] + " », une valeur ne sert qu'une fois, et celle-ci est déjà prise."],
+    [/NOT NULL constraint failed: \w+\.(\w+)/, m => "Refusé : la colonne « " + m[1] + " » ne peut pas rester vide."],
+    [/CHECK constraint failed: (.+)/, m => "Refusé par la règle « " + net(m[1]) + " »."],
+    [/FOREIGN KEY constraint failed/, () => "Refusé : un lien pointerait vers une ligne qui n'existe pas."],
+    [/(\d+) values for (\d+) columns/, m => "Tu nommes " + pluriel(+m[2], "colonne") + " et tu donnes " + pluriel(+m[1], "valeur") + "."],
+    [/table (\w+) has (\d+) columns? but (\d+) values?/, m => m[1] + " a " + pluriel(+m[2], "colonne") + " et tu donnes " + pluriel(+m[3], "valeur") + "."],
+    [/(table|view|index) (\w+) already exists/, m => "« " + m[2] + " » existe déjà dans le registre."],
+    [/duplicate column name: (\w+)/, m => "La table a déjà une colonne « " + m[1] + " »."],
+    [/ambiguous column name: (\S+)/, m => "« " + net(m[1]) + " » existe dans plusieurs tables. Dis laquelle, avec son nom devant et un point."],
+    [/misuse of aggregate/, () => "Un calcul comme COUNT ou SUM n'a pas sa place ici : à cet endroit, les lignes ne sont pas encore comptées."],
+    [/do not have the same number of result columns/, () => "Les deux SELECT doivent montrer le même nombre de colonnes."],
+    [/sub-select returns (\d+) columns/, () => "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne."],
+    [/no such function: (\S+)/, m => "Le registre ne connaît pas de fonction « " + net(m[1]) + " »."]
   ];
-  const traduire = brut => { for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m); } return "Le registre refuse : " + net(brut); };
+  const traduire = (brut, e) => { for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
 
-  /* r : { colonnes, lignes }, { erreur }, ou {} quand l'ordre n'affiche rien. L'ordre des lignes ne compte pas. */
-  function requete(e, r) {
-    if (r.erreur) return [false, traduire(r.erreur)];
-    if (!r.lignes) return [false, "Ton ordre est passé, mais il n'affiche aucune ligne. Relis ce qu'on te demande de voir."];
-    const a = e.attendu, nom = c => c.toLowerCase(), noms = r.colonnes.map(nom), voulus = a.colonnes.map(nom);
-    const v = x => typeof x === "number" ? Math.round(x * 1e6) / 1e6 : x;
-    const rang = lignes => lignes.map(l => JSON.stringify(l.map(v))).sort(), memes = (x, y) => rang(x).join() === rang(y).join();
-    if (noms.length !== voulus.length) return [false, "Il faut " + pluriel(voulus.length, "colonne") + ", et ton résultat en montre " + noms.length + "."];
+  /* r : { colonnes, lignes }, { erreur }, ou {} quand il n'y a rien à montrer. pieges : ce que donnent les ordres
+     faux prévus ; un résultat identique dit quelle erreur on a faite. L'ordre des lignes ne compte que si « trie ». */
+  function requete(e, r, pieges = []) {
+    const nom = c => c.toLowerCase(), v = x => typeof x === "number" ? Math.round(x * 1e6) / 1e6 : x;
+    const suite = lignes => lignes.map(l => JSON.stringify(l.map(v))), rang = lignes => suite(lignes).sort(), memes = (x, y) => rang(x).join() === rang(y).join();
+    const vu = x => x.erreur || (x.lignes ? (e.nomme ? x.colonnes.map(nom) : "") + (e.trie ? suite : rang)(x.lignes).join() : "");
+    const piege = e.faux.find((f, i) => f.non && pieges[i] && vu(pieges[i]) === vu(r));
+    if (piege) return [false, piege.non];
+    if (r.erreur) return [false, traduire(r.erreur, e)];
+    if (!r.lignes) return [false, "Ton ordre est passé, mais il n'y a aucune ligne à montrer. Relis ce qu'on te demande."];
+    const a = e.attendu, noms = r.colonnes.map(nom), voulus = a.colonnes.map(nom);
+    if (noms.length !== voulus.length) return [false, "On attend " + pluriel(voulus.length, "colonne") + ", et il y en a " + noms.length + "."];
     if (!memes(r.lignes, a.lignes)) {
       const melees = l => l.map(x => x.slice().map(String).sort());
       if (memes(melees(r.lignes), melees(a.lignes))) return [false, "Les bonnes colonnes, mais pas dans l'ordre demandé."];
       if (memes([...new Set(rang(r.lignes))].map(JSON.parse), a.lignes)) return [false, "Les bonnes valeurs, mais certaines reviennent plusieurs fois."];
       const intruse = e.nomme ? -1 : noms.findIndex(n => !voulus.includes(n));
       if (intruse >= 0) return [false, "On ne cherche pas la colonne « " + net(r.colonnes[intruse]) + " ». Vérifie ce que tu lis, et dans quelle table."];
-      if (r.lignes.length !== a.lignes.length) return [false, "Ton résultat a " + pluriel(r.lignes.length, "ligne") + ", on en attend " + a.lignes.length + "."];
+      if (r.lignes.length !== a.lignes.length) return [false, "On attend " + pluriel(a.lignes.length, "ligne") + ", et il y en a " + r.lignes.length + "."];
       const i = voulus.findIndex((x, k) => !memes(r.lignes.map(l => [l[k]]), a.lignes.map(l => [l[k]])));
-      return [false, "Les valeurs de la " + (i ? i + 1 + "e" : "1re") + " colonne ne sont pas celles attendues."];
+      return [false, i < 0 ? "Les bonnes valeurs, mais mal associées d'une colonne à l'autre." : "Les valeurs de la " + (i ? i + 1 + "e" : "1re") + " colonne ne sont pas celles attendues."];
     }
+    if (e.trie && suite(r.lignes).join() !== suite(a.lignes).join()) return [false, "Les bonnes lignes, mais pas dans l'ordre demandé."];
     const k = e.nomme ? voulus.findIndex((n, i) => n !== noms[i]) : -1;
     return k < 0 ? [true] : [false, "Les valeurs sont justes ! Reste le nom : la colonne « " + net(r.colonnes[k]) + " » doit s'appeler « " + net(a.colonnes[k]) + " »."];
   }
@@ -79,7 +97,7 @@ var Jeu = (function () {
   }
 
   const JUGES = { requete, ecrire, toucher, ordonner };
-  const juger = (e, reponse) => JUGES[e.type](e, reponse);
+  const juger = (e, reponse, pieges) => JUGES[e.type](e, reponse, pieges);
 
   /* ---------- 2. le registre ---------- */
   const SQLJS = "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";                          // la même adresse que les exercices d'écriture
@@ -88,21 +106,33 @@ var Jeu = (function () {
     if (window.initSqlJs) return ok();
     const s = el("script"); s.src = SQLJS + "sql-wasm.js"; s.onload = ok; s.onerror = non; document.head.append(s);
   }).then(() => initSqlJs({ locateFile: f => SQLJS + f })).catch(x => { ouvert = null; throw x; });
-  const executer = (base, ordre) => ouvrir().then(SQL => {                                    // une base neuve à chaque essai
-    const b = new SQL.Database();
-    try { b.run(base); const r = b.exec(ordre).pop(); return r ? { colonnes: r.columns, lignes: r.values } : {}; }
-    catch (x) { return { erreur: x.message }; } finally { b.close(); }
-  });
+  const sql = s => droit(s).replace(/\bSTART\s+TRANSACTION\b/gi, "BEGIN");                    // SQLite ne connaît que BEGIN
+  /* Chaque ordre a sa base neuve. « ensuite » : les ordres lancés après le sien, que le registre accepte ou refuse ;
+     « voir » : ce qu'on regarde à la fin, quand l'ordre lui-même n'affiche rien. */
+  const executer = (base, ordres, { ensuite, voir } = {}) => ouvrir().then(SQL => ordres.map(ordre => {
+    const b = new SQL.Database(), passe = s => { try { b.run(s); return true; } catch (x) { return false; } };
+    try {
+      b.run(base);
+      let r = b.exec(sql(ordre)).pop(), passes;
+      if (voir) { passe("ROLLBACK"); passes = ensuite && ensuite.ordres.map(o => passe(o.t)); r = b.exec(voir).pop(); }          // sans COMMIT, tout est perdu
+      return Object.assign({ passes }, r && { colonnes: r.columns, lignes: r.values });
+    } catch (x) { return { erreur: x.message }; } finally { b.close(); }
+  }));
 
   /* ---------- 3. la scène ---------- */
   const lisible = html => html.replace(/ ([!?:;»])/g, "\u00a0$1").replace(/« /g, "«\u00a0");     // jamais un « ! » tout seul en début de ligne
   const p = (classe, html) => el("p", classe, lisible(html));
 
   const TISON = '<svg class="tison" viewBox="0 0 120 120" aria-hidden="true"><path class="flamme" d="M97 57c8-7 15-5 21-12-1 9-5 11-3 17-6-2-11 3-18 1z" fill="#ffb545"/><path d="M38 96c-16 6-30-2-31-15 7 6 14 5 20-1l12 6z" fill="#1f7d78"/><path d="M7 81l-6-9 11 2z" fill="#ffd27a"/><path d="M46 62C30 44 20 44 12 50c8 2 9 8 8 14 6-3 10-1 12 5 5-3 10-2 14 3z" fill="#d9673f"/><ellipse cx="52" cy="86" rx="24" ry="22" fill="#2fa79d"/><ellipse cx="57" cy="90" rx="14" ry="15" fill="#ff8a3d"/><ellipse cx="58" cy="93" rx="8" ry="9" fill="#ffc861"/><path d="M38 104c-4 4-4 8 1 8h9c3 0 3-6-1-9zM62 104c-2 4 0 8 4 8h8c4 0 4-5 0-8z" fill="#1f7d78"/><path d="M58 34l-4-17 6 3 3-6 4 6 6-2-3 16z" fill="#ffd27a"/><path d="M42 50c0-14 11-22 24-22 12 0 17 7 19 14 6 1 13 5 13 12 0 8-9 11-20 11-22 2-36-1-36-15z" fill="#2fa79d"/><ellipse cx="66" cy="47" rx="7.5" ry="8.5" fill="#fff"/><ellipse class="pupille" cx="68" cy="48" rx="4" ry="5.5" fill="#1b1430"/><circle cx="91" cy="50" r="1.8" fill="#0f4a4c"/><g fill="none" stroke="#0f4a4c" stroke-width="2.5" stroke-linecap="round"><path class="sourire" d="M76 58c5 3 12 3 17 0"/><path class="moue" d="M78 60c4-3 10-3 13 0"/><path d="M58 37c4-4 10-5 14-2"/></g></svg>';
+  const halo = (x, y, r) => [r, r * .6, r * .3].map(k => '<circle cx="' + x + '" cy="' + y + '" r="' + k + '" fill="#ffb24d" opacity=".13"/>').join("");
+  const phalene = (x, y, angle, taille) => '<path transform="translate(' + x + " " + y + ") rotate(" + angle + ") scale(" + taille + ')" d="M0 0c-6-13-24-15-28-5-1 9 13 13 26 8-10 1-17 8-13 14 6 4 14-5 15-15 1 10 9 19 15 15 4-6-3-13-13-14 13 5 27 1 26-8-4-10-22-8-28 5z"/>';
   const DECORS = {
     tour: '<path d="M0 118l60-34 48 22 70-52 62 44 54-26 72 40 60-30 74 36 66-40 74 34v58H0z" fill="#251f4d"/><path d="M426 170V70l-7-4V52h9v7h9v-7h10v7h9v-7h9v14l-7 4v100zM470 170v-62h40v-9h8v-7h8v7h8v71z" fill="#120f2c"/><path d="M438 84h6v11h-6zM438 112h6v11h-6zM486 122h6v10h-6zM506 122h6v10h-6z" fill="#ffcf6b"/><path d="M0 148c90-18 180 6 300-6s230-12 340 6v22H0z" fill="#0d0b22"/><path d="M596 58c-9-1-15 3-20 9-3-7-9-12-18-13 5 4 7 9 7 14-8-3-15-2-22 3 9-1 15 2 20 7 3 6 9 9 16 8 6 0 11 4 13 9 1-7-3-13-9-16 3-8 6-15 13-21z" fill="#0d0b22"/>',
     grotte: '<path d="M0 0h640v26l-22 26-18-20-26 38-20-30-30 22-22-30-34 40-26-34-30 20-28-30-40 34-26-30-34 24-30-30-40 30-34-26-40 22-30-24z" fill="#0c0816"/><path d="M430 170V96c0-10 8-16 18-16h4V62c0-9 7-15 16-15h24c9 0 16 6 16 15v18h4c10 0 18 6 18 16v74h-22v-34h-16v34z" fill="#4a3d56"/><path d="M462 64h12v7h-12zM486 64h12v7h-12z" fill="#ffb545"/><path d="M448 104l20 12-6 20M512 100l-14 18 8 16" stroke="#ff8a3d" stroke-width="2.4" fill="none"/><path d="M0 150h250l14 8h130l16-8h230v20H0z" fill="#0c0816"/>',
-    mer: '<path d="M330 128l26-34 20 14 30-44 34 40 22-18 40 42z" fill="#163a52"/><path d="M0 124h640v46H0z" fill="#0e2c42"/><path d="M0 138c40-8 60 6 100 0s60-8 100 0 60 6 100 0 60-8 100 0 60 6 100 0 60-8 140 0v32H0z" fill="#0a2134"/><path d="M416 132h124c6-6 8-14 6-24l-4-12 8 5 8-1 6-7 1 13c4 24-16 48-46 50h-71c-16 0-28-8-32-24z" fill="#2a1c26"/><path d="M556 108h3v3h-3z" fill="#ffd27a"/><path d="M470 132V84" stroke="#2a1c26" stroke-width="4"/><circle cx="470" cy="80" r="6" fill="#ffd27a"/><path d="M0 100c120-10 220 10 340 0s200-8 300 2v12c-120-8-200 6-300 4S120 108 0 116z" fill="#cfe3ec" opacity=".16"/>'
+    mer: '<path d="M330 128l26-34 20 14 30-44 34 40 22-18 40 42z" fill="#163a52"/><path d="M0 124h640v46H0z" fill="#0e2c42"/><path d="M0 138c40-8 60 6 100 0s60-8 100 0 60 6 100 0 60-8 100 0 60 6 100 0 60-8 140 0v32H0z" fill="#0a2134"/><path d="M416 132h124c6-6 8-14 6-24l-4-12 8 5 8-1 6-7 1 13c4 24-16 48-46 50h-71c-16 0-28-8-32-24z" fill="#2a1c26"/><path d="M556 108h3v3h-3z" fill="#ffd27a"/><path d="M470 132V84" stroke="#2a1c26" stroke-width="4"/><circle cx="470" cy="80" r="6" fill="#ffd27a"/><path d="M0 100c120-10 220 10 340 0s200-8 300 2v12c-120-8-200 6-300 4S120 108 0 116z" fill="#cfe3ec" opacity=".16"/>',
+    escalier: '<path d="M0 0h118l-26 74 14 50-24 46H0zM640 170v-58l-30 18-14 40z" fill="#0a0d20"/>' + halo(574, 66, 92) + '<path d="M546 90V56c0-13 12-22 28-22s28 9 28 22v34z" fill="#0a0d20"/><path d="M556 86V59c0-9 8-15 18-15s18 6 18 15v27z" fill="#ffd98a"/><path d="M226 158l50-6 4 12-50 6zM288 146l48-9 5 12-48 9zM346 137l44-3 2 12-44 4zM402 119l44-10 5 12-44 10zM458 107l42-2 1 11-42 3zM508 94l38-6 4 10-38 7zM198 128l8 3-3 7-8-2zM330 96l7 2-2 6-7-1zM430 78l6 2-2 6-6-1z" fill="#4b4276"/><path d="M226 158l50-6-6-7-48 6zM288 146l48-9-7-6-46 9zM346 137l44-3-5-7-42 4zM402 119l44-10-7-6-42 10zM458 107l42-2-5-6-40 2zM508 94l38-6-6-5-36 7z" fill="#7c70b4"/><path d="M0 167h640v3H0z" fill="#0a0d20"/>',
+    phalenes: halo(476, 108, 130) + '<path d="M296 60h44M354 60h18M296 78h26M336 78h52M302 96h30M560 58h48M590 76h30M572 150h40M300 146h26" fill="none" stroke="#5a4862" stroke-width="3" stroke-linecap="round"/><path d="M462 170v-40c5 4 9-1 14 0s9 5 14-1v41z" fill="#e9dcc0"/><path d="M476 88c9 11 12 20 8 28-3 7-13 7-16 0-3-9 3-17 8-28z" fill="#ffc861"/><path d="M476 102c4 6 5 10 3 14-2 3-5 3-7 0-1-5 2-9 4-14z" fill="#fff3cf"/><path d="M476 120v10" stroke="#120d1f" stroke-width="2"/><g fill="#f4f1ee">' + phalene(402, 92, -18, 1) + phalene(540, 74, 24, .8) + phalene(566, 128, -32, .62) + phalene(352, 126, 14, .55) + phalene(470, 54, 6, .5) + phalene(604, 96, 10, .4) + '</g><path d="M0 162h640v8H0z" fill="#120d1f"/>',
+    ciel: '<path d="M0 128c60-14 90 4 140-6s80-18 130-8 90 14 140 2 90-14 130-4 70 2 100-4v62H0z" fill="#4a3f78" opacity=".75"/><path transform="translate(-486 -52) scale(1.7)" d="M596 58c-9-1-15 3-20 9-3-7-9-12-18-13 5 4 7 9 7 14-8-3-15-2-22 3 9-1 15 2 20 7 3 6 9 9 16 8 6 0 11 4 13 9 1-7-3-13-9-16 3-8 6-15 13-21z" fill="#0d0b22"/><path d="M0 150c50-12 90-2 130-8s90-14 150-2 110 6 160-4 130-8 200 4v30H0z" fill="#0d0b22"/>'
   };
 
   const cellule = v => v === null ? "<i>vide</i>" : net(v);
@@ -123,7 +153,18 @@ var Jeu = (function () {
     return { zone: [c], lire: () => c.value, vide: v => !v.trim(), figer: () => { c.readOnly = true; } };
   }
   const ZONES = {
-    requete: e => champ(e, "Ton ordre SQL…", 3),
+    requete(e) {                                                                              // au téléphone, les noms et les signes se posent du doigt
+      const c = champ(e, "Ton ordre SQL…", 3), t = c.zone[0], touches = el("div", "jeu-touches");
+      touches.append(...[...new Set((e.tables || "").match(/\w+/g)), ..."*,='();"].map(signe => {
+        const b = bouton("touche", signe, () => {
+          const colle = /[\w*=]/.test(signe) && /[^\s('.]$/.test(t.value.slice(0, t.selectionStart));
+          t.setRangeText((colle ? " " : "") + signe, t.selectionStart, t.selectionEnd, "end"); t.focus();
+        });
+        b.addEventListener("pointerdown", x => x.preventDefault());                           // le clavier reste ouvert
+        return b;
+      }));
+      return Object.assign(c, { zone: [t, touches], figer: () => { t.readOnly = true; touches.remove(); } });
+    },
     ecrire: e => champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : e.comme === "code" ? "Ta ligne de code…" : "Ta réponse…", { sortie: 3, code: 2 }[e.comme] || 1),
     toucher(e, essayer) {
       const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
@@ -158,15 +199,17 @@ var Jeu = (function () {
       if (occupe) return;
       const v = Z.lire ? Z.lire() : choix;
       if (Z.vide && Z.vide(v)) return dire("doute", (e.type === "ordonner" ? "Pose d'abord un ou deux morceaux" : "Écris d'abord ta réponse, même incomplète") + " : se tromper ne coûte rien ici.");
-      let r = v;
+      let r = v, pieges;
       if (e.type === "requete") {
         occupe = true; dire("", "⏳ Le registre s'ouvre…");
-        try { r = await API.executer(base, v); }
+        try { [r, ...pieges] = await API.executer(base, [v, ...e.faux.map(f => f.t)], e); }
         catch (x) { return dire("doute", "📡 Le registre est hors de portée : exécuter du SQL demande une connexion Internet. Ta place est gardée, réessaie dans un instant."); }
         finally { occupe = false; }
-        resultat.replaceChildren(...(r.lignes ? [tableau({ titre: "Ce que ton ordre affiche", colonnes: r.colonnes, lignes: r.lignes.slice(0, 30) })] : []));
+        const n = (r.lignes || []).length, titre = (e.voir ? "Dans le registre, maintenant" : "Ce que ton ordre affiche") + (n > 30 ? " (30 lignes sur " + n + ")" : "");
+        resultat.replaceChildren(...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 30) })] : []));
       }
-      const [ok, message] = juger(e, r);
+      const [ok, message] = juger(e, r, pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
+      if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà toute la table <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
       if (Z.marquer) Z.marquer(choix, ok);
       if (!ok) { if (!vue) boutons.append(voir); return dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
       Z.figer(); boutons.remove(); aides.remove(); trouver();
@@ -204,7 +247,7 @@ var Jeu = (function () {
       carnet.innerHTML = trouves.length ? "<h3>📜 Ton carnet</h3><ul>" + trouves.map(t => "<li>" + lisible(t) + "</li>").join("") + "</ul>" : "";
     }
     const entree = () => (humeur("entree"), [...(jeu.avant ? [p("jeu-avant", "<strong>Précédemment.</strong> " + jeu.avant)] : []), p("jeu-recit", jeu.debut), p("jeu-but", "🎯 " + jeu.but), bouton("check jeu-suite", "Entrer dans l'histoire", () => montrer(courante(), true))]);
-    const courante = () => (humeur(""), etape(jeu.etapes[etat.e], jeu.base, humeur, () => {
+    const courante = () => (humeur(""), etape(jeu.etapes[etat.e], [jeu.base, jeu.etapes[etat.e].base].join("\n"), humeur, () => {
       const premiere = ++etat.e === N && !etat.gagne;
       if (premiere) etat.gagne = Carnet.jour();
       garder(); noter();
@@ -224,7 +267,7 @@ var Jeu = (function () {
     return s;
   }
 
-  const API = { SQLJS, DECORS, juger, solution, executer, poser };
+  const API = { SQLJS, DECORS, juger, solution, sql, executer, poser };
   return API;
 })();
 if (typeof module !== "undefined") module.exports = Jeu;

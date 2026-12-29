@@ -23,11 +23,11 @@ const ko = quoi => problemes.push(ou + " : " + quoi);
 
 /* ---------- A. forme : [champs requis, champs permis] ---------- */
 const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base"];
-const ETAPE = "type recit demande indices reussite";
+const ETAPE = ["type recit demande indices reussite", "base tables compare"];
 const SORTES = {
-  requete: ["solution attendu faux", "tables nomme"],
+  requete: ["solution attendu faux", "nomme trie voir ensuite"],
   ecrire: ["reponses faux", "comme montre preuve"],
-  toucher: ["choix", "code titre colonnes compare preuve"],
+  toucher: ["choix", "code titre colonnes preuve"],
   ordonner: ["morceaux", "code intrus preuve"]
 };
 const MOTS = { debut: 60, recit: 40, demande: 25, reussite: 35, trouve: 20, fin: 55, suite: 50 };     // un jeu ne se gagne pas en lisant
@@ -41,25 +41,26 @@ function champs(objet, requis, permis) {
 
 /* ---------- B. juges ---------- */
 const RIEN = "une réponse vide";                                    // la page la refuse avant le juge, avec son propre message
-function accepter(e, reponse, quoi) {
-  const [ok, message] = Jeu.juger(e, reponse);
+function accepter(e, reponse, quoi, pieges) {
+  const [ok, message] = Jeu.juger(e, reponse, pieges);
   compte.justes++;
   if (!ok) ko("refuse " + quoi + " (« " + message + " »)");
 }
-function refuser(e, reponse, quoi, attendu) {
-  const [ok, message] = Jeu.juger(e, reponse);
+function refuser(e, reponse, quoi, attendu, pieges) {
+  const [ok, message] = Jeu.juger(e, reponse, pieges);
   compte.fausses++;
   if (ok) ko("accepte " + quoi);
-  else if (quoi !== RIEN && (!message || /^Ce n'est pas encore ça/.test(message) || (attendu && message !== attendu))) ko("refuse " + quoi + " sans dire quoi corriger");
+  else if (quoi !== RIEN && (!message || /^Ce n'est pas encore ça/.test(message) || (attendu && message !== attendu))) ko("refuse " + quoi + " sans dire quoi corriger (« " + message + " »)");
 }
 
 const JUGES = {
   requete(e, base) {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
-    const [juste, ...fausses] = sqlite(base, [e.solution, ...e.faux]);
-    accepter(e, juste, "sa solution");
+    if (e.ensuite && (!e.voir || !e.ensuite.titre || !e.ensuite.ordres.every(o => o.nom && o.t))) ko("« ensuite » demande un titre, des ordres { nom, t }, et « voir »");
+    const [juste, ...fausses] = sqlite(base, [e.solution, ...e.faux.map(f => f.t)], e);
+    accepter(e, juste, "sa solution", fausses);
     refuser(e, {}, "un ordre qui n'affiche rien");
-    fausses.forEach((r, i) => refuser(e, r, "« " + e.faux[i] + " »"));
+    fausses.forEach((r, i) => refuser(e, r, "« " + e.faux[i].t + " »", e.faux[i].non, fausses));
   },
   ecrire(e) {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
@@ -89,28 +90,54 @@ const JUGES = {
 /* ---------- C. preuves ---------- */
 const SQLITE = `
 import json, sqlite3, sys
-base, ordres = json.load(sys.stdin)
+base, ordres, ensuite, voir = json.load(sys.stdin)
+def lancer(con, ordre):                      # comme sql.js : le dernier résultat qui a des lignes
+    r, bouts = {}, [""]
+    for c in ordre:
+        bouts[-1] += c
+        if c == ";" and sqlite3.complete_statement(bouts[-1]): bouts.append("")
+    for bout in bouts:
+        cur = con.execute(bout)
+        lignes = cur.fetchall() if cur.description else []
+        if lignes: r = {"colonnes": [d[0] for d in cur.description], "lignes": lignes}
+    return r
+def tenter(con, ordre):
+    try: lancer(con, ordre)
+    except sqlite3.Error: pass
 def jouer(ordre):
-    con = sqlite3.connect(":memory:")
+    con = sqlite3.connect(":memory:", isolation_level=None)
     try:
         con.executescript(base)
-        cur = con.execute(ordre)
-        lignes = cur.fetchall()
-        return {"colonnes": [c[0] for c in cur.description], "lignes": lignes} if lignes else {}
+        r = lancer(con, ordre)
+        if not voir: return r
+        for o in ["ROLLBACK"] + ensuite: tenter(con, o)
+        return lancer(con, voir)
     except sqlite3.Error as e:
         return {"erreur": str(e)}
 print(json.dumps([jouer(o) for o in ordres]))`;
-function sqlite(base, ordres) {
-  const r = spawnSync("python3", ["-c", SQLITE], { input: JSON.stringify([base || "", ordres]), encoding: "utf8", env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
+function sqlite(base, ordres, { ensuite, voir }) {
+  const r = spawnSync("python3", ["-c", SQLITE], { input: JSON.stringify([base, ordres.map(Jeu.sql), ensuite ? ensuite.ordres.map(o => o.t) : [], voir || ""]), encoding: "utf8", env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
   if (r.status !== 0) throw new Error("python3, qui joue le SQL, s'arrête : " + (r.error || r.stderr));
   compte.requetes += ordres.length;
   return JSON.parse(r.stdout);
 }
 
+/* Le SQL montré hors d'une requête : seul le bon choix, ou le bon ordre, donne le résultat annoncé. */
+const dispositions = l => l.length < 2 ? [l] : l.flatMap((x, i) => dispositions(l.filter((y, k) => k !== i)).map(suite => [x, ...suite]));
+function preuveSql(e, base) {
+  const p = e.preuve, texte = m => m.map(x => x.trim()).join("\n"), dans = (r, ok) => [p.dans ? p.dans.join("\n").replace("@", () => r) : r, ok];
+  const essais = e.choix ? e.choix.map(c => [c.t, !!c.oui]) : e.morceaux ? dispositions(e.morceaux).map(m => [texte(m), texte(m) === texte(e.morceaux)])
+    : [...e.reponses.map(r => dans(r, true)), ...e.faux.map(f => dans(f.t, false))];
+  sqlite(base, essais.map(([t]) => t), p).forEach((r, i) => {
+    if (Jeu.juger({ type: "requete", solution: "", faux: [], attendu: p.attendu }, r)[0] !== essais[i][1]) ko((essais[i][1] ? "n'a pas l'effet annoncé : " : "marche aussi : ") + essais[i][0] + " → " + JSON.stringify(r));
+  });
+}
+
 /* Le programme d'une étape : celui qu'elle montre, ou celui où la réponse prend la place de « @ ». */
-function programmes(e) {
+function programmes(e, base) {
   const p = e.preuve, lignes = e.montre || e.morceaux || (e.choix && e.choix.map(c => c.t));
   if (!p) { if (e.code || e.montre || e.comme === "code" || e.comme === "sortie") ko("du code que rien ne prouve : il manque « preuve »"); return []; }
+  if (p.lang === "sql") { preuveSql(e, base); return []; }
   const attendu = p.sortie === undefined ? (e.reponses || [])[0] : p.sortie;
   return (p.dans ? e.reponses.map(r => p.dans.map(l => l.replace("@", () => r))) : [lignes]).map(l => ({
     lang: p.lang, solution: l.join("\n"), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
@@ -161,14 +188,15 @@ function episode(nom, source) {
     compte.etapes++;
     const avant = problemes.length;
     if (!SORTES[e.type]) return ko("sorte d'étape inconnue, « " + e.type + " »");
-    champs(e, ETAPE + (i < N - 1 ? " trouve " : " ") + SORTES[e.type][0], SORTES[e.type][1]);
+    champs(e, [ETAPE[0], SORTES[e.type][0], ...(i < N - 1 ? ["trouve"] : [])].join(" "), ETAPE[1] + " " + SORTES[e.type][1]);
     if (problemes.length > avant) return;
     if (e.indices.length !== 3 || new Set(e.indices.map(serre)).size !== 3 || !e.indices.every(x => serre(x).trim())) ko("il faut 3 indices, tous différents");
     if (i === N - 1 && !/requete|ecrire/.test(e.type)) ko("la dernière étape demande d'écrire le geste de la leçon : requete ou ecrire");
-    JUGES[e.type](e, jeu.base);
+    const base = [jeu.base, e.base].join("\n");                        // la même que dans la page
+    JUGES[e.type](e, base);
     secret(e, carnet);
     carnet.push(e.trouve || "");
-    preuves.push(...programmes(e).map(p => [ou, p]));
+    preuves.push(...programmes(e, base).map(p => [ou, p]));
   });
   return jeu;
 }

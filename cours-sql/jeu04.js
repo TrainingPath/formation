@@ -23,7 +23,7 @@ var JEU = {
       tables: "TRACE (idTrace, heure, salle, indice, ronde)",
       solution: "SELECT salle, indice FROM TRACE;",
       attendu: { colonnes: ["salle", "indice"], lignes: [["Cartes", "bougie soufflée"], ["Miroirs", "bougie soufflée"], ["Braises", "bougie soufflée"], ["Miroirs", "encre grise"], ["Cartes", "bougie soufflée"], ["Miroirs", "bougie soufflée"], ["Braises", "encre grise"], ["Miroirs", "bougie soufflée"]] },
-      faux: ["SELECT * FROM TRACE;", "SELECT indice, salle FROM TRACE;", "SELECT salle, heure FROM TRACE;"],
+      faux: [{ t: "SELECT * FROM TRACE;" }, { t: "SELECT indice, salle FROM TRACE;" }, { t: "SELECT salle, heure FROM TRACE;" }],
       indices: [
         "Garder quelques colonnes et laisser les autres : c'est la projection.",
         "Nomme les deux colonnes, séparées par une virgule, à la place de l'étoile.",
@@ -39,7 +39,7 @@ var JEU = {
       tables: "TRACE (idTrace, heure, salle, indice, ronde)",
       solution: "SELECT DISTINCT salle FROM TRACE;",
       attendu: { colonnes: ["salle"], lignes: [["Cartes"], ["Miroirs"], ["Braises"]] },
-      faux: ["SELECT salle FROM TRACE;", "SELECT DISTINCT indice FROM TRACE;"],
+      faux: [{ t: "SELECT salle FROM TRACE;" }, { t: "SELECT DISTINCT indice FROM TRACE;" }],
       indices: [
         "Une seule colonne, cette fois.",
         "Un mot-clé supprime les lignes en double. Il se place juste après <code>SELECT</code>.",
@@ -56,7 +56,7 @@ var JEU = {
       solution: "SELECT salle, hauteur - 6 AS reste FROM BOUGIE;",
       attendu: { colonnes: ["salle", "reste"], lignes: [["Cartes", 8], ["Miroirs", 0], ["Braises", 5]] },
       nomme: true,
-      faux: ["SELECT salle, hauteur FROM BOUGIE;", "SELECT salle, hauteur - 6 FROM BOUGIE;", "SELECT salle, hauteur + 6 AS reste FROM BOUGIE;"],
+      faux: [{ t: "SELECT salle, hauteur FROM BOUGIE;" }, { t: "SELECT salle, hauteur - 6 FROM BOUGIE;" }, { t: "SELECT salle, hauteur + 6 AS reste FROM BOUGIE;" }],
       indices: [
         "Un <code>SELECT</code> sait calculer : on écrit le calcul à la place d'une colonne.",
         "La hauteur, puis <code>- 6</code>. La table ne change pas, seul l'affichage est calculé.",
@@ -90,7 +90,7 @@ var JEU = {
       solution: "SELECT nom AS piege, eclat * 2 AS puissance FROM MIROIR;",
       attendu: { colonnes: ["piege", "puissance"], lignes: [["Nacre", 14], ["Obsidienne", 18], ["Mercure", 16]] },
       nomme: true,
-      faux: ["SELECT nom, eclat * 2 FROM MIROIR;", "SELECT nom AS piege, eclat AS puissance FROM MIROIR;", "SELECT eclat * 2 AS puissance, nom AS piege FROM MIROIR;"],
+      faux: [{ t: "SELECT nom, eclat * 2 FROM MIROIR;" }, { t: "SELECT nom AS piege, eclat AS puissance FROM MIROIR;" }, { t: "SELECT eclat * 2 AS puissance, nom AS piege FROM MIROIR;" }],
       indices: [
         "Deux colonnes à afficher, et chacune change de titre.",
         "Un titre se donne avec <code>AS</code>, juste après la colonne ou le calcul.",
