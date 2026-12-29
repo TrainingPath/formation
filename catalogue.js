@@ -80,7 +80,7 @@ var CATALOGUE = {
 "cours-sqlserver": ["🟥","SQL Server — T-SQL","sqlsrv21-l",21],
 "cours-terminal": ["⌨️","Le terminal & la ligne de commande","term31-j",31],
 "cours-tests": ["🧪","Tests & qualité logicielle — tester la Ludothèque","tests21-l",21],
-"cours-typescript": ["🔷","TypeScript — JavaScript typé","ts31-l",31],
+"cours-typescript": ["🔷","TypeScript — JavaScript typé","ts31-l",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]],
 "cours-uml": ["📐","UML","uml31-j",31],
 "cours-web": ["🎨","Le front-end — HTML · CSS · JavaScript","web21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-word": ["📝","Word","word21-j",21]

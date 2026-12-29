@@ -9057,3 +9057,30 @@ Troisième cours de programmation. **Rien n'est en ligne** : tout est sur la bra
 - **Dix étapes avaient deux bonnes réponses** : la vérification les a trouvées en essayant tous les ordres et toutes les
   réponses fausses. Chacune a été réécrite.
 - Mon petit remplaçant de PHPUnit comptait comme réussi un test arrêté par une exception sans message. Une étape l'a montré ; corrigé.
+
+---
+
+## « La Frontière du Vague » : l'étape « Jeu » de tout le cours de TypeScript
+
+Quatrième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Trente et un épisodes**, 126 étapes, de la première annotation à la migration d'un projet.
+- **La page n'exécute pas TypeScript, et ne fait pas semblant** : elle compare, sans compter les espaces, les commentaires, le guillemet
+  choisi, ni `;` ou `,` entre deux cases. La vérification, elle, demande chaque verdict au vrai compilateur, puis lance ce qu'il accepte :
+  `_outils/jeu/banc-ts.js`. « Touche la ligne que TypeScript refuse » : une ligne refusée, et une seule.
+- `Egal<A, B>` prouve « quel type est deviné ? » ; `// @ts-expect-error` prouve qu'un type refuse ce qu'il doit refuser.
+- Des décors qui ne se dessinent qu'au moment d'être montrés : ils sont une trentaine pour ce livre.
+- La vérification sur GitHub installe TypeScript 6.0.3.
+
+### Contrôles
+
+- 232 bonnes réponses acceptées, 518 vides ou fausses refusées avec un message utile, 461 programmes jugés.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique. 4 280 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Neuf pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **La vérification du cours de PHP a échoué sur GitHub**, deux fois, alors qu'elle passait ici. La première : PHP 8.5 ajoute une trace après
+  ses erreurs fatales, et le banc d'essai ne trouvait plus le numéro de ligne. La seconde : le contrôle des pages ne reconnaissait pas le signe
+  invisible qui empêche `?>` d'être coupé en deux. Les jeux étaient justes ; les deux contrôles sont corrigés.

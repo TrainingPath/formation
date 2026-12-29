@@ -16,6 +16,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Ville qui mue | `cours-python` | Lovée, ville blanche enroulée autour de sa colline, 21 quartiers numérotés de 0 à 20 | `lovee` |
 | La Fenêtre de fil | `cours-web` | Clairevoie, le palais aux 420 fenêtres : chacune donne sur un bout du royaume | `clairevoie`, `metier` |
 | Le Col-qui-Gronde | `cours-php` | l'Auberge du Col, trente couverts, au bout d'une route où personne ne passe plus | `cuisine`, `auberge` |
+| La Frontière du Vague | `cours-typescript` | le Dernier Pont, poste de douane entre Valbraise et le Vague, une brume où les choses oublient leur forme | `guichet-…`, `pont`, `etude`, `vague` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -223,6 +224,33 @@ Indices à ne pas contredire : assiettes léchées et roussies (1) ; « humin »
 au vestiaire (7) ; une seule trace dans la neige (8) ; même encre de suie, même minute, 18 h 59 (10) ; le grondement vient de la salle (11) ; « je
 l'entends surtout quand j'ai faim » (12) ; « Ah », dit Aldegonde, sans se retourner (14) ; des chapeaux, et personne dessous (16).
 
+## Le secret de La Frontière du Vague
+
+Le Vague, c'est JavaScript : personne n'y dit jamais non, et rien n'y a de bord. Le Dernier Pont, c'est TypeScript : on y déclare ce qu'on
+est, et le papier reste au guichet. **La capitaine Agrafe**, griffonne à lunettes, agrafeuse à la ceinture, est le compilateur : « Non. »
+
+**Untel** n'a pas de forme à lui. Il prend celle de ce qui manque, exactement, et la rend intacte. Tout ce qui est **mauve** dans le livre, c'est
+lui, et dans les dessins aussi, dès la première nuit : la chaise. Donc jamais deux choses mauves à la fois (14 le prouve). Il y a dix ans, un soir de
+neige, à la question « nature de l'objet ? », il n'a pas su répondre. Agrafe, qu'on avait refusée enfant parce qu'elle est lion *et* aigle, a écrit
+`any`, par pitié, et a caché le papier dans son dernier tiroir. C'est la fuite : tout ce qu'il touche cesse d'être contrôlé, et il pousse le chariot.
+Son vrai papier, c'est `<T>(manque: T): T`. On ne lui demande plus ce qu'il est, on regarde ce qu'il fait.
+
+« Ici, il ne manque jamais rien » : Agrafe le dit dès la nuit 1, et c'est lui. La première réplique à la joueuse ou au joueur, « Asseyez-vous », quand il
+n'y a pas de chaise (ah, si), est la dernière du livre, dite à Untel, avec une vraie chaise en bois.
+
+**Maître Flou**, mage notaire, signe `as` et `!`. On le croit dangereux : il est **myope**, n'ose pas le dire, et croit que le monde est ainsi, mélangé.
+Indices à ne pas contredire : il salue la balance (3), tamponne à côté (8), accueille un visiteur invisible (12), serre la main du portemanteau (15), étiquettes
+géantes et tableaux à l'envers (22), « bonsoir, capitaine » au fauteuil (22). Il est aussi le seul à avoir toujours salué Untel. Agrafe lui donne ses
+lunettes de rechange à l'épisode 28.
+
+**Tison**, « dragon renifleur », disparaît de l'image à l'épisode 26 (`vague-perdu`), et revient quand on dit qu'il est minuscule. **Facteur Colvert** : un bec, des
+palmes, et ce n'est pas un canard. **Point-Virgule**, petit dragon des glaces, né à la leçon 6 à zéro degré, parle pour la première fois à la 29. **Cornélius**,
+dragon ventriloque, et sa valise. **Philibert**, mage qui a oublié s'il a des ailes. **La chimère**, inscrite deux fois.
+
+Les choses mauves, dans l'ordre : chaise, lampe, balance, boîte aux lettres, planche, nid, chaise, poêle, théière, tampon, miroir, matelas, clé, mouchoir (14 et 15),
+portemanteau, moule, crayon, rouage, panneau, marteau, porte (21 à 25), bouteille, valise. Aux épisodes 22 à 24, 28 et 30, il manque *vraiment* une chaise.
+Le panneau du bout du pont, LE VAGUE, devient PAS ENCORE CONNU : `any` est devenu `unknown`.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -414,9 +442,40 @@ l'entends surtout quand j'ai faim » (12) ; « Ah », dit Aldegonde, sans se ret
 | PHP 29 | 19 h 28 : ding ; il a cherché le signe | leçon 30 : le livre d'or |
 | PHP 30 | il s'appelle Borborygme, et ne sait pas ce que ça veut dire | leçon 31 : « Demain, je ne… » |
 | PHP 31 | dix ans de dîners payés d'avance ; elle sort de sa cuisine ; « maison » ; un autre ventre gronde ; « je reviens » | rien : le livre est fini |
+| TypeScript 1 | une brume où les choses oublient leur forme ; « il ne manque jamais rien » ; le registre signé d'une autre main | leçon 2 : une valise qui dit coin |
+| TypeScript 2 | la lampe de secours ne sent pas l'huile | leçon 3 : treize œufs au lieu de douze |
+| TypeScript 3 | la balance dit « ouf » ; Maître Flou la salue ; le treizième œuf est un caillou, et il frappe | leçon 4 : un facteur sur le toit |
+| TypeScript 4 | le Conseil : « il y a une fuite » ; la boîte aux lettres avale | leçon 5 : une planche cède sous Tison |
+| TypeScript 5 | la planche qui l'a rattrapé est tiède ; « Merci » | leçon 6 : œuf ou caillou ? |
+| TypeScript 6 | un dragon des glaces, Point-Virgule | leçon 7 : ce qu'il lui faut apparaît toujours |
+| TypeScript 7 | la chaise n'est pas à l'inventaire ; elle est mauve, et tout le reste l'était | leçon 8 : on frappe des deux côtés de la porte |
+| TypeScript 8 | « votre poste laisse passer n'importe quoi » | leçon 9 : passé et pas passé, au registre |
+| TypeScript 9 | une ligne vieille de dix ans, sans nom ; le thé est mauve | leçon 10 : un tampon que personne n'a donné |
+| TypeScript 10 | un carnet mauve : la liste de tout ce qu'il a été | leçon 11 : un miroir, et Agrafe recule |
+| TypeScript 11 | Agrafe, refusée à six ans : « cochez une seule case » | leçon 12 : un visiteur nommé `null` |
+| TypeScript 12 | un matelas sous la trappe : « il nous rattrape » | leçon 13 : la clé du dernier tiroir |
+| TypeScript 13 | Untel, `any`, signé Agrafe | leçon 14 : combien sont-ils ? |
+| TypeScript 14 | il est un ; le mouchoir rougit ; « Qu'est-ce que vous voudriez que je sois ? » | leçon 15 : le monte-charge |
+| TypeScript 15 | onze voyages, et il en revient chaque fois pareil | leçon 16 : Maître Flou vient le régulariser |
+| TypeScript 16 | « D'un caillou, je fais un évêque » | leçon 17 : la clé perdue, qu'il a été un mardi |
+| TypeScript 17 | « Vous ne m'avez pas demandé de rester clé » | leçon 18 : NATURE, obligatoire |
+| TypeScript 18 | nature : rien ; couleur : mauve ; « se souvient d'une planche, et d'un merci » | leçon 19 : quatre cents passants sans papiers |
+| TypeScript 19 | on lui dit merci en face pour la première fois | leçon 20 : un panneau à deux flèches |
+| TypeScript 20 | « Et moi, dans quelle file ? » | leçon 21 : une boîte à outils à son nom |
+| TypeScript 21 | `untel as Porte` : une porte qui ne sait pas se fermer | leçon 22 : le coffre du notaire |
+| TypeScript 22 | Maître Flou ne nous a pas vus, à deux mètres | leçon 23 : la moitié de l'acte est blanche |
+| TypeScript 23 | l'acte est complété : « clic » | leçon 24 : se séparer sans rien perdre |
+| TypeScript 24 | Tison rapporte le dessin de la clé | leçon 25 : un tableau de commandes menteur |
+| TypeScript 25 | la porte se ferme deux secondes, puis tombe dans le Vague | leçon 26 : « C'est qui, Tison ? » |
+| TypeScript 26 | « MINUSCULE ? J'étais IMMENSE ! » | leçon 27 : une bouteille |
+| TypeScript 27 | « Il faudrait qu'on ait besoin de moi » | leçon 28 : ouvrir un guichet, tout de suite |
+| TypeScript 28 | les lunettes ; « Vous étiez le seul » | leçon 29 : une lettre au cachet rouge |
+| TypeScript 29 | la loi stricte le chasse | leçon 30 : écrire ce qu'il savait faire |
+| TypeScript 30 | ce qui entre et ce qui sort, c'est pareil | leçon 31 : on s'est trompé de mot |
+| TypeScript 31 | `T` ; une vraie chaise, en bois ; « Asseyez-vous » | rien : le livre est fini ; un formulaire à ton nom, « Sait faire » |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil » et « Le Col-qui-Gronde » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde » et « La Frontière du Vague » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

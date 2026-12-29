@@ -70,7 +70,7 @@ const JUGES = {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
     const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree, preuve: e.preuve }))) : [];
     e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
-    if (e.comme === "code" && (e.preuve || {}).lang === "php") accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
+    if (e.comme === "code" && /^(php|typescript)$/.test((e.preuve || {}).lang)) accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));
     if (joue) e.faux.filter(f => f.marche && !(e.exige && !RegExp(e.exige.motif).test(joue.relire(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
@@ -155,6 +155,7 @@ const BANCS = {
     return [require("./_chrome.js")(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + path.join(ici, "profil"), "--virtual-time-budget=3600000", "--dump-dom", require("url").pathToFileURL(page).href]];
   },
   php: () => ["php", ["-d", "xdebug.mode=off", path.join(OUTILS, "banc.php")]],
+  typescript: () => ["node", [path.join(OUTILS, "banc-ts.js")]],
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -220,13 +221,13 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (lang === "python" || lang === "php") {
-    const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "php" ? [p.preuve.requetes || null] : [])]);
+  if (/^(python|php|typescript)$/.test(lang)) {
+    const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
-    if (r.error && !process.env.CI) return null;                                                         // l'outil manque sur ce poste
-    if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400)));
-    return JSON.parse(r.stdout).map(lang === "php" ? x => x : Python.expliquer);
+    if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
+    if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400) || "outil absent"));
+    return JSON.parse(r.stdout).map(lang === "python" ? Python.expliquer : x => x);
   }
   if (lang === "web") {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), r = spawnSync(...BANCS.web(ici, programmes.map(p => [p.texte, p.entree || "", p.preuve])), { encoding: "utf8", maxBuffer: 1 << 28, timeout: 300000 });
@@ -278,7 +279,7 @@ function lancer(liste) {                                           // [[étape, 
       const r = rendus[i], net = s => String(s).replace(/\r/g, "").replace(/[ \t]+$/gm, "").replace(/\s+$/, ""), vu = JSON.stringify(r);
       ou = nom;
       if (process.argv.includes("--voir") && !(p.dit.includes("\n") && !p.juste && r.erreur)) console.log(nom.replace(/.*étape /, "étape ") + (p.juste ? " ✓ " : " ✗ ") + p.dit.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur ? "ne compile pas, ligne " + r.ligne + " : " + r.erreur.split("\n")[0] : JSON.stringify(net(r.sortie).slice(0, 160)) + (r.arret ? " puis " + r.arret.slice(0, 120) : "")));
-      if (p.faute) return r.ligne === p.faute || ko("la faute devait être à la ligne " + p.faute + " → " + vu);
+      if (p.faute) return r.ligne === p.faute && !(r.aussi || []).length || ko("la faute devait être à la ligne " + p.faute + ", et là seulement → " + vu);
       const ok = r.sortie !== undefined && net(r.sortie) === net(p.attendu) && (p.exception ? r.arret.includes(p.exception) : !r.arret);
       if (ok !== p.juste) ko((p.juste ? "n'a pas l'effet annoncé : " : "marche aussi : ") + p.dit + " → " + vu.slice(0, 600));
     });

@@ -32,7 +32,7 @@ async function jouer(cours, n) {
   const E = Parcours.etapes.find(x => x.id === "jeu"), ko = [], gains = [], memoire = () => Carnet.lire("jeu-" + cours + "-" + n, {});
   if (!E) return ["l'étape « Jeu » manque : l'épisode ne s'ouvre pas"];
   const s = E.ecrans[0], $ = q => s.querySelector(q), tous = q => [...s.querySelectorAll(q)], cliquer = q => $(q) ? $(q).click() : ko.push("jeu : il manque " + q);
-  const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " "); };
+  const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " ").replace(/\u2060/g, ""); };
   Carnet.gagner = pas => gains.push(pas);
   Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ ordre: o, passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
   if (window.Python) Python.reveiller = () => { };                 // ici, pas d'Internet : Python est joué par _verify_jeu.js
