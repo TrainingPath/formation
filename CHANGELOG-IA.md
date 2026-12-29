@@ -8929,7 +8929,7 @@ ligne n'a pas changé.
 ## Ajout — trois livres de plus : tout le cours de Java, tout le cours de C#, tout le cours d'algorithmique
 
 29 décembre 2026. Demande : « Mets en ligne ensuite fait les cours de Java, C# et algorithme en priorité ». Ce qui était prêt
-ce matin-là est en ligne ; les trois cours ci-dessous sont **sur la branche `onglet-jeu` seulement**.
+ce matin-là a été mis en ligne à 15 h 38 ; les trois cours ci-dessous, le soir même, après son « Oui ».
 
 ### Ce qui est ajouté
 
@@ -8950,7 +8950,7 @@ ce matin-là est en ligne ; les trois cours ci-dessous sont **sur la branche `on
 
 - 471 étapes dans 116 épisodes, l'exemple du mode d'emploi compris : 651 bonnes réponses acceptées, 1 896 réponses vides
   ou fausses refusées avec un message utile, 362 requêtes et 3 956 programmes joués.
-- Chaque nouvel épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, et ouvert par double-clic ;
+- Chaque nouvel épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, et ouvert par double-clic ;
   12 640 gestes sans rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
 - L'interpréteur : 61 essais ; 41 algorithmes des corrigés du cours joués sans erreur, avec le même affichage que mon
   ancien traducteur en Python, aux arrondis près.
