@@ -156,6 +156,7 @@ const BANCS = {
   },
   php: () => ["php", ["-d", "xdebug.mode=off", path.join(OUTILS, "banc.php")]],
   typescript: () => ["node", [path.join(OUTILS, "banc-ts.js")]],
+  c: () => ["node", [path.join(OUTILS, "banc-c.js"), "c"]],
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -168,7 +169,7 @@ const BANCS = {
     return ["dotnet", ["exec", path.join(ici, "prog.dll"), ...liens.map(x => x.slice(3))]];
   }
 };
-const ENVELOPPES = { csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+const ENVELOPPES = { c: ["int main(void) {", "@", "return 0; }"], csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
 /* JUnit n'est pas dans le JDK. Une classe de test qui « extends Essais » reçoit ce qu'il en faut ici, avec ses messages. */
 const JUNIT = `
 @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface Test { }
@@ -221,7 +222,7 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (/^(python|php|typescript)$/.test(lang)) {
+  if (/^(python|php|typescript|c)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });

@@ -17,6 +17,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Fenêtre de fil | `cours-web` | Clairevoie, le palais aux 420 fenêtres : chacune donne sur un bout du royaume | `clairevoie`, `metier` |
 | Le Col-qui-Gronde | `cours-php` | l'Auberge du Col, trente couverts, au bout d'une route où personne ne passe plus | `cuisine`, `auberge` |
 | La Frontière du Vague | `cours-typescript` | le Dernier Pont, poste de douane entre Valbraise et le Vague, une brume où les choses oublient leur forme | `guichet-…`, `pont`, `etude`, `vague` |
+| Le Casse à l'envers | `cours-c` | l'Enfilade, château d'un seul couloir aux dix mille portes numérotées, et le Tas, en bas de l'escalier | `cave`, `enfilade-…`, `tas-…` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -251,6 +252,26 @@ Les choses mauves, dans l'ordre : chaise, lampe, balance, boîte aux lettres, pl
 portemanteau, moule, crayon, rouage, panneau, marteau, porte (21 à 25), bouteille, valise. Aux épisodes 22 à 24, 28 et 30, il manque *vraiment* une chaise.
 Le panneau du bout du pont, LE VAGUE, devient PAS ENCORE CONNU : `any` est devenu `unknown`.
 
+## Le secret du Casse à l'envers
+
+L'Enfilade, c'est la mémoire : une porte, un numéro. Au bout, **le Tas**, où dort **Monceau**, vieux dragon qui compte toutes les nuits : « … 9 999 »,
+un soupir, et il recommence à zéro. Le Tas n'est pas en or : cuillères, boutons, un chausson, chaque chose est le souvenir de quelqu'un. Il ne compte
+pas un trésor, il vérifie que tout le monde est là. C'est sa mémoire, et elle fuit.
+
+**Maraude**, ratonne laveuse, 67 ans, la plus grande voleuse du royaume, monte un cambriolage à l'envers : **rendre** (`free`, `return`) la petite bille
+bleue qu'elle a emportée à sept ans. En partant, elle avait promis : « Je reviens demain. » Elle n'est pas revenue, et a préféré se croire voleuse :
+« Une voleuse, personne ne l'attend. » Le registre (16) dit *prêtée*, et la liste d'états du dragon (17) n'a pas de mot pour *volé*. Comme elle
+a la bille, il ne peut pas retrouver le souvenir d'elle : « C'est moi qui l'ai. » `int main(void)` : on entre et on sort les mains vides.
+
+**Flèche**, lézard groom, porte des adresses sur des papiers : « Je sais *où*. Jamais *quoi*. » Son signe, c'est `->`. **Le Mur**, c'est `-Wall` : il voit
+tout, il ne crie jamais, personne ne l'écoute. **Segmonde**, trolle concierge en pantoufles et bigoudis, dit « Dehors » (l'erreur de segmentation) ; elle
+a reconnu « la petite » dès l'épisode 7, et l'aide sans le dire : le balai levé (8), la troisième marche qui grince (11), sans doute la serrure huilée (15).
+La scène de la fin répond à la question du début : « Que rapportes-tu ? — Rien. » C'est la première fois que c'est vrai.
+
+Indices à ne pas contredire : la porte 4100, où l'on tourne (2, 15, 21) ; la quatrième clé, rouillée (2, 14, 15) ; « Sauf moi. J'avais sept ans » (2) ; l'écho
+d'une voix d'enfant (9) ; « vide, et *propre* » (10), parce que la griffe et son petit plumeau (12) y passent tous les jours (14) ; le carnet d'une écriture
+d'enfant (14) ; l'ardoise DORT, REMUE, REVEILLE (17, 18). L'œil s'ouvre à l'épisode 19 (`tas-oeil`), et la bille est à sa place à l'épisode 21 (`tas-bille`).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -473,9 +494,30 @@ Le panneau du bout du pont, LE VAGUE, devient PAS ENCORE CONNU : `any` est deven
 | TypeScript 29 | la loi stricte le chasse | leçon 30 : écrire ce qu'il savait faire |
 | TypeScript 30 | ce qui entre et ce qui sort, c'est pareil | leçon 31 : on s'est trompé de mot |
 | TypeScript 31 | `T` ; une vraie chaise, en bois ; « Asseyez-vous » | rien : le livre est fini ; un formulaire à ton nom, « Sait faire » |
+| C 1 | une audition à minuit ; « Rendre. C'est le mot le plus difficile du métier » ; une petite boîte bleue | leçon 2 : une voix compte sous la montagne |
+| C 2 | vingt grammes ; une quatrième clé ; « Sauf moi. J'avais sept ans » | leçon 3 : un lézard et ses papiers |
+| C 3 | « On y va pour *rendre* » | leçon 4 : répéter l'entrée |
+| C 4 | Tison joue Segmonde ; « La vraie ne le dit qu'une fois » | leçon 5 : « Que rapportes-tu ? » |
+| C 5 | la seule règle qui ouvre : les mains vides, et un badge | leçon 6 : la boîte a disparu dans la fourrure |
+| C 6 | le couloir qui tourne en rond ; 9 999, et un soupir | leçon 7 : Tison tourne la mauvaise poignée |
+| C 7 | « Je sais que c'est toi, la petite » | leçon 8 : « Demain. On y va demain » |
+| C 8 | Maraude ne sait plus mentir ; le balai se lève | leçon 9 : l'aile des Échos |
+| C 9 | « demain, c'est promis… », une voix d'enfant | leçon 10 : la porte zéro |
+| C 10 | la dernière chambre est vide, et propre | leçon 11 : des pantoufles, derrière |
+| C 11 | toutes les pendules avancées d'une heure ; « la troisième marche grince » | leçon 12 : des cuillères ? |
+| C 12 | la boîte s'ouvre : une bille | leçon 13 : ce n'est pas *sa* place |
+| C 13 | chaque chose est quelqu'un ; il vérifie que tout le monde est là | leçon 14 : il lui manque quelqu'un |
+| C 14 | un rond propre au milieu de soixante ans de poussière | leçon 15 : une grille, et la quatrième clé |
+| C 15 | `int demain(int jour);` : la promesse sans l'acte | leçon 16 : tout est noté dans le registre |
+| C 16 | *prêtée* | leçon 17 : la voix s'arrête au milieu |
+| C 17 | pas de mot pour *volé* ; la consigne : attendre | leçon 18 : une liste triée, la bille tout en haut |
+| C 18 | triée par attente ; l'œil s'ouvre | leçon 19 : « Qui êtes-vous ? » |
+| C 19 | trois lumières rallumées ; « Elle était plus petite » | leçon 20 : la seule ligne pas cochée |
+| C 20 | les gants enlevés ; « Je ne retrouve pas » | leçon 21 : « C'est moi qui l'ai » |
+| C 21 | « Dix mille » ; « Tu as grandi » ; « Rien » ; « À demain, la petite » | rien : le livre est fini ; un papier dans la poche, l'adresse pour revenir |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde » et « La Frontière du Vague » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague » et « Le Casse à l'envers » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

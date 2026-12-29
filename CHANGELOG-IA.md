@@ -9084,3 +9084,24 @@ Quatrième cours de programmation. **Rien n'est en ligne** : tout est sur la bra
 - **La vérification du cours de PHP a échoué sur GitHub**, deux fois, alors qu'elle passait ici. La première : PHP 8.5 ajoute une trace après
   ses erreurs fatales, et le banc d'essai ne trouvait plus le numéro de ligne. La seconde : le contrôle des pages ne reconnaissait pas le signe
   invisible qui empêche `?>` d'être coupé en deux. Les jeux étaient justes ; les deux contrôles sont corrigés.
+
+---
+
+## « Le Casse à l'envers » : l'étape « Jeu » de tout le cours de C
+
+Cinquième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 85 étapes, de `int main(void)` à `return 0;`.
+- **La page n'exécute pas le C, et ne fait pas semblant** : elle compare, sans compter les espaces ni les commentaires. La vérification, elle,
+  compile chaque réponse avec `gcc -Wall -Wextra`, puis la lance sous surveillance : `_outils/jeu/banc-c.js`. Une case de trop, une place jamais
+  rendue ou rendue deux fois, et la réponse rate. C'est ce qu'apprend la leçon 19, et tout le livre y est soumis.
+- « Quelle ligne le compilateur remarque-t-il ? » : les avertissements sont ceux du vrai compilateur. « À quelle ligne tombe-t-il ? » aussi.
+- Des programmes de plusieurs fichiers (`.h` et `.c`), et une commande `gcc` où il faut choisir les bons.
+- Sept décors de plus.
+
+### Contrôles
+
+- 149 bonnes réponses acceptées, 344 vides ou fausses refusées avec un message utile, 371 programmes compilés et lancés.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique. 2 888 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Neuf pannes de plus provoquées une par une : chacune a été vue.
