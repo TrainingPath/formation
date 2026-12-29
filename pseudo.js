@@ -302,7 +302,7 @@ var Pseudo = (function () {
       prendre();
       if (est(":")) { prendre(); if (!est("RETOURNER")) type(); }
       const d = declarations(); let corps;
-      if (est("RETOURNER")) corps = instruction();                                             // tout sur une ligne, comme au jour 21
+      if (est("RETOURNER") && !voir().debut) corps = instruction();                                             // tout sur une ligne, comme au jour 21
       else { attendre("DEBUT", "Avant les instructions de « " + n.v + " », il faut DEBUT."); corps = bloc(n, "« " + n.v + " » n'est jamais refermée : il lui faut FIN.", "FIN"); prendre(); }
       fonctions[n.v] = { params, rend, corps, declarations: d };
     }

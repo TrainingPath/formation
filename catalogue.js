@@ -2,7 +2,7 @@
 var CATALOGUE = {
 "cours-ad-interface": ["🖱️","Active Directory — interface graphique","adgui31-j",31],
 "cours-ad-scripts": ["⚡","Active Directory — scripts PowerShell","adscript31-j",31],
-"cours-algorithmes": ["🧠","Algorithmique","algo31-j",31],
+"cours-algorithmes": ["🧠","Algorithmique","algo31-j",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]],
 "cours-allemand-a1": ["🇩🇪","Allemand A1","dea1-j",30],
 "cours-allemand-a2": ["🇩🇪","Allemand A2","dea2-j",30],
 "cours-allemand-b1": ["🇩🇪","Allemand B1","deb1-j",30],
