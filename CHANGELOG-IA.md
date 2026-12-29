@@ -8896,7 +8896,7 @@ ligne n'a pas changé.
   chaque réponse fausse prévue, même écrite autrement.
 - **On peut regarder une table avant de la modifier** : ce n'est pas compté comme une erreur.
 - Au téléphone, les noms de tables et de colonnes et les signes du SQL se posent du doigt.
-- Cinq décors de plus, et un pour la toute dernière page.
+- Quatre décors de plus, et un cinquième pour la toute dernière page.
 
 ### Contrôles
 
