@@ -8967,10 +8967,11 @@ ce matin-là a été mis en ligne à 15 h 38 ; les trois cours ci-dessous, le so
 - Un programme pouvait lire le fichier laissé par le précédent : chacun a maintenant son dossier vide.
 - `_verify_jeu.js` passe de 3 secondes à 1 minute : il compile et lance tout.
 
-### Remarqué ailleurs, non corrigé
+### Remarqué ailleurs
 
-- `cours-java/lecon26.html`, partie 7 : l'exemple montre `split("\s+")` avec une seule barre, alors que la leçon apprend à la doubler.
-- En algorithmique, les leçons écrivent `Écrire(…)` et `VARIABLES`, les corrigés de l'entraînement `Afficher …` et `Var`.
+- `cours-java/lecon26.html`, partie 7 : l'exemple montrait `split("\s+")` avec une seule barre, alors que la leçon apprend à
+  la doubler. **Corrigé** le soir même, après son « Oui ». C'est la seule page de leçon modifiée.
+- Non corrigé : en algorithmique, les leçons écrivent `Écrire(…)` et `VARIABLES`, les corrigés de l'entraînement `Afficher …` et `Var`.
   L'interpréteur comprend les deux.
 
 ### Pas vérifié
