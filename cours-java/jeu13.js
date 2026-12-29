@@ -40,14 +40,14 @@ var JEU = {
         { t: "public String getOrdre(String ordre) {\n    return ordre;\n}", non: "Il te rendrait ce que tu lui donnes, pas ce qu'il y a dans le casier. Un getter ne reçoit rien." },
         { t: "public String getOrdre {\n    return ordre;\n}", non: "Une méthode a toujours des parenthèses, même vides." }
       ],
-      preuve: { lang: "java", affiche: true, sortie: "Au dernier jour, crie CHUTE.", dans: ["@", "class Atelier { public static void main(String[] args) { Gardien g = new Gardien(); try { java.lang.reflect.Field f = Gardien.class.getDeclaredField(\"ordre\"); f.setAccessible(true); f.set(g, \"Au dernier jour, crie CHUTE.\"); } catch (Exception e) { } System.out.println(g.getOrdre()); } }"] },
+      preuve: { lang: "java", affiche: true, sortie: "Au dernier jour, crie la chute.", dans: ["@", "class Atelier { public static void main(String[] args) { Gardien g = new Gardien(); try { java.lang.reflect.Field f = Gardien.class.getDeclaredField(\"ordre\"); f.setAccessible(true); f.set(g, \"Au dernier jour, crie la chute.\"); } catch (Exception e) { } System.out.println(g.getOrdre()); } }"] },
       indices: [
         "Une méthode publique, qui rend un texte, et ne reçoit rien.",
         "Son nom commence par <code>get</code>. Elle n'a qu'une chose à faire.",
         "<code>public</code>, le type rendu, le nom, des parenthèses vides. Puis <code>return</code>."
       ],
-      reussite: "« Au dernier jour, crie CHUTE. » Basalte s'assoit, et le sol tremble. « Voilà le mot que la main attend pour se fermer. Et c'est moi qui dois le dire. »",
-      trouve: "Au dernier jour, Basalte doit crier CHUTE, et la main se fermera."
+      reussite: "« Au dernier jour, crie la chute. » Basalte s'assoit, et le sol tremble. « CHUTE. Voilà le mot que la main attend pour se fermer. Et c'est moi qui dois le dire. »",
+      trouve: "L'ordre de Basalte : au dernier jour, crier la chute. Et la main se fermera."
     },
     {
       type: "ecrire", comme: "code",

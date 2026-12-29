@@ -5,7 +5,7 @@ var JEU = {
   titre: "La langue à l'envers",
   decor: "vallee1",
   avant: "Un rocher tombé du pic porte une inscription très ancienne, écrite à l'envers. Basalte a connu cette langue, autrefois.",
-  debut: "Le rocher fume encore dans la neige. Basalte a posé sa paume sur les lettres, et ne la retire plus. « Les Sculpteurs écrivaient comme ça, dit-il. Pour que les curieux se découragent. » Tison ne se décourage pas : il lit tout haut, très sérieux, un mot qui ressemble à un éternuement.",
+  debut: "Le rocher fume encore dans la neige, cassé net au ras du N. Basalte a posé sa paume sur les lettres, et ne la retire plus. « Les Sculpteurs écrivaient comme ça, dit-il. Pour que les curieux se découragent. » Tison ne se décourage pas : il lit tout haut, très sérieux, un mot qui ressemble à un éternuement.",
   but: "Retourne l'inscription, et lis ce que les Sculpteurs ont ordonné aux pics.",
   etapes: [
     {

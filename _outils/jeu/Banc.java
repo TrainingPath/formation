@@ -60,12 +60,14 @@ public class Banc {
         System.setIn(new ByteArrayInputStream(clavier.getBytes(StandardCharsets.UTF_8)));
         Method x = depart;
         String[] fin = { "sans fin" };
-        Thread t = new Thread(() -> {
+        ThreadGroup equipe = new ThreadGroup("programme");
+        Thread t = new Thread(equipe, () -> {
             try { x.invoke(null, (Object) new String[0]); fin[0] = ""; }
             catch (InvocationTargetException e) { fin[0] = String.valueOf(e.getCause()); }
             catch (Exception e) { fin[0] = String.valueOf(e); }
         });
         t.setDaemon(true); t.start(); t.join(1500);
+        for (int i = 0; i < 150 && fin[0].isEmpty() && equipe.activeCount() > 0; i++) Thread.sleep(10);   // main a fini, pas forcément ses fils
         System.setOut(avant);
         return "0 ? " + ecrire(ecran.toString(StandardCharsets.UTF_8)) + "? " + ecrire(fin[0]) + "?";
     }

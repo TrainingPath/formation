@@ -139,6 +139,24 @@ function preuveSql(e, base) {
    ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
 const BANCS = { java: ["java", [path.join(__dirname, "_outils", "jeu", "Banc.java")]] };
 const ENVELOPPES = { java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+/* JUnit n'est pas dans le JDK. Une classe de test qui « extends Essais » reçoit ce qu'il en faut ici, avec ses messages. */
+const JUNIT = `
+@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface Test { }
+@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface BeforeEach { }
+class Essais {
+    static void assertEquals(Object attendu, Object obtenu) { if (!java.util.Objects.equals(attendu, obtenu)) throw new AssertionError("expected: <" + attendu + "> but was: <" + obtenu + ">"); }
+    static void assertTrue(boolean b) { assertEquals(true, b); }
+    static void assertFalse(boolean b) { assertEquals(false, b); }
+    static void jouer(Class<?> c) throws Exception {
+        int verts = 0;
+        for (var m : c.getDeclaredMethods()) if (m.isAnnotationPresent(Test.class)) {
+            var o = c.getDeclaredConstructor().newInstance();
+            for (var a : c.getDeclaredMethods()) if (a.isAnnotationPresent(BeforeEach.class)) a.invoke(o);
+            try { m.invoke(o); verts++; } catch (java.lang.reflect.InvocationTargetException e) { System.out.println("rouge : " + e.getCause()); }
+        }
+        System.out.println(verts + (verts > 1 ? " tests verts" : " test vert"));
+    }
+}`;
 function banc(lang, programmes) {
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
   const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-"));                                            // les fichiers qu'un programme écrit restent là
@@ -158,7 +176,7 @@ function programmes(e, base) {
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
-  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
+  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); if (/\bextends Essais\b/.test(t)) return t + JUNIT; return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
   const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
