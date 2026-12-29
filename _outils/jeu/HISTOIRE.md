@@ -22,9 +22,11 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
   blanche. *Secret* : voir « Le secret du Registre ».
 - **Isaure**, la magicienne qui veille sur le registre. Calme, précise. Chaque soir, elle sert une tasse de trop, sans savoir pour qui.
 - **Les phalènes**, grands papillons de nuit blancs qui boivent l'encre. La lumière les attire, la fumée les éloigne.
-  Elles nichent dans les cases vides, et mangent les liens. C'est elles, le danger.
+  Elles nichent là où il manque quelqu'un, et mangent les liens. C'est elles, le danger.
 - **Le Conseil** : Isaure, Fulgence (maître des orages, incrédule), Eudoxie (les comptes), Anselme (les archives),
-  Philomène (la cuisine et les potions), Barnabé (le vieux veilleur), Sidoine (les serres). Sept noms, huit lignes.
+  Philomène (la cuisine et les potions), Barnabé (le vieux veilleur), Sidoine (les serres). Leurs dragons, dans l'ordre : Cendrelune, Dorégueule,
+  Embrun, Brumaille, Brise-Lame, Vieux-Givre, Épine. Le numéro 8 manque.
+- **La Fileuse**, araignée très âgée, quatre paires de lunettes. Elle coud exactement ce qu'on lui dit de coudre.
 - **Basalte**, le golem sculpté par des magiciens. Il dit et fait exactement ce que son programme écrit. Il lui manque la mémoire.
 - **Heather**, moitié capitaine, moitié sorcière, sa barque sans rames, et son **chat de bois** sculpté à la proue.
 - Dragons retrouvés : Cendrelune, Vieux-Givre, Brise-Lame.
@@ -42,8 +44,8 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 La Main grise s'appelle **Ombeline**. C'est la sœur aînée d'Isaure, la magicienne des dragons, et le sien était le plus
 grand de Valbraise : **Brasier**. Il y a vingt ans, Isaure, apprentie, a voulu effacer une ligne tachée de la table des
 mages. Elle a oublié le `WHERE`. Huit noms ont disparu. Elle en a réécrit sept, ceux des mages qu'elle voyait autour de
-la table. Ombeline était là-haut, au treizième étage. La huitième ligne est restée vide, et tout le monde l'a oubliée,
-Isaure la première. Une case vide est un nid : les phalènes sont arrivées par là.
+la table. Ombeline était là-haut, au treizième étage. Le numéro 8 n'existe donc plus, et tout le monde l'a oubliée,
+Isaure la première. Un fil qui ne mène nulle part est un trou, et un trou est un nid : les phalènes sont arrivées par là.
 
 Oublié à son tour, Brasier s'est éteint. Il en reste un **tison**, c'est-à-dire ce qui reste d'un grand feu : Tison, qui
 répète qu'il était immense, et que personne ne croit. Ombeline ne vole pas les dragons : elle les met à l'abri des
@@ -66,6 +68,11 @@ la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendr
 | SQL 5 | la ligne grise : Brasier, 90 pas, treizième étage d'une tour qui en a douze ; la porte 97 s'ouvre sous la patte de Tison | leçon 6 : les marches de l'escalier volent dans le désordre |
 | SQL 6 | REVIENS, HUITIEME ; la chambre oubliée, et le portrait d'Isaure à côté d'une femme sans visage | leçon 7 : quelque chose mange les mots, il n'en reste que des morceaux |
 | SQL 7 | les phalènes boivent l'encre de ce qui n'a plus de propriétaire ; la Main grise vivait là ; elle sauve Tison ; elle soufflait les bougies contre les phalènes | leçon 8 : trop de tasses pour sept magiciens, il faut compter |
+| SQL 8 | le Conseil vote : huit tasses, huit feux, huit assiettes, sept magiciens ; l'encre grise s'arrête il y a vingt ans, l'année où Isaure est devenue magicienne | leçon 9 : un total pour chacun, pas un seul pour tous |
+| SQL 9 | les phalènes doublent chaque nuit, il en reste trois ; elles mangent les liens | leçon 10 : deux listes, et un numéro au bout de chaque ligne |
+| SQL 10 | la Fileuse recoud sept dragons à sept magiciens ; Cendrelune est la dragonne d'Isaure | leçon 11 : il y avait huit dragons, quelqu'un manque dans le résultat |
+| SQL 11 | le fil de Tison mène au numéro 8 ; la Main grise, la huitième magicienne et celle de Tison ne font qu'une ; la fumée repousse les phalènes | leçon 12 : « plus profonde que la moyenne », deux questions en une |
+| SQL 12 | le Puits Sans-Lune n'est pas une prison, c'est un refuge ; elle n'a pas de voix, elle tend la moitié d'un journal | leçon 13 : deux moitiés de journal à empiler |
 | Java 1 | Basalte garde le pont de la vallée des dragons ; on lui a pris la voix, puis la mémoire | leçon 2 : ranger quelque chose dans ses casiers vides |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 

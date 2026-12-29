@@ -76,7 +76,7 @@ var CATALOGUE = {
 "cours-securite": ["🔒","Sécurité applicative — Sécuriser la Ludothèque","secu21-l",21],
 "cours-sgbd-avance": ["🗄️","SGBD — SQL avancé & données","sgbd31-j",31],
 "cours-spring": ["🌱","Spring","spring21-l",21],
-"cours-sql": ["🗃️","SQL — Le langage des bases de données","sql21-l",21,[1,2,3,4,5,6,7]],
+"cours-sql": ["🗃️","SQL — Le langage des bases de données","sql21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12]],
 "cours-sqlserver": ["🟥","SQL Server — T-SQL","sqlsrv21-l",21],
 "cours-terminal": ["⌨️","Le terminal & la ligne de commande","term31-j",31],
 "cours-tests": ["🧪","Tests & qualité logicielle — tester la Ludothèque","tests21-l",21],

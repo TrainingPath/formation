@@ -149,7 +149,7 @@ Où en est le chantier : `node _outils/jeu/inventaire.js`.
 | Champ | Ce que c'est |
 |---|---|
 | `livre`, `titre` | l'histoire du cours, puis le nom de l'épisode, unique dans tout le site |
-| `decor` | `"tour"`, `"escalier"`, `"phalenes"`, `"ciel"`, `"grotte"` ou `"mer"` (dessinés dans `jeu.js`) |
+| `decor` | `"tour"`, `"escalier"`, `"phalenes"`, `"ciel"`, `"refuge"`, `"grotte"` ou `"mer"` (dessinés dans `jeu.js`) |
 | `avant` | une phrase de rappel ; obligatoire sauf pour la première leçon |
 | `debut`, `but` | la situation, puis ce qu'il faut réussir |
 | `base` | SQL seulement : les tables, en `CREATE` et `INSERT` que SQLite comprend |
