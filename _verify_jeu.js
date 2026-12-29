@@ -135,10 +135,23 @@ function preuveSql(e, base) {
   });
 }
 
-/* Java : _outils/jeu/Banc.java compile et lance tout en une fois. Chaque programme rend { ligne, erreur },
-   ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
-const BANCS = { java: ["java", [path.join(__dirname, "_outils", "jeu", "Banc.java")]] };
-const ENVELOPPES = { java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+/* Java et C# : _outils/jeu/Banc.java et Banc.cs compilent et lancent tout en une fois. Chaque programme rend
+   { ligne, erreur }, ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
+const OUTILS = path.join(__dirname, "_outils", "jeu");
+const BANCS = {
+  java: () => ["java", [path.join(OUTILS, "Banc.java")]],
+  csharp(ici) {
+    const commande = require("./_csharp.js")();
+    if (!commande) return ["dotnet", ["--sdk-10-absent"]];
+    const roslyn = path.dirname(commande[2]), liens = commande.filter(x => x.startsWith("-r:")), siens = ["Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll"];
+    siens.forEach(d => fs.copyFileSync(path.join(roslyn, d), path.join(ici, d)));
+    fs.writeFileSync(path.join(ici, "prog.runtimeconfig.json"), JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.NETCore.App", version: "10.0.0" } } }));
+    const r = spawnSync(commande[0], [...commande.slice(1, -1), ...siens.map(d => "-r:" + d), path.join(OUTILS, "Banc.cs")], { cwd: ici, encoding: "utf8" });
+    if (r.status !== 0) throw new Error("Banc.cs ne compile pas : " + (r.error || r.stdout));
+    return ["dotnet", ["exec", "prog.dll", ...liens.map(x => x.slice(3))]];
+  }
+};
+const ENVELOPPES = { csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
 /* JUnit n'est pas dans le JDK. Une classe de test qui « extends Essais » reçoit ce qu'il en faut ici, avec ses messages. */
 const JUNIT = `
 @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface Test { }
@@ -160,7 +173,7 @@ class Essais {
 function banc(lang, programmes) {
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
   const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-"));                                            // les fichiers qu'un programme écrit restent là
-  const r = spawnSync(...BANCS[lang], { cwd: ici, input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
+  const r = spawnSync(...BANCS[lang](ici), { cwd: ici, input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
   fs.rmSync(ici, { recursive: true, force: true });
   if (r.error && !process.env.CI) return null;                                                           // l'outil manque sur ce poste
   if (r.error || r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr));
