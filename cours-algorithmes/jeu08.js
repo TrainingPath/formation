@@ -10,7 +10,7 @@ var JEU = {
   etapes: [
     {
       type: "ecrire", comme: "sortie",
-      recit: "« Il fait nuit ET la lampe est allumée : on souffle. » Or il fait nuit, mais cette lampe-là est déjà éteinte. Le garde souffle quand même, dans le doute.",
+      recit: "« Il fait nuit ET la lampe est allumée : on souffle. » Il fait nuit, oui, mais cette lampe-là est déjà éteinte. Le garde souffle quand même, dans le doute.",
       demande: "Écris les trois réponses des lucioles, une par ligne.",
       montre: ["nuit ← VRAI", "lampe ← FAUX", "Écrire(nuit ET lampe)", "Écrire(nuit OU lampe)", "Écrire(NON lampe)"],
       reponses: ["FAUX\nVRAI\nVRAI"],
@@ -30,7 +30,7 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "La lueur venait du milieu du puits. Le capitaine veut un garde sur chaque marche entre la 100 et la 200. « Et pas une de plus. L'escalier est glissant. »",
+      recit: "« Et si le voleur remontait par le puits ? » Le capitaine veut un garde sur chaque marche, de la 100 à la 200. « Et pas une de plus. L'escalier est glissant. »",
       demande: "Choisis la condition qui garde ces marches-là, 100 et 200 comprises.",
       montre: ["SI @ ALORS", "    Écrire(\"Marche \", marche, \" : gardée\")", "SINON", "    Écrire(\"Marche \", marche, \" : libre\")", "FINSI"],
       choix: [
@@ -89,5 +89,5 @@ var JEU = {
   ],
   fin: "Il n'y a plus une lueur, ni en haut, ni en bas. « Vous êtes toujours là ? » demande le capitaine Verrou, d'une toute petite voix. « Moi oui, dit Dernière. On ne m'a pas soufflée. Je suis trop petite. » Alors, au fond du puits, la lueur revient. Pas une. Des dizaines.",
   acquis: "Tu sais combiner des conditions avec ET, OU et NON, encadrer une valeur, et retourner un NON proprement.",
-  suite: "Un escalier s'enfonce en colimaçon le long du puits. Combien de marches ? Personne ne les a jamais comptées. Il faudra descendre tant qu'il en reste. Et surtout, ne pas s'arrêter de compter."
+  suite: "Un escalier s'enfonce en colimaçon le long du puits. Combien de marches en tout ? Personne n'est jamais allé jusqu'en bas. Il faudra descendre tant qu'il en reste. Et surtout, ne pas s'arrêter de compter."
 };

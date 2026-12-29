@@ -12,7 +12,7 @@ var JEU = {
       type: "ecrire", comme: "sortie",
       recit: "Premier passage : combien de géantes parmi les disparues ? Il faut un éclat d'au moins 10. Les lucioles marchent le long de la bande, en file.",
       demande: "Qu'écrivent les lucioles ?",
-      montre: ["t : [ 7 ][ 12 ][ 5 ][ 20 ]", "nb ← 0", "POUR i DE 1 A 4 FAIRE", "    SI t[i] >= 10 ALORS", "        nb ← nb + 1", "    FINSI", "FINPOUR", "Écrire(nb)"],
+      montre: ["t : [ 20 ][ 12 ][ 7 ][ 5 ]", "nb ← 0", "POUR i DE 1 A 4 FAIRE", "    SI t[i] >= 10 ALORS", "        nb ← nb + 1", "    FINSI", "FINPOUR", "Écrire(nb)"],
       reponses: ["2"],
       faux: [
         { t: "32", non: "Ça, c'est la somme des deux géantes. Ici, on ajoute 1 à chaque fois." },

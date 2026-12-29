@@ -64,7 +64,7 @@ var JEU = {
     },
     {
       type: "ecrire", comme: "code",
-      recit: "Un dernier souci : sur le traîneau <code>a</code>, la grosse lampe est tout au fond, et c'est elle qu'on posera en premier. Il y a un deuxième traîneau, <code>b</code>, vide.",
+      recit: "Un dernier souci : sur le traîneau de secours, <code>a</code>, la grosse lampe est tout au fond. C'est elle qu'on voudra en premier. Il y a un deuxième traîneau, <code>b</code>, vide.",
       demande: "Tant que <code>a</code> n'est pas vide, prends la lampe du dessus et pose-la sur <code>b</code>.",
       reponses: ["TANT QUE NON ESTVIDE(a) FAIRE\n    EMPILER(b, DÉPILER(a))\nFINTANTQUE", "TANT QUE NON ESTVIDE(a) FAIRE\n    x ← DÉPILER(a)\n    EMPILER(b, x)\nFINTANTQUE"],
       faux: [

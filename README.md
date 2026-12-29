@@ -111,7 +111,8 @@ Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercic
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
 directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL),
 car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
-et tout le reste continue de marcher normalement.
+et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, lui, s'exécute sans connexion :
+son interpréteur, `pseudo.js`, fait partie du site.
 
 ### Ouvrir le site en local
 

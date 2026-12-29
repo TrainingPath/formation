@@ -41,7 +41,7 @@ var JEU = {
     },
     {
       type: "toucher",
-      recit: "Hier soir, Zénith a laissé une consigne aux lucioles : « Regardez le ciel. Si la Veilleuse n'y est pas, recommencez. » Depuis, elles regardent. Elles n'ont pas dormi.",
+      recit: "Dès que la Veilleuse a disparu, Zénith a donné une consigne aux lucioles : « Regardez le ciel. Si elle n'y est pas, recommencez. » Depuis, elles regardent. Elles n'ont pas soufflé une seconde.",
       demande: "Qu'est-ce qui ne va pas dans cette consigne ?",
       choix: [
         { t: "Elle n'est pas précise : on ne sait pas quoi regarder.", non: "Si : le ciel, et la Veilleuse. Elles savent très bien quoi regarder." },

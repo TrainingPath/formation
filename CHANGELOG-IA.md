@@ -8925,3 +8925,54 @@ ligne n'a pas changé.
 
 - Firefox, et un vrai téléphone : seulement Chrome à la taille d'un téléphone, avec le toucher.
 - La durée et la difficulté restent des estimations tant que personne n'a joué le cours entier.
+
+## Ajout — trois livres de plus : tout le cours de Java, tout le cours de C#, tout le cours d'algorithmique
+
+29 décembre 2026. Demande : « Mets en ligne ensuite fait les cours de Java, C# et algorithme en priorité ». Ce qui était prêt
+ce matin-là est en ligne ; les trois cours ci-dessous sont **sur la branche `onglet-jeu` seulement**.
+
+### Ce qui est ajouté
+
+- **Quatre-vingt-douze épisodes** : Java 2 à 31 (« Le Golem »), C# 1 à 31 (« La Fausse Note »), algorithmique 1 à 31 (« Le Vol
+  des étoiles »). Une histoire par cours, avec sa fin. Aucune page de leçon n'a changé. Les secrets sont dans
+  `_outils/jeu/HISTOIRE.md` : ne le lis pas si tu joues.
+- **En algorithmique, l'algorithme de l'élève tourne pour de vrai**, dans la page, sans Internet : `pseudo.js`, un petit
+  interpréteur du pseudocode du cours (350 lignes). La page montre ce que l'algorithme fait, même quand il est faux, et dit
+  pourquoi il s'arrête : boucle sans fin, débordement, `FINSI` oublié, texte pris pour un nombre. Il accepte `<-` comme `←`,
+  et les mots-clés sans accents ni majuscules.
+- **En Java et en C#, rien n'est exécuté dans la page**, et elle ne fait pas semblant : elle compare. Mais chaque programme
+  montré, juste ou faux, a été compilé et lancé par la vérification.
+- Un ✏️ marque, dans le programme affiché, la place de la réponse.
+- Au téléphone, les touches proposées ne sont plus que les signes utiles à l'étape.
+- Trente et un décors de plus. Dans « Le Vol des étoiles », le ciel se vide à mesure que l'histoire avance.
+
+### Contrôles
+
+- 471 étapes dans 116 épisodes, l'exemple du mode d'emploi compris : 651 bonnes réponses acceptées, 1 896 réponses vides
+  ou fausses refusées avec un message utile, 362 requêtes et 3 956 programmes joués.
+- Chaque nouvel épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, et ouvert par double-clic ;
+  12 640 gestes sans rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- L'interpréteur : 61 essais ; 41 algorithmes des corrigés du cours joués sans erreur, avec le même affichage que mon
+  ancien traducteur en Python, aux arrondis près.
+- Dix-sept pannes de plus provoquées une par une, 82 en tout : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **Dix-huit textes de Java et de C# perdaient un `<T>` ou un `<string>`**, pris pour une balise par la page.
+  `_check_affichage.js` les a vus ; je ne l'avais pas relancé après chaque cours. Corrigé, et écrit dans le mode d'emploi.
+- **Des étapes avaient deux bonnes réponses** : en essayant tous les ordres des morceaux, la vérification en a trouvé une
+  douzaine. Chacune a été réécrite.
+- L'interpréteur perdait ce qu'une fonction écrivait pendant qu'on affichait son résultat. La comparaison avec le
+  traducteur l'a montré.
+- Un programme pouvait lire le fichier laissé par le précédent : chacun a maintenant son dossier vide.
+- `_verify_jeu.js` passe de 3 secondes à 1 minute : il compile et lance tout.
+
+### Remarqué ailleurs, non corrigé
+
+- `cours-java/lecon26.html`, partie 7 : l'exemple montre `split("\s+")` avec une seule barre, alors que la leçon apprend à la doubler.
+- En algorithmique, les leçons écrivent `Écrire(…)` et `VARIABLES`, les corrigés de l'entraînement `Afficher …` et `Var`.
+  L'interpréteur comprend les deux.
+
+### Pas vérifié
+
+- Firefox, et un vrai téléphone. Aucune personne n'a encore joué ces trois livres.

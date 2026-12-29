@@ -84,7 +84,7 @@ var JEU = {
       reussite: "Les deux rangées sont finies en même temps. Les deux sont parfaites. Les jumeaux les regardent. Puis se regardent. « Bon », disent-ils ensemble."
     }
   ],
-  fin: "« La tienne est bien quand c'est presque rangé », admet Zénith. « La tienne déplace moins de lampes », admet Nadir. Il pose la dernière et recule d'un pas. Quatre cent soixante-quatre lampes. Quatre cent soixante-cinq trous. « Il en manque une, dit Zénith. » « Je sais, dit Nadir. La plus petite. »",
+  fin: "« La tienne est bien quand c'est presque rangé », admet Zénith. « La tienne déplace moins de lampes », admet Nadir. Il pose la dernière et recule d'un pas. Quatre cent soixante-quatre lampes. Quatre cent soixante-cinq trous. « Il en manque une », dit Zénith. « Je sais, dit Nadir. La plus petite. »",
   acquis: "Tu sais trier par sélection et par insertion, et dire ce que chaque méthode a de bon.",
   suite: "« Trente ans que j'essaie de la fabriquer », avoue Nadir. Il vous fait redescendre au fond du puits. Sur la table, il y a une grosse lampe ronde. Il l'ouvre. À l'intérieur, il y a une lampe."
 };

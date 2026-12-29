@@ -26,7 +26,7 @@ var JEU = {
         "Chaque tour retire un rang entier : 1, puis 2, puis 3.",
         "8, 7, 5, 2. Et 2 n'est pas plus grand que 4."
       ],
-      reussite: "Quatrième rang, deuxième place. L'étoile 8 se pose sans un bruit, replie ses ailes, et souffle doucement sur sa lampe, pour lui dire bonsoir.",
+      reussite: "Quatrième rang, deuxième place. L'étoile 8 se pose sans un bruit, replie ses ailes, et se penche sur sa lampe, comme pour lui dire bonsoir.",
       trouve: "Les étoiles sont des dragonnes. Elles reviennent tous les mille ans."
     },
     {

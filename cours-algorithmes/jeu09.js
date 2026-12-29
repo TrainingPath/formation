@@ -5,7 +5,7 @@ var JEU = {
   titre: "L'escalier du puits",
   decor: "puits",
   avant: "Toutes les lumières du royaume sont interdites. Pourtant, au fond du vieux puits, des dizaines de lueurs se sont allumées.",
-  debut: "On descend sans lanterne, puisque c'est défendu. Tison passe devant, une patte après l'autre. Dernière éclaire à peu près autant qu'une épingle. Zénith est restée en haut. « Il n'y a rien, là-dedans », a-t-elle répété. Elle avait les yeux rouges.",
+  debut: "On descend sans lanterne, puisque c'est défendu, en enjambant cent un gardes endormis. Tison passe devant, une patte après l'autre. Dernière éclaire à peu près autant qu'une épingle. Zénith est restée en haut. « Il n'y a rien, là-dedans », a-t-elle répété. Elle avait les yeux rouges.",
   but: "Descends jusqu'au fond du puits, sans tourner en rond.",
   etapes: [
     {

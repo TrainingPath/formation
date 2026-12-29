@@ -60,7 +60,7 @@ var JEU = {
         "Le bocal à remplir se met entre parenthèses.",
         "<code>Lire</code>, et le nom du bocal."
       ],
-      reussite: "Cent dix-neuf. « J'en avais une dans la joue », admet Babiole. Elle la recrache dans la main de Tison, qui la remercie, un peu coincé.",
+      reussite: "Cent dix-neuf. « J'en avais une dans la joue », admet Babiole. Elle la recrache dans la patte de Tison, qui la remercie, un peu coincé.",
       trouve: "<code>Lire</code> attend une réponse, et la range dans une variable."
     },
     {

@@ -79,7 +79,7 @@ var JEU = {
         "On compare la case du tour à <code>cherche</code>.",
         "Si c'est la bonne, <code>position</code> reçoit le numéro du tour."
       ],
-      reussite: "Porte 731. Il aura fallu sept cent trente et une pages, et une luciole s'est endormie à la six centième. On la range dans le livre, comme marque-page."
+      reussite: "Porte 731. Mille pages tournées, jusqu'à la dernière, et une luciole qui s'est endormie à la six centième. On la laisse dans le livre, comme marque-page."
     }
   ],
   fin: "Zénith répète le nombre trois fois, tout bas. Puis elle referme le livre. « Il a froid, là-bas, dit-elle, comme si ça n'avait aucune importance. Il a toujours eu froid aux pieds. » C'est la première fois en trente ans qu'elle parle de lui au présent.",
