@@ -119,7 +119,7 @@ var Jeu = (function () {
   function champ(e, nom, lignes) {
     const c = el(lignes > 1 ? "textarea" : "input", "jeu-champ");
     Object.assign(c, lignes > 1 ? { rows: lignes } : { type: "text" }, { spellcheck: false, autocomplete: "off", placeholder: nom });
-    c.setAttribute("autocapitalize", "off"); c.setAttribute("aria-label", nom);
+    ["autocapitalize", "autocorrect"].forEach(x => c.setAttribute(x, "off")); c.setAttribute("aria-label", nom);     // un téléphone ne doit pas « corriger » piege en piège
     return { zone: [c], lire: () => c.value, vide: v => !v.trim(), figer: () => { c.readOnly = true; } };
   }
   const ZONES = {
