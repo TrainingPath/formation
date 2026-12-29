@@ -4,9 +4,11 @@
      A. Forme   — les champs de chaque sorte d'étape, 3 à 5 étapes, 3 indices différents, des textes courts.
      B. Juges   — la réponse de référence passe ; le vide et chaque réponse fausse prévue sont refusés,
                   avec un message qui dit quoi corriger.
-     C. Preuves — chaque requête tourne dans SQLite, chaque programme montré ou demandé passe par _verify.js.
+     C. Preuves — chaque requête tourne dans SQLite, chaque programme est compilé et lancé pour de vrai : la bonne
+                  réponse donne ce qui est annoncé, et aucune des fausses.
      D. Secret  — la réponse n'est écrite ni dans le récit, ni dans la consigne, ni dans un indice, ni dans le carnet.
-   Usage : node _verify_jeu.js [cours-xxx/jeuNN.js…]      N'écrit rien dans le dépôt. */
+   Usage : node _verify_jeu.js [--voir] [cours-xxx/jeuNN.js…]      N'écrit rien dans le dépôt.
+   --voir montre ce que chaque réponse, juste ou fausse, donne vraiment dans le compilateur. */
 "use strict";
 const fs = require("fs");
 const os = require("os");
@@ -27,8 +29,8 @@ const ETAPE = ["type recit demande indices reussite", "base tables compare"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
   ecrire: ["reponses faux", "comme montre preuve"],
-  toucher: ["choix", "code titre colonnes preuve"],
-  ordonner: ["morceaux", "code intrus preuve"]
+  toucher: ["choix", "code titre colonnes montre preuve"],
+  ordonner: ["morceaux", "code intrus montre preuve"]
 };
 const MOTS = { debut: 60, recit: 40, demande: 25, reussite: 35, trouve: 20, fin: 55, suite: 50 };     // un jeu ne se gagne pas en lisant
 const longueur = html => (texte(html).match(/[\p{L}\d'’]+/gu) || []).length;
@@ -133,23 +135,62 @@ function preuveSql(e, base) {
   });
 }
 
-/* Le programme d'une étape : celui qu'elle montre, ou celui où la réponse prend la place de « @ ». */
+/* Java : _outils/jeu/Banc.java compile et lance tout en une fois. Chaque programme rend { ligne, erreur },
+   ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
+const BANCS = { java: ["java", [path.join(__dirname, "_outils", "jeu", "Banc.java")]] };
+const ENVELOPPES = { java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+function banc(lang, programmes) {
+  const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
+  const r = spawnSync(...BANCS[lang], { input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
+  if (r.error && !process.env.CI) return null;                                                           // l'outil manque sur ce poste
+  if (r.error || r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr));
+  return r.stdout.trim().split("\n").map(l => { const [n, e, sortie, arret] = l.split(" "); return +n ? { ligne: +n, erreur: clair(e) } : { sortie: clair(sortie), arret: clair(arret) }; });
+}
+
+/* Les programmes d'une étape. « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce
+   qu'elle ne montre pas (preuve.dans). Sans méthode main, le texte est mis dans une classe toute faite. */
+const ordres = m => m.length < 6 ? dispositions(m) : [m, ...m.flatMap((x, i) => m.slice(i + 1).map((y, k) => { const l = m.slice(); l[i] = y; l[i + 1 + k] = x; return l; }))];     // au-delà de cinq, on se contente d'échanger deux morceaux
+const TROU = /@(?!\w)/, percer = (lignes, r) => lignes && lignes.some(l => TROU.test(l)) ? lignes.join("\n").replace(TROU, () => r) : r;
 function programmes(e, base) {
-  const p = e.preuve, lignes = e.montre || e.morceaux || (e.choix && e.choix.map(c => c.t));
+  const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
-  const attendu = p.sortie === undefined ? (e.reponses || [])[0] : p.sortie;
-  return (p.dans ? e.reponses.map(r => p.dans.map(l => l.replace("@", () => r))) : [lignes]).map(l => ({
-    lang: p.lang, solution: l.join("\n"), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
+  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
+  const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
+  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, juste, attendu, exception: p.exception });
+  if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
+    lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
   }));
+  if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length })]; }
+  if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche))];
+  if (e.type === "ordonner") return ordres(e.morceaux).map(m => un(m.join("\n"), joints(m) === joints(e.morceaux)));
+  if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));
+  return [un(lignes.join("\n"), true)];
 }
-function lancer(liste) {                                           // [[étape, programme]], tous dans une même page jetable
+function lancer(liste) {                                           // [[étape, programme]]
+  const autres = [], parBanc = {};
+  liste.forEach(x => BANCS[x[1].lang] ? (parBanc[x[1].lang] = parBanc[x[1].lang] || []).push(x) : autres.push(x));
+  for (const lang in parBanc) {
+    const l = parBanc[lang], rendus = banc(lang, l.map(x => x[1]));
+    if (!rendus) { compte.ignores += l.length; continue; }
+    compte.programmes += l.length;
+    l.forEach(([nom, p], i) => {
+      const r = rendus[i], net = s => String(s).replace(/\r/g, "").replace(/[ \t]+$/gm, "").replace(/\s+$/, ""), vu = JSON.stringify(r);
+      ou = nom;
+      if (process.argv.includes("--voir") && !(p.dit.includes("\n") && !p.juste && r.erreur)) console.log(nom.replace(/.*étape /, "étape ") + (p.juste ? " ✓ " : " ✗ ") + p.dit.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur ? "ne compile pas, ligne " + r.ligne + " : " + r.erreur.split("\n")[0] : JSON.stringify(net(r.sortie).slice(0, 160)) + (r.arret ? " puis " + r.arret.slice(0, 120) : "")));
+      if (p.faute) return r.ligne === p.faute || ko("la faute devait être à la ligne " + p.faute + " → " + vu);
+      const ok = r.sortie !== undefined && net(r.sortie) === net(p.attendu) && (p.exception ? r.arret.includes(p.exception) : !r.arret);
+      if (ok !== p.juste) ko((p.juste ? "n'a pas l'effet annoncé : " : "marche aussi : ") + p.dit + " → " + vu.slice(0, 600));
+    });
+  }
+  if (autres.length) ailleurs(autres);
+}
+function ailleurs(liste) {                                         // les autres langages : _verify.js, tous dans une même page jetable
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "jeu-")), page = path.join(dossier, "preuves.html");
   fs.writeFileSync(page, "<script>var ECRITURE = " + JSON.stringify({ items: liste.map(([, p], i) => Object.assign({ id: i }, p)) }).replace(/</g, "\\u003c") + ";</script>");
-  const env = Object.assign({}, process.env, { JAVA_TOOL_OPTIONS: (process.env.JAVA_TOOL_OPTIONS || "") + " -Dstdout.encoding=UTF-8" });     // les accents, quel que soit le poste
-  const r = spawnSync("node", [path.join(__dirname, "_verify.js"), page], { encoding: "utf8", maxBuffer: 1 << 26, env });
+  const r = spawnSync("node", [path.join(__dirname, "_verify.js"), page], { encoding: "utf8", maxBuffer: 1 << 26 });
   fs.rmSync(dossier, { recursive: true, force: true });
   const dits = (r.stdout + r.stderr).split(page + " ").slice(1);
   liste.forEach(([nom, { faute, lang }], i) => {
@@ -202,7 +243,7 @@ function episode(nom, source) {
   return jeu;
 }
 
-const demandes = process.argv.slice(2).map(f => f.replace(/\\/g, "/"));
+const demandes = process.argv.slice(2).filter(f => f !== "--voir").map(f => f.replace(/\\/g, "/"));
 const fichiers = demandes.length ? demandes : fs.readdirSync(__dirname).filter(d => /^cours-/.test(d)).flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /^jeu.*\.js$/.test(f)).map(f => d + "/" + f));
 for (const f of fichiers) {
   const [, cours, n] = f.match(/^(cours-[\w-]+)\/jeu0*(\d+)\.js$/) || [], nn = String(n).padStart(2, "0"), jeu = episode(f, lire(f));

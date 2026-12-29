@@ -40,7 +40,7 @@ var CATALOGUE = {
 "cours-github-debutant": ["🐙","GitHub — débutant à intermédiaire","ghdeb31-j",31],
 "cours-hibernate": ["🐻","Hibernate / JPA — la persistance de la Ludothèque","hibernate21-l",21],
 "cours-initiation-bdd": ["🗃️","Initiation aux bases de données","initbdd31-j",31],
-"cours-java": ["☕","Java","java21-l",31,[1]],
+"cours-java": ["☕","Java","java21-l",31,[1,2,3,4,5,6,7,8]],
 "cours-laravel": ["🐘","Laravel","laravel21-l",21],
 "cours-linux": ["🐧","Linux","lnx31-l",31],
 "cours-merise": ["🧩","Merise — Conception de bases de données","merise21-l",21],
