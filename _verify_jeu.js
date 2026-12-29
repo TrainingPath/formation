@@ -138,10 +138,12 @@ function preuveSql(e, base) {
 /* Java : _outils/jeu/Banc.java compile et lance tout en une fois. Chaque programme rend { ligne, erreur },
    ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
 const BANCS = { java: ["java", [path.join(__dirname, "_outils", "jeu", "Banc.java")]] };
-const ENVELOPPES = { java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+const ENVELOPPES = { java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
 function banc(lang, programmes) {
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
-  const r = spawnSync(...BANCS[lang], { input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
+  const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-"));                                            // les fichiers qu'un programme écrit restent là
+  const r = spawnSync(...BANCS[lang], { cwd: ici, input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
+  fs.rmSync(ici, { recursive: true, force: true });
   if (r.error && !process.env.CI) return null;                                                           // l'outil manque sur ce poste
   if (r.error || r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr));
   return r.stdout.trim().split("\n").map(l => { const [n, e, sortie, arret] = l.split(" "); return +n ? { ligne: +n, erreur: clair(e) } : { sortie: clair(sortie), arret: clair(arret) }; });

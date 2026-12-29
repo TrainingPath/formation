@@ -65,7 +65,7 @@ public class Banc {
             catch (InvocationTargetException e) { fin[0] = String.valueOf(e.getCause()); }
             catch (Exception e) { fin[0] = String.valueOf(e); }
         });
-        t.setDaemon(true); t.start(); t.join(3000);
+        t.setDaemon(true); t.start(); t.join(1500);
         System.setOut(avant);
         return "0 ? " + ecrire(ecran.toString(StandardCharsets.UTF_8)) + "? " + ecrire(fin[0]) + "?";
     }
