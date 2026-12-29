@@ -70,6 +70,7 @@ const JUGES = {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
     const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree, preuve: e.preuve }))) : [];
     e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
+    if (e.comme === "code" && (e.preuve || {}).lang === "php") accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));
     if (joue) e.faux.filter(f => f.marche && !(e.exige && !RegExp(e.exige.motif).test(joue.relire(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
@@ -153,6 +154,7 @@ const BANCS = {
       + ", R = []; let k = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (k < L.length) { const i = k++; R[i] = await Web.jouer(...L[i]); } })); document.body.textContent = \"§\" + encodeURIComponent(JSON.stringify(R)) + \"§\"; })();</script>");
     return [require("./_chrome.js")(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + path.join(ici, "profil"), "--virtual-time-budget=3600000", "--dump-dom", require("url").pathToFileURL(page).href]];
   },
+  php: () => ["php", ["-d", "xdebug.mode=off", path.join(OUTILS, "banc.php")]],
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -218,10 +220,13 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (lang === "python") {
-    const r = spawnSync(...BANCS.python(), { input: JSON.stringify(programmes.map(p => [p.texte, p.entree || ""])), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
-    if (r.status !== 0) throw new Error("python3 s'arrête : " + (r.error || r.stderr));
-    return JSON.parse(r.stdout).map(Python.expliquer);
+  if (lang === "python" || lang === "php") {
+    const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "php" ? [p.preuve.requetes || null] : [])]);
+    const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
+    fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
+    if (r.error && !process.env.CI) return null;                                                         // l'outil manque sur ce poste
+    if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400)));
+    return JSON.parse(r.stdout).map(lang === "php" ? x => x : Python.expliquer);
   }
   if (lang === "web") {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), r = spawnSync(...BANCS.web(ici, programmes.map(p => [p.texte, p.entree || "", p.preuve])), { encoding: "utf8", maxBuffer: 1 << 28, timeout: 300000 });
@@ -256,7 +261,7 @@ function programmes(e, base) {
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
   }));
-  if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length })]; }
+  if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length + (+p.refuse - 1) })]; }
   if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche))];
   if (e.type === "ordonner") return ordres(e.morceaux).map(m => un(m.join("\n"), joints(m) === joints(e.morceaux)));
   if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));

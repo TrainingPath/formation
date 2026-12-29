@@ -15,6 +15,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le Vol des étoiles | `cours-algorithmes` | l'Observatoire, au bout de mille marches, puis un puits et un lac gelé | `observatoire` |
 | La Ville qui mue | `cours-python` | Lovée, ville blanche enroulée autour de sa colline, 21 quartiers numérotés de 0 à 20 | `lovee` |
 | La Fenêtre de fil | `cours-web` | Clairevoie, le palais aux 420 fenêtres : chacune donne sur un bout du royaume | `clairevoie`, `metier` |
+| Le Col-qui-Gronde | `cours-php` | l'Auberge du Col, trente couverts, au bout d'une route où personne ne passe plus | `cuisine`, `auberge` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -190,6 +191,38 @@ contre-jour (7) ; l'écriture ronde, Petite Main (10, 12, 16, 19, 20) ; le seau 
 (12) ; « bonsoir, vous deux » (13) ; la signature de la Fileuse, « personne ne m'a jamais dit s'il était réussi » (14, 21) ; 7 + 64 (15) ; « elle existe,
 je ne sais plus pourquoi » (15). La dernière phrase parle de la fenêtre du navigateur.
 
+## Le secret du Col-qui-Gronde
+
+Le client voit le plat, jamais la recette ; la cuisine voit le bon de commande, jamais le client. **Il n'y a qu'un client**, un dragon
+immense et timide, **Borborygme**, et **qu'une cuisinière**, **Aldegonde**, une ogresse de trois mètres. Chacun se cache pour ne pas
+effrayer l'autre. Et chacun sait.
+
+Le 31 décembre 2016, premier soir de l'auberge. Personne. Par un trou de mite du rideau, il l'a vue pleurer devant trente assiettes vides.
+Il a écrit trente bons, sous trente noms, lus sur les bocaux de l'étagère (Cannelle, Vinaigre, Muscade, Persil…). Il est revenu tous les
+soirs. À force de manger pour trente, il a faim comme trente : c'est **son ventre qui gronde**, à sept heures, et c'est ce grondement
+qui fait fuir les voyageurs. Il ne le sait pas : lui aussi a peur de la Bête du col. Elle, elle sait depuis le deuxième soir : « Une
+cuisinière reconnaît un ventre vide. » D'où son « J'arrive, j'arrive » quand la montagne gronde. Elle n'a rien dit : « S'il savait que je
+sais, il ne reviendrait plus. »
+
+**Le calendrier** : la leçon *n* est le soir du *n* décembre 2026, et il y a 31 − *n* couverts. Un plat coûte 2 pièces d'or, tièdes : c'est
+son trésor. Il lui restait 930 pièces, 2 × (30 + 29 + … + 1) : en commandant un plat de moins chaque soir, il peut venir trente soirs de
+plus. Elle croit qu'il part doucement, « pour que je m'habitue ». Il a payé 217 320 pièces avant décembre (3 622 soirs à 60). Elle les a
+toutes gardées, dans les tonneaux de farine. Le 31, zéro bon, et 3 652 soirs sans en manquer un.
+
+**L'inspecteur Rogaton** (un *rogaton*, c'est un reste), de l'Office des Auberges : maigre, tampon FERMÉ, biscuits secs. Il comptera les clients le
+31 à minuit. Il triche : un bon piégé (13), une injection (19), deux fausses lettres d'adieu, une de chaque côté (28). Chute : est une auberge
+toute maison où l'on *passe*. Lui ne passe pas, il *revient*. Ce n'est donc pas une auberge, c'est une maison, et l'on ne ferme pas une maison.
+Puis c'est le ventre de Rogaton qui gronde, et on lui met un couvert. La dernière ligne écrite, `header("Location: salle.php"); exit;`, est celle qui
+fait enfin sortir Aldegonde de sa cuisine.
+
+**Miette**, souris de fer-blanc, naît à la leçon 16 : elle regarde pour ceux qui n'ont pas le droit. **Le grand fourneau** n'obéit qu'aux recettes en PHP ;
+il a mangé le livre de recettes. **Tison** est « chef de cuisson ».
+
+Le trou du rideau, et l'œil derrière, sont dessinés dans le décor `cuisine` depuis le premier soir ; personne n'en parle avant l'épisode 26.
+Indices à ne pas contredire : assiettes léchées et roussies (1) ; « humin », la faute que font tous les bons (1, 4) ; pièces tièdes (2) ; aucun manteau
+au vestiaire (7) ; une seule trace dans la neige (8) ; même encre de suie, même minute, 18 h 59 (10) ; le grondement vient de la salle (11) ; « je
+l'entends surtout quand j'ai faim » (12) ; « Ah », dit Aldegonde, sans se retourner (14) ; des chapeaux, et personne dessous (16).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -350,9 +383,40 @@ je ne sais plus pourquoi » (15). La dernière phrase parle de la fenêtre du na
 | Web 19 | il ferme les fenêtres parce qu'il croit que Filigrane est parti par l'une d'elles | jour 20 : ses propres mots, aux archives |
 | Web 20 | « Il n'est pas parti. C'est moi qui ai grandi. » | jour 21 : changer la fenêtre, pas le dragon |
 | Web 21 | à genoux devant la plus petite fenêtre ; « On ouvre. » | rien : le livre est fini ; reste la fenêtre du navigateur |
+| PHP 1 | trente assiettes léchées et roussies ; « j'arrive, j'arrive » ; des pièces tièdes | leçon 2 : les étiquettes des bocaux sont tombées |
+| PHP 2 | vingt-neuf ; les noms des clients sont ceux des bocaux, et personne ne le remarque | leçon 3 : « avec 0 grain de sel » |
+| PHP 3 | la montagne ne se tait qu'au dernier plat | leçon 4 : un mot écrit de travers, partout |
+| PHP 4 | vingt-sept écritures, une seule faute : « humin » | leçon 5 : on frappe à la porte de la cuisine |
+| PHP 5 | l'inspecteur Rogaton comptera les clients le 31 à minuit ; personne ne lui propose de soupe | leçon 6 : ça fera combien, le 31 ? |
+| PHP 6 | le 31, plus personne ; « À demain » | leçon 7 : ils doivent avoir de sacrés manteaux |
+| PHP 7 | aucun manteau ; un plancher enfoncé devant la salle | leçon 8 : une seule trace dans la neige |
+| PHP 8 | la trace est tiède ; vingt-trois adresses, toutes « là-haut » | leçon 9 : donner un nom à ses gestes |
+| PHP 9 | plus on tarde, plus ça gronde : c'est la soupe qu'elle attend | leçon 10 : les petites heures au coin des bons |
+| PHP 10 | même minute, 18 h 59, même suie | leçon 11 : c'est l'autre mur qui tremble |
+| PHP 11 | le grondement vient de la salle : la Bête est à table | leçon 12 : prévenir les clients, poliment |
+| PHP 12 | ils ont tous 300 ans, et peur de la Bête ; « je l'entends surtout quand j'ai faim » | leçon 13 : une enveloppe de trop, à l'encre violette |
+| PHP 13 | l'inspecteur triche | leçon 14 : un biscuit numéroté pour chacun |
+| PHP 14 | un seul biscuit : il n'y a qu'un client. « Ah. Passe-moi le sel. » | leçon 15 : le journal |
+| PHP 15 | le 31 décembre 2016, trente assiettes, personne, puis trente bons ; une page arrachée ; une main griffue | leçon 16 : la règle ne dit rien des souris |
+| PHP 16 | Miette voit quinze chapeaux, et personne dessous | leçon 17 : du renfort |
+| PHP 17 | un dragon vert mousse, caché derrière une serviette ; « Pardon » | leçon 18 : il y a un registre |
+| PHP 18 | 3 639 soirs sans un manque ; depuis décembre, deux pièces de moins chaque soir ; elle croit qu'il se lasse | leçon 19 : le registre s'envole |
+| PHP 19 | l'inspecteur sait qu'il n'y a qu'un client | leçon 20 : un Bon de fermeture |
+| PHP 20 | « un dragon n'est pas un client » | leçon 21 : qu'est-ce qu'un client ? |
+| PHP 21 | « Sont bienvenus tous ceux qui savent dire merci » ; « Merci », écrit à la suie | leçon 22 : l'avalanche |
+| PHP 22 | c'est son ventre ; elle le sait depuis le deuxième soir | leçon 23 : un papier collé sous l'assiette |
+| PHP 23 | il n'a plus que 930 pièces, et il a choisi d'avoir faim pour revenir plus longtemps | leçon 24 : un rond autour du 31 |
+| PHP 24 | dix ans jour pour jour ; il lui manquera un soir | leçon 25 : sous la farine |
+| PHP 25 | 218 220 pièces, jamais dépensées ; il dort sur la pierre | leçon 26 : tout ou rien |
+| PHP 26 | trente noms, trente bocaux : il voit la cuisine par un trou de mite, depuis dix ans ; il rend l'or | leçon 27 : lui parler |
+| PHP 27 | « Une. » « Un. » | leçon 28 : une lettre d'adieu |
+| PHP 28 | la lettre est fausse : « humain » y est écrit sans faute | leçon 29 : il en a reçu une, lui aussi |
+| PHP 29 | 19 h 28 : ding ; il a cherché le signe | leçon 30 : le livre d'or |
+| PHP 30 | il s'appelle Borborygme, et ne sait pas ce que ça veut dire | leçon 31 : « Demain, je ne… » |
+| PHP 31 | dix ans de dîners payés d'avance ; elle sort de sa cuisine ; « maison » ; un autre ventre gronde ; « je reviens » | rien : le livre est fini |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue » et « La Fenêtre de fil » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil » et « Le Col-qui-Gronde » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

@@ -194,7 +194,8 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `essai` | avec `"web"` : des lignes de JavaScript, jouées une à une quand la page est là, qui l'interrogent avec `console.log` |
 | `fichiers`, `reseau` | avec `"web"` : `{ "style.css": "…" }`, et ce que répond `fetch` : `{ "https://…": données }`, `404` ou `null` pour une panne |
 | `exception` | un bout du message qui arrête le programme, quand il doit s'arrêter |
-| `refuse: true` | le programme est refusé, à la ligne du bon choix |
+| `requetes` | avec `"php"` : `["GET ?plat=soupe", "POST nom=Persil"]` ; la page est servie, une demande après l'autre, au même visiteur |
+| `refuse: true` | le programme est refusé, à la ligne du bon choix ; `refuse: 2` quand l'outil ne le dit qu'à la ligne d'après (le point-virgule oublié) |
 | `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
 | `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
 
@@ -209,6 +210,12 @@ donne chaque réponse : c'est le meilleur endroit pour écrire un `non` juste.
 **Java et C#** sont compilés et lancés par `_outils/jeu/Banc.java` et `Banc.cs`, chaque programme dans un dossier vide.
 Sans `main`, le texte est mis dans une classe toute faite, bibliothèques comprises. Une classe de test qui `extends Essais`
 reçoit `@Test` et `assertEquals` ; en C#, écrire `Assert.` suffit pour recevoir `[Fact]` et `[Theory]`.
+
+**PHP** est lancé par `_outils/jeu/banc.php`, chaque programme dans son processus et un dossier vide, sans `<?php` à écrire.
+Avec `requetes`, c'est un vrai serveur qui répond : cookies et sessions gardés d'une demande à l'autre, code de statut s'il
+n'est pas 200, « → salle.php » pour une redirection. Une base se crée dans `dans`, en mémoire (`sqlite::memory:`). Un
+programme qui nomme `PHPUnit\Framework` reçoit `TestCase`. Un `echo` ne va jamais à la ligne : l'étape doit le montrer, ou
+l'écrire dans `dans`. La page ne compte ni les commentaires, ni le guillemet choisi quand il ne change rien.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
 juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).

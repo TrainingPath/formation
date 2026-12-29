@@ -9030,3 +9030,30 @@ Deuxième cours de programmation. **Rien n'est en ligne** : tout est sur la bran
 - Une fois sur quelques centaines, une page ne répondait pas : le navigateur ralentit les minuteries d'un cadre qu'on ne voit
   pas. Corrigé, puis plus de 3 000 pages jouées sans une perte.
 - La page dessinée grandit après coup, et poussait le message sous le bas de l'écran : 57 fois sur 2 920. Le contrôle l'a vu ; corrigé.
+
+---
+
+## « Le Col-qui-Gronde » : l'étape « Jeu » de tout le cours de PHP
+
+Troisième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Trente et un épisodes**, 154 étapes, du premier `echo` au livre d'or.
+- **La page n'exécute pas le PHP, et ne fait pas semblant** : elle compare, sans compter les espaces, les commentaires, ni le
+  guillemet choisi quand il ne change rien. La vérification, elle, lance chaque réponse avec le vrai PHP : `_outils/jeu/banc.php`.
+- Pour les leçons sur le web, ce banc est un vrai serveur : formulaires, cookies, sessions, redirections, codes de statut. Ce que la
+  page montre après la réussite vient de là. Les bases sont de vraies bases SQLite.
+- Au téléphone, une touche `$`, et les noms de variables de la consigne à poser du doigt.
+- Onze décors de plus.
+
+### Contrôles
+
+- 300 bonnes réponses acceptées, 590 vides ou fausses refusées avec un message utile, 1 869 programmes joués.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique. 5 176 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Sept pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **Dix étapes avaient deux bonnes réponses** : la vérification les a trouvées en essayant tous les ordres et toutes les
+  réponses fausses. Chacune a été réécrite.
+- Mon petit remplaçant de PHPUnit comptait comme réussi un test arrêté par une exception sans message. Une étape l'a montré ; corrigé.
