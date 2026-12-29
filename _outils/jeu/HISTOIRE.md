@@ -57,6 +57,30 @@ Indices déjà semés, à ne pas contredire : la table s'appelle `REFUGE` (1) ; 
 le numéro 8 vide (3) ; la tasse de trop (5) ; la porte qui s'ouvre toute seule sous la patte de Tison (5) ; REVIENS,
 la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendre quelqu'un m'appeler » (7).
 
+## Le secret du Golem
+
+La vallée où dorment les dragons est le creux d'une main de pierre, sculptée il y a mille ans pour les abriter de
+l'hiver. Son ordre tenait en une phrase : **SERREZ-LES BIEN, PUIS LAISSEZ-LES PARTIR**. « Serrez-les bien », comme on
+serre quelqu'un contre soi. Les Sculpteurs gravaient à l'envers : quand le rocher s'est cassé, c'est donc la *fin* de la
+phrase qui est tombée. Une créature de pierre obéit à la lettre : la main serre, arrive au bout, ne trouve pas la suite,
+et recommence du début. C'est une boucle de trente jours, sans condition de sortie.
+
+Basalte devait finir la phrase, au bon moment : « Au dernier jour, crie la chute. » La *chute* d'une phrase, c'est sa fin,
+et cette fin est un mot, ENVOL, celui qui ouvre aussi le pont. Lui a compris qu'il devait crier « CHUTE ».
+
+**Toi** : c'est ton douzième essai. La main grise des premiers épisodes, c'est la tienne, couverte de la poussière de
+l'atelier, lors des essais d'avant : pour empêcher Basalte de crier CHUTE, tu lui as pris la voix, la mémoire, l'ouïe, sans
+rien abîmer. Et chaque fois, tu l'empêchais du même coup de dire ENVOL. Tout s'efface d'un essai à l'autre, sauf ce qui
+est gravé : les onze traits, `essais.txt`, « Ne l'efface plus. Change-le. »
+
+Les golems : **Basalte**, portier, 812,5 tonnes ; **Grès**, rouge, exact, ému d'un rien ; **Éclat**, gros comme une
+théière, né à la leçon 12, « Pourquoi ? » ; **Ardoise**, fine et coupante ; **Marbre**, qui se trouve beau ; **Quartz**,
+transparent ; **Schiste**, en trois morceaux. Les dragons : Suie (la plus petite), Ambrette, Griselle, Ronfleur,
+Vieux-Cuivre (le plus lourd), Première (la plus vieille, au nid zéro).
+
+Le grand nid froid est celui de Brasier. Tison compte 340 dragons parce qu'il se compte ; l'appel en trouve 339. **Ça ne
+s'explique jamais ici** : ce serait raconter la fin du Registre.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -83,10 +107,39 @@ la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendr
 | SQL 20 | Tison est Brasier ; huit dragons, huit lettres dans le désordre : E N M E L O B I ; Ombeline les avait déjà, il lui manquait l'ordre | leçon 21 : plus on l'a aimée, plus on se souvient du début |
 | SQL 21 | Ombeline, numéro 8, `COMMIT` ; son visage revient, Tison redevient Brasier, la huitième tasse a trouvé qui la boira | rien : le livre est fini |
 | Java 1 | Basalte garde le pont de la vallée des dragons ; on lui a pris la voix, puis la mémoire | leçon 2 : ranger quelque chose dans ses casiers vides |
+| Java 2 | mille ans, 812,5 tonnes, 340 dragons (c'est Tison qui les compte, lui compris) ; un compte à rebours : 30 jours | leçon 3 : Basalte a des nombres, il ne sait plus calculer |
+| Java 3 | il manquera 860 braises avant la fin du compte à rebours | leçon 4 : les dragons parlent en dormant, Basalte n'entend plus les mots |
+| Java 4 | un travail soigné, trop soigné pour un voleur ; « sous le troisième pic, 120 pas, chaleur douce » | leçon 5 : un golem rouge ne laisse passer « que si » |
+| Java 5 | Grès ; les 860 braises avaient été mises de côté par la main grise : « elle ne vole pas, elle range » | leçon 6 : Basalte ne sait pas recommencer |
+| Java 6 | la neige, le grand feu de Tison (45, 90, 180, 360, 720) ; le troisième pic s'est penché | leçon 7 : il manque un nid sur le plan |
+| Java 7 | le nid zéro et Première : « quand les pics se touchent, il faut être parti » | leçon 8 : un mot pour toute une suite de gestes |
+| Java 8 | un rocher tombé du pic, une inscription à l'envers | leçon 9 : retourner un mot |
+| Java 9 | SERREZ-LES BIEN ; le rocher est cassé net au ras du N, c'est-à-dire à la fin de la phrase ; onze traits de burin | leçon 10 : une rangée fixe ne suffit pas pour l'appel |
+| Java 10 | 339 à l'appel, 340 dans le casier ; le plus grand nid est vide et froid | leçon 11 : un plan en pseudocode, laissé là exprès |
+| Java 11 | les cinq pics sont cinq doigts, et la vallée le creux d'une main ; « commence par la fin », dans la marge | leçon 12 : un escalier au creux de la paume |
+| Java 12 | l'atelier des Sculpteurs, le burin qui tient dans la main ; Éclat naît, et demande pourquoi | leçon 13 : un casier fermé par `private` |
+| Java 13 | « Au dernier jour, crie la chute » ; Basalte a été démonté **par toi**, onze fois ; « Ne l'efface plus. Change-le. » | leçon 14 : l'ordre lui vient d'une classe mère |
+| Java 14 | Basalte dit « Non » ; la main géante descend elle aussi de `Gardien` | leçon 15 : des golems qui n'ont rien en commun |
+| Java 15 | Ardoise, Marbre, Quartz, Schiste signent le pacte ; deuxième doigt | leçon 16 : le couloir où plusieurs essais se sont arrêtés |
+| Java 16 | la première fois que quelqu'un arrive debout au bout du bras | leçon 17 : `essais.txt`, onze lignes de ton écriture |
+| Java 17 | à l'essai 11, on a pris la voix de Basalte ; et rien, ça ne réveille personne | leçon 18 : un mot pour chaque dragon |
+| Java 18 | Suie se réveille ; ils rêvent tous du mot « envol » ; troisième doigt | leçon 19 : quel est le dernier jour ? |
+| Java 19 | le 31 décembre 1223 ; un par un, c'est trop lent | leçon 20 : trois caisses pareilles, pourquoi trois ? |
+| Java 20 | une seule caisse pour tout ; trente dragons de plus | leçon 21 : mettre un geste dans une caisse |
+| Java 21 | les gestes les réveillent, leur rêve les reprend | leçon 22 : une rivière sous la vallée |
+| Java 22 | tous font le même rêve : onze fois la main, puis l'attente d'un mot | leçon 23 : qui dormait dans le grand nid ? |
+| Java 23 | Tison s'endort dans le grand nid, et la paille dégèle ; personne ne fait le lien | leçon 24 : un sceau par doigt |
+| Java 24 | le sceau de l'index cède ; quatrième doigt | leçon 25 : un passage étroit, il faut un ordre |
+| Java 25 | les plus fragiles d'abord, Première la dernière ; une fiche vierge pour le grand nid | leçon 26 : la montagne parle |
+| Java 26 | la phrase entière : SERREZ-LES BIEN, PUIS LAISSEZ-LES PARTIR ; jamais de 1224 sur la tablette | leçon 27 : l'ordre est une `String` |
+| Java 27 | un cristal neuf, composé dans l'argile ; RITRAP devient un cri de guerre | leçon 28 : l'essayer sur une main plus petite |
+| Java 28 | la chute d'une phrase, c'est sa fin ; ENVOL ne fait rien s'il est dit avant « serrer » | leçon 29 : tout faire en même temps |
+| Java 29 | tout le monde est à sa place, la nuit du 30 | leçon 30 : mettre tous les gestes dans un seul programme |
+| Java 30 | cinquième doigt ; trois cent quarante ventres s'allument dans le noir | leçon 31 : c'est ici que tout recommence, d'habitude |
+| Java 31 | ENVOL ; la main s'ouvre, le 1er janvier 1224 arrive, elle fait signe | rien : le livre est fini ; au loin, quelqu'un joue une note (le livre de C#) |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
-## Où vont les deux autres livres (à discuter, rien n'est écrit)
+## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre » est fini : Ombeline a retrouvé son nom, et Tison sa taille (Brasier). Après lui, dans les deux autres livres, ne dis rien
-de cette fin : on peut les ouvrir avant. Basalte gagne une capacité par leçon, jusqu'à se programmer lui-même. Aux Îles, chaque
-dragon rencontré rend un mot que la brume avait pris. Les trois livres se rejoignent devant une page restée blanche.
+« Le Registre » et « Le Golem » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

@@ -189,6 +189,7 @@ var Jeu = (function () {
     return { zone: [c], lire: () => c.value, vide: v => !v.trim(), figer: () => { c.readOnly = true; } };
   }
   /* Au téléphone, les noms et les signes qu'un clavier cache se posent du doigt. */
+  const SIGNES = [..."(){}[];\"'=<>+-*/%&|!@:"];                                                 // pour du code, seulement ceux que cette étape peut demander
   function saisie(e, nom, lignes, signes) {
     const c = champ(e, nom, lignes), t = c.zone[0], touches = el("div", "jeu-touches");
     const noms = [e.tables || "", ...[...e.demande.matchAll(/<code>(\w+)<\/code>/g)].map(m => m[1])].join(" ").match(/\w+/g);
@@ -204,7 +205,7 @@ var Jeu = (function () {
   }
   const ZONES = {
     requete: e => saisie(e, "Ton ordre SQL…", 3, "*,='();"),
-    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, "Ton code…", 2, "(){}[];\"=<>+&|") : champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
+    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, "Ton code…", 2, SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))) : champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
     toucher(e, essayer) {
       const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
       const marquer = (i, ok) => { b[i].closest("tr, .choix").classList.add(ok ? "ok" : "ko"); }, figer = () => b.forEach(x => { x.disabled = true; });

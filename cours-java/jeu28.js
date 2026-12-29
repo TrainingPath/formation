@@ -84,7 +84,7 @@ var JEU = {
       reussite: "Vert. « La chute d'une phrase, dit Basalte, c'est sa fin. On ne me demandait pas de crier un mot. On me demandait de finir la phrase. »"
     }
   ],
-  fin: "« Au dernier jour, crie la chute. » Mille ans, il a cru que c'était une menace. Et la fin de la phrase, le mot que tous les dragons attendent, il l'a depuis le début : ENVOL. Basalte se met à rire. Personne ne l'avait jamais entendu rire. Il pleut des petits cailloux.",
+  fin: "« Au dernier jour, crie la chute. » Mille ans, il a cru que c'était une menace. Et la fin de la phrase, le mot que tous les dragons attendent, il l'a depuis le début : ENVOL. Basalte se met à rire. Personne ne l'avait jamais entendu rire. Il pleut de petits cailloux.",
   acquis: "Tu sais vérifier ton code avant de lui confier quelque chose de précieux.",
   suite: "La petite main bat des doigts, comme des ailes. Dehors, un craquement lui répond, énorme : le dernier doigt se met à plier. « Il faudra tout faire en même temps, dit Ardoise. Le retenir, poser le cristal, guider les dragons, crier. » Basalte compte ses mains. Il recompte."
 };
