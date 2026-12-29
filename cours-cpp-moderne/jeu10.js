@@ -2,7 +2,7 @@
    Le format est décrit dans _regles-ajout.md, section « Ajouter un jeu à une leçon ». */
 var JEU = {
   livre: "La Dragonne aux vingt et un fils",
-  titre: "La page arrachée",
+  titre: "La petite vague",
   decor: "fils-12-nuit",
   avant: "Dame Faufile sort toutes les nuits avec un seau. Tison en est sûr : le Coupe-fil, c'est elle.",
   debut: "Elle marche vite, sans lumière. Vous, vous avez une lanterne d'atelier, un très bon modèle : elle s'allume toute seule quand on la crée, et s'éteint toute seule dès qu'on n'en a plus l'usage. « On ne peut pas l'oublier allumée, dit Tison. C'est prévu dans le plan. »",

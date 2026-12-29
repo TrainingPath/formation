@@ -9128,3 +9128,25 @@ Sixième cours de programmation. **Rien n'est en ligne** : tout est sur la branc
 - Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
 - Cinq pannes de plus provoquées une par une : chacune a été vue.
+
+---
+
+## « Escarbille et Escarbille » : l'étape « Jeu » de tout le cours de C++ bas niveau
+
+Septième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 84 étapes, de `std::cout` à la règle de trois et au tableau dynamique écrit à la main.
+- Même règle que pour le C : la page compare et ne fait pas semblant d'exécuter ; la vérification compile et lance chaque réponse sous surveillance.
+  Une fuite, un double `delete`, un `delete` sans ses crochets, et la réponse rate, même quand l'affichage est juste.
+- Cinq décors de plus.
+
+### Contrôles
+
+- 164 bonnes réponses acceptées, 323 vides ou fausses refusées avec un message utile, 354 programmes compilés et lancés, avec `gcc` 13 et 14.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+
+### Ce qui n'a pas marché
+
+- **La vérification du C++ moderne a échoué sur GitHub** : son épisode 10 portait le même titre qu'un épisode de PHP. Renommé. Je ne contrôlais ici
+  que le cours que j'écrivais ; les titres de tous les cours sont maintenant comparés avant chaque envoi.

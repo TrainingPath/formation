@@ -19,6 +19,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Frontière du Vague | `cours-typescript` | le Dernier Pont, poste de douane entre Valbraise et le Vague, une brume où les choses oublient leur forme | `guichet-…`, `pont`, `etude`, `vague` |
 | Le Casse à l'envers | `cours-c` | l'Enfilade, château d'un seul couloir aux dix mille portes numérotées, et le Tas, en bas de l'escalier | `cave`, `enfilade-…`, `tas-…` |
 | La Dragonne aux vingt et un fils | `cours-cpp-moderne` | Tiens-Bon, village accroché à une falaise, où l'on met des pierres dans ses poches pour sortir | `fils-21` à `fils-0` (`-nuit`, `-orage`, `-delest`, `-amarre`), `soierie` |
+| Escarbille et Escarbille | `cours-cpp-bas` | la Forge-Basse, sous la dernière cave, où tout se fait à la main ; et la boutique « Au Double Exact » | `forge`, `forge-double`, `forge-coeur`, `forge-soeurs`, `double-exact` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -294,6 +295,25 @@ Au dernier moment, la main s'ouvre et le fil reste tendu : c'est *elle* qui tien
 **Dame Faufile**, cerf-voliste, des épingles à la bouche, est la fausse piste : elle sort la nuit avec un seau, pour nourrir Organdi. **Tison**, attaché lui
 aussi, à une ficelle, est lancé et rattrapé dans la tempête (18, `throw` et `catch`).
 
+## Le secret d'Escarbille et Escarbille
+
+**Tenaille**, taupe forgeron, n'y voit presque rien : il désigne du doigt (le pointeur) et forge au toucher. Tout le métal est prêté par la montagne : ce
+qu'on forge (`new`), on le refond (`delete`), sinon elle tremble. **Escarbille**, petite dragonne d'étincelles, est à deux endroits à la fois (1, 2) : il y en a
+deux (3). Même voix, même pas, même phrase au même moment, et le pouls de l'une est celui de l'autre.
+
+**Maître Décalque**, mage copiste, vend des doubles de tout. Il copie le dehors, et pour le dedans, il note l'adresse : c'est la copie superficielle. « Une dragonne,
+une copie, un seul cœur. Économique ! » (7). En petites lettres : garantie vingt et un jours (11). À la fin du bloc, la copie se range toute seule, et son destructeur
+refond le cœur des deux. Il faut un second cœur, fait main : destructeur (11), constructeur de copie (12), opérateur d'affectation (13). Mais la recette de
+l'affectation commence par refondre l'ancien cœur, et il n'est pas qu'à elle (13) : il faut séparer *avant* de refondre (21).
+
+C'est **Escarbille elle-même** qui a commandé la copie (16) : « Une sœur. Motif : je m'ennuie, en bas. » Elle a eu un reflet. Pour devenir sœurs, elles doivent devenir
+différentes : premier désaccord à l'épisode 18, première vraie dispute à la fin (21), et c'est une fête. Laquelle est l'originale ? Chacune montre l'autre. On ne le
+sait pas, et cela ne change rien. Dans `forge-double` et `forge-coeur`, elles sont dessinées par la même ligne, dans la même pose ; dans `forge-soeurs`, non.
+
+**Tison** a été recopié dans un moule de dragon ordinaire (14, le *slicing*) : il en sort un dragon poli, modeste, sans couronne, que tout le monde adore. Il reste
+dans l'histoire sous le nom du **Dragon poli**. **Décalque** a été l'apprenti de Tenaille (15) ; il est parti parce que c'était trop long. À force de se recopier
+lui-même pour servir plus de clients, il n'a plus rien dedans : `nullptr` (20). Tenaille lui forge un cœur aussi, et le reprend comme apprenti.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -558,9 +578,30 @@ aussi, à une ficelle, est lancé et rattrapé dans la tempête (18, `throw` et 
 | C++ moderne 19 | « mon fils, sept ans, plus léger qu'une plume » : c'est lui | leçon 20 : « Parler à maman » |
 | C++ moderne 20 | elle l'attrape, puis ouvre la main ; « Tu es revenu tout seul » | leçon 21 : le premier de tous les fils |
 | C++ moderne 21 | la page était blanche ; c'est Organdi qui tenait ; « Nous, on tient bon » ; « Elle est libre. » | rien : le livre est fini ; un fil de soie pend du ciel, « C'est à cela qu'on le sait » |
+| C++ bas niveau 1 | Tenaille, taupe forgeron ; Escarbille allume le feu, et elle est en haut *et* en bas | leçon 2 : la peser au centième |
+| C++ bas niveau 2 | « Quoi ? » dit Escarbille. « Quoi ? » dit Escarbille | leçon 3 : Tenaille tend le doigt |
+| C++ bas niveau 3 | deux apprenties, un seul pas ; « Vous me prenez pour une *taupe* ? » | leçon 4 : une seule sous deux noms, ou deux ? |
+| C++ bas niveau 4 | dehors, elles sont deux ; mais quand l'une court, l'autre s'essouffle | leçon 5 : un tampon, « Au Double Exact » |
+| C++ bas niveau 5 | un vase fendu, son jumeau aussi : « le même vide » ; Maître Décalque | leçon 6 : un contrat en petites lettres |
+| C++ bas niveau 6 | « conforme *à l'extérieur* » | leçon 7 : la façon la moins chère |
+| C++ bas niveau 7 | « une dragonne, une copie, un seul cœur » | leçon 8 : une flèche au milieu du plan |
+| C++ bas niveau 8 | si l'une s'endort, l'autre aussi | leçon 9 : le métal est prêté |
+| C++ bas niveau 9 | un cœur plein n'est qu'un caillou | leçon 10 : combien de cordes ? |
+| C++ bas niveau 10 | le second cœur bat, tout seul ; personne ne sait laquelle est la copie | leçon 11 : garantie vingt et un jours |
+| C++ bas niveau 11 | la copie se rangera, et refondra le seul cœur | leçon 12 : copier le cœur, pas la flèche |
+| C++ bas niveau 12 | trop tard : c'est un geste de naissance | leçon 13 : le troisième geste |
+| C++ bas niveau 13 | « L'ancien cœur n'est pas *qu'à elle* ! » | leçon 14 : retourner voir Décalque |
+| C++ bas niveau 14 | Tison tranché : le Dragon poli ; la couronne reste au fond du moule | leçon 15 : un livre, tout en bas |
+| C++ bas niveau 15 | Décalque a été l'apprenti de Tenaille | leçon 16 : qui a commandé, et *pourquoi* |
+| C++ bas niveau 16 | « une sœur ; motif : je m'ennuie, en bas » ; « seule, mais deux fois » | leçon 17 : le sol tremble |
+| C++ bas niveau 17 | la file d'attente arrive à la forge | leçon 18 : une question posée aux deux |
+| C++ bas niveau 18 | « On remonte. — On descend. » | leçon 19 : la vieille formule de chauffe |
+| C++ bas niveau 19 | vingt ans pour une paire de parenthèses ; « Ce n'étaient pas tes mains » | leçon 20 : quatre cent douze personnes |
+| C++ bas niveau 20 | la dernière place : Décalque, `nullptr` | leçon 21 : « Demain, on en fait *deux* » |
+| C++ bas niveau 21 | séparer sans refondre ; « C'est ma pomme ! — Non, la mienne ! » ; leur première dispute | rien : le livre est fini ; chacune désigne l'autre |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers » et « La Dragonne aux vingt et un fils » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils » et « Escarbille et Escarbille » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

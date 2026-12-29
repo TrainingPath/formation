@@ -19,7 +19,7 @@ var CATALOGUE = {
 "cours-cisco-ccna": ["🎖️","Cisco CCNA — Associate (200-301)","ccna31-j",31],
 "cours-cisco-ccnp": ["🏅","Cisco CCNP — Professional","ccnp31-j",31],
 "cours-cisco-ccst": ["🧰","Cisco CCST — Technicien support","ccst31-j",31],
-"cours-cpp-bas": ["🔩","C++ bas niveau","cppb21-l",21],
+"cours-cpp-bas": ["🔩","C++ bas niveau","cppb21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-cpp-moderne": ["✨","C++ moderne","cppm21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-csharp": ["🎯","C#","cs21-l",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]],
 "cours-django": ["🎸","Django","django21-l",21],
