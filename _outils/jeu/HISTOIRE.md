@@ -19,9 +19,12 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 - **Tison**, tout petit dragon turquoise au ventre de braise, avec une couronne. Vantard, peureux, fidèle. Il roussit
   ce qu'il touche et fume quand il a peur. C'est lui qui fait rire.
 - **La Main grise.** Elle efface les noms et emporte les dragons. Sous le capuchon, pas de visage : une page
-  blanche. *Secret* : c'est une grande magicienne dont le nom a été effacé du registre, et que tous ont oubliée.
-  Elle ne vole pas, elle cherche son nom. Personne ne le sait encore.
-- **Isaure**, la magicienne qui veille sur le registre. Calme, précise. *Secret* : elle se souvient qu'il manque quelqu'un, sans savoir qui.
+  blanche. *Secret* : voir « Le secret du Registre ».
+- **Isaure**, la magicienne qui veille sur le registre. Calme, précise. Chaque soir, elle sert une tasse de trop, sans savoir pour qui.
+- **Les phalènes**, grands papillons de nuit blancs qui boivent l'encre. La lumière les attire, la fumée les éloigne.
+  Elles nichent dans les cases vides, et mangent les liens. C'est elles, le danger.
+- **Le Conseil** : Isaure, Fulgence (maître des orages, incrédule), Eudoxie (les comptes), Anselme (les archives),
+  Philomène (la cuisine et les potions), Barnabé (le vieux veilleur), Sidoine (les serres). Sept noms, huit lignes.
 - **Basalte**, le golem sculpté par des magiciens. Il dit et fait exactement ce que son programme écrit. Il lui manque la mémoire.
 - **Heather**, moitié capitaine, moitié sorcière, sa barque sans rames, et son **chat de bois** sculpté à la proue.
 - Dragons retrouvés : Cendrelune, Vieux-Givre, Brise-Lame.
@@ -34,19 +37,39 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 4. Phrases courtes, au présent. Une image forte vaut mieux que trois adjectifs.
 5. Noms inventés, cherchés avant d'être gardés : aucun ne doit appartenir à une œuvre connue.
 
+## Le secret du Registre
+
+La Main grise s'appelle **Ombeline**. C'est la sœur aînée d'Isaure, la magicienne des dragons, et le sien était le plus
+grand de Valbraise : **Brasier**. Il y a vingt ans, Isaure, apprentie, a voulu effacer une ligne tachée de la table des
+mages. Elle a oublié le `WHERE`. Huit noms ont disparu. Elle en a réécrit sept, ceux des mages qu'elle voyait autour de
+la table. Ombeline était là-haut, au treizième étage. La huitième ligne est restée vide, et tout le monde l'a oubliée,
+Isaure la première. Une case vide est un nid : les phalènes sont arrivées par là.
+
+Oublié à son tour, Brasier s'est éteint. Il en reste un **tison**, c'est-à-dire ce qui reste d'un grand feu : Tison, qui
+répète qu'il était immense, et que personne ne croit. Ombeline ne vole pas les dragons : elle les met à l'abri des
+phalènes, dans `REFUGE`, et leur demande s'ils se souviennent de son nom. Chacun n'en a gardé qu'une lettre, sans savoir
+laquelle vient la première. Elle souffle les bougies pour ne pas attirer les phalènes. Et Tison n'est pas une proie :
+c'est lui qu'elle est venue rechercher.
+
+Indices déjà semés, à ne pas contredire : la table s'appelle `REFUGE` (1) ; « N, O, M », trois lettres d'Ombeline (4) ;
+le numéro 8 vide (3) ; la tasse de trop (5) ; la porte qui s'ouvre toute seule sous la patte de Tison (5) ; REVIENS,
+la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendre quelqu'un m'appeler » (7).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
 |---|---|---|
 | SQL 1 | Cendrelune n'est pas détruite, elle est cachée dans la table secrète `REFUGE` ; le nom de Tison s'y écrit tout seul | leçon 2 : fabriquer une table que la Main grise ne pourrait pas ouvrir |
+| SQL 2 | Isaure arrive ; un faux Tison entre dans le coffre ; `FORTERESSE` repousse la Main grise ; Tison dit qu'il était plus grand que la tour | leçon 3 : la table est solide mais vide, il faut y écrire des lignes |
+| SQL 3 | les quatre dragons sont inscrits ; on devient le gardien numéro 9, et le 8 est vide depuis toujours | leçon 4 : trop de notes, il faut ne garder que l'essentiel |
 | SQL 4 | la Main grise fuit la lumière ; prise au piège, elle écrit « Rends-moi ce qu'on m'a pris » ; elle cherche un nom | leçon 5 : cent lignes, une seule à l'encre grise |
+| SQL 5 | la ligne grise : Brasier, 90 pas, treizième étage d'une tour qui en a douze ; la porte 97 s'ouvre sous la patte de Tison | leçon 6 : les marches de l'escalier volent dans le désordre |
+| SQL 6 | REVIENS, HUITIEME ; la chambre oubliée, et le portrait d'Isaure à côté d'une femme sans visage | leçon 7 : quelque chose mange les mots, il n'en reste que des morceaux |
+| SQL 7 | les phalènes boivent l'encre de ce qui n'a plus de propriétaire ; la Main grise vivait là ; elle sauve Tison ; elle soufflait les bougies contre les phalènes | leçon 8 : trop de tasses pour sept magiciens, il faut compter |
 | Java 1 | Basalte garde le pont de la vallée des dragons ; on lui a pris la voix, puis la mémoire | leçon 2 : ranger quelque chose dans ses casiers vides |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
-Entre SQL 1 et SQL 4, il reste à écrire : la table qui protège Tison (leçon 2), puis sa ligne, qu'on y met à l'abri (leçon 3).
+## Où vont les deux autres livres (à discuter, rien n'est écrit)
 
-## Où l'on va (à discuter, rien n'est écrit)
-
-Dans « Le Registre », les jointures recousent des souvenirs séparés, et le dernier épisode rend son nom à la Main
-grise : elle devient alliée. Basalte gagne une capacité par leçon, jusqu'à se programmer lui-même. Aux Îles, chaque
+« Le Registre » finit quand Ombeline retrouve son nom, et Tison sa taille. Basalte gagne une capacité par leçon, jusqu'à se programmer lui-même. Aux Îles, chaque
 dragon rencontré rend un mot que la brume avait pris. Les trois livres se rejoignent devant une page restée blanche.
