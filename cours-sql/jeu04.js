@@ -6,7 +6,7 @@ var JEU = {
   decor: "tour",
   avant: "Une main grise efface les jeux du registre et emporte leurs dragons. Tison est le prochain nom sur sa liste.",
   debut: "Isaure, magicienne et gardienne du registre, étale les cartes de ronde sur la table. « La Main grise passe chaque nuit, dit-elle, et elle revient toujours sur ses pas. Trouve où elle viendra, et tends-lui un piège. » Elle baisse les yeux vers Tison. « Il nous faut un appât. » Tison avale sa salive. De la fumée lui sort des oreilles.",
-  but: "Trouve la salle où la Main grise viendra à minuit, et referme le piège sur elle.",
+  but: "Trouve où la Main grise viendra à minuit, et referme le piège.",
   base: `
     CREATE TABLE TRACE (idTrace INT, heure TEXT, salle TEXT, indice TEXT, ronde TEXT);
     INSERT INTO TRACE VALUES (1, '21:05', 'Cartes', 'bougie soufflée', 'ouest'), (2, '21:30', 'Miroirs', 'bougie soufflée', 'ouest'), (3, '22:10', 'Braises', 'bougie soufflée', 'est'), (4, '22:15', 'Miroirs', 'encre grise', 'ouest'),

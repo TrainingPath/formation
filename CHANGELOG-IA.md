@@ -8865,6 +8865,8 @@ Cinquante et une pannes ont été provoquées une par une dans une copie du site
 - **À chaque étape, le titre passait sous la barre du haut et les indices sous celle du bas.** Mes captures, prises
   sans ces barres, ne le montraient pas ; c'est l'essai dans WebKit, en fenêtre entière, qui l'a révélé. Corrigé, puis
   640 gestes contrôlés un par un. Tison vient désormais réagir à côté du message, là où l'on regarde.
+- Même défaut à l'entrée, dans la fenêtre d'un petit portable : le bouton « Entrer dans l'histoire » était caché. Il
+  est maintenant à côté du but, et le titre monte sur le décor.
 - **Le premier dragon, orange, ressemblait trop à des personnages connus.** Il est devenu turquoise.
 - **Les tables à quatre colonnes sortaient de l'écran d'un téléphone** : une colonne de moins, des noms plus courts.
 - Au clavier, déplacer une pièce faisait repartir tout en haut de la page : il fallait 26 fois la touche Tab.
