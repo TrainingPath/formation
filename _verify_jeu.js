@@ -16,6 +16,7 @@ const path = require("path");
 const vm = require("vm");
 const { spawnSync } = require("child_process");
 const Jeu = require("./jeu.js");
+const Pseudo = require("./pseudo.js");
 const { texte } = require("./exercices.js");
 
 const lire = f => fs.readFileSync(path.join(__dirname, f), "utf8");
@@ -28,7 +29,7 @@ const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant b
 const ETAPE = ["type recit demande indices reussite", "base tables compare"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
-  ecrire: ["reponses faux", "comme montre preuve"],
+  ecrire: ["reponses faux", "comme montre preuve exige"],
   toucher: ["choix", "code titre colonnes montre preuve"],
   ordonner: ["morceaux", "code intrus montre preuve"]
 };
@@ -139,6 +140,7 @@ function preuveSql(e, base) {
    { ligne, erreur }, ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
 const OUTILS = path.join(__dirname, "_outils", "jeu");
 const BANCS = {
+  pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -203,6 +205,7 @@ static class Essais
     }
 }`;
 function banc(lang, programmes) {
+  if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
   const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), table = path.join(ici, "table");           // les fichiers qu'un programme écrit restent là
   fs.mkdirSync(table);
@@ -216,7 +219,7 @@ function banc(lang, programmes) {
 /* Les programmes d'une étape. « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce
    qu'elle ne montre pas (preuve.dans). Sans méthode main, le texte est mis dans une classe toute faite. */
 const ordres = m => m.length < 6 ? dispositions(m) : [m, ...m.flatMap((x, i) => m.slice(i + 1).map((y, k) => { const l = m.slice(); l[i] = y; l[i + 1 + k] = x; return l; }))];     // au-delà de cinq, on se contente d'échanger deux morceaux
-const TROU = /@(?![\w"])/, percer = (lignes, r) => lignes && lignes.some(l => TROU.test(l)) ? lignes.join("\n").replace(TROU, () => r) : r;
+const { TROU, percer } = Jeu;
 function programmes(e, base) {
   const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
@@ -224,7 +227,7 @@ function programmes(e, base) {
   if (p.lang === "sql") { preuveSql(e, base); return []; }
   const entier = r => { const t = percer(p.dans, percer(e.montre, r)); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
-  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, juste, attendu, exception: p.exception });
+  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python

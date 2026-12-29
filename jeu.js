@@ -89,14 +89,29 @@ var Jeu = (function () {
     sortie(v, a) {
       const x = sortie(v), y = sortie(a), i = y.findIndex((l, k) => l !== x[k]), colle = l => l.join("").replace(/\s/g, "");
       return x.join("\n") === y.join("\n") ? [true] : [false, colle(x) === colle(y) ? "Chaque mot est juste, mais pas les retours à la ligne ou les espaces."
-        : x.length !== y.length ? "On attend " + pluriel(y.length, "ligne") + ", tu en as écrit " + x.length + "." : "La ligne " + (i + 1) + " n'est pas ce qui s'affichera."];
+        : x.length !== y.length ? "On attend " + pluriel(y.length, "ligne") + ", tu en as écrit " + x.length + "." : y.length > 1 ? "La ligne " + (i + 1) + " n'est pas ce qui s'affichera." : "Pas cette valeur. Suis les lignes une à une, en notant ce que contient chaque variable."];
     },
     mots(v, a) {
       const l = s => X.nu(s).replace(/[^\p{L}\d]/gu, ""), x = l(v), y = l(a), n = [...y].filter((c, i) => c === x[i]).length;
       return x === y ? [true] : [false, x.length !== y.length ? "Il faut " + pluriel(y.length, "lettre") + ", tu en as écrit " + x.length + "." : n ? "Lettres bien placées : " + n + " sur " + y.length + "." : "Aucune lettre n'est à sa place."];
     }
   };
+
+  /* « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce qu'elle ne montre pas (preuve.dans). */
+  const TROU = /@(?![\w"])/, percer = (lignes, r) => lignes && lignes.some(l => TROU.test(l)) ? lignes.join("\n").replace(TROU, () => r) : r;
+  /* Le pseudocode se joue pour de vrai, avec pseudo.js : ce qui compte, c'est ce que fait l'algorithme, pas la façon de l'écrire. */
+  const interprete = () => typeof Pseudo === "undefined" ? require("./pseudo.js") : Pseudo, seJoue = e => (e.preuve || {}).lang === "pseudo";
+  const lancer = (e, r) => interprete().jouer(percer(e.preuve.dans, percer(e.montre, r)), e.preuve.entree);
+  function algorithme(e, v) {
+    const { nu } = interprete(), plat = s => code(nu(s).trim().replace(/<-/g, "←").replace(/\s*\n\s*/g, "¶")), connue = e.faux.find(f => plat(f.t) === plat(v));
+    if (connue) return [false, connue.non];
+    const r = lancer(e, v), dit = r.erreur || r.arret, x = sortie(r.sortie || ""), y = sortie(e.preuve.sortie), i = x.findIndex((l, k) => l !== y[k]);
+    if (dit) return [false, "<code>" + net(r.extrait) + "</code> : " + net(dit)];
+    if (x.join("\n") !== y.join("\n")) return [false, i < 0 ? "C'est juste jusque-là, mais il manque des lignes." : y[i] === undefined ? "Il affiche des lignes de trop." : "À la ligne " + (i + 1) + ", on attend « " + net(y[i]) + " », et il affiche « " + net(x[i]) + " »."];
+    return e.exige && !RegExp(e.exige.motif).test(nu(v)) ? [false, e.exige.non] : [true];
+  }
   function ecrire(e, v) {
+    if (e.comme === "code" && seJoue(e)) return algorithme(e, v);
     const comparer = COMPARER[e.comme || "mots"], essais = e.reponses.map(a => comparer(v, a));
     if (essais.some(([ok]) => ok)) return [true];
     const connue = e.faux.find(f => comparer(v, f.t)[0]);
@@ -160,7 +175,20 @@ var Jeu = (function () {
   const boite = (x, y, c) => '<path d="M' + x + " " + y + 'h30v20h-30z" fill="#6b4a3a"/><path d="M' + x + " " + y + 'h30v5h-30z" fill="#9a6b4c"/><path d="M' + (x + 30) + " " + (y + 12) + 'h5v-6h3" fill="none" stroke="#d9a75a" stroke-width="2"/><circle cx="' + (x + 15) + '" cy="' + (y + 13) + '" r="3.4" fill="' + c + '"/><circle cx="' + (x + 15) + '" cy="' + (y + 13) + '" r="11" fill="' + c + '" opacity=".22"/>';
   const engrenage = (x, y, r, c) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="none" stroke="' + c + '" stroke-width="' + r * .42 + '"/><circle cx="' + x + '" cy="' + y + '" r="' + r * 1.28 + '" fill="none" stroke="' + c + '" stroke-width="' + r * .3 + '" stroke-dasharray="' + r * .402 + '"/><path d="M' + (x - r) + " " + y + "h" + 2 * r + "M" + x + " " + (y - r) + "v" + 2 * r + '" stroke="' + c + '" stroke-width="' + r * .2 + '"/>';
   const aurore = '<path d="M0 60c90-50 180 10 290-22s190-50 350 4V0H0z" fill="#58dcae" opacity=".22"/><path d="M0 34c120 40 210-24 330-6s200 30 310-14V0H0z" fill="#74c8ff" opacity=".2"/><path d="M120 0c70 44 190 30 280 52s160-10 240-30V0z" fill="#b38cff" opacity=".2"/>';
+  /* L'Observatoire, et ce qu'il reste d'étoiles au-dessus : les plus grosses partent les premières. */
+  const ETOILES = [[554, 65, 3.6], [576, 83, 3.1], [413, 31, 3.1], [388, 19, 2.8], [337, 84, 2.6], [396, 87, 2.6], [348, 15, 2.4], [334, 32, 2.3], [439, 84, 2.2], [483, 64, 2.1], [618, 33, 2], [581, 37, 2], [359, 66, 1.9], [458, 60, 1.9], [598, 18, 1.8], [463, 11, 1.8], [371, 45, 1.7], [513, 16, 1.7], [519, 61, 1.6], [417, 94, 1.6], [486, 9, 1.5], [424, 8, 1.5], [425, 64, 1.4], [614, 89, 1.4], [623, 55, 1.3], [548, 24, 1.3], [394, 47, 1.2], [443, 32, 1.2], [321, 55, 1.1], [478, 34, 1]];
+  const etoile = (x, y, r) => (r > 2 ? halo(x, y, r * 5) : "") + '<path transform="translate(' + x + " " + y + ") scale(" + r + ')" d="M0-2.4L.5-.5 2.4 0 .5.5 0 2.4-.5.5-2.4 0-.5-.5z" fill="#fff6dc"/>';
+  const observatoire = n => ETOILES.slice(30 - n).map(e => etoile(...e)).join("") + '<path d="M300 170l52-34 40 12 46-30 30-2h104l26 6 42 28v20z" fill="#0d1026"/><path d="M462 118h116v-8h-116z" fill="#1b2146"/><path d="M468 110a52 52 0 0 1 104 0z" fill="#232b58"/><path d="M520 58c-9 14-13 32-13 52h26c0-20-4-38-13-52z" fill="#ffcf7a" opacity=".85"/><path d="M516 100l-26-46 9-5 27 46z" fill="#c9a062"/><path d="M487 57l15-9-3-6-16 10z" fill="#e6c48a"/><path d="M476 126h18v22h-18zM546 126h18v22h-18z" fill="#ffcf7a" opacity=".7"/>';
+  /* Le lac gelé, ses trous en rangées de une, deux, trois… et les lampes qu'on y pose. */
+  const RANGEES = [0, 1, 2, 3, 4, 5].flatMap(i => Array.from({ length: i + 1 }, (_, j) => [480 + (j - i / 2) * (22 + i * 5), 84 + i * 14, 1 + i * .16]));
+  const lac = n => '<path d="M150 104l70-30 60 14 64-44 30 18 46-40 52 38 40-24 44 30 34-20 50 32v40H150z" fill="#131a3c"/><path d="M0 150c60-34 190-68 330-74h310v94H0z" fill="#27406b"/><path d="M640 84c-90 10-150-4-226 8M640 130c-70-8-110 14-190 6" stroke="#4a6fa0" stroke-width="1.6" fill="none" opacity=".7"/>'
+    + RANGEES.map(([x, y, t], i) => i < n ? halo(x, y - 6 * t, 15 * t) + '<path d="M' + (x - 3.4 * t) + " " + y + "h" + 6.8 * t + "l-1.2-" + 9 * t + "h-" + (6.8 * t - 2.4) + 'z" fill="#ffd98a"/>' : '<ellipse cx="' + x + '" cy="' + y + '" rx="' + 5 * t + '" ry="' + 2 * t + '" fill="#0c1430"/>').join("");
   const DECORS = {
+    observatoire: observatoire(30), observatoire20: observatoire(20), observatoire10: observatoire(10), observatoire4: observatoire(4), observatoire0: observatoire(0),
+    puits: [[170, "#15132a"], [138, "#1e1b38"], [106, "#292548"], [74, "#373260"]].map(([r, c]) => '<ellipse cx="478" cy="72" rx="' + r + '" ry="' + r * .72 + '" fill="' + c + '"/>').join("") + '<ellipse cx="478" cy="60" rx="46" ry="31" fill="#3a63a8"/>' + [[458, 52, 1.4], [486, 46, 1], [500, 66, 1.2], [470, 74, .9]].map(e => etoile(...e)).join("")
+      + '<g stroke="#120f24" stroke-width="3" fill="none"><path d="M326 20c30 40 30 90-6 130M630 20c-30 40-30 90 6 130M392 4c-14 8-26 20-32 34M566 4c14 8 26 20 32 34"/></g>' + lampe(366, 88) + lampe(590, 96) + lampe(424, 128) + lampe(536, 132),
+    lac: ETOILES.slice(24).map(([x, y, t]) => etoile(x, y * .4, t)).join("") + lac(0), lampes: lac(10), piste: lac(21),
+    descente: lac(21) + [[480, 66, 2.6], [446, 57, 2], [514, 57, 2], [414, 50, 1.6], [546, 50, 1.6], [384, 44, 1.3], [576, 44, 1.3], [356, 39, 1], [604, 39, 1]].map(([x, y, t]) => halo(x, y, t * 11) + '<path transform="translate(' + x + " " + y + ") scale(" + t + ')" d="M0-3l1.6 2.2 8-3.8-4.4 5.6 1 2.6-3.4-1.4L0 6l-2.8-4.8-3.4 1.4 1-2.6-4.4-5.6 8 3.8z" fill="#fff6dc"/>').join(""),
     opera: aurore + '<path d="M250 170l52-84 34 22 30-62 40 34 34-52 44 40 42-46 38 52 30-24 46 60v60z" fill="#3a5f86"/><path d="M302 86l34 22-20 62h-66zM406 80l34-52 12 62-30 80zM526 22l38 52-8 96-40-90z" fill="#5f8fb4" opacity=".75"/><path d="M398 82h148l-74-34z" fill="#cfe6f2"/><path d="M404 88h136v8H404z" fill="#a9cfe2"/><path d="M410 98h14v52h-14zM440 98h14v52h-14zM490 98h14v52h-14zM520 98h14v52h-14z" fill="#e6f3f9"/><path d="M460 150v-30a12 12 0 0 1 24 0v30z" fill="#ffd27a"/>' + halo(472, 134, 44) + '<path d="M392 150h160v7H392zM380 157h184v7H380z" fill="#cfe6f2"/><path d="M0 158c90-10 200 2 320-2l60 8h184l76-6v12H0z" fill="#0d1730"/>',
     scene: '<path d="M330 0h310v150H330z" fill="#4a1a30"/>' + [336, 372, 408, 444, 480, 516, 552, 588, 624].map(x => '<path d="M' + x + ' 0c8 50 8 100 0 150h14c8-50 8-100 0-150z" fill="#7a2c48"/>').join("") + halo(486, 104, 84)
       + '<g fill="#d09a56"><circle cx="394" cy="98" r="8"/><path d="M384 108h20l5 40h-30z"/><path d="M402 112l18-10" stroke="#8a5a30" stroke-width="4"/><path d="M398 96l28 20" stroke="#f0d9a8" stroke-width="1.6"/><circle cx="486" cy="74" r="11"/><path d="M472 88h28l8 60h-44z"/><circle cx="578" cy="96" r="8"/><path d="M568 106h20l4 20h-28z"/></g><path d="M490 148c-13 0-17-12-9-20-5-9 0-18 9-18s14 9 9 18c8 8 4 20-9 20z" fill="#8a4a28"/><path d="M490 80v68M470 122l44-12" stroke="#f0d9a8" stroke-width="1.8"/><path d="M556 126h46v22h-46z" fill="#b8543e"/><path d="M556 126h46v4h-46zM556 144h46v4h-46z" fill="#f0d9a8"/><path d="M562 92l16 26M604 88l-20 30" stroke="#f0d9a8" stroke-width="2.4"/>'
@@ -193,7 +221,7 @@ var Jeu = (function () {
   }
   /* Sur un petit écran, une ligne coupée reste sous son début, et « // » ne se sépare pas de ce qu'il met en commentaire. */
   const ligne = l => '<code class="ligne" style="--retrait:' + l.search(/\S|$/) + '">' + net(l.trim().replace(/^(\/\/|#|--) /, "$1\u00a0")) + "</code>";
-  const programme = texte => el("pre", "ligne-code", texte.replace(/@(?![\w"])/, "✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
+  const programme = texte => el("pre", "ligne-code", texte.replace(TROU, "✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
 
   /* Ce que chaque sorte d'étape montre, et comment on y lit la réponse. */
   function champ(e, nom, lignes) {
@@ -203,7 +231,7 @@ var Jeu = (function () {
     return { zone: [c], lire: () => c.value, vide: v => !v.trim(), figer: () => { c.readOnly = true; } };
   }
   /* Au téléphone, les noms et les signes qu'un clavier cache se posent du doigt. */
-  const SIGNES = [..."(){}[];\"'=<>+-*/%&|!@:"];                                                 // pour du code, seulement ceux que cette étape peut demander
+  const SIGNES = [..."←(){}[];\"'=≠<>+-*/%&|!@:"];                                                 // pour du code, seulement ceux que cette étape peut demander
   function saisie(e, nom, lignes, signes) {
     const c = champ(e, nom, lignes), t = c.zone[0], touches = el("div", "jeu-touches");
     const noms = [e.tables || "", ...[...e.demande.matchAll(/<code>(\w+)<\/code>/g)].map(m => m[1])].join(" ").match(/\w+/g);
@@ -219,7 +247,7 @@ var Jeu = (function () {
   }
   const ZONES = {
     requete: e => saisie(e, "Ton ordre SQL…", 3, "*,='();"),
-    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, "Ton code…", 2, SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))) : champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
+    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, seJoue(e) ? "Ton algorithme… (la flèche s'écrit aussi <-)" : "Ton code…", Math.max(2, e.reponses[0].split("\n").length), SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))) : champ(e, e.comme === "sortie" && !e.preuve.dans ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
     toucher(e, essayer) {
       const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
       const marquer = (i, ok) => { b[i].closest("tr, .choix").classList.add(ok ? "ok" : "ko"); }, figer = () => b.forEach(x => { x.disabled = true; });
@@ -240,6 +268,12 @@ var Jeu = (function () {
     }
   };
   const solution = e => e.type === "requete" ? e.solution : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join(e.code ? "\n" : " ") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
+
+  /* Ce qu'un algorithme vient de faire : ses quinze premières lignes, et ce qui l'a arrêté. */
+  function rejouer(e, r) {
+    const l = sortie(r.sortie || "");
+    return [p("jeu-tables", "Ce que fait l'algorithme :"), programme((r.erreur ? ["⛔ " + r.extrait, r.erreur] : [...(l.join("") ? l.slice(0, 15) : ["(rien ne s'affiche)"]), ...(l.length > 15 ? ["…"] : []), ...(r.arret ? ["⛔ " + r.arret] : [])]).join("\n"))];
+  }
 
   /* Une étape : chercher, se tromper sans rien perdre, demander un indice, trouver, continuer. */
   function etape(e, base, humeur, trouver, continuer) {
@@ -267,9 +301,11 @@ var Jeu = (function () {
       const [ok, message] = juger(e, r, pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
       if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà tout ce que contient <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
       if (Z.marquer) Z.marquer(choix, ok);
+      const essaye = e.comme === "code" ? v : e.code && (e.type === "ordonner" ? v.length === e.morceaux.length && v.join("\n") : e.montre ? e.choix[choix].t : ok && e.choix.map(c => c.t).join("\n"));
+      if (seJoue(e)) resultat.replaceChildren(...(essaye ? rejouer(e, lancer(e, essaye)) : []));
       if (!ok) { if (!vue) boutons.append(voir); return dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
       Z.figer(); boutons.remove(); aides.remove(); trouver();
-      if (e.comme === "code" && e.preuve.sortie && (e.preuve.affiche || !e.preuve.dans)) resultat.replaceChildren(p("jeu-tables", "Ce que le programme affiche :"), programme(e.preuve.sortie));      // sorti du vrai compilateur, par _verify_jeu.js
+      if (e.comme === "code" && !seJoue(e) && e.preuve.sortie && (e.preuve.affiche || !e.preuve.dans)) resultat.replaceChildren(p("jeu-tables", "Ce que le programme affiche :"), programme(e.preuve.sortie));      // sorti du vrai compilateur, par _verify_jeu.js
       dire("content", "<strong>Trouvé !</strong> " + e.reussite);
       const suite = bouton("check jeu-suite", "Continuer", continuer); retour.after(suite); suite.scrollIntoView({ block: "nearest" }); suite.focus({ preventScroll: true });
     }
@@ -325,7 +361,7 @@ var Jeu = (function () {
     return s;
   }
 
-  const API = { SQLJS, DECORS, juger, solution, sql, executer, poser };
+  const API = { SQLJS, DECORS, TROU, percer, juger, solution, sql, executer, poser };
   return API;
 })();
 if (typeof module !== "undefined") module.exports = Jeu;
