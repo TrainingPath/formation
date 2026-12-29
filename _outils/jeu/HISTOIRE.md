@@ -20,6 +20,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le Casse à l'envers | `cours-c` | l'Enfilade, château d'un seul couloir aux dix mille portes numérotées, et le Tas, en bas de l'escalier | `cave`, `enfilade-…`, `tas-…` |
 | La Dragonne aux vingt et un fils | `cours-cpp-moderne` | Tiens-Bon, village accroché à une falaise, où l'on met des pierres dans ses poches pour sortir | `fils-21` à `fils-0` (`-nuit`, `-orage`, `-delest`, `-amarre`), `soierie` |
 | Escarbille et Escarbille | `cours-cpp-bas` | la Forge-Basse, sous la dernière cave, où tout se fait à la main ; et la boutique « Au Double Exact » | `forge`, `forge-double`, `forge-coeur`, `forge-soeurs`, `double-exact` |
+| Pendant qu'Enclume tombe | `cours-asm` | l'intérieur d'une tête de dragonne, pendant les vingt et une secondes d'une chute au-dessus de Plancher-des-Vaches | `cabine-N` (`-ombre`), `rayons-N`, `pile-N`, `porte-N`, `chute-N`, `plongeon-N` (N : les secondes qui restent, de 21 à 1), `oeil-8`, `oeil-8-ouvert`, `ras-toits` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -313,6 +314,31 @@ sait pas, et cela ne change rien. Dans `forge-double` et `forge-coeur`, elles so
 **Tison** a été recopié dans un moule de dragon ordinaire (14, le *slicing*) : il en sort un dragon poli, modeste, sans couronne, que tout le monde adore. Il reste
 dans l'histoire sous le nom du **Dragon poli**. **Décalque** a été l'apprenti de Tenaille (15) ; il est parti parce que c'était trop long. À force de se recopier
 lui-même pour servir plus de clients, il n'a plus rien dedans : `nullptr` (20). Tenaille lui forge un cœur aussi, et le reprend comme apprenti.
+
+## Le secret de Pendant qu'Enclume tombe
+
+**Enclume**, la plus lourde dragonne de la ligne, porte 214 voyageurs à Plancher-des-Vaches. Elle replie ses ailes et tombe. Dans son oreille droite, où la
+couronne de Tison a roulé, une petite porte : « Personnel de la pensée ». Dedans, une seconde du dehors dure une heure. Vingt et un épisodes, une seule chute.
+
+Dans **la cabine** : seize tiroirs (les registres), des rayons de boîtes numérotées (la mémoire), une pile d'assiettes accrochée au plafond (elle descend), et la
+porte ronde du **Noyau**, à qui l'on glisse des numéros (les appels système). **Illico**, petit monsieur à patins, fait une chose minuscule à la fois, exactement
+celle qu'on lui dit, et ne sait dire qu'un mot : « Fait. »
+
+**Elle ne tombe pas, elle plonge** (14). **Puce**, un tout petit dragon caché dans les bagages (le 215e, 5 et 6), s'est penché et il est tombé. La **capitaine
+Aplomb** a lancé la manœuvre 47 (2), puis a sauté après lui ; son siège est encore tiède. Enclume a plié les ailes pour les rattraper. On les voit dès la première
+image : deux points, sous elle.
+
+**L'Autre**, qui se sert des mêmes tiroirs et écrit tout à l'envers (l'AT&T), n'est pas un saboteur : c'est **Rebours**, apprenti pilote, premier vol, entré dans la
+cabine de gauche. Il croit que le saboteur, c'est toi (13). Depuis le début, chacun défait ce que l'autre répare, et les battements d'aile de l'épisode 8, dont tout
+le monde était si fier, ont mis Enclume en retard de 40 pas (15). Ses indices de bonne foi : il protège ses propres valeurs (9), il répond juste (10), il remet les
+tiroirs comme il les a trouvés, et toi pas (11). NASM écrit la destination à gauche, AT&T à droite : tu es dans la moitié droite, lui dans la gauche, et vos deux
+flèches visent donc le même endroit, le milieu (17).
+
+Le troisième manuel (1), écrit pour une tête à trente et un tiroirs, est celui de Puce (17) : personne à bord ne parlait sa langue, voilà pourquoi il ne sait pas voler.
+À la dernière seconde, trois ordres dans trois écritures : Enclume à droite, Enclume à gauche, Puce (21). Puis `exit 0` : tout s'est bien passé. **Illico, c'est
+Enclume** : la façon qu'elle a d'obéir, vue de l'intérieur. Elle a tout exécuté, y compris les bêtises. Son dernier mot n'est pas « Fait. », c'est : « Ça tombait bien. »
+
+*Le chapeau du monsieur du troisième banc* monte d'un doigt par épisode ; il retombe sur sa tête au dernier.
 
 ## Ce que chaque épisode a promis
 

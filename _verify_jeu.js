@@ -159,6 +159,7 @@ const BANCS = {
   typescript: () => ["node", [path.join(OUTILS, "banc-ts.js")]],
   c: () => ["node", [path.join(OUTILS, "banc-c.js"), "c"]],
   cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
+  ...Object.fromEntries(["asm", "att", "arm64", "c-asm"].map(l => [l, () => ["node", [path.join(OUTILS, "banc-asm.js"), l]]])),
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -172,6 +173,11 @@ const BANCS = {
   }
 };
 const ENVELOPPES = { c: ["int main(void) {", "@", "return 0; }"], cpp: ["int main() {", "@", "return 0; }"], csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+/* Des instructions seules : à la fin, le résultat (rax, ou x0) s'écrit en chiffres. « jmp montrer » y va tout de suite. */
+const EN_CHIFFRES = "lea rsi, [rsp - 1];mov cl, 10;mov [rsi], cl;mov rdi, rax;cmp rax, 0;jge Lplus;neg rax;Lplus: mov rcx, 10;Lchiffre: xor rdx, rdx;div rcx;add rdx, 48;dec rsi;mov [rsi], dl;cmp rax, 0;jne Lchiffre;cmp rdi, 0;jge Lecrire;dec rsi;mov cl, 45;mov [rsi], cl;Lecrire: mov rdx, rsp;sub rdx, rsi;mov rax, 1;mov rdi, 1;syscall;mov rax, 60;xor rdi, rdi;syscall".split(";");
+ENVELOPPES.asm = ["section .text", "global _start", "_start:", "@", "montrer:", ...EN_CHIFFRES];
+ENVELOPPES.att = [".text", ".global _start", "_start:", "@", "montrer:", ".intel_syntax noprefix", ...EN_CHIFFRES];
+ENVELOPPES.arm64 = [".text", ".global _start", "_start:", "@", "montrer:", ..."sub sp, sp, 32;add x1, sp, 31;mov w3, 10;strb w3, [x1];mov x4, 10;Lchiffre: udiv x5, x0, x4;msub x6, x5, x4, x0;add x6, x6, 48;sub x1, x1, 1;strb w6, [x1];mov x0, x5;cbnz x0, Lchiffre;add x2, sp, 32;sub x2, x2, x1;mov x0, 1;mov x8, 64;svc 0;mov x0, 0;mov x8, 93;svc 0".split(";")];
 /* JUnit n'est pas dans le JDK. Une classe de test qui « extends Essais » reçoit ce qu'il en faut ici, avec ses messages. */
 const JUNIT = `
 @java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface Test { }
@@ -224,7 +230,7 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (/^(python|php|typescript|c|cpp)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
@@ -258,7 +264,7 @@ function programmes(e, base) {
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
-  const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
+  const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || p.options && p.options.prog || /\bmain\s*\(|^\s*(_start|main):/im.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
   const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, preuve: p, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
