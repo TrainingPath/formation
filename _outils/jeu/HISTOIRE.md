@@ -14,6 +14,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Fausse Note | `cours-csharp` | l'Opéra des Glaces, taillé dans le dernier glacier du nord | `opera` |
 | Le Vol des étoiles | `cours-algorithmes` | l'Observatoire, au bout de mille marches, puis un puits et un lac gelé | `observatoire` |
 | La Ville qui mue | `cours-python` | Lovée, ville blanche enroulée autour de sa colline, 21 quartiers numérotés de 0 à 20 | `lovee` |
+| La Fenêtre de fil | `cours-web` | Clairevoie, le palais aux 420 fenêtres : chacune donne sur un bout du royaume | `clairevoie`, `metier` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -152,6 +153,42 @@ cheminée qui tombe quand elle a le hoquet (3) ; les pas qui la chatouillent (4)
 qu'elle longe à chaque tour (6) ; son cri quand Tison s'appuie sur le Clou (7) ; le chandail trop petit de ses rêves (8). La
 première phrase du cours, `print("Bonjour le monde !")`, est aussi la dernière : elle la dit chaque matin à un monde qu'elle n'a
 jamais vu, et le voit enfin. La toute dernière réplique reprend celle de l'épisode 1 : « Un courant d'air. »
+
+## Le secret de La Fenêtre de fil
+
+**Filigrane** est un grand dragon tout blanc, cousu en fil blanc sur la toile blanche de la fenêtre 404. Il y a soixante-quatre ans,
+un enfant de sept ans l'a dicté à la **Fileuse**, avec un souhait : « **Que les grands ne le voient pas.** » Elle coud exactement ce
+qu'on lui dit de coudre : `#lui { color: midnightblue; }`, puis `@media (min-width: 768px) { #lui { color: white; } }`. L'enfant a
+grandi. Un soir, il a dépassé 768 pixels. Il s'est penché à sa fenêtre, et il n'y avait plus personne. Il a cru que son dragon
+s'était envolé par une fenêtre ouverte, et depuis, il les ferme : c'est **Maître Volet**, soixante et onze ans. Il frappe trois
+coups avant de fermer, « toc, toc-toc », leur vieux signal, au cas où. Filigrane, lui, n'a jamais bougé : on lui avait dit
+« reste là, je reviens ». Chacun croit que l'autre est parti.
+
+**La règle est vraie.** Dans les décors de ce livre, Filigrane est dessiné, avec la classe `filigrane`, et `commun.css` le cache à
+partir de 768 pixels de large. Sur un téléphone, on le voit donc depuis le premier épisode, alors que personne n'en parle ; sur un
+grand écran, il faut rétrécir la fenêtre, et l'épisode 13 le propose. **Le narrateur ne dit donc jamais que l'on ne voit personne** : ce
+sont la Fileuse (qui travaille à l'envers et n'y voit presque rien) et Maître Volet (trop grand) qui le disent. Dans le dernier décor,
+`grandvent`, il est sorti : tout le monde le voit.
+
+**Une fenêtre prend la largeur du regard qui s'y pose.** Tison est petit, Loquet aussi : ils le voient, et personne ne croit Tison. À la
+fin, on ne change pas la règle, que Filigrane veut garder. On tisse une fenêtre de 360 pixels, à hauteur d'enfant : pour regarder
+dedans, il faut se mettre à genoux. Et c'est `addEventListener("click", apparaitre)`, sans parenthèses : on ne le force pas, on l'écoute.
+
+**404** : c'est l'enfant qui a choisi ce numéro, pour que personne ne trouve sa fenêtre. Sur la liste, il l'a écrit au crayon, en texte :
+`"404" === 404` est faux, la machine passe devant (16), jusqu'à ce que Loquet écrive `==`.
+
+**Le calendrier** : la leçon *n* est le jour *n* ; vingt fenêtres par jour, donc 20 × *n* volets ce soir-là, et 419 le dernier. **La trame du
+livre** : HTML, la charpente (1 à 7) ; CSS, les couleurs (8 à 14) ; JavaScript, le fil d'argent, celui qui répond (15 à 21).
+
+**Loquet**, petite gargouille, une clé autour du cou, perd tout sauf ses clés. Il est littéral et poli. **La Fileuse** est la même qu'au Registre ; ses
+quatre paires de lunettes n'y font rien : elle lit avec ses pattes, comme un lecteur d'écran. C'est pour elle qu'on écrit les `alt`, les
+`label` et les zones. **La gardienne du phare** : fenêtre 60. **La grand-mère** : la cuisine.
+
+Indices à ne pas contredire : « celui qui m'a rattrapé » (1) ; « pour nous deux », et le barreau tiède (2) ; l'`alt` qui change (3) ; la couverture
+dans la marge (4) ; « je l'ai connu haut comme ça », 71 ans (5) ; « il a dit qu'il revenait ce soir », des centaines de fois (6) ; l'ombre à
+contre-jour (7) ; l'écriture ronde, Petite Main (10, 12, 16, 19, 20) ; le seau vide (11) ; les traits au crayon qui s'arrêtent à sept ans et demi
+(12) ; « bonsoir, vous deux » (13) ; la signature de la Fileuse, « personne ne m'a jamais dit s'il était réussi » (14, 21) ; 7 + 64 (15) ; « elle existe,
+je ne sais plus pourquoi » (15). La dernière phrase parle de la fenêtre du navigateur.
 
 ## Ce que chaque épisode a promis
 
@@ -292,9 +329,30 @@ jamais vu, et le voit enfin. La toute dernière réplique reprend celle de l'ép
 | Python 19 | c'est demain soir ; Tison tiendra le bout | leçon 20 : un vrai programme |
 | Python 20 | il reste une tâche : dire au revoir | leçon 21 : minuit |
 | Python 21 | le Clou saute, Ficelle est rattrapée, Vipérine voit le monde, et quelqu'un lui répond | rien : le livre est fini |
+| Web 1 | quelqu'un a rattrapé Tison ; la Fileuse n'a senti personne | jour 2 : une échelle, dans l'ordre |
+| Web 2 | « pour nous deux », cousu il y a longtemps ; le goûter a disparu, le barreau est tiède | jour 3 : une porte, c'est un lien |
+| Web 3 | un portrait tout blanc, « Filigrane, qui fait semblant de dormir », puis « qui vous regarde » | jour 4 : des boîtes sans nom |
+| Web 4 | quelqu'un habite dans la marge | jour 5 : un tableau qui penche |
+| Web 5 | la 404 n'est pas sur la liste de Loquet | jour 6 : un endroit où répondre |
+| Web 6 | il s'appelle Filigrane, il attend quelqu'un « ce soir », et il l'écrit tous les soirs | jour 7 : que la toile tienne debout |
+| Web 7 | son ombre, à contre-jour : immense, avec des ailes | jour 8 : la bobine des couleurs |
+| Web 8 | sa règle a un `#id` : blanc sur blanc, exprès | jour 9 : le mesurer |
+| Web 9 | il garde ses distances, puis s'assied à côté de Tison | jour 10 : il chuchote |
+| Web 10 | « Lui, il ne me voit plus. Pourtant, je n'ai pas bougé. » | jour 11 : la preuve par le fil |
+| Web 11 | ils sont trois ; le seau est vide | jour 12 : un vieux plan à la craie |
+| Web 12 | l'atelier est une chambre d'enfant ; la fenêtre est posée très bas | jour 13 : il a grandi |
+| Web 13 | que les grands ne le voient pas : l'enfant a grandi, et ne l'a plus vu | jour 14 : la règle, on n'y touche pas |
+| Web 14 | c'est la Fileuse qui l'a cousu ; « il est réussi » | jour 15 : le fil qui répond |
+| Web 15 | 23 360 soirs ; « pourquoi ailleurs ? Je suis là » | jour 16 : la machine de Loquet |
+| Web 16 | 404 était écrit en texte ; Loquet nous trouve | jour 17 : changer la page pendant qu'on la regarde |
+| Web 17 | Maître Volet ne voit personne, Loquet voit « un grand blanc » ; la fenêtre n'est pas fermée | jour 18 : trois coups |
+| Web 18 | c'est lui, l'enfant | jour 19 : en être sûrs |
+| Web 19 | il ferme les fenêtres parce qu'il croit que Filigrane est parti par l'une d'elles | jour 20 : ses propres mots, aux archives |
+| Web 20 | « Il n'est pas parti. C'est moi qui ai grandi. » | jour 21 : changer la fenêtre, pas le dragon |
+| Web 21 | à genoux devant la plus petite fenêtre ; « On ouvre. » | rien : le livre est fini ; reste la fenêtre du navigateur |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles » et « La Ville qui mue » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue » et « La Fenêtre de fil » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

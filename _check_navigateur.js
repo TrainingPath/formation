@@ -13,9 +13,6 @@ const path = require("path");
 const { spawn } = require("child_process");
 
 const ROOT = path.resolve(process.argv[2] || __dirname);
-const CHROME = [process.env.CHROME, "/usr/bin/google-chrome",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(f => f && fs.existsSync(f));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml" };
 
 const pages = ["", ...fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, "index.html")))]
@@ -40,6 +37,7 @@ async function jouer(cours, n) {
   Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ ordre: o, passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
   if (window.Python) Python.reveiller = () => { };                 // ici, pas d'Internet : Python est joué par _verify_jeu.js
   async function repondre(e, juste) {                              // juste : true, false, ou null pour ne rien répondre
+    const retour = $(".feedback"); retour.className = "feedback";
     if (window.Python) Python.jouer = async () => ({ sortie: juste ? (e.preuve || {}).sortie || "" : "", arret: "" });
     if (e.type === "toucher") tous(".toucher, .choix")[e.choix.findIndex(c => !!c.oui === juste)].click();
     else {
@@ -49,7 +47,7 @@ async function jouer(cours, n) {
       } else $(".jeu-champ").value = juste === null ? " " : juste ? Jeu.solution(e) : e.faux[0].t;
       cliquer(".jeu-valider");
     }
-    await new Promise(r => setTimeout(r));
+    for (let i = 0; i < 500 && !retour.classList.contains("show"); i++) await new Promise(r => setTimeout(r, i && 10));       // une page de web.js met un instant à répondre
   }
   for (const tour of ["jeu", "jeu rejoué"]) {
     cliquer(".jeu-suite");
@@ -145,7 +143,7 @@ async function onglet(base) {
 }
 
 (async () => {
-  if (!CHROME) throw new Error("Chrome introuvable : indique son chemin dans la variable CHROME");
+  const CHROME = require("./_chrome.js")();
   if (typeof WebSocket === "undefined") throw new Error("Node 22 ou plus récent est nécessaire (ici " + process.version + ")");
   await new Promise(ok => serveur.listen(0, "127.0.0.1", ok));
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), "chrome-"));

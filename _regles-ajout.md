@@ -166,7 +166,7 @@ peuvent avoir `tables` (le rappel des colonnes sous la consigne, et les touches 
 | `type` | On fait | Champs requis | Champs possibles |
 |---|---|---|---|
 | `requete` | écrire du SQL, exécuté dans la page | `solution`, `attendu: { colonnes, lignes }`, `faux: [{ t: "SELECT…", non }]` | `nomme: true` si le nom des colonnes compte, `trie: true` si l'ordre des lignes compte, `exige: { motif, non }` si un mot doit figurer dans l'ordre ; `voir` et `ensuite`, ci-dessous |
-| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne ; `preuve` ; `exige`, pour le pseudocode et Python |
+| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne ; `preuve` ; `exige`, quand la page exécute la réponse |
 | `toucher` | choisir une phrase, une ligne de code ou un enregistrement | `choix: [{ t, non }, { t, oui: true }]` | `code: true`, avec `preuve` : les choix remplissent le trou de `montre`, ou sont les lignes d'un seul programme ; ou `colonnes`, avec `titre` |
 | `ordonner` | remettre des morceaux en ordre | `morceaux: […]` | `code: true`, avec `preuve` ; `montre` ; `intrus: [{ t, non }]` |
 
@@ -182,15 +182,17 @@ les règles manquantes se voient (épisode SQL 2). Un `ROLLBACK` lancé dans `en
 
 ### Le code et sa preuve
 
-**Une page exécute trois choses : le SQL d'une `requete`, le pseudocode**, avec `pseudo.js`, **et Python**, avec `python.js`. Tout
-autre code est comparé à la bonne réponse, et le jeu ne fait pas semblant. Dans tous les cas, `_verify_jeu.js` le joue pour de vrai, d'après `preuve` :
+**Une page exécute quatre choses : le SQL d'une `requete`, le pseudocode**, avec `pseudo.js`, **Python**, avec `python.js`, **et le
+HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à la bonne réponse, et le jeu ne fait pas semblant. Dans tous les cas, `_verify_jeu.js` le joue pour de vrai, d'après `preuve` :
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"pseudo"`, `"python"`, `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"php"` |
+| `lang` | `"java"`, `"csharp"`, `"pseudo"`, `"python"`, `"web"`, `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"php"` |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
-| `entree` | ce qu'on tape au clavier, une réponse par ligne |
+| `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
+| `essai` | avec `"web"` : des lignes de JavaScript, jouées une à une quand la page est là, qui l'interrogent avec `console.log` |
+| `fichiers`, `reseau` | avec `"web"` : `{ "style.css": "…" }`, et ce que répond `fetch` : `{ "https://…": données }`, `404` ou `null` pour une panne |
 | `exception` | un bout du message qui arrête le programme, quand il doit s'arrêter |
 | `refuse: true` | le programme est refusé, à la ligne du bon choix |
 | `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
@@ -218,6 +220,14 @@ tout rempli, comme dans les leçons.
 lance le même harnais avec python3. Les conseils du pseudocode valent ici aussi, et trois choses changent. Un `@` seul sur sa
 ligne donne son décalage à toute la réponse. `exige` se vérifie sur la réponse telle qu'on l'a écrite, sans ses commentaires.
 Deux morceaux d'un `ordonner` ne peuvent pas différer seulement par leur décalage. Sans connexion, la page le dit et ne déclare rien.
+
+**Le web** se joue sans connexion : `web.js` dessine une vraie page dans un cadre qui ne va rien chercher dehors, la montre, et juge
+ce qu'elle écrit dans sa console. Une page de HTML ou de CSS ne dit rien toute seule : c'est `essai` qui la fait parler, et l'élève lit ses
+phrases (« Fond de la page : navy »). Trois conseils. `$(sélecteur)` et `$$(sélecteur)` y existent, et `$` ne tombe pas sur ce qui manque.
+Mesurer des boîtes dont on a fixé la taille, jamais celle d'un texte : elle change d'un navigateur à l'autre. Et ne pas faire dire à la page ce
+qu'elle ne sait pas. Avant de jouer, `web.js` relit ce que le navigateur répare ou ignore en silence : balise pas refermée, `li` hors
+d'une liste, `img` sans `alt`, deuxième `h1`, propriété ou valeur CSS inconnue, point-virgule oublié ; `refuse: true` attend une de ces
+fautes à la ligne du bon choix. Un script sans `<` au début est joué tel quel ; sinon, il lui faut ses balises, dans `dans` ou dans `montre`.
 
 **Dans un texte**, un chevron s'écrit `&lt;` : `<code>List&lt;String></code>`. Sinon la page avale la suite ;
 `_check_affichage.js` le voit. Dans `t`, `montre`, `morceaux` et `reponses`, c'est du code : rien à changer.

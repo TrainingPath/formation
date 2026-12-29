@@ -57,6 +57,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `jeu.js` | joue l'épisode d'une leçon (`cours-xxx/jeuNN.js`) ; chargé seulement là où il y en a un |
 | `pseudo.js` | exécute le pseudocode du cours d'algorithmique, dans la page et dans la vérification |
 | `python.js` | fait tourner le Python des jeux, et dit ses erreurs en français |
+| `web.js` | dessine les pages des jeux du cours Web dans un cadre à part, et dit leurs fautes en français |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -112,8 +113,8 @@ Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercic
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
 directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL ou du Python),
 car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
-et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, lui, s'exécute sans connexion :
-son interpréteur, `pseudo.js`, fait partie du site.
+et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique et les pages des jeux du cours Web
+s'exécutent sans connexion : `pseudo.js` et `web.js` font partie du site.
 
 ### Ouvrir le site en local
 

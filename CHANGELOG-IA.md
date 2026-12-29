@@ -9003,3 +9003,30 @@ branche `onglet-jeu`.
 ### Ce qui n'a pas marché
 
 - Le résultat d'un programme arrivait après le message, et le poussait sous le bas de l'écran. Un contrôle l'a vu ; corrigé.
+
+---
+
+## « La Fenêtre de fil » : l'étape « Jeu » de tout le cours Web
+
+Deuxième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 86 étapes : la charpente (HTML), les couleurs (CSS), puis le fil qui répond (JavaScript).
+- **Les pages écrites sont dessinées pour de vrai, sans Internet.** `web.js` les pose dans un cadre à part, qui ne va rien
+  chercher dehors, montre la page, et dit en français ce qu'un navigateur répare ou ignore en silence : balise pas refermée,
+  propriété inconnue, image sans `alt`, point-virgule oublié. Une boucle sans fin s'arrête toute seule.
+- `_chrome.js` : l'adresse de Chrome, pour les deux contrôles qui l'ouvrent.
+- Neuf décors de plus.
+
+### Contrôles
+
+- 97 bonnes réponses acceptées, 336 vides ou fausses refusées avec un message utile, 477 pages jouées.
+- 45 pages piégées, même verdict dans Chrome et dans le moteur de Safari ; rien n'est demandé à un serveur du dehors.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique sans Internet. 2 920 gestes, rien de caché ; contraste le plus bas, 4,96, dans les deux thèmes.
+- Dix pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- Une fois sur quelques centaines, une page ne répondait pas : le navigateur ralentit les minuteries d'un cadre qu'on ne voit
+  pas. Corrigé, puis plus de 3 000 pages jouées sans une perte.
+- La page dessinée grandit après coup, et poussait le message sous le bas de l'écran : 57 fois sur 2 920. Le contrôle l'a vu ; corrigé.

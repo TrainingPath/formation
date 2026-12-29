@@ -68,7 +68,7 @@ const JUGES = {
   },
   ecrire(e) {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
-    const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree }))) : [];
+    const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree, preuve: e.preuve }))) : [];
     e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));
@@ -146,6 +146,13 @@ const OUTILS = path.join(__dirname, "_outils", "jeu");
 const BANCS = {
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
   python: () => ["python3", ["-c", Python.HARNAIS + "\nprint(json.dumps([json.loads(jouer(*x)) for x in json.load(sys.stdin)]))"]],       // comme dans la page
+  /* Une page jetable, ouverte dans Chrome : le même web.js que dans la leçon. L'heure y avance toute seule, on n'attend rien. */
+  web(ici, travaux) {
+    const page = path.join(ici, "banc.html"), sur = js => js.replace(/<(?=[!/])/g, "\\x3c");
+    fs.writeFileSync(page, '<!DOCTYPE html><meta charset="utf-8"><body><script>' + sur(lire("web.js")) + "</script><script>(async () => { const L = " + JSON.stringify(travaux).replace(/</g, "\\u003c")
+      + ", R = []; let k = 0; await Promise.all(Array.from({ length: 12 }, async () => { while (k < L.length) { const i = k++; R[i] = await Web.jouer(...L[i]); } })); document.body.textContent = \"§\" + encodeURIComponent(JSON.stringify(R)) + \"§\"; })();</script>");
+    return [require("./_chrome.js")(), ["--headless=new", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--host-resolver-rules=MAP * ~NOTFOUND", "--user-data-dir=" + path.join(ici, "profil"), "--virtual-time-budget=3600000", "--dump-dom", require("url").pathToFileURL(page).href]];
+  },
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -216,6 +223,13 @@ function banc(lang, programmes) {
     if (r.status !== 0) throw new Error("python3 s'arrête : " + (r.error || r.stderr));
     return JSON.parse(r.stdout).map(Python.expliquer);
   }
+  if (lang === "web") {
+    const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), r = spawnSync(...BANCS.web(ici, programmes.map(p => [p.texte, p.entree || "", p.preuve])), { encoding: "utf8", maxBuffer: 1 << 28, timeout: 300000 });
+    fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
+    const rendu = (r.stdout || "").match(/§([^§]*)§/);
+    if (!rendu) throw new Error("Chrome, qui joue les pages, s'arrête : " + (r.error || r.stderr.slice(-400)));
+    return JSON.parse(decodeURIComponent(rendu[1]));
+  }
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
   const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), table = path.join(ici, "table");           // les fichiers qu'un programme écrit restent là
   fs.mkdirSync(table);
@@ -237,7 +251,7 @@ function programmes(e, base) {
   if (p.lang === "sql") { preuveSql(e, base); return []; }
   const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
-  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
+  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, preuve: p, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
@@ -285,7 +299,7 @@ const serre = s => texte(s).replace(/\s+/g, " ");
 function secret(e, carnet) {
   if (e.type === "toucher") return;                                // la réponse y est à l'écran, parmi les autres
   for (const r of e.reponses || [Jeu.solution(e)]) {
-    const motif = new RegExp("(?<![\\p{L}\\d])" + serre(r).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d])", e.code || e.comme === "code" ? "u" : "iu");
+    const motif = new RegExp("(?<![\\p{L}\\d])" + (e.code || e.comme === "code" ? r.replace(/\s+/g, " ") : serre(r)).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d])", e.code || e.comme === "code" ? "u" : "iu");
     const fuite = [e.recit, e.demande, ...e.indices, ...carnet].find(t => motif.test(serre(t)));
     if (fuite) ko("la réponse est déjà écrite : « " + serre(fuite) + " »");
   }
