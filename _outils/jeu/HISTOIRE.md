@@ -5,12 +5,13 @@
 ## Le monde
 
 **Valbraise**, un royaume de dragons et de magiciens, où tout ce qui compte est écrit dans un grand registre. Une
-formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie. Trois livres, trois lieux, une seule histoire :
+formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie. Chaque livre a son lieu et sa fin ; Tison les traverse tous :
 
 | Livre | Cours | Lieu | Décor |
 |---|---|---|---|
 | Le Registre | `cours-sql` | la Ludothèque, tour des magiciens, où chaque jeu garde un dragon endormi | `tour` |
 | Le Golem | `cours-java` | la galerie sous la montagne, puis la vallée des dragons | `grotte` |
+| La Fausse Note | `cours-csharp` | l'Opéra des Glaces, taillé dans le dernier glacier du nord | `opera` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -81,6 +82,28 @@ Vieux-Cuivre (le plus lourd), Première (la plus vieille, au nid zéro).
 Le grand nid froid est celui de Brasier. Tison compte 340 dragons parce qu'il se compte ; l'appel en trouve 339. **Ça ne
 s'explique jamais ici** : ce serait raconter la fin du Registre.
 
+## Le secret de La Fausse Note
+
+*Do dièse* se dit *C sharp* en anglais. C'est la note que l'Opéra des Glaces a brûlée sur toutes ses partitions.
+
+**Maestro Sordino** (*sordino* : la sourdine) t'accueille, te remercie, te fait réparer l'orgue : c'est lui, le voleur de
+voix, et l'orgue est un piège (`class GrandOrgue : Piege`). Chaque programme des leçons 2 à 11 en était une pièce. Il y a
+cent ans, au premier concert, il avait sept ans, il jouait du violon à côté de **Croche**, et il a fait une fausse note, un
+do dièse. La salle a éclaté de rire. Il s'est enfui. Il n'a jamais su la suite : on riait de joie, et on criait « bis ».
+Depuis, il enferme les voix parfaites dans des boîtes à musique, pour que plus rien ne sonne faux. La plus vieille boîte, la
+numéro 0, contient sa première prise : son propre rire.
+
+Une boîte essaie de convertir ce qu'elle entend : une fausse note la casse (`FormatException`). Voilà pourquoi Tison, qui
+chante affreusement, ne peut pas être volé, et pourquoi le do dièse délivre tout le monde. Dernier geste de la joueuse ou du
+joueur : retirer les deux barres du commentaire de la leçon 1.
+
+Les automates : **Croche**, violoniste, petite, brave, elle fait « couic » ; **Soupir**, violoncelle, énorme, mélancolique ;
+**Contretemps**, tambour, qui répond toujours à la question d'avant (il crie enfin « Musique ! » à la dernière ligne du
+livre). **Le Souffleur** : une voix sous la scène, qui n'a jamais de phrase à lui, sauf « Entracte », une question dans un
+placard, et « Bravo ». Les dragons : Aria (la diva, loge 7), Grave (la basse, loge 13), Piccolo (le petit siffleur, loge 21),
+Triolet (trois têtes). Indices à ne pas contredire : la tisane déjà prête (4), l'orgue qui inspire (3), les tuyaux numérotés
+comme les loges (7), le clapet (8), SILENCE en acrostiche (9), « crac » quand Tison chante (10), aucun tuyau pour le do dièse (11).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -137,9 +160,40 @@ s'explique jamais ici** : ce serait raconter la fin du Registre.
 | Java 29 | tout le monde est à sa place, la nuit du 30 | leçon 30 : mettre tous les gestes dans un seul programme |
 | Java 30 | cinquième doigt ; trois cent quarante ventres s'allument dans le noir | leçon 31 : c'est ici que tout recommence, d'habitude |
 | Java 31 | ENVOL ; la main s'ouvre, le 1er janvier 1224 arrive, elle fait signe | rien : le livre est fini ; au loin, quelqu'un joue une note (le livre de C#) |
+| C# 1 | l'orchestre se réveille ; un trou brûlé à la place du do dièse ; « Fausse note », que lui seul entend | leçon 2 : étiqueter 240 loges |
+| C# 2 | Aria, loge 7 ; un fil de coton blanc ; « la glace garde les sons, parfois des années » | leçon 3 : un orgue qui manque de souffle |
+| C# 3 | l'orgue marche ; Tison : « il inspire » | leçon 4 : une voix sous la scène |
+| C# 4 | le Souffleur ; Aria perd sa voix ; la tisane | leçon 5 : interroger tout le monde |
+| C# 5 | l'enquête, quatre-vingt-dix-neuf coupables ; « à qui profite le silence ? » | leçon 6 : une répétition qui ne s'arrête pas |
+| C# 6 | Grave perd sa voix ; un tuyau s'accorde tout seul | leçon 7 : écouter mille tuyaux |
+| C# 7 | un tuyau par loge ; dans le 7, on entend Aria | leçon 8 : douze leviers sans étiquette |
+| C# 8 | le clapet, la souricière ; le Maestro en chaussettes, parti vers la cave | leçon 9 : un livret de sept vers |
+| C# 9 | SILENCE ; Piccolo ne siffle plus | leçon 10 : une file de muets |
+| C# 10 | onze voix parfaites ; Tison chante, et quelque chose casse derrière la cloison | leçon 11 : accorder l'orgue |
+| C# 11 | pas de tuyau pour le do dièse ; le tuyau 240 s'ouvre sur tout le royaume ; Croche s'arrête | leçon 12 : ouvrir la petite porte |
+| C# 12 | un enfant s'asseyait à côté d'elle | leçon 13 : un tiroir vitré |
+| C# 13 | « S., 7 ans », il y a cent ans | leçon 14 : une plaque vissée à l'envers |
+| C# 14 | `class GrandOrgue : Piege` | leçon 15 : la cave |
+| C# 15 | quinze boîtes, dont une très vieille, et une vide au nom de Tison | leçon 16 : le Maestro descend l'escalier |
+| C# 16 | c'est lui ; Tison casse la boîte ; « on a réparé sa machine » | leçon 17 : passer par en dessous |
+| C# 17 | mesure 101 : silence ; en 1124, un do dièse et des rires ; S., c'est Sordino | leçon 18 : quelle boîte est à qui |
+| C# 18 | la boîte 0 est à lui | leçon 19 : compter les jours |
+| C# 19 | neuf jours ; la nuit où la glace porte tous les sons | leçon 20 : de fausses boîtes |
+| C# 20 | quatorze leurres, et celui de Tison qui se fend | leçon 21 : lesquelles prendre, et dans quel ordre |
+| C# 21 | Piccolo et Aria retrouvent leur voix ; Croche est prise, « réglée » | leçon 22 : ce qui déclenche l'orgue |
+| C# 22 | tout le monde est abonné à la baguette ; Tison aussi, au bout de la liste | leçon 23 : Croche ne reconnaît personne |
+| C# 23 | « écoute la glace » | leçon 24 : attendre une réponse |
+| C# 24 | la note, puis le rire de la salle, puis des pas d'enfant | leçon 25 : la refaire à partir d'un do |
+| C# 25 | un do, juste un peu plus haut ; quelqu'un crie ; « couic » | leçon 26 : le livre d'or |
+| C# 26 | « bis », trois cent douze fois | leçon 27 : entrer dans l'opéra |
+| C# 27 | l'armoire, la moustache | leçon 28 : répéter avant |
+| C# 28 | le do dièse casse les boîtes à tous les coups | leçon 29 : et si les voix cassaient avec ? |
+| C# 29 | une copie des voix, contre le ressort de Soupir | leçon 30 : le concert commence |
+| C# 30 | l'orgue avale toutes les voix ; Croche retire son archet à Soupir | leçon 31 : il restait un abonné |
+| C# 31 | Tison casse l'orgue, Croche joue la note, la salle crie « bis », et le Maestro rit | rien : le livre est fini |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre » et « Le Golem » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem » et « La Fausse Note » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
