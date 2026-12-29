@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Ouvre CHAQUE page du site dans un vrai navigateur, et relève ce que les autres contrôles ne
    peuvent pas voir : une erreur JavaScript, un fichier du site réclamé par la page et absent, une
-   leçon dont une question se perd dans le parcours ou refuse sa bonne réponse.
+   leçon dont une question se perd dans le parcours ou refuse sa bonne réponse, un jeu qui ne se gagne pas.
    Rien à installer : Chrome (ou Edge), et Node 22 ou plus récent, dont le client WebSocket suffit à
    piloter le navigateur. Internet est coupé : un CDN en panne ne doit pas accuser le site.
    Usage : node _check_navigateur.js [dossier du site]      CHROME=chemin si Chrome est ailleurs. */
@@ -28,6 +28,52 @@ const serveur = http.createServer((q, r) => {
   fs.readFile(f, (e, contenu) => { r.writeHead(e ? 404 : 200, { "Content-Type": TYPES[path.extname(f)] || "application/octet-stream" }); r.end(contenu); });
 });
 
+/* Dans la page aussi : gagne l'épisode de jeu avec ses vraies commandes, puis le rejoue. À chaque étape, une
+   réponse vide, une fausse, les trois indices, la solution, la bonne réponse, et la reprise au même endroit.
+   Internet étant coupé, le registre SQL est remplacé ici ; _verify_jeu.js, lui, exécute les requêtes. */
+async function jouer(cours, n) {
+  const E = Parcours.etapes.find(x => x.id === "jeu"), ko = [], gains = [], memoire = () => Carnet.lire("jeu-" + cours + "-" + n, {});
+  if (!E) return ["l'étape « Jeu » manque : l'épisode ne s'ouvre pas"];
+  const s = E.ecrans[0], $ = q => s.querySelector(q), tous = q => [...s.querySelectorAll(q)], cliquer = q => $(q) ? $(q).click() : ko.push("jeu : il manque " + q);
+  const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " "); };
+  Carnet.gagner = pas => gains.push(pas);
+  Jeu.executer = async (base, ordre) => (JEU.etapes.find(e => e.solution === ordre) || { attendu: { erreur: 'near "?": syntax error' } }).attendu;
+  async function repondre(e, juste) {                              // juste : true, false, ou null pour ne rien répondre
+    if (e.type === "toucher") tous(".toucher, .choix")[e.choix.findIndex(c => !!c.oui === juste)].click();
+    else {
+      if (e.type === "ordonner") {
+        tous(".reponse .etiquette").forEach(b => b.click());
+        if (juste !== null) (juste ? e.morceaux : e.morceaux.slice().reverse()).forEach(m => tous(".etiquettes:not(.reponse) .etiquette").find(b => b.textContent === m.trim()).click());
+      } else $(".jeu-champ").value = juste === null ? " " : juste ? Jeu.solution(e) : e.faux[0].t || e.faux[0];
+      cliquer(".jeu-valider");
+    }
+    await new Promise(r => setTimeout(r));
+  }
+  for (const tour of ["jeu", "jeu rejoué"]) {
+    cliquer(".jeu-suite");
+    for (const [i, e] of JEU.etapes.entries()) {
+      const non = (faux, quoi) => { if (faux) ko.push(tour + ", étape " + (i + 1) + " : " + quoi); };
+      non($(".jeu-solution"), "la solution s'offre avant le premier essai");
+      if (e.type !== "toucher") { await repondre(e, null); non(!$(".feedback.ko") || $(".jeu-solution"), "une réponse vide n'est pas refusée, ou compte pour un essai"); }
+      await repondre(e, false);
+      non(!$(".feedback.ko") || !$(".jeu-solution"), "une réponse fausse passe, ou la solution reste cachée");
+      e.indices.forEach(() => cliquer(".jeu-indice"));
+      non(tous(".conseil").map(c => clair(c.innerHTML)).join("|") !== e.indices.map(x => "💡 " + clair(x)).join("|") || !$(".jeu-indice").disabled, "les trois indices ne viennent pas dans l'ordre");
+      cliquer(".jeu-solution");
+      await repondre(e, true);
+      if (!$(".feedback.ok")) return ko.concat(tour + ", étape " + (i + 1) + " : la bonne réponse est refusée");
+      cliquer(".jeu-suite");
+      const reprise = Jeu.poser(JEU, cours, n, () => {});
+      non(reprise.querySelector(".jeu-recit").textContent !== $(".jeu-recit").textContent, "la partie ne reprend pas à l'étape suivante");
+    }
+    if (s.dataset.humeur !== "fin" || !s.dataset.fait || memoire().e !== JEU.etapes.length) ko.push(tour + " : l'épisode ne se termine pas");
+    cliquer(".jeu-rejouer");
+    if (memoire().e || !memoire().gagne) ko.push(tour + " : rejouer ne repart pas de zéro, ou oublie la victoire");
+  }
+  if (gains.join() !== "10") ko.push("jeu : les pas gagnés sont [" + gains + "] au lieu de [10], une seule fois");
+  return ko;
+}
+
 /* Dans la page, une fois construite : rend la liste de ce qui ne va pas. */
 const CONTROLE = `(async () => {
   if (typeof Carnet === "undefined") return ["sans la barre du haut : lance node _dates.js"];
@@ -45,6 +91,9 @@ const CONTROLE = `(async () => {
   Parcours.remettre(true);
   const refusees = [...Parcours.questions].filter(([b]) => !b.classList.contains("done-ok")).map(([, { id }]) => id);
   if (refusees.length) ko.push("bonne réponse refusée, " + refusees.join(", "));
+  const [, cours, numero] = Carnet.LECON, jeu = (CATALOGUE[cours][4] || []).includes(+numero);
+  if (jeu) ko.push(...await (${jouer})(cours, +numero));
+  else if (window.Jeu || Parcours.etapes.some(e => e.id === "jeu")) ko.push("un jeu se charge alors que la leçon n'en a pas");
   return ko;
 })()`;
 
@@ -119,6 +168,6 @@ async function onglet(base) {
   if (problemes.length) {
     console.log("❌ " + problemes.length + " problème(s), les 60 premiers :");
     problemes.slice(0, 60).forEach(p => console.log("   - " + p));
-  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent, chaque leçon se parcourt en entier.");
+  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent, chaque leçon se parcourt en entier, chaque jeu se gagne.");
   process.exit(problemes.length ? 1 : 0);
 })().catch(e => { console.error("❌ " + e.message); process.exit(1); });
