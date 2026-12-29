@@ -180,13 +180,14 @@ var Pseudo = (function () {
     }
     const UNE = {
       SI(j) {
-        const cas = []; let sinon = () => undefined, si = true;
+        const cas = [], branche = (...fins) => { const ouvre = J[k - 1]; if (est(...fins)) faute(ouvre, "Il n'y a rien après « " + ouvre.v + " » : que faut-il faire dans ce cas ?"); return bloc(j, "Ce SI n'est jamais refermé : il lui faut FINSI.", ...fins); };
+        let sinon = () => undefined, si = true;
         while (si) {
           const c = expression(); attendre("ALORS", "Après la condition d'un SI, il faut ALORS.", J[k - 1]);
-          cas.push([c, bloc(j, "Ce SI n'est jamais refermé : il lui faut FINSI.", "SINONSI", "SINON", "FINSI")]);
+          cas.push([c, branche("SINONSI", "SINON", "FINSI")]);
           si = est("SINONSI") && prendre();
         }
-        if (est("SINON")) { prendre(); sinon = bloc(j, "Ce SI n'est jamais refermé : il lui faut FINSI.", "FINSI"); }
+        if (est("SINON")) { prendre(); sinon = branche("FINSI"); }
         prendre();
         return m => { for (const [c, faire] of cas) if (logique(c(m), j)) return faire(m); return sinon(m); };
       },
