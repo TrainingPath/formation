@@ -37,7 +37,7 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
 | 🎵 Gammes | relier, compléter, reconstruire, puis retrouver de mémoire les exemples de la leçon |
 | 🏆 Défi | l'exercice final |
 | ✍️ Pratique | les exercices d'écriture, l'entraînement et le fil rouge |
-| 🐉 Jeu | dans quelques leçons pour l'instant : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
+| 🐉 Jeu | dans tout le cours de SQL, et dans deux autres leçons pour l'instant : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
 | 🎯 Bilan | les étoiles, l'essentiel à retenir, une fiche à imprimer |
 
 On reprend là où on s'était arrêté. « Voir la leçon sur une seule page », en bas, rend l'ancienne présentation.

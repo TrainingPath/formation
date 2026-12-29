@@ -8879,3 +8879,49 @@ Cinquante et une pannes ont été provoquées une par une dans une copie du site
 - Aucune personne n'a encore joué : la difficulté et la durée (cinq à dix minutes) sont des estimations.
 - `jsdelivr.net` est fermé depuis le poste de travail : le SQL a été essayé dans Chrome avec le même paquet
   `sql.js` 1.10.3, téléchargé depuis npm et servi à la même adresse.
+
+## Ajout — « Le Registre » est complet : un épisode d'histoire dans chacune des 21 leçons de SQL
+
+29 décembre 2026. Demande : « Continue les leçons ». Toujours **sur la branche `onglet-jeu` seulement** : le site en
+ligne n'a pas changé.
+
+### Ce qui est ajouté
+
+- **Dix-neuf épisodes**, les leçons 2, 3 et 5 à 21 du cours de SQL. L'histoire commence à la leçon 1 et se termine à la
+  21, et ce qu'on y découvre sert toujours à la suite. Le fin mot est dans `_outils/jeu/HISTOIRE.md` : ne le lis pas si tu joues.
+- **Des ordres qui changent le registre** : créer une table, ajouter, modifier, supprimer, contraindre, indexer, ouvrir
+  une transaction. La page montre la table après l'ordre, puis lance dessus d'autres ordres, acceptés ou refusés : une
+  règle oubliée se voit parce que quelqu'un entre.
+- **Un message selon l'erreur commise**, et plus seulement selon le nombre de lignes : la page reconnaît le résultat de
+  chaque réponse fausse prévue, même écrite autrement.
+- **On peut regarder une table avant de la modifier** : ce n'est pas compté comme une erreur.
+- Au téléphone, les noms de tables et de colonnes et les signes du SQL se posent du doigt.
+- Cinq décors de plus, et un pour la toute dernière page.
+
+### Contrôles
+
+- 99 étapes : 99 bonnes réponses acceptées, 410 réponses vides ou fausses refusées, chacune avec un message utile.
+- 1 575 ordres joués à la fois par le moteur de la page et par SQLite sur le poste : aucun écart.
+- Les 23 épisodes gagnés dans Chrome et dans WebKit, le moteur de Safari ; chaque nouvel épisode rechargé au milieu,
+  rejoué, et gagné sans souris.
+- 2 616 gestes sans rien de caché sous les barres ; contraste le plus bas, 4,98, dans les deux thèmes.
+- 249 leçons sans jeu, trois par cours, comparées au site en ligne : même page, mêmes fichiers, même mémoire. Une
+  leçon commencée avant l'ajout reprend au même écran, sur 207 écrans essayés.
+- Aucun mot du SQL n'est demandé avant la leçon qui l'enseigne.
+- Quatorze pannes de plus provoquées une par une, 65 en tout : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **Une transaction oubliée passait** : sans `START TRANSACTION`, le résultat est le même. L'étape exige donc le mot.
+- J'avais d'abord fait défaire par la page tout ce qui n'était pas validé : l'étape du `ROLLBACK` se gagnait alors avec
+  n'importe quoi. C'est maintenant l'épisode qui le demande, là où il le faut.
+- **Sur le site, la zone de réponse ne montrait qu'une ligne** : une règle de style du cours l'emportait. Corrigé.
+- Après une longue table, le message de réussite passait sous la barre du haut. Corrigé.
+- Le titre de l'épisode 12 donnait la réponse. Il a changé.
+- **Un seul ordre n'est pas exécuté dans la page**, celui de la fin de l'épisode 16 : `DROP CONSTRAINT` n'existe pas dans
+  SQLite. Il est comparé à la bonne réponse, la page le dit, et la vérification l'exécute dans MySQL.
+
+### Pas vérifié
+
+- Firefox, et un vrai téléphone : seulement Chrome à la taille d'un téléphone, avec le toucher.
+- La durée et la difficulté restent des estimations tant que personne n'a joué le cours entier.

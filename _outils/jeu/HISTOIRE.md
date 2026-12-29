@@ -73,10 +73,20 @@ la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendr
 | SQL 10 | la Fileuse recoud sept dragons à sept magiciens ; Cendrelune est la dragonne d'Isaure | leçon 11 : il y avait huit dragons, quelqu'un manque dans le résultat |
 | SQL 11 | le fil de Tison mène au numéro 8 ; la Main grise, la huitième magicienne et celle de Tison ne font qu'une ; la fumée repousse les phalènes | leçon 12 : « plus profonde que la moyenne », deux questions en une |
 | SQL 12 | le Puits Sans-Lune n'est pas une prison, c'est un refuge ; elle n'a pas de voix, elle tend la moitié d'un journal | leçon 13 : deux moitiés de journal à empiler |
+| SQL 13 | la Main grise est la grande sœur d'Isaure ; le 21 mars 1203 à 23 h 35, `DELETE FROM MAGE;`, signé Isaure | leçon 14 : il manquait un mot à cet ordre |
+| SQL 14 | le mot était `WHERE` ; les deux sœurs se retrouvent dans le noir ; Isaure servait le thé sans savoir à qui | leçon 15 : que le registre refuse lui-même de lâcher quelqu'un |
+| SQL 15 | sept mages enchaînés à leurs dragons ; aucune chaîne pour qui n'est pas dans la table | leçon 16 : changer une table sans la détruire |
+| SQL 16 | la règle `chk_sept`, posée par Isaure cette nuit-là, interdisait le numéro 8 ; la place est faite, il manque le nom | leçon 17 : une fenêtre où tout voir |
+| SQL 17 | les phalènes savent imiter une voix ; toutes leurs vagues descendent aux archives, là où chacun a signé de sa main | leçon 18 : une page parmi cinq mille |
+| SQL 18 | la page porte un sceau, une braise ; à la place du nom, huit petits trous | leçon 19 : ramener cent dragons sans en perdre un |
+| SQL 19 | `ROLLBACK`, le mot qu'Isaure ne connaissait pas ; cent huit dragons enfument la tour | leçon 20 : chaque dragon a gardé une lettre |
+| SQL 20 | Tison est Brasier ; huit dragons, huit lettres dans le désordre : E N M E L O B I ; Ombeline les avait déjà, il lui manquait l'ordre | leçon 21 : plus on l'a aimée, plus on se souvient du début |
+| SQL 21 | Ombeline, numéro 8, `COMMIT` ; son visage revient, Tison redevient Brasier, la huitième tasse a trouvé qui la boira | rien : le livre est fini |
 | Java 1 | Basalte garde le pont de la vallée des dragons ; on lui a pris la voix, puis la mémoire | leçon 2 : ranger quelque chose dans ses casiers vides |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les deux autres livres (à discuter, rien n'est écrit)
 
-« Le Registre » finit quand Ombeline retrouve son nom, et Tison sa taille. Basalte gagne une capacité par leçon, jusqu'à se programmer lui-même. Aux Îles, chaque
+« Le Registre » est fini : Ombeline a retrouvé son nom, et Tison sa taille (Brasier). Après lui, dans les deux autres livres, ne dis rien
+de cette fin : on peut les ouvrir avant. Basalte gagne une capacité par leçon, jusqu'à se programmer lui-même. Aux Îles, chaque
 dragon rencontré rend un mot que la brume avait pris. Les trois livres se rejoignent devant une page restée blanche.
