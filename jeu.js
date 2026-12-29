@@ -141,7 +141,7 @@ var Jeu = (function () {
     escalier: '<path d="M0 0h118l-26 74 14 50-24 46H0zM640 170v-58l-30 18-14 40z" fill="#0a0d20"/>' + halo(574, 66, 92) + '<path d="M546 90V56c0-13 12-22 28-22s28 9 28 22v34z" fill="#0a0d20"/><path d="M556 86V59c0-9 8-15 18-15s18 6 18 15v27z" fill="#ffd98a"/><path d="M226 158l50-6 4 12-50 6zM288 146l48-9 5 12-48 9zM346 137l44-3 2 12-44 4zM402 119l44-10 5 12-44 10zM458 107l42-2 1 11-42 3zM508 94l38-6 4 10-38 7zM198 128l8 3-3 7-8-2zM330 96l7 2-2 6-7-1zM430 78l6 2-2 6-6-1z" fill="#4b4276"/><path d="M226 158l50-6-6-7-48 6zM288 146l48-9-7-6-46 9zM346 137l44-3-5-7-42 4zM402 119l44-10-7-6-42 10zM458 107l42-2-5-6-40 2zM508 94l38-6-6-5-36 7z" fill="#7c70b4"/><path d="M0 167h640v3H0z" fill="#0a0d20"/>',
     phalenes: halo(476, 108, 130) + '<path d="M296 60h44M354 60h18M296 78h26M336 78h52M302 96h30M560 58h48M590 76h30M572 150h40M300 146h26" fill="none" stroke="#5a4862" stroke-width="3" stroke-linecap="round"/><path d="M462 170v-40c5 4 9-1 14 0s9 5 14-1v41z" fill="#e9dcc0"/><path d="M476 88c9 11 12 20 8 28-3 7-13 7-16 0-3-9 3-17 8-28z" fill="#ffc861"/><path d="M476 102c4 6 5 10 3 14-2 3-5 3-7 0-1-5 2-9 4-14z" fill="#fff3cf"/><path d="M476 120v10" stroke="#120d1f" stroke-width="2"/><g fill="#f4f1ee">' + phalene(402, 92, -18, 1) + phalene(540, 74, 24, .8) + phalene(566, 128, -32, .62) + phalene(352, 126, 14, .55) + phalene(470, 54, 6, .5) + phalene(604, 96, 10, .4) + '</g><path d="M0 162h640v8H0z" fill="#120d1f"/>',
     ciel: '<path d="M0 128c60-14 90 4 140-6s80-18 130-8 90 14 140 2 90-14 130-4 70 2 100-4v62H0z" fill="#4a3f78" opacity=".75"/><path transform="translate(-486 -52) scale(1.7)" d="M596 58c-9-1-15 3-20 9-3-7-9-12-18-13 5 4 7 9 7 14-8-3-15-2-22 3 9-1 15 2 20 7 3 6 9 9 16 8 6 0 11 4 13 9 1-7-3-13-9-16 3-8 6-15 13-21z" fill="#0d0b22"/><path d="M0 150c50-12 90-2 130-8s90-14 150-2 110 6 160-4 130-8 200 4v30H0z" fill="#0d0b22"/>',
-    refuge: lampe(330, 72) + lampe(446, 82) + lampe(560, 76) + '<path d="M0 0h640v40l-34 18-30-14-40 10-34-18-44 14-40-16-38 18-46-12-36 20-40-16-44 12-38-20-36 16-46-8-54 20z" fill="#120b10"/>' + dormeur(336, 146, .8, "#5b7fa6") + dormeur(450, 144, 1.08, "#8a5f8f") + dormeur(566, 147, .7, "#5f9a7a") + '<path d="M0 162h640v8H0z" fill="#120b10"/>',
+    refuge: lampe(356, 72) + lampe(472, 82) + lampe(584, 76) + '<path d="M0 0h640v40l-34 18-30-14-40 10-34-18-44 14-40-16-38 18-46-12-36 20-40-16-44 12-38-20-36 16-46-8-54 20z" fill="#120b10"/>' + dormeur(364, 146, .8, "#5b7fa6") + dormeur(476, 144, 1.06, "#8a5f8f") + dormeur(590, 147, .7, "#5f9a7a") + '<path d="M0 162h640v8H0z" fill="#120b10"/>',
     aube: '<circle cx="292" cy="112" r="30" fill="#fff1c9"/><path d="M0 134l70-30 60 20 80-40 70 34 90-30 80 34 70-24 120 30v42H0z" fill="#8a5a7c"/><g transform="translate(414 16) scale(1.38)">' + TISON.replace(/^<svg[^>]*>|<path class="moue"[^>]*>|<\/svg>$/g, "") + '</g><path d="M352 170v-70l-6-4V80h8v6h8v-6h9v6h8v-6h8v16l-6 4v70zM386 170v-46h30v-8h7v-6h7v6h7v54z" fill="#4a2c4e"/><path d="M362 108h6v10h-6zM362 132h6v10h-6zM398 136h6v9h-6zM414 136h6v9h-6z" fill="#ffe08a"/><path d="M0 156c90-14 180 4 300-6s230-8 340 6v14H0z" fill="#4a2c4e"/>'
   };
 
@@ -165,7 +165,8 @@ var Jeu = (function () {
   const ZONES = {
     requete(e) {                                                                              // au téléphone, les noms et les signes se posent du doigt
       const c = champ(e, "Ton ordre SQL…", 3), t = c.zone[0], touches = el("div", "jeu-touches");
-      touches.append(...[...new Set((e.tables || "").match(/\w+/g)), ..."*,='();"].map(signe => {
+      const noms = [e.tables || "", ...[...e.demande.matchAll(/<code>(\w+)<\/code>/g)].map(m => m[1])].join(" ").match(/\w+/g);
+      touches.append(...[...new Set(noms), ..."*,='();"].map(signe => {
         const b = bouton("touche", signe, () => {
           const colle = /[\w*=]/.test(signe) && /[^\s('.]$/.test(t.value.slice(0, t.selectionStart));
           t.setRangeText((colle ? " " : "") + signe, t.selectionStart, t.selectionEnd, "end"); t.focus();
@@ -237,7 +238,7 @@ var Jeu = (function () {
     nommer();
     if (Z.lire) { boutons.append(bouton("check jeu-valider", e.type === "requete" ? "▶ Lancer l'ordre" : "Vérifier", () => essayer())); b.addEventListener("keydown", t => { if (t.key === "Enter" && t.target.matches(".jeu-champ") && (t.ctrlKey || t.target.tagName === "INPUT")) { t.preventDefault(); essayer(); } }); }
     boutons.append(aider);
-    b.append(el("div", "q", lisible(e.demande)), ...(e.tables ? [p("jeu-tables", "Dans le registre : <code>" + e.tables + "</code>")] : []), ...(e.compare ? [tableau(e.compare)] : []), ...(e.montre ? [programme(e.montre.join("\n"))] : []), ...Z.zone, boutons, resultat, retour, aides);
+    b.append(el("div", "q", lisible(e.demande)), ...(e.tables ? [p("jeu-tables", "Dans le registre : <code>" + e.tables + "</code>")] : []), ...(e.comme === "sql" ? [p("jeu-tables", "Cet ordre-là ne s'exécute pas dans cette page : il est comparé à la bonne réponse.")] : []), ...(e.compare ? [tableau(e.compare)] : []), ...(e.montre ? [programme(e.montre.join("\n"))] : []), ...Z.zone, boutons, resultat, retour, aides);
     return [p("jeu-recit", e.recit), b];
   }
 

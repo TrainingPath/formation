@@ -15,7 +15,7 @@ var JEU = {
       type: "toucher",
       recit: "Isaure approche sa lampe du socle. Les règles de la table y sont gravées, de sa propre écriture, une écriture de vingt ans, toute tremblée. « Je ne me souviens même plus de les avoir posées. »",
       demande: "Touche la règle qui refusera toujours une magicienne numéro 8.",
-      titre: "Les règles de MAGE", colonnes: ["regle", "ce qu'elle impose"],
+      titre: "Les règles de MAGE", colonnes: ["règle", "ce qu'elle impose"],
       choix: [
         { t: ["clé primaire", "idMage, jamais vide, jamais en double"], non: "Elle refuse un numéro vide ou déjà pris. Le 8 est libre : elle le laisserait passer." },
         { t: ["obligatoire", "nom, jamais vide"], non: "Elle réclamera un nom, le moment venu. Mais ce n'est pas elle qui refuse le numéro 8." },

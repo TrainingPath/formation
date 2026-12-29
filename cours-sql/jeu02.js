@@ -29,8 +29,8 @@ var JEU = {
       recit: "À toi de forger le vrai. « Deux règles, dit Isaure. Un numéro ne sert qu'une fois. Et personne n'entre sans nom. » Dehors, une plume gratte le bois de la porte.",
       demande: "Fabrique <code>COFFRE</code> : <code>numero</code>, un entier, sa clé primaire ; <code>dragon</code>, un texte de 40 signes au plus, obligatoire.",
       solution: "CREATE TABLE COFFRE (\n  numero INT PRIMARY KEY,\n  dragon VARCHAR(40) NOT NULL\n);",
-      voir: "SELECT 1 FROM COFFRE; SELECT name AS colonne, CASE WHEN type LIKE '%INT%' THEN 'nombre entier' WHEN upper(replace(type, ' ', '')) = 'VARCHAR(40)' THEN 'texte, 40 signes' ELSE type END AS type, CASE WHEN pk THEN 'clé primaire' WHEN \"notnull\" THEN 'obligatoire' ELSE 'aucune' END AS regle FROM pragma_table_info('COFFRE');",
-      attendu: { colonnes: ["colonne", "type", "regle"], lignes: [["numero", "nombre entier", "clé primaire"], ["dragon", "texte, 40 signes", "obligatoire"]] },
+      voir: "SELECT 1 FROM COFFRE; SELECT name AS colonne, CASE WHEN type LIKE '%INT%' THEN 'nombre entier' WHEN upper(replace(type, ' ', '')) = 'VARCHAR(40)' THEN 'texte, 40 signes' ELSE type END AS type, CASE WHEN pk THEN 'clé primaire' WHEN \"notnull\" THEN 'obligatoire' ELSE 'aucune' END AS \"règle\" FROM pragma_table_info('COFFRE');",
+      attendu: { colonnes: ["colonne", "type", "règle"], lignes: [["numero", "nombre entier", "clé primaire"], ["dragon", "texte, 40 signes", "obligatoire"]] },
       faux: [
         { t: "CREATE TABLE COFFRE (numero INT, dragon VARCHAR(40));", non: "Le coffre est là, mais sans aucune règle : un numéro peut servir deux fois, et un nom peut manquer." },
         { t: "CREATE TABLE COFFRE (numero INT PRIMARY KEY, dragon VARCHAR(40));", non: "Le numéro est bien gardé. Mais rien n'oblige encore une ligne à porter un nom de dragon." },
