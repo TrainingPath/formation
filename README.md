@@ -37,6 +37,7 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
 | 🎵 Gammes | relier, compléter, reconstruire, puis retrouver de mémoire les exemples de la leçon |
 | 🏆 Défi | l'exercice final |
 | ✍️ Pratique | les exercices d'écriture, l'entraînement et le fil rouge |
+| 🐉 Jeu | dans quelques leçons pour l'instant : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
 | 🎯 Bilan | les étoiles, l'essentiel à retenir, une fiche à imprimer |
 
 On reprend là où on s'était arrêté. « Voir la leçon sur une seule page », en bas, rend l'ancienne présentation.
@@ -53,6 +54,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `commun.css`, `commun.js` | les deux thèmes, la barre du haut, la mémoire des progrès ; une ligne dans chaque page |
 | `parcours.js` | range en étapes ce que le moteur du cours a construit |
 | `exercices.js` | fabrique les gammes à partir des exemples de la théorie |
+| `jeu.js` | joue l'épisode d'une leçon (`cours-xxx/jeuNN.js`) ; chargé seulement là où il y en a un |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -71,6 +73,9 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 - **Ce que l'élève lit est contrôlé**, pas seulement ce que contiennent les fichiers : `_check_affichage.js`
   refuse un `<` pris pour une balise, un `\` mangé, un texte français sans accents, un script illisible, une
   gamme sans réponse ou avec deux réponses possibles.
+- **Chaque jeu se gagne, et refuse le faux** : `_verify_jeu.js` exécute ses requêtes et ses programmes, donne à
+  chaque étape la bonne réponse, une réponse vide et des réponses fausses, et refuse un indice qui dirait la
+  réponse. `_check_navigateur.js` le joue ensuite de bout en bout dans Chrome.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux
@@ -103,9 +108,9 @@ page neuve la ligne qui charge le thème et la barre du haut : `publier.bat` le 
 
 Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercices auto-corrigés,
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
-directement dans le navigateur (bouton ▶ des exercices d'écriture Python), car l'interpréteur
-Pyodide est chargé depuis un CDN au premier clic. Sans connexion, le bouton ▶ affiche un message
-clair et tout le reste continue de marcher normalement.
+directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL),
+car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
+et tout le reste continue de marcher normalement.
 
 ### Ouvrir le site en local
 
