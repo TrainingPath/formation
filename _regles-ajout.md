@@ -149,7 +149,7 @@ Où en est le chantier : `node _outils/jeu/inventaire.js`.
 | Champ | Ce que c'est |
 |---|---|
 | `livre`, `titre` | l'histoire du cours, puis le nom de l'épisode, unique dans tout le site |
-| `decor` | `"tour"`, `"escalier"`, `"phalenes"`, `"ciel"`, `"refuge"`, `"grotte"` ou `"mer"` (dessinés dans `jeu.js`) |
+| `decor` | `"tour"`, `"escalier"`, `"phalenes"`, `"ciel"`, `"refuge"`, `"grotte"`, `"mer"` ou `"aube"` (dessinés dans `jeu.js`) ; `decorFin`, facultatif, le remplace à la fin |
 | `avant` | une phrase de rappel ; obligatoire sauf pour la première leçon |
 | `debut`, `but` | la situation, puis ce qu'il faut réussir |
 | `base` | SQL seulement : les tables, en `CREATE` et `INSERT` que SQLite comprend |
@@ -165,8 +165,8 @@ peuvent avoir `tables` (le rappel des colonnes sous la consigne, et les touches 
 
 | `type` | On fait | Champs requis | Champs possibles |
 |---|---|---|---|
-| `requete` | écrire du SQL, exécuté dans la page | `solution`, `attendu: { colonnes, lignes }`, `faux: [{ t: "SELECT…", non }]` | `nomme: true` si le nom des colonnes compte, `trie: true` si l'ordre des lignes compte ; `voir` et `ensuite`, ci-dessous |
-| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne |
+| `requete` | écrire du SQL, exécuté dans la page | `solution`, `attendu: { colonnes, lignes }`, `faux: [{ t: "SELECT…", non }]` | `nomme: true` si le nom des colonnes compte, `trie: true` si l'ordre des lignes compte, `exige: { motif, non }` si un mot doit figurer dans l'ordre ; `voir` et `ensuite`, ci-dessous |
+| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne |
 | `toucher` | choisir une phrase, une ligne de code ou un enregistrement | `choix: [{ t, non }, { t, oui: true }]` | `code: true` ; ou `colonnes`, avec `titre` |
 | `ordonner` | remettre des morceaux en ordre | `morceaux: […]` | `code: true` ; `intrus: [{ t, non }]` |
 
@@ -178,11 +178,12 @@ Dans une `requete`, il s'affiche dès que le résultat est le même que celui de
 **Un ordre qui n'affiche rien** (`CREATE`, `INSERT`, `UPDATE`, `DELETE`…) a besoin de `voir` : ce qu'on lance après
 lui, et dont le dernier résultat est montré et comparé à `attendu`. `ensuite: { titre, ordres: [{ nom, t }] }` lance
 d'abord d'autres ordres, que le registre accepte ou refuse : c'est ainsi que la Main grise attaque une table, et que
-les règles manquantes se voient. Ce qui n'est pas validé par `COMMIT` est perdu avant `voir`. L'épisode SQL 2 fait tout cela.
+les règles manquantes se voient (épisode SQL 2). Un `ROLLBACK` lancé dans `ensuite` défait ce qui n'est pas validé (épisode SQL 19).
 
 **Une page n'exécute que du SQL, et seulement dans une `requete`.** Tout autre code montré ou demandé porte donc une
 `preuve`, que `_verify_jeu.js` compile et lance : `{ lang: "java", sortie: "…" }`. Pour du SQL, `{ lang: "sql",
-voir, attendu }` : seul le bon choix, ou le bon ordre des morceaux, doit donner `attendu`. `dans: ["…", "@", "…"]` donne le programme
+voir, attendu }` : seul le bon choix, ou le bon ordre des morceaux, doit donner `attendu`. Un ordre que SQLite ne connaît
+pas (`ADD CONSTRAINT`, `DROP CONSTRAINT`, `MODIFY`…) s'écrit dans une étape `ecrire`, avec `moteur: "mysql"` ou `"postgresql"`. `dans: ["…", "@", "…"]` donne le programme
 où la réponse prend la place de `@` ; `refuse: true` dit que le programme ne compile pas, à la ligne juste.
 Essayé avec Java, C et C++ en entier, avec Python, Bash et C# sauf `refuse`. PHP reste à brancher.
 

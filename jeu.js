@@ -31,6 +31,10 @@ var Jeu = (function () {
     [/misuse of aggregate/, () => "Un calcul comme COUNT ou SUM n'a pas sa place ici : à cet endroit, les lignes ne sont pas encore comptées."],
     [/do not have the same number of result columns/, () => "Les deux SELECT doivent montrer le même nombre de colonnes."],
     [/sub-select returns (\d+) columns/, () => "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne."],
+    [/has more than one primary key/, () => "Une table n'a qu'une clé primaire. Si elle porte sur deux colonnes, on l'écrit à la fin, avec les deux entre parenthèses."],
+    [/Cannot add a NOT NULL column/, () => "Des lignes existent déjà : une nouvelle colonne obligatoire a besoin d'une valeur par défaut, pour elles."],
+    [/clause should come after/, () => "Un seul <code>ORDER BY</code>, et tout à la fin, après le dernier SELECT."],
+    [/cannot (commit|rollback) - no transaction/, () => "Aucune transaction n'est ouverte : il n'y a rien à valider ni à annuler."],
     [/no such function: (\S+)/, m => "Le registre ne connaît pas de fonction « " + net(m[1]) + " »."]
   ];
   const traduire = (brut, e) => { for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
@@ -58,6 +62,7 @@ var Jeu = (function () {
       return [false, i < 0 ? "Les bonnes valeurs, mais mal associées d'une colonne à l'autre." : "Les valeurs de la " + (i ? i + 1 + "e" : "1re") + " colonne ne sont pas celles attendues."];
     }
     if (e.trie && suite(r.lignes).join() !== suite(a.lignes).join()) return [false, "Les bonnes lignes, mais pas dans l'ordre demandé."];
+    if (e.exige && !RegExp(e.exige.motif, "i").test(r.ordre)) return [false, e.exige.non];
     const k = e.nomme ? voulus.findIndex((n, i) => n !== noms[i]) : -1;
     return k < 0 ? [true] : [false, "Les valeurs sont justes ! Reste le nom : la colonne « " + net(r.colonnes[k]) + " » doit s'appeler « " + net(a.colonnes[k]) + " »."];
   }
@@ -71,6 +76,7 @@ var Jeu = (function () {
       return x === y ? [true] : [false, x.toLowerCase() === y.toLowerCase() ? "Tous les mots y sont. Regarde les majuscules et les minuscules."
         : sans(/;$/) ? "Il ne manque que le point-virgule final." : sans(/"/g) ? "Un texte à afficher se met entre guillemets." : sans(/[()]/g) ? "Vérifie les parenthèses." : ""];
     },
+    sql: (v, a) => COMPARER.code(...[v, a].map(s => s.toLowerCase().replace(/;\s*$/, ""))),        // le SQL se moque des majuscules
     sortie(v, a) {
       const x = sortie(v), y = sortie(a), i = y.findIndex((l, k) => l !== x[k]), colle = l => l.join("").replace(/\s/g, "");
       return x.join("\n") === y.join("\n") ? [true] : [false, colle(x) === colle(y) ? "Chaque mot est juste, mais pas les retours à la ligne ou les espaces."
@@ -114,8 +120,8 @@ var Jeu = (function () {
     try {
       b.run(base);
       let r = b.exec(sql(ordre)).pop(), passes;
-      if (voir) { passe("ROLLBACK"); passes = ensuite && ensuite.ordres.map(o => passe(o.t)); r = b.exec(voir).pop(); }          // sans COMMIT, tout est perdu
-      return Object.assign({ passes }, r && { colonnes: r.columns, lignes: r.values });
+      if (voir) { passes = ensuite && ensuite.ordres.map(o => passe(o.t)); r = b.exec(voir).pop(); }
+      return Object.assign({ ordre, passes }, r && { colonnes: r.columns, lignes: r.values });
     } catch (x) { return { erreur: x.message }; } finally { b.close(); }
   }));
 
@@ -135,7 +141,8 @@ var Jeu = (function () {
     escalier: '<path d="M0 0h118l-26 74 14 50-24 46H0zM640 170v-58l-30 18-14 40z" fill="#0a0d20"/>' + halo(574, 66, 92) + '<path d="M546 90V56c0-13 12-22 28-22s28 9 28 22v34z" fill="#0a0d20"/><path d="M556 86V59c0-9 8-15 18-15s18 6 18 15v27z" fill="#ffd98a"/><path d="M226 158l50-6 4 12-50 6zM288 146l48-9 5 12-48 9zM346 137l44-3 2 12-44 4zM402 119l44-10 5 12-44 10zM458 107l42-2 1 11-42 3zM508 94l38-6 4 10-38 7zM198 128l8 3-3 7-8-2zM330 96l7 2-2 6-7-1zM430 78l6 2-2 6-6-1z" fill="#4b4276"/><path d="M226 158l50-6-6-7-48 6zM288 146l48-9-7-6-46 9zM346 137l44-3-5-7-42 4zM402 119l44-10-7-6-42 10zM458 107l42-2-5-6-40 2zM508 94l38-6-6-5-36 7z" fill="#7c70b4"/><path d="M0 167h640v3H0z" fill="#0a0d20"/>',
     phalenes: halo(476, 108, 130) + '<path d="M296 60h44M354 60h18M296 78h26M336 78h52M302 96h30M560 58h48M590 76h30M572 150h40M300 146h26" fill="none" stroke="#5a4862" stroke-width="3" stroke-linecap="round"/><path d="M462 170v-40c5 4 9-1 14 0s9 5 14-1v41z" fill="#e9dcc0"/><path d="M476 88c9 11 12 20 8 28-3 7-13 7-16 0-3-9 3-17 8-28z" fill="#ffc861"/><path d="M476 102c4 6 5 10 3 14-2 3-5 3-7 0-1-5 2-9 4-14z" fill="#fff3cf"/><path d="M476 120v10" stroke="#120d1f" stroke-width="2"/><g fill="#f4f1ee">' + phalene(402, 92, -18, 1) + phalene(540, 74, 24, .8) + phalene(566, 128, -32, .62) + phalene(352, 126, 14, .55) + phalene(470, 54, 6, .5) + phalene(604, 96, 10, .4) + '</g><path d="M0 162h640v8H0z" fill="#120d1f"/>',
     ciel: '<path d="M0 128c60-14 90 4 140-6s80-18 130-8 90 14 140 2 90-14 130-4 70 2 100-4v62H0z" fill="#4a3f78" opacity=".75"/><path transform="translate(-486 -52) scale(1.7)" d="M596 58c-9-1-15 3-20 9-3-7-9-12-18-13 5 4 7 9 7 14-8-3-15-2-22 3 9-1 15 2 20 7 3 6 9 9 16 8 6 0 11 4 13 9 1-7-3-13-9-16 3-8 6-15 13-21z" fill="#0d0b22"/><path d="M0 150c50-12 90-2 130-8s90-14 150-2 110 6 160-4 130-8 200 4v30H0z" fill="#0d0b22"/>',
-    refuge: lampe(330, 72) + lampe(446, 82) + lampe(560, 76) + '<path d="M0 0h640v40l-34 18-30-14-40 10-34-18-44 14-40-16-38 18-46-12-36 20-40-16-44 12-38-20-36 16-46-8-54 20z" fill="#120b10"/>' + dormeur(336, 146, .8, "#5b7fa6") + dormeur(450, 144, 1.08, "#8a5f8f") + dormeur(566, 147, .7, "#5f9a7a") + '<path d="M0 162h640v8H0z" fill="#120b10"/>'
+    refuge: lampe(330, 72) + lampe(446, 82) + lampe(560, 76) + '<path d="M0 0h640v40l-34 18-30-14-40 10-34-18-44 14-40-16-38 18-46-12-36 20-40-16-44 12-38-20-36 16-46-8-54 20z" fill="#120b10"/>' + dormeur(336, 146, .8, "#5b7fa6") + dormeur(450, 144, 1.08, "#8a5f8f") + dormeur(566, 147, .7, "#5f9a7a") + '<path d="M0 162h640v8H0z" fill="#120b10"/>',
+    aube: '<circle cx="292" cy="112" r="30" fill="#fff1c9"/><path d="M0 134l70-30 60 20 80-40 70 34 90-30 80 34 70-24 120 30v42H0z" fill="#8a5a7c"/><g transform="translate(414 16) scale(1.38)">' + TISON.replace(/^<svg[^>]*>|<path class="moue"[^>]*>|<\/svg>$/g, "") + '</g><path d="M352 170v-70l-6-4V80h8v6h8v-6h9v6h8v-6h8v16l-6 4v70zM386 170v-46h30v-8h7v-6h7v6h7v54z" fill="#4a2c4e"/><path d="M362 108h6v10h-6zM362 132h6v10h-6zM398 136h6v9h-6zM414 136h6v9h-6z" fill="#ffe08a"/><path d="M0 156c90-14 180 4 300-6s230-8 340 6v14H0z" fill="#4a2c4e"/>'
   };
 
   const cellule = v => v === null ? "<i>vide</i>" : net(v);
@@ -168,7 +175,7 @@ var Jeu = (function () {
       }));
       return Object.assign(c, { zone: [t, touches], figer: () => { t.readOnly = true; touches.remove(); } });
     },
-    ecrire: e => champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : e.comme === "code" ? "Ta ligne de code…" : "Ta réponse…", { sortie: 3, code: 2 }[e.comme] || 1),
+    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : champ(e, e.comme === "sortie" ? "Ce qui s'affichera, ligne par ligne…" : e.comme === "code" ? "Ta ligne de code…" : "Ta réponse…", { sortie: 3, code: 2 }[e.comme] || 1),
     toucher(e, essayer) {
       const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
       const marquer = (i, ok) => { b[i].closest("tr, .choix").classList.add(ok ? "ok" : "ko"); }, figer = () => b.forEach(x => { x.disabled = true; });
@@ -204,15 +211,17 @@ var Jeu = (function () {
       if (Z.vide && Z.vide(v)) return dire("doute", (e.type === "ordonner" ? "Pose d'abord un ou deux morceaux" : "Écris d'abord ta réponse, même incomplète") + " : se tromper ne coûte rien ici.");
       let r = v, pieges;
       if (e.type === "requete") {
+        const regarde = e.voir && /^\s*select\b[^;]*;?\s*$/i.test(v);                          // on a le droit de regarder avant de toucher
         occupe = true; dire("", "⏳ Le registre s'ouvre…");
-        try { [r, ...pieges] = await API.executer(base, [v, ...e.faux.map(f => f.t)], e); }
+        try { [r, ...pieges] = await API.executer(base, [v, ...e.faux.map(f => f.t)], regarde ? {} : e); }
         catch (x) { return dire("doute", "📡 Le registre est hors de portée : exécuter du SQL demande une connexion Internet. Ta place est gardée, réessaie dans un instant."); }
         finally { occupe = false; }
-        const n = (r.lignes || []).length, titre = (e.voir ? "Dans le registre, maintenant" : "Ce que ton ordre affiche") + (n > 15 ? " (15 lignes sur " + n + ")" : "");
+        const n = (r.lignes || []).length, titre = (e.voir && !regarde ? "Dans le registre, maintenant" : "Ce que ton ordre affiche") + (n > 15 ? " (15 lignes sur " + n + ")" : "");
         resultat.replaceChildren(...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
+        if (regarde && !r.erreur) return dire("", "👀 Regarder avant de toucher, c'est sage. " + (n ? "Rien n'a changé pour l'instant : à toi de le faire." : "Mais il n'y a aucune ligne à voir."));
       }
       const [ok, message] = juger(e, r, pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
-      if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà toute la table <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
+      if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà tout ce que contient <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
       if (Z.marquer) Z.marquer(choix, ok);
       if (!ok) { if (!vue) boutons.append(voir); return dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
       Z.figer(); boutons.remove(); aides.remove(); trouver();
@@ -236,8 +245,9 @@ var Jeu = (function () {
   function poser(jeu, cours, n, gagne) {
     const cle = "jeu-" + cours + "-" + n, etat = Object.assign({ e: 0 }, Carnet.lire(cle, {})), garder = () => Carnet.ecrire(cle, etat), N = jeu.etapes.length;
     const s = el("section", "card ecran jeu"), tete = el("header"), carnet = el("div", "jeu-carnet"), corps = el("div", "jeu-corps");
-    tete.innerHTML = '<div class="jeu-ciel" data-decor="' + jeu.decor + '"><svg class="paysage" viewBox="0 0 640 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true">' + DECORS[jeu.decor] + "</svg></div>" + TISON + '<p>' + jeu.livre + ", épisode " + n + '</p><h2 tabindex="-1">' + jeu.titre + '</h2><p class="jeu-feux" role="img"></p>';
+    tete.innerHTML = '<div class="jeu-ciel"><svg class="paysage" viewBox="0 0 640 170" preserveAspectRatio="xMaxYMax slice" aria-hidden="true"></svg></div>' + TISON + '<p>' + jeu.livre + ", épisode " + n + '</p><h2 tabindex="-1">' + jeu.titre + '</h2><p class="jeu-feux" role="img"></p>';
     s.append(tete, carnet, corps); corps.tabIndex = -1;
+    const peindre = decor => { const c = tete.querySelector(".jeu-ciel"); c.dataset.decor = decor; c.firstChild.innerHTML = DECORS[decor]; };
     const tison = tete.querySelector(".tison"), humeur = (h, ou = tete) => { s.dataset.humeur = h; ou.append(tison); };       // Tison est en haut, ou à côté de ce qu'on vient de te dire
 
     function montrer(ecran, bouge) {
@@ -249,8 +259,8 @@ var Jeu = (function () {
       f.innerHTML = jeu.etapes.map((e, i) => '<span class="' + (i < etat.e ? "allume" : "") + '">🔥</span>').join(""); f.setAttribute("aria-label", "Étapes franchies : " + etat.e + " sur " + N);
       carnet.innerHTML = trouves.length ? "<h3>📜 Ton carnet</h3><ul>" + trouves.map(t => "<li>" + lisible(t) + "</li>").join("") + "</ul>" : "";
     }
-    const entree = () => (humeur("entree"), [...(jeu.avant ? [p("jeu-avant", "<strong>Précédemment.</strong> " + jeu.avant)] : []), p("jeu-recit", jeu.debut), p("jeu-but", "🎯 " + jeu.but), bouton("check jeu-suite", "Entrer dans l'histoire", () => montrer(courante(), true))]);
-    const courante = () => (humeur(""), etape(jeu.etapes[etat.e], [jeu.base, jeu.etapes[etat.e].base].join("\n"), humeur, () => {
+    const entree = () => (peindre(jeu.decor), humeur("entree"), [...(jeu.avant ? [p("jeu-avant", "<strong>Précédemment.</strong> " + jeu.avant)] : []), p("jeu-recit", jeu.debut), p("jeu-but", "🎯 " + jeu.but), bouton("check jeu-suite", "Entrer dans l'histoire", () => montrer(courante(), true))]);
+    const courante = () => (peindre(jeu.decor), humeur(""), etape(jeu.etapes[etat.e], [jeu.base, jeu.etapes[etat.e].base].join("\n"), humeur, () => {
       const premiere = ++etat.e === N && !etat.gagne;
       if (premiere) etat.gagne = Carnet.jour();
       garder(); noter();
@@ -258,10 +268,10 @@ var Jeu = (function () {
       if (etat.e === N) gagne(s);
     }, () => montrer(etat.e < N ? courante() : fin(), true)));
     function fin() {
-      humeur("fin");
+      peindre(jeu.decorFin || jeu.decor); humeur("fin");
       const suivant = (CATALOGUE[cours][4] || []).find(k => k > n), actions = el("div", "etiquettes"), f = [p("jeu-recit", jeu.fin), p("jeu-suivre", jeu.suite), p("jeu-but", "🎒 " + jeu.acquis)];
       if (suivant) { const a = el("a", "etiquette", "Lire l'épisode " + suivant); a.href = Carnet.fichier(cours, suivant); actions.append(a); }
-      else f.push(p("jeu-avant", "La suite de cette histoire n'est pas encore écrite."));
+      else f.push(p("jeu-avant", n === CATALOGUE[cours][3] ? "🏁 Fin du livre « " + jeu.livre + " »." : "La suite de cette histoire n'est pas encore écrite."));
       actions.append(bouton("etiquette jeu-rejouer", "🔄 Rejouer l'épisode", () => { etat.e = 0; garder(); montrer(entree(), true); }));
       return f.concat(actions);
     }

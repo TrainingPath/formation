@@ -22,10 +22,10 @@ let ou;
 const ko = quoi => problemes.push(ou + " : " + quoi);
 
 /* ---------- A. forme : [champs requis, champs permis] ---------- */
-const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base"];
+const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin"];
 const ETAPE = ["type recit demande indices reussite", "base tables compare"];
 const SORTES = {
-  requete: ["solution attendu faux", "nomme trie voir ensuite"],
+  requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
   ecrire: ["reponses faux", "comme montre preuve"],
   toucher: ["choix", "code titre colonnes preuve"],
   ordonner: ["morceaux", "code intrus preuve"]
@@ -110,7 +110,7 @@ def jouer(ordre):
         con.executescript(base)
         r = lancer(con, ordre)
         if not voir: return r
-        for o in ["ROLLBACK"] + ensuite: tenter(con, o)
+        for o in ensuite: tenter(con, o)
         return lancer(con, voir)
     except sqlite3.Error as e:
         return {"erreur": str(e)}
@@ -119,14 +119,14 @@ function sqlite(base, ordres, { ensuite, voir }) {
   const r = spawnSync("python3", ["-c", SQLITE], { input: JSON.stringify([base, ordres.map(Jeu.sql), ensuite ? ensuite.ordres.map(o => o.t) : [], voir || ""]), encoding: "utf8", env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
   if (r.status !== 0) throw new Error("python3, qui joue le SQL, s'arrête : " + (r.error || r.stderr));
   compte.requetes += ordres.length;
-  return JSON.parse(r.stdout);
+  return JSON.parse(r.stdout).map((x, i) => Object.assign({ ordre: ordres[i] }, x));
 }
 
 /* Le SQL montré hors d'une requête : seul le bon choix, ou le bon ordre, donne le résultat annoncé. */
 const dispositions = l => l.length < 2 ? [l] : l.flatMap((x, i) => dispositions(l.filter((y, k) => k !== i)).map(suite => [x, ...suite]));
 function preuveSql(e, base) {
   const p = e.preuve, texte = m => m.map(x => x.trim()).join("\n"), dans = (r, ok) => [p.dans ? p.dans.join("\n").replace("@", () => r) : r, ok];
-  const essais = e.choix ? e.choix.map(c => [c.t, !!c.oui]) : e.morceaux ? dispositions(e.morceaux).map(m => [texte(m), texte(m) === texte(e.morceaux)])
+  const essais = e.choix ? e.choix.map(c => dans(c.t, !!c.oui)) : e.morceaux ? dispositions(e.morceaux).map(m => [texte(m), texte(m) === texte(e.morceaux)])
     : [...e.reponses.map(r => dans(r, true)), ...e.faux.map(f => dans(f.t, false))];
   sqlite(base, essais.map(([t]) => t), p).forEach((r, i) => {
     if (Jeu.juger({ type: "requete", solution: "", faux: [], attendu: p.attendu }, r)[0] !== essais[i][1]) ko((essais[i][1] ? "n'a pas l'effet annoncé : " : "marche aussi : ") + essais[i][0] + " → " + JSON.stringify(r));
@@ -136,7 +136,8 @@ function preuveSql(e, base) {
 /* Le programme d'une étape : celui qu'elle montre, ou celui où la réponse prend la place de « @ ». */
 function programmes(e, base) {
   const p = e.preuve, lignes = e.montre || e.morceaux || (e.choix && e.choix.map(c => c.t));
-  if (!p) { if (e.code || e.montre || e.comme === "code" || e.comme === "sortie") ko("du code que rien ne prouve : il manque « preuve »"); return []; }
+  if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
+  if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
   const attendu = p.sortie === undefined ? (e.reponses || [])[0] : p.sortie;
   return (p.dans ? e.reponses.map(r => p.dans.map(l => l.replace("@", () => r))) : [lignes]).map(l => ({
@@ -178,7 +179,7 @@ function episode(nom, source) {
   try { jeu = vm.runInNewContext(source + "\n;JEU", {}); } catch (e) { return ko(e.message); }
   compte.episodes++;
   champs(jeu, ...EPISODE);
-  if (!Jeu.DECORS[jeu.decor]) ko("décor inconnu, « " + jeu.decor + " »");
+  for (const d of [jeu.decor, jeu.decorFin || jeu.decor]) if (!Jeu.DECORS[d]) ko("décor inconnu, « " + d + " »");
   if (titres.has(jeu.titre)) ko("porte le même titre que " + titres.get(jeu.titre));
   titres.set(jeu.titre, nom);
   const N = jeu.etapes.length, carnet = [];

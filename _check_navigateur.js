@@ -37,7 +37,7 @@ async function jouer(cours, n) {
   const s = E.ecrans[0], $ = q => s.querySelector(q), tous = q => [...s.querySelectorAll(q)], cliquer = q => $(q) ? $(q).click() : ko.push("jeu : il manque " + q);
   const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " "); };
   Carnet.gagner = pas => gains.push(pas);
-  Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
+  Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ ordre: o, passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
   async function repondre(e, juste) {                              // juste : true, false, ou null pour ne rien répondre
     if (e.type === "toucher") tous(".toucher, .choix")[e.choix.findIndex(c => !!c.oui === juste)].click();
     else {
