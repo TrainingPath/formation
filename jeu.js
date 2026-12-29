@@ -97,21 +97,48 @@ var Jeu = (function () {
     }
   };
 
-  /* « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce qu'elle ne montre pas (preuve.dans). */
-  const TROU = /@(?![\w"])/, percer = (lignes, r) => lignes && lignes.some(l => TROU.test(l)) ? lignes.join("\n").replace(TROU, () => r) : r;
-  /* Le pseudocode se joue pour de vrai, avec pseudo.js : ce qui compte, c'est ce que fait l'algorithme, pas la façon de l'écrire. */
-  const interprete = () => typeof Pseudo === "undefined" ? require("./pseudo.js") : Pseudo, seJoue = e => (e.preuve || {}).lang === "pseudo";
-  const lancer = (e, r) => interprete().jouer(percer(e.preuve.dans, percer(e.montre, r)), e.preuve.entree);
-  function algorithme(e, v) {
-    const { nu } = interprete(), plat = s => code(nu(s).trim().replace(/<-/g, "←").replace(/\s*\n\s*/g, "¶")), connue = e.faux.find(f => plat(f.t) === plat(v));
-    if (connue) return [false, connue.non];
-    const r = lancer(e, v), dit = r.erreur || r.arret, x = sortie(r.sortie || ""), y = sortie(e.preuve.sortie), i = x.findIndex((l, k) => l !== y[k]);
-    if (dit) return [false, "<code>" + net(r.extrait) + "</code> : " + net(dit)];
-    if (x.join("\n") !== y.join("\n")) return [false, i < 0 ? "C'est juste jusque-là, mais il manque des lignes." : y[i] === undefined ? "Il affiche des lignes de trop." : "À la ligne " + (i + 1) + ", on attend « " + net(y[i]) + " », et il affiche « " + net(x[i]) + " »."];
-    return e.exige && !RegExp(e.exige.motif).test(nu(v)) ? [false, e.exige.non] : [true];
+  /* « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce qu'elle ne montre pas (preuve.dans).
+     Seul sur sa ligne, il donne son décalage à toute la réponse : en Python, c'est lui qui fait les blocs. */
+  const TROU = /@(?![\w"])/, marge = l => l.match(/^\s*/)[0].length;
+  function percer(lignes, r) {
+    if (!lignes || !lignes.some(l => TROU.test(l))) return r;
+    const siennes = r.split("\n"), commune = Math.min(...siennes.filter(l => l.trim()).map(marge));
+    return lignes.map(l => /^\s*@\s*$/.test(l) ? siennes.map(x => " ".repeat(marge(l)) + x.slice(commune)).join("\n") : l).join("\n").replace(TROU, () => r);
   }
-  function ecrire(e, v) {
-    if (e.comme === "code" && seJoue(e)) return algorithme(e, v);
+  /* Deux langages se jouent pour de vrai dans la page, avec pseudo.js et python.js : ce qui compte, c'est ce que fait le
+     programme, pas la façon de l'écrire. « plat » reconnaît une réponse prévue, « relire » prépare le texte pour « exige ». */
+  const MOTEURS = {
+    pseudo: {
+      nom: "l'algorithme", champ: "Ton algorithme… (la flèche s'écrit aussi <-)", de: () => typeof Pseudo === "undefined" ? require("./pseudo.js") : Pseudo,
+      relire: s => MOTEURS.pseudo.de().nu(s), plat: s => code(MOTEURS.pseudo.relire(s).trim().replace(/<-/g, "←").replace(/\s*\n\s*/g, "¶"))
+    },
+    python: {
+      nom: "ton programme", champ: "Ton code Python…", de: () => typeof Python === "undefined" ? require("./python.js") : Python,
+      relire: s => s.replace(/^((?:[^"'#\n]|"[^"\n]*"|'[^'\n]*')*)#.*$/gm, "$1"),
+      /* Peu importe le nom d'un compteur ou d'un paramètre, le guillemet choisi, ou la question posée par input(). */
+      plat(s) {
+        const t = MOTEURS.python.relire(s).replace(/'([^'"\n]*)'/g, '"$1"').replace(/\binput\("[^"\n]*"\)/g, "input()");
+        const siens = [...t.matchAll(/\b(?:for|lambda|as|def\s+\w+\()([\w\s,]*)/g)].flatMap(m => m[1].split(/\bin\b/)[0].match(/[a-z_]\w*/gi) || []).filter(n => n !== "self");
+        const nom = n => siens.includes(n) ? "§" + siens.indexOf(n) : n;
+        return t.replace(/\bf"[^"\n]*"|"[^"\n]*"|\.\w+|\w+/g, x => /^[".]/.test(x) ? x : /^f"/.test(x) ? x.replace(/\{[^{}]*\}/g, y => y.replace(/[a-z_]\w*/gi, nom)) : nom(x))
+          .split("\n").filter(l => l.trim()).map(l => " ".repeat(marge(l)) + code(l)).join("¶");
+      }
+    }
+  };
+  const seJoue = e => MOTEURS[(e.preuve || {}).lang], entier = (e, r) => percer(e.preuve.dans, percer(e.montre, r));
+  const lancer = (e, r) => seJoue(e).de().jouer(entier(e, r), e.preuve.entree);                // le résultat, ou sa promesse
+  /* r : ce que le programme vient de faire. Sans lui (le fichier unique, où Python ne tourne pas), on compare. */
+  function jouee(e, v, r) {
+    const { plat, relire } = seJoue(e), connue = e.faux.find(f => f.non && plat(f.t) === plat(v));
+    if (connue) return [false, connue.non];
+    if (!r) return e.reponses.some(a => plat(a) === plat(v)) ? [true] : [false, "Ici, sans Internet, Python ne tourne pas : la page compare, et ta réponse n'est pas écrite comme la sienne. Elle est peut-être juste !"];
+    const dit = r.dit || r.erreur || r.arret, x = sortie(r.sortie || ""), y = sortie(e.preuve.sortie), i = x.findIndex((l, k) => l !== y[k]);
+    if (dit) return [false, "<code>" + net(r.extrait || "") + "</code> : " + net(dit)];
+    if (x.join("\n") !== y.join("\n")) return [false, i < 0 ? "C'est juste jusque-là, mais il manque des lignes." : y[i] === undefined ? "Il affiche des lignes de trop." : "À la ligne " + (i + 1) + ", on attend « " + net(y[i]) + " », et il affiche « " + net(x[i]) + " »."];
+    return e.exige && !RegExp(e.exige.motif).test(relire(v).trim()) ? [false, e.exige.non] : [true];
+  }
+  function ecrire(e, v, r) {
+    if (e.comme === "code" && seJoue(e)) return jouee(e, v, r);
     const comparer = COMPARER[e.comme || "mots"], essais = e.reponses.map(a => comparer(v, a));
     if (essais.some(([ok]) => ok)) return [true];
     const connue = e.faux.find(f => comparer(v, f.t)[0]);
@@ -120,6 +147,7 @@ var Jeu = (function () {
 
   const toucher = (e, i) => e.choix[i].oui ? [true] : [false, e.choix[i].non];
 
+  const entiers = e => e.morceaux.concat((e.intrus || []).map(x => x.t));
   function ordonner(e, t) {
     const intrus = (e.intrus || []).find(x => t.includes(x.t)), k = e.morceaux.findIndex((m, i) => m.trim() !== t[i]);
     if (k < 0 && t.length === e.morceaux.length) return [true];
@@ -127,7 +155,7 @@ var Jeu = (function () {
   }
 
   const JUGES = { requete, ecrire, toucher, ordonner };
-  const juger = (e, reponse, pieges) => JUGES[e.type](e, reponse, pieges);
+  const juger = (e, reponse, vu) => JUGES[e.type](e, reponse, vu);                             // vu : les pièges d'une requête, ou ce qu'a fait le programme
 
   /* ---------- 2. le registre ---------- */
   const SQLJS = "https://cdn.jsdelivr.net/npm/sql.js@1.10.3/dist/";                          // la même adresse que les exercices d'écriture
@@ -183,7 +211,31 @@ var Jeu = (function () {
   const RANGEES = [0, 1, 2, 3, 4, 5].flatMap(i => Array.from({ length: i + 1 }, (_, j) => [480 + (j - i / 2) * (22 + i * 5), 84 + i * 14, 1 + i * .16]));
   const lac = n => '<path d="M150 104l70-30 60 14 64-44 30 18 46-40 52 38 40-24 44 30 34-20 50 32v40H150z" fill="#131a3c"/><path d="M0 150c60-34 190-68 330-74h310v94H0z" fill="#27406b"/><path d="M640 84c-90 10-150-4-226 8M640 130c-70-8-110 14-190 6" stroke="#4a6fa0" stroke-width="1.6" fill="none" opacity=".7"/>'
     + RANGEES.map(([x, y, t], i) => i < n ? halo(x, y - 6 * t, 15 * t) + '<path d="M' + (x - 3.4 * t) + " " + y + "h" + 6.8 * t + "l-1.2-" + 9 * t + "h-" + (6.8 * t - 2.4) + 'z" fill="#ffd98a"/>' : '<ellipse cx="' + x + '" cy="' + y + '" rx="' + 5 * t + '" ry="' + 2 * t + '" fill="#0c1430"/>').join("");
+  /* Lovée, la ville enroulée : cinq anneaux de maisons blanches, un clou planté au sommet, et des écailles pour qui regarde bien. */
+  const ecailles = (x, y, l, n, r) => Array.from({ length: n }, (_, k) => "M" + (x + k * l / n) + " " + (y + Math.sin((k + .5) / n * Math.PI) * r) + "q" + l / n / 2 + " " + l / n * .55 + " " + l / n + " 0").join("");
+  const clou = (x, y, t) => '<path transform="translate(' + x + " " + y + ") scale(" + t + ')" d="M-11-52h22v7h-6v36l-5 9-5-9v-36h-6z" fill="#3b3038"/><path transform="translate(' + x + " " + y + ") scale(" + t + ')" d="M-11-52h9v7h-3v40l-2-4v-36h-4z" fill="#7a5a4e"/>';
+  const maison = (x, y, t, mur, toit, vitre) => '<g transform="translate(' + x + " " + y + ") scale(" + t + ')"><path d="M0 0h9v-9H0z" fill="' + mur + '"/><path d="M-1.5-9l6-6 6 6z" fill="' + toit + '"/><path d="M3-6h3v3.4H3z" fill="' + vitre + '"/></g>';
+  const anneau = ([y, l, h, n], i, dedans) => {
+    const e = l * .17, x = 478, maisons = Array.from({ length: n }, (_, k) => { const a = (k + .5) / n * Math.PI, m = .75 + .35 * Math.sin(a); return maison(x - Math.cos(a) * l * .95 - 4 * m, y - h + Math.sin(a) * e + 1, m, dedans ? "#ffe9b8" : k % 3 ? "#eef1fa" : "#cfd6ea", ["#7a4a52", "#5b6f8f", "#8a6a4a"][(k + i) % 3], dedans ? "#fff" : (k + i) % 2 ? "#ffcf6b" : "#6d7898"); }).join("");
+    return '<path d="M' + (x - l) + " " + y + "a" + l + " " + e + " 0 0 0 " + 2 * l + " 0v" + -h + "a" + l + " " + e + " 0 0 1 " + -2 * l + ' 0z" fill="' + (dedans ? ["#f0b95c", "#ffcf7a"] : ["#aab4d2", "#c3cbe2"])[i % 2] + '"/><path d="' + ecailles(x - l + 4, y - h * .62, 2 * l - 8, Math.round(l / 6), e) + ecailles(x - l + 8, y - h * .25, 2 * l - 16, Math.round(l / 6) - 1, e) + '" fill="none" stroke="' + (dedans ? "#fff3cf" : "#8995ba") + '" stroke-width="1" opacity=".8"/><ellipse cx="' + x + '" cy="' + (y - h) + '" rx="' + l + '" ry="' + e + '" fill="' + (dedans ? "#ffe2a0" : "#dfe5f3") + '"/>' + maisons;
+  };
+  const ANNEAUX = [[144, 152, 20, 16], [122, 118, 19, 13], [101, 87, 18, 10], [81, 58, 17, 7], [62, 32, 14, 4]];
+  const lovee = dedans => (dedans ? halo(478, 112, 170) : "") + '<path d="M290 170c34-22 96-28 188-28s154 6 188 28z" fill="' + (dedans ? "#5a3a3a" : "#5d6a8c") + '"/><g transform="translate(95.6 32) scale(.8)">' + ANNEAUX.map((a, i) => anneau(a, i, dedans)).join("") + clou(478, 54, .78) + "</g>";
+  /* Vipérine, son lorgnon, et le début de son cou : le reste suit. */
+  const viperine = (x, y, t) => '<g transform="translate(' + x + " " + y + ") scale(" + t + ')"><path d="M-27 2C-29-11-14-20 3-19 19-18 27-8 27 3 27 13 14 17 0 17-15 17-26 13-27 2z" fill="#f6f3ea"/><path d="M-25 8c8 8 34 12 50 1-3 6-13 8-25 8-14 0-22-3-25-9z" fill="#d9d6cf"/><path d="M-21 8c8 4 22 4 31-1" fill="none" stroke="#9a7a72" stroke-width="1.8" stroke-linecap="round"/><path d="M-27 6l-9 2-4-3M-36 8l-3 4" fill="none" stroke="#d8506a" stroke-width="1.8" stroke-linecap="round"/><circle cx="-12" cy="-4" r="7.4" fill="#fff"/><circle cx="7" cy="-5" r="8" fill="#fff"/><circle cx="-13.5" cy="-3.5" r="2.8" fill="#2a2030"/><circle cx="5" cy="-4.5" r="3" fill="#2a2030"/><path d="M-4.6-5c1-2 3-2 3.6 0M15-5c10 2 8 16 14 22" fill="none" stroke="#c9973a" stroke-width="1.6"/><g fill="none" stroke="#c9973a" stroke-width="2"><circle cx="-12" cy="-4" r="7.4"/><circle cx="7" cy="-5" r="8"/></g></g>';
+  const pierres = (x, l) => [0, 1, 2, 3, 4, 5].map(r => Array.from({ length: 9 }, (_, k) => { const px = x + (k - (r % 2) / 2) * l / 8; return '<path d="M' + px + " " + (2 + r * 27) + "h" + (l / 8 - 2.5) + "v24h" + -(l / 8 - 2.5) + 'z" fill="' + ["#d6dbe9", "#c8cee0", "#dfe4f0"][(k * 2 + r) % 3] + '"/>'; }).join("")).join("");
   const DECORS = {
+    lovee: lovee(false), mue: ETOILES.slice(0, 22).map(([x, y, t]) => y < 70 ? etoile(x, y * .6, t * .7) : "").join("") + lovee(true),
+    loge: '<path d="M296 0h344v170H296z" fill="#8a93b3"/>' + pierres(300, 344) + '<path d="M296 150h344v20H296z" fill="#6b7596"/><path d="M548 170v-78c0-26 18-44 42-44s42 18 42 44v78z" fill="#5a3f34"/><path d="M556 170v-76c0-22 15-37 34-37s34 15 34 37v76z" fill="#7a5644"/><path d="M590 57v113M573 63v107M607 63v107" stroke="#5a3f34" stroke-width="2.5"/><circle cx="582" cy="118" r="3.6" fill="#ffd27a"/><circle cx="590" cy="88" r="10.5" fill="#eef1fa"/><ellipse cx="590" cy="88" rx="4" ry="5.4" fill="none" stroke="#5a3f34" stroke-width="2.2"/>'
+      + halo(462, 34, 60) + '<path d="M462 0v22M455 22h14l4 15h-22z" stroke="#3b3038" stroke-width="2" fill="#ffcf6b"/><circle cx="462" cy="98" r="33" fill="#221a2c"/><path d="M452 106c10-1 18 2 29 13" fill="none" stroke="#e6e2d8" stroke-width="21"/><circle cx="462" cy="98" r="37" fill="none" stroke="#6b7596" stroke-width="8"/><path d="M430 90c2-18 16-26 32-26s30 8 32 26c-6-8-9-10-12-9-4 1-5 7-10 7s-5-7-10-7-5 7-10 7-6-8-10-7-7 3-12 9z" fill="#b8434f"/><path d="M432 82c6-12 18-18 30-18s24 6 30 18" fill="none" stroke="#7a2a38" stroke-width="3"/>' + viperine(446, 106, 1.05)
+      + '<path d="M326 40c14-6 26 4 30 18-10-6-22-2-26 8-6-8-8-18-4-26zM520 8c10-4 20 2 22 12-8-3-16 0-18 7-5-6-7-13-4-19zM352 118c12-4 22 4 24 15-8-5-18-2-21 6-6-6-7-15-3-21z" fill="#f7f8fd"/>',
+    tuyaux: '<path d="M300 0h340v170H300z" fill="#1c2436"/>' + [0, 1, 2, 3, 4, 5, 6].map(l => Array.from({ length: 9 }, (_, k) => '<path d="M' + (300 + k * 44 - (l % 2) * 22) + " " + (l * 27 - 14) + "a22 26 0 0 0 44 0a22 30 0 0 0-44 0z\" fill=\"" + ["#717c98", "#65718f", "#7d87a2"][(k + l) % 3] + '" stroke="#3a4560" stroke-width="2.5"/>').reverse().join("")).reverse().join("")
+      + [[34, 15], [112, 19]].map(([y, e]) => '<path d="M290 ' + y + 'h350" stroke="#5a3a26" stroke-width="' + e + '"/><path d="M290 ' + (y - e * .18) + 'h350" stroke="#a86a3e" stroke-width="' + e * .5 + '"/><path d="M290 ' + (y - e * .28) + 'h350" stroke="#e0a066" stroke-width="' + e * .14 + '"/>').join("") + '<path d="M420 170V34M556 112V0" stroke="#5a3a26" stroke-width="16"/><path d="M418 170V34M554 112V0" stroke="#a86a3e" stroke-width="8"/>'
+      + [[420, 34], [420, 112], [556, 112], [556, 34], [350, 112], [610, 34]].map(([x, y]) => '<path d="M' + (x - 13) + " " + (y - 13) + 'h26v26h-26z" fill="#6b452c"/><path d="M' + (x - 13) + " " + (y - 13) + 'h26v6h-26z" fill="#c98a54"/>').join("") + '<path d="M486 112v26h26" fill="none" stroke="#a86a3e" stroke-width="13"/><path d="M508 126h14v24h-14z" fill="#c98a54"/><path d="M522 128l18-9v38l-18-9z" fill="#e0a066"/>' + lampe(344, 66) + lampe(604, 84),
+    clou: ETOILES.slice(4).map(([x, y, t]) => x < 440 || x > 520 ? etoile(x, y * .9 + 20, t * .8) : "").join("") + '<path d="M250 170c40-34 130-46 230-46s170 12 200 46z" fill="#c3cbe2"/><path d="' + [[372, 137, 220, 8], [330, 149, 300, 11], [306, 162, 340, 12]].map(([x, y, l, n]) => ecailles(x, y, l, n, -5)).join("") + '" fill="none" stroke="#8995ba" stroke-width="1.8"/><path d="M456 126c8 5 40 5 48 0l-5-6h-38z" fill="#4a3d48"/>' + clou(480, 127, 1.6)
+      + '<path d="M480 125l-58 15M480 125l62 17M479 122l12 27M481 122l-32 28" stroke="#6a5a66" stroke-width="2.2"/>' + maison(338, 142, 2.6, "#dfe5f3", "#7a4a52", "#ffcf6b") + maison(368, 136, 1.9, "#eef1fa", "#5b6f8f", "#6d7898") + maison(586, 140, 2.4, "#eef1fa", "#8a6a4a", "#ffcf6b"),
+    horizon: '<circle cx="334" cy="106" r="26" fill="#fff4cf"/><circle cx="334" cy="106" r="58" fill="#fff4cf" opacity=".28"/><path d="M0 110h640v60H0z" fill="#405a8c"/><path d="M0 110h640v5H0z" fill="#ffe2b0" opacity=".7"/><path d="M296 118h76M308 126h52M318 134h32" stroke="#fff0c4" stroke-width="3" opacity=".8"/>'
+      + '<path d="M500 170c-20-6-34-14-34-24 0-16 40-22 90-22s96 6 96 24v22z" fill="#c9b9b4"/><g transform="translate(276 58) scale(.62)">' + ANNEAUX.slice(1).map((a, i) => anneau(a, i, false)).join("") + '</g>' + [["#c9c4ba", 27, 153], ["#f6f3ea", 21, 150]].map(([c, l, y]) => '<path d="M650 ' + y + 'c-60 22-150 24-196 6-34-14-20-34 6-30 30 5 24 22-6 14-34-10-52-28-46-56" fill="none" stroke="' + c + '" stroke-width="' + l + '" stroke-linecap="round"/>').join("") + viperine(400, 74, 1.2),
     observatoire: observatoire(30), observatoire20: observatoire(20), observatoire10: observatoire(10), observatoire4: observatoire(4), observatoire0: observatoire(0),
     puits: [[170, "#15132a"], [138, "#1e1b38"], [106, "#292548"], [74, "#373260"]].map(([r, c]) => '<ellipse cx="478" cy="72" rx="' + r + '" ry="' + r * .72 + '" fill="' + c + '"/>').join("") + '<ellipse cx="478" cy="60" rx="46" ry="31" fill="#3a63a8"/>' + [[458, 52, 1.4], [486, 46, 1], [500, 66, 1.2], [470, 74, .9]].map(e => etoile(...e)).join("")
       + '<g stroke="#120f24" stroke-width="3" fill="none"><path d="M326 20c30 40 30 90-6 130M630 20c-30 40-30 90 6 130M392 4c-14 8-26 20-32 34M566 4c14 8 26 20 32 34"/></g>' + lampe(366, 88) + lampe(590, 96) + lampe(424, 128) + lampe(536, 132),
@@ -231,23 +283,29 @@ var Jeu = (function () {
     return { zone: [c], lire: () => c.value, vide: v => !v.trim(), figer: () => { c.readOnly = true; } };
   }
   /* Au téléphone, les noms et les signes qu'un clavier cache se posent du doigt. */
-  const SIGNES = [..."←(){}[];\"'=≠<>+-*/%&|!@:"];                                                 // pour du code, seulement ceux que cette étape peut demander
+  const SIGNES = [..."←(){}[];\"'=≠<>+-*/%&|!@:_"];                                                 // pour du code, seulement ceux que cette étape peut demander
   function saisie(e, nom, lignes, signes) {
     const c = champ(e, nom, lignes), t = c.zone[0], touches = el("div", "jeu-touches");
     const noms = [e.tables || "", ...[...e.demande.matchAll(/<code>(\w+)<\/code>/g)].map(m => m[1])].join(" ").match(/\w+/g);
     touches.append(...[...new Set(noms), ...signes].map(signe => {
       const b = bouton("touche", signe, () => {
-        const colle = /[\w*=]/.test(signe) && /[^\s('".![]$/.test(t.value.slice(0, t.selectionStart));
-        t.setRangeText((colle ? " " : "") + signe, t.selectionStart, t.selectionEnd, "end"); t.focus();
+        const colle = /[^\W_]|[*=]/.test(signe) && /[^\s('".![_]$/.test(t.value.slice(0, t.selectionStart));
+        t.setRangeText((colle ? " " : "") + (signe === "⇥" ? "    " : signe), t.selectionStart, t.selectionEnd, "end"); t.focus();
       });
       b.addEventListener("pointerdown", x => x.preventDefault());                             // le clavier reste ouvert
       return b;
     }));
+    /* Une ligne de plus garde le décalage de la précédente, ou en gagne un après « : » et « { » ; effacer en rend un entier. */
+    t.addEventListener("beforeinput", x => {
+      const s = t.selectionStart, debut = t.value.slice(0, s).split("\n").pop(), blancs = marge(debut);
+      if (x.inputType === "insertLineBreak") { x.preventDefault(); t.setRangeText("\n" + " ".repeat(blancs + (/[:{]\s*$/.test(debut) ? 4 : 0)), s, t.selectionEnd, "end"); }
+      if (x.inputType === "deleteContentBackward" && s === t.selectionEnd && debut && blancs === debut.length) { x.preventDefault(); t.setRangeText("", s - ((blancs - 1) % 4 + 1), s, "end"); }
+    });
     return Object.assign(c, { zone: [t, touches], figer: () => { t.readOnly = true; touches.remove(); } });
   }
   const ZONES = {
     requete: e => saisie(e, "Ton ordre SQL…", 3, "*,='();"),
-    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, seJoue(e) ? "Ton algorithme… (la flèche s'écrit aussi <-)" : "Ton code…", Math.max(2, e.reponses[0].split("\n").length), SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))) : champ(e, e.comme === "sortie" && !e.preuve.dans ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
+    ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, (seJoue(e) || { champ: "Ton code…" }).champ, Math.max(2, e.reponses[0].split("\n").length), [...((e.preuve || {}).lang === "python" && e.reponses[0].includes("\n") ? "⇥" : ""), ...SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))]) : champ(e, e.comme === "sortie" && !e.preuve.dans ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
     toucher(e, essayer) {
       const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
       const marquer = (i, ok) => { b[i].closest("tr, .choix").classList.add(ok ? "ok" : "ko"); }, figer = () => b.forEach(x => { x.disabled = true; });
@@ -257,22 +315,22 @@ var Jeu = (function () {
       return { zone: [t], marquer, figer };
     },
     ordonner(e) {
-      const reponse = el("div", "etiquettes reponse"), reserve = el("div", "etiquettes"), textes = e.morceaux.concat((e.intrus || []).map(x => x.t)).map(t => t.trim());
+      const reponse = el("div", "etiquettes reponse"), reserve = el("div", "etiquettes"), textes = entiers(e).map(t => t.trim());
       let m; do m = X.melange(textes, Math.random); while (m.join() === textes.join());
       const pieces = m.map(t => { const b = bouton("etiquette", net(t), () => {
         const voisine = b.nextElementSibling || b.previousElementSibling || b;                 // au clavier, on passe à la pièce d'à côté
         (b.parentNode === reserve ? reponse : reserve).append(b); voisine.focus({ preventScroll: true });
-      }); return b; });
+      }); if ((e.preuve || {}).lang === "python") b.style.setProperty("--retrait", marge(entiers(e).find(x => x.trim() === t))); return b; });       // en Python, le décalage fait partie du code
       reponse.setAttribute("aria-label", "Ta réponse, dans l'ordre"); reponse.setAttribute("role", "group"); reserve.append(...pieces);
       return { zone: [reponse, reserve], colonne: e.code, lire: () => [...reponse.children].map(b => b.textContent), vide: t => !t.length, figer: () => pieces.forEach(b => { b.disabled = true; }) };
     }
   };
   const solution = e => e.type === "requete" ? e.solution : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join(e.code ? "\n" : " ") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
 
-  /* Ce qu'un algorithme vient de faire : ses quinze premières lignes, et ce qui l'a arrêté. */
+  /* Ce qu'un programme vient de faire : ses quinze premières lignes, et ce qui l'a arrêté. */
   function rejouer(e, r) {
-    const l = sortie(r.sortie || "");
-    return [p("jeu-tables", "Ce que fait l'algorithme :"), programme((r.erreur ? ["⛔ " + r.extrait, r.erreur] : [...(l.join("") ? l.slice(0, 15) : ["(rien ne s'affiche)"]), ...(l.length > 15 ? ["…"] : []), ...(r.arret ? ["⛔ " + r.arret] : [])]).join("\n"))];
+    const l = sortie(r.ecran || r.sortie || ""), dit = lisible(r.dit || r.erreur || r.arret || "");
+    return [p("jeu-tables", "Ce que fait " + seJoue(e).nom + " :"), programme((r.erreur ? ["⛔ " + r.extrait, dit] : [...(l.join("") ? l.slice(0, 15) : ["(rien ne s'affiche)"]), ...(l.length > 15 ? ["…"] : []), ...(r.arret ? ["⛔ " + dit] : [])]).join("\n"))];
   }
 
   /* Une étape : chercher, se tromper sans rien perdre, demander un indice, trouver, continuer. */
@@ -281,6 +339,8 @@ var Jeu = (function () {
     retour.setAttribute("role", "status"); aides.setAttribute("role", "status");
     if (Z.colonne) b.classList.add("en-colonne");
     let vus = 0, occupe = false;
+    const M = seJoue(e);
+    if (M && M.de().reveiller) M.de().reveiller();                                            // Python est long à charger : autant commencer tout de suite
     const dire = (h, html) => { retour.className = "feedback show " + (h === "doute" ? "ko" : "ok"); retour.innerHTML = "<div>" + lisible(html) + "</div>"; humeur(h, retour); retour.scrollIntoView({ block: "nearest" }); };
 
     async function essayer(choix) {
@@ -298,14 +358,23 @@ var Jeu = (function () {
         resultat.replaceChildren(...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
         if (regarde && !r.erreur) return dire("", "👀 Regarder avant de toucher, c'est sage. " + (n ? "Rien n'a changé pour l'instant : à toi de le faire." : "Mais il n'y a aucune ligne à voir."));
       }
-      const [ok, message] = juger(e, r, pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
+      const essaye = e.comme === "code" ? v : e.code && (e.type === "ordonner" ? v.length === e.morceaux.length && v.map(t => entiers(e).find(m => m.trim() === t)).join("\n") : e.montre ? e.choix[choix].t : e.choix[choix].oui && e.choix.map(c => c.t).join("\n"));
+      let joue = M && essaye ? lancer(e, essaye) : null;
+      const depart = Date.now();
+      if (joue && joue.then && e.comme === "code") {
+        occupe = true; dire("", "⏳ Python se réveille… La première fois, c'est un peu long.");
+        try { joue = await joue; }
+        catch (x) { joue = null; if (!API.isole) return dire("doute", "📡 Python est hors de portée : l'exécuter demande une connexion Internet. Ta place est gardée ; recharge la page quand la connexion revient."); }
+        finally { occupe = false; }
+      }
+      const [ok, message] = juger(e, r, M ? joue : pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
       if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà tout ce que contient <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
       if (Z.marquer) Z.marquer(choix, ok);
-      const essaye = e.comme === "code" ? v : e.code && (e.type === "ordonner" ? v.length === e.morceaux.length && v.join("\n") : e.montre ? e.choix[choix].t : ok && e.choix.map(c => c.t).join("\n"));
-      if (seJoue(e)) resultat.replaceChildren(...(essaye ? rejouer(e, lancer(e, essaye)) : []));
+      if (M) resultat.replaceChildren(...(joue && !joue.then ? rejouer(e, joue) : []));
+      if (M && joue && joue.then) joue.then(x => { if (Date.now() - depart < 800) { resultat.replaceChildren(...rejouer(e, x)); (b.querySelector(".jeu-suite") || retour).scrollIntoView({ block: "nearest" }); } }, () => { });       // un peu en retard : ce qu'il pousse vers le bas doit rester à l'écran
       if (!ok) { if (!vue) boutons.append(voir); return dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
       Z.figer(); boutons.remove(); aides.remove(); trouver();
-      if (e.comme === "code" && !seJoue(e) && e.preuve.sortie && (e.preuve.affiche || !e.preuve.dans)) resultat.replaceChildren(p("jeu-tables", "Ce que le programme affiche :"), programme(e.preuve.sortie));      // sorti du vrai compilateur, par _verify_jeu.js
+      if (e.comme === "code" && !joue && e.preuve.sortie && (e.preuve.affiche || !e.preuve.dans)) resultat.replaceChildren(p("jeu-tables", "Ce que le programme affiche :"), programme(e.preuve.sortie));      // sorti du vrai compilateur, par _verify_jeu.js
       dire("content", "<strong>Trouvé !</strong> " + e.reussite);
       const suite = bouton("check jeu-suite", "Continuer", continuer); retour.after(suite); suite.scrollIntoView({ block: "nearest" }); suite.focus({ preventScroll: true });
     }
@@ -361,7 +430,7 @@ var Jeu = (function () {
     return s;
   }
 
-  const API = { SQLJS, DECORS, TROU, percer, juger, solution, sql, executer, poser };
+  const API = { SQLJS, DECORS, TROU, percer, entier, seJoue, juger, solution, sql, executer, poser };
   return API;
 })();
 if (typeof module !== "undefined") module.exports = Jeu;

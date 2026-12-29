@@ -17,6 +17,7 @@ const vm = require("vm");
 const { spawnSync } = require("child_process");
 const Jeu = require("./jeu.js");
 const Pseudo = require("./pseudo.js");
+const Python = require("./python.js");
 const { texte } = require("./exercices.js");
 
 const lire = f => fs.readFileSync(path.join(__dirname, f), "utf8");
@@ -44,13 +45,13 @@ function champs(objet, requis, permis) {
 
 /* ---------- B. juges ---------- */
 const RIEN = "une réponse vide";                                    // la page la refuse avant le juge, avec son propre message
-function accepter(e, reponse, quoi, pieges) {
-  const [ok, message] = Jeu.juger(e, reponse, pieges);
+function accepter(e, reponse, quoi, vu) {
+  const [ok, message] = Jeu.juger(e, reponse, vu);
   compte.justes++;
   if (!ok) ko("refuse " + quoi + " (« " + message + " »)");
 }
-function refuser(e, reponse, quoi, attendu, pieges) {
-  const [ok, message] = Jeu.juger(e, reponse, pieges);
+function refuser(e, reponse, quoi, attendu, vu) {
+  const [ok, message] = Jeu.juger(e, reponse, vu);
   compte.fausses++;
   if (ok) ko("accepte " + quoi);
   else if (quoi !== RIEN && (!message || /^Ce n'est pas encore ça/.test(message) || (attendu && message !== attendu))) ko("refuse " + quoi + " sans dire quoi corriger (« " + message + " »)");
@@ -67,10 +68,11 @@ const JUGES = {
   },
   ecrire(e) {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
-    e.reponses.forEach(r => accepter(e, r, "« " + r + " »"));
-    refuser(e, "", RIEN);
-    e.faux.forEach(f => refuser(e, f.t, "« " + f.t + " »", f.non));
-    e.faux.filter(f => f.marche && e.preuve.lang === "pseudo" && !(e.exige && !RegExp(e.exige.motif).test(Pseudo.nu(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
+    const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree }))) : [];
+    e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
+    refuser(e, "", RIEN, undefined, jouees[0]);
+    e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));
+    if (joue) e.faux.filter(f => f.marche && !(e.exige && !RegExp(e.exige.motif).test(joue.relire(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
   },
   toucher(e) {
     const textes = e.choix.map(c => String(c.t));
@@ -82,6 +84,7 @@ const JUGES = {
   ordonner(e) {
     const m = e.morceaux.map(x => x.trim()), intrus = e.intrus || [];
     if (new Set(m).size < 3) ko("il faut au moins trois morceaux différents");
+    if (e.preuve && e.preuve.lang === "python" && new Set(m).size !== new Set(e.morceaux).size) ko("deux morceaux ne diffèrent que par leur décalage");
     if (intrus.some(x => m.includes(x.t))) ko("un intrus est aussi un vrai morceau");
     accepter(e, m, "le bon ordre");
     refuser(e, [], RIEN);
@@ -142,6 +145,7 @@ function preuveSql(e, base) {
 const OUTILS = path.join(__dirname, "_outils", "jeu");
 const BANCS = {
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
+  python: () => ["python3", ["-c", Python.HARNAIS + "\nprint(json.dumps([json.loads(jouer(*x)) for x in json.load(sys.stdin)]))"]],       // comme dans la page
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
     const commande = require("./_csharp.js")();
@@ -207,6 +211,11 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
+  if (lang === "python") {
+    const r = spawnSync(...BANCS.python(), { input: JSON.stringify(programmes.map(p => [p.texte, p.entree || ""])), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
+    if (r.status !== 0) throw new Error("python3 s'arrête : " + (r.error || r.stderr));
+    return JSON.parse(r.stdout).map(Python.expliquer);
+  }
   const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
   const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), table = path.join(ici, "table");           // les fichiers qu'un programme écrit restent là
   fs.mkdirSync(table);
@@ -220,13 +229,13 @@ function banc(lang, programmes) {
 /* Les programmes d'une étape. « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce
    qu'elle ne montre pas (preuve.dans). Sans méthode main, le texte est mis dans une classe toute faite. */
 const ordres = m => m.length < 6 ? dispositions(m) : [m, ...m.flatMap((x, i) => m.slice(i + 1).map((y, k) => { const l = m.slice(); l[i] = y; l[i + 1 + k] = x; return l; }))];     // au-delà de cinq, on se contente d'échanger deux morceaux
-const { TROU, percer } = Jeu;
+const { TROU, percer, entier: enPlace } = Jeu;
 function programmes(e, base) {
   const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
-  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
+  const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
   const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({

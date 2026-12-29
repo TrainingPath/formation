@@ -8977,3 +8977,29 @@ ce matin-là a été mis en ligne à 15 h 38 ; les trois cours ci-dessous, le so
 ### Pas vérifié
 
 - Firefox, et un vrai téléphone. Aucune personne n'a encore joué ces trois livres.
+
+---
+
+## « La Ville qui mue » : l'étape « Jeu » de tout le cours de Python
+
+Demandé : tous les cours de programmation, l'un après l'autre. Python est le premier. **Rien n'est en ligne** : tout est sur la
+branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 85 étapes. La première phrase du cours, `print("Bonjour le monde !")`, est aussi la dernière du livre.
+- **Python tourne pour de vrai dans la page.** `python.js` se sert de l'interpréteur des exercices d'écriture, à la même adresse.
+  La page montre ce que fait le programme, juste ou faux, et dit en français ce qui l'arrête : 65 messages, du guillemet oublié à
+  la clé absente. Une boucle sans fin s'arrête toute seule. La vérification lance le même programme avec python3.
+- Au clavier, une ligne nouvelle garde le décalage de la précédente, et en gagne un après « : ». Au téléphone, une touche ⇥.
+- Six décors de plus.
+
+### Contrôles
+
+- 95 bonnes réponses acceptées, 351 vides ou fausses refusées avec un message utile, 281 programmes joués.
+- 63 programmes joués par python3 et par la page : même affichage, à deux détails d'écriture près.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic ; contraste le plus
+  bas, 4,98, dans les deux thèmes. Le fichier unique se gagne aussi sans Internet : là, la page compare, et le dit.
+- Huit pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- Le résultat d'un programme arrivait après le message, et le poussait sous le bas de l'écran. Un contrôle l'a vu ; corrigé.

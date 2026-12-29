@@ -38,7 +38,9 @@ async function jouer(cours, n) {
   const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " "); };
   Carnet.gagner = pas => gains.push(pas);
   Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ ordre: o, passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
+  if (window.Python) Python.reveiller = () => { };                 // ici, pas d'Internet : Python est joué par _verify_jeu.js
   async function repondre(e, juste) {                              // juste : true, false, ou null pour ne rien répondre
+    if (window.Python) Python.jouer = async () => ({ sortie: juste ? (e.preuve || {}).sortie || "" : "", arret: "" });
     if (e.type === "toucher") tous(".toucher, .choix")[e.choix.findIndex(c => !!c.oui === juste)].click();
     else {
       if (e.type === "ordonner") {

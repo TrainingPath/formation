@@ -13,6 +13,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le Golem | `cours-java` | la galerie sous la montagne, puis la vallée des dragons | `grotte` |
 | La Fausse Note | `cours-csharp` | l'Opéra des Glaces, taillé dans le dernier glacier du nord | `opera` |
 | Le Vol des étoiles | `cours-algorithmes` | l'Observatoire, au bout de mille marches, puis un puits et un lac gelé | `observatoire` |
+| La Ville qui mue | `cours-python` | Lovée, ville blanche enroulée autour de sa colline, 21 quartiers numérotés de 0 à 20 | `lovee` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -127,6 +128,30 @@ Le ciel du décor se vide au fil des épisodes (`observatoire`, puis `20`, `10`,
 qui bouge (1), « elles ferment les yeux » (5), le souffle tiède (6), « comme une famille qui sort de table » (7), « en automne »
 (13), le son grave qui répond aux noms (15). Les étoiles nommées : la Veilleuse (la plus grande), l'Aînée, la Boiteuse,
 Petit-Clou, la Frileuse, Presque-Rien, et la Toute-Petite.
+
+## Le secret de La Ville qui mue
+
+*Lovée* veut dire « enroulée ». La ville est bâtie sur le dos d'un serpent immense, et ce serpent, c'est **Vipérine**, la toute
+petite couleuvre au lorgnon qui sort du mur, à la porte Zéro, et qui interprète le Python ligne par ligne. Elle ne le sait pas :
+elle ne s'est jamais retournée. « Le reste suit. » Sa tête est au quartier 0, sa queue au quartier 20, la case `-1`. C'est là
+que la fondatrice, **Aubépine**, a planté un clou il y a cent ans, en croyant le planter dans une colline. Depuis, Vipérine a
+« mal, loin ». Elle grandit, elle doit muer, et la ville pèle. Au dos des lambeaux, ce sont ses rêves : TROP SERRE,
+LAISSE MOI SORTIR. Deux noms, une seule liste : `viperine = monstre`.
+
+**Le calendrier** : la leçon *n* se passe le *n* mars 2026. La rue mesure 2100 pas la veille, 2121 le 3, et grandit de 1 % par
+nuit : 2537 le 21. Le mur d'enceinte (2400) lâche vers le 16. La mue a lieu dans la nuit du 20 au 21, la fête du Clou.
+
+**Hallebarde**, chasseresse, « douze monstres percés » : elle n'en a pas percé un seul, elle les a portés dans ses filets jusqu'à
+la mer. Sa règle : on ne perce pas ce qui a un nom. Sa lance s'appelle Pardon, et c'est le mot qu'elle dit enfin à Vipérine en
+recevant le Clou dans les bras. **Ficelle**, neuf ans, cartographe, mesure tout avec sa corde ; elle comprend à la leçon 12.
+Tison comprend à la 11, et se tait. **Le bourgmestre Pelure** savait depuis toujours (`_clou`, « privé par politesse »).
+**Basalte**, le golem, fait une apparition à la leçon 15 : « On m'a importé. »
+
+Indices à ne pas contredire : les lampes qui tremblent quand elle dit bonjour (1, 14) ; ses cent ans, l'âge de la ville (2) ; la
+cheminée qui tombe quand elle a le hoquet (3) ; les pas qui la chatouillent (4) ; le balcon quand elle éternue (5) ; les écailles
+qu'elle longe à chaque tour (6) ; son cri quand Tison s'appuie sur le Clou (7) ; le chandail trop petit de ses rêves (8). La
+première phrase du cours, `print("Bonjour le monde !")`, est aussi la dernière : elle la dit chaque matin à un monde qu'elle n'a
+jamais vu, et le voit enfin. La toute dernière réplique reprend celle de l'épisode 1 : « Un courant d'air. »
 
 ## Ce que chaque épisode a promis
 
@@ -246,9 +271,30 @@ Petit-Clou, la Frileuse, Presque-Rien, et la Toute-Petite.
 | Algorithmique 29 | « J'en ai oublié une. » « Moi aussi. » | jour 30 : faire tomber le plan exprès |
 | Algorithmique 30 | plus une étoile ; « et si personne ne venait ? » ; le capitaine rallume | jour 31 : minuit |
 | Algorithmique 31 | les étoiles sont des dragonnes ; Dernière revient avec la 465e ; « Et toi ? » | rien : le livre est fini |
+| Python 1 | « Le reste suit » ; un morceau de mur se décolle, avec des lettres au dos | leçon 2 : plus rien ne porte le bon nom |
+| Python 2 | cent ans, comme la ville ; « J'ai grandi » | leçon 3 : la grand-rue s'est allongée |
+| Python 3 | un pas de plus par quartier, chaque nuit ; 2537 pas le jour de la fête du Clou | leçon 4 : poser la question à ce qui pousse |
+| Python 4 | il s'excuse ; il lui manque 416 pas | leçon 5 : une chasseresse à la porte |
+| Python 5 | Hallebarde ne perce que ce qui n'a pas de nom | leçon 6 : la ronde |
+| Python 6 | la ronde oublie le quartier 20, celui du Clou | leçon 7 : compter par la queue |
+| Python 7 | le Clou ; Vipérine crie quand Tison s'y appuie | leçon 8 : elle parle en dormant |
+| Python 8 | la grande voix rêve qu'elle s'étire, et qu'elle est trop serrée | leçon 9 : recoller les lambeaux |
+| Python 9 | TROP SERRE, COUP, LAISSE MOI SORTIR, PARDON | leçon 10 : deux carnets côte à côte |
+| Python 10 | un seul carnet, deux noms ; elle ne s'est jamais retournée | leçon 11 : chercher la tête |
+| Python 11 | la tête est au quartier 0 ; Tison se tait | leçon 12 : remplir une fiche |
+| Python 12 | « Moi » ; Ficelle mesure, et ne trouve pas la fin | leçon 13 : une ligne cachée |
+| Python 13 | le Clou est planté dans quelqu'un, et le bourgmestre le savait | leçon 14 : savoir qui |
+| Python 14 | « lovée » veut dire enroulée ; Vipérine se retourne : « Ah » | leçon 15 : faire venir de l'aide |
+| Python 15 | Basalte, neuf cordes, six jours | leçon 16 : elle pleure, il faut des filets |
+| Python 16 | Hallebarde n'a jamais percé personne | leçon 17 : la lettre de la fondatrice |
+| Python 17 | Aubépine savait ; « Je te pardonne » | leçon 18 : le vote |
+| Python 18 | onze contre dix ; la onzième voix est celle du quartier du Clou, où dort Hallebarde | leçon 19 : dans quel ordre ? |
+| Python 19 | c'est demain soir ; Tison tiendra le bout | leçon 20 : un vrai programme |
+| Python 20 | il reste une tâche : dire au revoir | leçon 21 : minuit |
+| Python 21 | le Clou saute, Ficelle est rattrapée, Vipérine voit le monde, et quelqu'un lui répond | rien : le livre est fini |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note » et « Le Vol des étoiles » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles » et « La Ville qui mue » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

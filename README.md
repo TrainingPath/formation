@@ -56,6 +56,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `exercices.js` | fabrique les gammes à partir des exemples de la théorie |
 | `jeu.js` | joue l'épisode d'une leçon (`cours-xxx/jeuNN.js`) ; chargé seulement là où il y en a un |
 | `pseudo.js` | exécute le pseudocode du cours d'algorithmique, dans la page et dans la vérification |
+| `python.js` | fait tourner le Python des jeux, et dit ses erreurs en français |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -109,7 +110,7 @@ page neuve la ligne qui charge le thème et la barre du haut : `publier.bat` le 
 
 Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercices auto-corrigés,
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
-directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL),
+directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL ou du Python),
 car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
 et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, lui, s'exécute sans connexion :
 son interpréteur, `pseudo.js`, fait partie du site.
