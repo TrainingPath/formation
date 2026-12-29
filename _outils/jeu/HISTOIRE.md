@@ -5,12 +5,14 @@
 ## Le monde
 
 **Valbraise**, un royaume de dragons et de magiciens, où tout ce qui compte est écrit dans un grand registre. Une
-formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie. Trois livres, trois lieux, une seule histoire :
+formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie. Chaque livre a son lieu et sa fin ; Tison les traverse tous :
 
 | Livre | Cours | Lieu | Décor |
 |---|---|---|---|
 | Le Registre | `cours-sql` | la Ludothèque, tour des magiciens, où chaque jeu garde un dragon endormi | `tour` |
 | Le Golem | `cours-java` | la galerie sous la montagne, puis la vallée des dragons | `grotte` |
+| La Fausse Note | `cours-csharp` | l'Opéra des Glaces, taillé dans le dernier glacier du nord | `opera` |
+| Le Vol des étoiles | `cours-algorithmes` | l'Observatoire, au bout de mille marches, puis un puits et un lac gelé | `observatoire` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -57,6 +59,75 @@ Indices déjà semés, à ne pas contredire : la table s'appelle `REFUGE` (1) ; 
 le numéro 8 vide (3) ; la tasse de trop (5) ; la porte qui s'ouvre toute seule sous la patte de Tison (5) ; REVIENS,
 la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendre quelqu'un m'appeler » (7).
 
+## Le secret du Golem
+
+La vallée où dorment les dragons est le creux d'une main de pierre, sculptée il y a mille ans pour les abriter de
+l'hiver. Son ordre tenait en une phrase : **SERREZ-LES BIEN, PUIS LAISSEZ-LES PARTIR**. « Serrez-les bien », comme on
+serre quelqu'un contre soi. Les Sculpteurs gravaient à l'envers : quand le rocher s'est cassé, c'est donc la *fin* de la
+phrase qui est tombée. Une créature de pierre obéit à la lettre : la main serre, arrive au bout, ne trouve pas la suite,
+et recommence du début. C'est une boucle de trente jours, sans condition de sortie.
+
+Basalte devait finir la phrase, au bon moment : « Au dernier jour, crie la chute. » La *chute* d'une phrase, c'est sa fin,
+et cette fin est un mot, ENVOL, celui qui ouvre aussi le pont. Lui a compris qu'il devait crier « CHUTE ».
+
+**Toi** : c'est ton douzième essai. La main grise des premiers épisodes, c'est la tienne, couverte de la poussière de
+l'atelier, lors des essais d'avant : pour empêcher Basalte de crier CHUTE, tu lui as pris la voix, la mémoire, l'ouïe, sans
+rien abîmer. Et chaque fois, tu l'empêchais du même coup de dire ENVOL. Tout s'efface d'un essai à l'autre, sauf ce qui
+est gravé : les onze traits, `essais.txt`, « Ne l'efface plus. Change-le. »
+
+Les golems : **Basalte**, portier, 812,5 tonnes ; **Grès**, rouge, exact, ému d'un rien ; **Éclat**, gros comme une
+théière, né à la leçon 12, « Pourquoi ? » ; **Ardoise**, fine et coupante ; **Marbre**, qui se trouve beau ; **Quartz**,
+transparent ; **Schiste**, en trois morceaux. Les dragons : Suie (la plus petite), Ambrette, Griselle, Ronfleur,
+Vieux-Cuivre (le plus lourd), Première (la plus vieille, au nid zéro).
+
+Le grand nid froid est celui de Brasier. Tison compte 340 dragons parce qu'il se compte ; l'appel en trouve 339. **Ça ne
+s'explique jamais ici** : ce serait raconter la fin du Registre.
+
+## Le secret de La Fausse Note
+
+*Do dièse* se dit *C sharp* en anglais. C'est la note que l'Opéra des Glaces a brûlée sur toutes ses partitions.
+
+**Maestro Sordino** (*sordino* : la sourdine) t'accueille, te remercie, te fait réparer l'orgue : c'est lui, le voleur de
+voix, et l'orgue est un piège (`class GrandOrgue : Piege`). Chaque programme des leçons 2 à 11 en était une pièce. Il y a
+cent ans, au premier concert, il avait sept ans, il jouait du violon à côté de **Croche**, et il a fait une fausse note, un
+do dièse. La salle a éclaté de rire. Il s'est enfui. Il n'a jamais su la suite : on riait de joie, et on criait « bis ».
+Depuis, il enferme les voix parfaites dans des boîtes à musique, pour que plus rien ne sonne faux. La plus vieille boîte, la
+numéro 0, contient sa première prise : son propre rire.
+
+Une boîte essaie de convertir ce qu'elle entend : une fausse note la casse (`FormatException`). Voilà pourquoi Tison, qui
+chante affreusement, ne peut pas être volé, et pourquoi le do dièse délivre tout le monde. Dernier geste de la joueuse ou du
+joueur : retirer les deux barres du commentaire de la leçon 1.
+
+Les automates : **Croche**, violoniste, petite, brave, elle fait « couic » ; **Soupir**, violoncelle, énorme, mélancolique ;
+**Contretemps**, tambour, qui répond toujours à la question d'avant (il crie enfin « Musique ! » à la dernière ligne du
+livre). **Le Souffleur** : une voix sous la scène, qui n'a jamais de phrase à lui, sauf « Entracte », une question dans un
+placard, et « Bravo ». Les dragons : Aria (la diva, loge 7), Grave (la basse, loge 13), Piccolo (le petit siffleur, loge 21),
+Triolet (trois têtes). Indices à ne pas contredire : la tisane déjà prête (4), l'orgue qui inspire (3), les tuyaux numérotés
+comme les loges (7), le clapet (8), SILENCE en acrostiche (9), « crac » quand Tison chante (10), aucun tuyau pour le do dièse (11).
+
+## Le secret du Vol des étoiles
+
+« Vol », comme *voler* quelque chose, ou comme *s'envoler*. Zénith a lu le titre du rouleau dans le premier sens ; son
+jumeau **Nadir**, dans le second. Ils ne se parlent plus depuis trente ans. **Personne n'a volé les étoiles : elles volent.**
+Ce sont des dragonnes de lumière, qui changent de ciel tous les mille ans, les yeux fermés, en triangle, comme les oies
+sauvages : une la première nuit, deux la deuxième… trente la trentième. La trente et unième, elles se posent sur le lac,
+s'il y a des lampes pour les guider. Le rouleau est le mode d'emploi de l'accueil : `preparer`, `allumer`, `accueillir`.
+
+**465 ou 464.** 1 + 2 + … + 30 = 465. Zénith n'a jamais compté que 464 étoiles : la plus petite lui a échappé. Nadir n'a
+fabriqué que 464 lampes : il n'a pas su faire la plus petite. Et il y a 465 lucioles, une par étoile « et une de trop » :
+**Dernière**, numéro 465, celle que toutes les boucles oublient, et qui demande « Et moi ? ». C'est l'erreur d'une unité,
+devenue un personnage. Elle disparaît à l'épisode 26, parce que personne ne lui a répondu, et revient au dernier, avec
+l'étoile oubliée, se glisser dans le dernier trou. Dans tout le livre, le dernier compte.
+
+**Le capitaine Verrou** a peur du noir, et interdit la lumière par devoir. Sa bougie : épisodes 4, 21, 24, et 30, où il
+est le premier à rallumer. **Babiole**, dragonne-pie, a volé cent dix-neuf cuillères, et une seule chose utile : mille clés.
+Le mot gravé sous la glace, ICI, se lit pareil d'en haut et d'en bas : c'est le jeu d'enfance des jumeaux.
+
+Le ciel du décor se vide au fil des épisodes (`observatoire`, puis `20`, `10`, `4`, `0`). Indices à ne pas contredire : le noir
+qui bouge (1), « elles ferment les yeux » (5), le souffle tiède (6), « comme une famille qui sort de table » (7), « en automne »
+(13), le son grave qui répond aux noms (15). Les étoiles nommées : la Veilleuse (la plus grande), l'Aînée, la Boiteuse,
+Petit-Clou, la Frileuse, Presque-Rien, et la Toute-Petite.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -83,10 +154,101 @@ la couronne pareille à la sienne, HUITIEME (6) ; « j'ai l'impression d'entendr
 | SQL 20 | Tison est Brasier ; huit dragons, huit lettres dans le désordre : E N M E L O B I ; Ombeline les avait déjà, il lui manquait l'ordre | leçon 21 : plus on l'a aimée, plus on se souvient du début |
 | SQL 21 | Ombeline, numéro 8, `COMMIT` ; son visage revient, Tison redevient Brasier, la huitième tasse a trouvé qui la boira | rien : le livre est fini |
 | Java 1 | Basalte garde le pont de la vallée des dragons ; on lui a pris la voix, puis la mémoire | leçon 2 : ranger quelque chose dans ses casiers vides |
+| Java 2 | mille ans, 812,5 tonnes, 340 dragons (c'est Tison qui les compte, lui compris) ; un compte à rebours : 30 jours | leçon 3 : Basalte a des nombres, il ne sait plus calculer |
+| Java 3 | il manquera 860 braises avant la fin du compte à rebours | leçon 4 : les dragons parlent en dormant, Basalte n'entend plus les mots |
+| Java 4 | un travail soigné, trop soigné pour un voleur ; « sous le troisième pic, 120 pas, chaleur douce » | leçon 5 : un golem rouge ne laisse passer « que si » |
+| Java 5 | Grès ; les 860 braises avaient été mises de côté par la main grise : « elle ne vole pas, elle range » | leçon 6 : Basalte ne sait pas recommencer |
+| Java 6 | la neige, le grand feu de Tison (45, 90, 180, 360, 720) ; le troisième pic s'est penché | leçon 7 : il manque un nid sur le plan |
+| Java 7 | le nid zéro et Première : « quand les pics se touchent, il faut être parti » | leçon 8 : un mot pour toute une suite de gestes |
+| Java 8 | un rocher tombé du pic, une inscription à l'envers | leçon 9 : retourner un mot |
+| Java 9 | SERREZ-LES BIEN ; le rocher est cassé net au ras du N, c'est-à-dire à la fin de la phrase ; onze traits de burin | leçon 10 : une rangée fixe ne suffit pas pour l'appel |
+| Java 10 | 339 à l'appel, 340 dans le casier ; le plus grand nid est vide et froid | leçon 11 : un plan en pseudocode, laissé là exprès |
+| Java 11 | les cinq pics sont cinq doigts, et la vallée le creux d'une main ; « commence par la fin », dans la marge | leçon 12 : un escalier au creux de la paume |
+| Java 12 | l'atelier des Sculpteurs, le burin qui tient dans la main ; Éclat naît, et demande pourquoi | leçon 13 : un casier fermé par `private` |
+| Java 13 | « Au dernier jour, crie la chute » ; Basalte a été démonté **par toi**, onze fois ; « Ne l'efface plus. Change-le. » | leçon 14 : l'ordre lui vient d'une classe mère |
+| Java 14 | Basalte dit « Non » ; la main géante descend elle aussi de `Gardien` | leçon 15 : des golems qui n'ont rien en commun |
+| Java 15 | Ardoise, Marbre, Quartz, Schiste signent le pacte ; deuxième doigt | leçon 16 : le couloir où plusieurs essais se sont arrêtés |
+| Java 16 | la première fois que quelqu'un arrive debout au bout du bras | leçon 17 : `essais.txt`, onze lignes de ton écriture |
+| Java 17 | à l'essai 11, on a pris la voix de Basalte ; et rien, ça ne réveille personne | leçon 18 : un mot pour chaque dragon |
+| Java 18 | Suie se réveille ; ils rêvent tous du mot « envol » ; troisième doigt | leçon 19 : quel est le dernier jour ? |
+| Java 19 | le 31 décembre 1223 ; un par un, c'est trop lent | leçon 20 : trois caisses pareilles, pourquoi trois ? |
+| Java 20 | une seule caisse pour tout ; trente dragons de plus | leçon 21 : mettre un geste dans une caisse |
+| Java 21 | les gestes les réveillent, leur rêve les reprend | leçon 22 : une rivière sous la vallée |
+| Java 22 | tous font le même rêve : onze fois la main, puis l'attente d'un mot | leçon 23 : qui dormait dans le grand nid ? |
+| Java 23 | Tison s'endort dans le grand nid, et la paille dégèle ; personne ne fait le lien | leçon 24 : un sceau par doigt |
+| Java 24 | le sceau de l'index cède ; quatrième doigt | leçon 25 : un passage étroit, il faut un ordre |
+| Java 25 | les plus fragiles d'abord, Première la dernière ; une fiche vierge pour le grand nid | leçon 26 : la montagne parle |
+| Java 26 | la phrase entière : SERREZ-LES BIEN, PUIS LAISSEZ-LES PARTIR ; jamais de 1224 sur la tablette | leçon 27 : l'ordre est une `String` |
+| Java 27 | un cristal neuf, composé dans l'argile ; RITRAP devient un cri de guerre | leçon 28 : l'essayer sur une main plus petite |
+| Java 28 | la chute d'une phrase, c'est sa fin ; ENVOL ne fait rien s'il est dit avant « serrer » | leçon 29 : tout faire en même temps |
+| Java 29 | tout le monde est à sa place, la nuit du 30 | leçon 30 : mettre tous les gestes dans un seul programme |
+| Java 30 | cinquième doigt ; trois cent quarante ventres s'allument dans le noir | leçon 31 : c'est ici que tout recommence, d'habitude |
+| Java 31 | ENVOL ; la main s'ouvre, le 1er janvier 1224 arrive, elle fait signe | rien : le livre est fini ; au loin, quelqu'un joue une note (le livre de C#) |
+| C# 1 | l'orchestre se réveille ; un trou brûlé à la place du do dièse ; « Fausse note », que lui seul entend | leçon 2 : étiqueter 240 loges |
+| C# 2 | Aria, loge 7 ; un fil de coton blanc ; « la glace garde les sons, parfois des années » | leçon 3 : un orgue qui manque de souffle |
+| C# 3 | l'orgue marche ; Tison : « il inspire » | leçon 4 : une voix sous la scène |
+| C# 4 | le Souffleur ; Aria perd sa voix ; la tisane | leçon 5 : interroger tout le monde |
+| C# 5 | l'enquête, quatre-vingt-dix-neuf coupables ; « à qui profite le silence ? » | leçon 6 : une répétition qui ne s'arrête pas |
+| C# 6 | Grave perd sa voix ; un tuyau s'accorde tout seul | leçon 7 : écouter mille tuyaux |
+| C# 7 | un tuyau par loge ; dans le 7, on entend Aria | leçon 8 : douze leviers sans étiquette |
+| C# 8 | le clapet, la souricière ; le Maestro en chaussettes, parti vers la cave | leçon 9 : un livret de sept vers |
+| C# 9 | SILENCE ; Piccolo ne siffle plus | leçon 10 : une file de muets |
+| C# 10 | onze voix parfaites ; Tison chante, et quelque chose casse derrière la cloison | leçon 11 : accorder l'orgue |
+| C# 11 | pas de tuyau pour le do dièse ; le tuyau 240 s'ouvre sur tout le royaume ; Croche s'arrête | leçon 12 : ouvrir la petite porte |
+| C# 12 | un enfant s'asseyait à côté d'elle | leçon 13 : un tiroir vitré |
+| C# 13 | « S., 7 ans », il y a cent ans | leçon 14 : une plaque vissée à l'envers |
+| C# 14 | `class GrandOrgue : Piege` | leçon 15 : la cave |
+| C# 15 | quinze boîtes, dont une très vieille, et une vide au nom de Tison | leçon 16 : le Maestro descend l'escalier |
+| C# 16 | c'est lui ; Tison casse la boîte ; « on a réparé sa machine » | leçon 17 : passer par en dessous |
+| C# 17 | mesure 101 : silence ; en 1124, un do dièse et des rires ; S., c'est Sordino | leçon 18 : quelle boîte est à qui |
+| C# 18 | la boîte 0 est à lui | leçon 19 : compter les jours |
+| C# 19 | neuf jours ; la nuit où la glace porte tous les sons | leçon 20 : de fausses boîtes |
+| C# 20 | quatorze leurres, et celui de Tison qui se fend | leçon 21 : lesquelles prendre, et dans quel ordre |
+| C# 21 | Piccolo et Aria retrouvent leur voix ; Croche est prise, « réglée » | leçon 22 : ce qui déclenche l'orgue |
+| C# 22 | tout le monde est abonné à la baguette ; Tison aussi, au bout de la liste | leçon 23 : Croche ne reconnaît personne |
+| C# 23 | « écoute la glace » | leçon 24 : attendre une réponse |
+| C# 24 | la note, puis le rire de la salle, puis des pas d'enfant | leçon 25 : la refaire à partir d'un do |
+| C# 25 | un do, juste un peu plus haut ; quelqu'un crie ; « couic » | leçon 26 : le livre d'or |
+| C# 26 | « bis », trois cent douze fois | leçon 27 : entrer dans l'opéra |
+| C# 27 | l'armoire, la moustache | leçon 28 : répéter avant |
+| C# 28 | le do dièse casse les boîtes à tous les coups | leçon 29 : et si les voix cassaient avec ? |
+| C# 29 | une copie des voix, contre le ressort de Soupir | leçon 30 : le concert commence |
+| C# 30 | l'orgue avale toutes les voix ; Croche retire son archet à Soupir | leçon 31 : il restait un abonné |
+| C# 31 | Tison casse l'orgue, Croche joue la note, la salle crie « bis », et le Maestro rit | rien : le livre est fini |
+| Algorithmique 1 | la Veilleuse s'éteint ; 465 lucioles, dont une de trop ; « le noir a bougé » | jour 2 : se souvenir du nombre d'hier |
+| Algorithmique 2 | deux étoiles de plus ; Dernière : « une, puis deux… et après ? » | jour 3 : un rouleau de mille ans |
+| Algorithmique 3 | LE VOL DES ÉTOILES ; « trier », « descendre », « trente » ; un frère | jour 4 : le capitaine Verrou |
+| Algorithmique 4 | le couvre-feu, et une main qui tremble | jour 5 : interroger Babiole |
+| Algorithmique 5 | « elles ferment les yeux », « elles avaient l'air pressées » | jour 6 : tout ce qui brille sera saisi |
+| Algorithmique 6 | un souffle tiède, immense, au-dessus du portail | jour 7 : quatre tiroirs |
+| Algorithmique 7 | elles partent de la plus grande à la plus petite | jour 8 : une loi avec des ET et des OU |
+| Algorithmique 8 | la vallée est noire ; des dizaines de lueurs au fond du puits | jour 9 : descendre tant qu'il reste des marches |
+| Algorithmique 9 | une porte : trente nombres, « Combien ? » | jour 10 : on sait d'avance combien de tours |
+| Algorithmique 10 | 465, pas 464 : « elle s'est trompée d'une » | jour 11 : frapper au moins une fois |
+| Algorithmique 11 | Nadir, le jumeau | jour 12 : des centaines de lumières |
+| Algorithmique 12 | ce sont des lampes, « une pour chacune » ; Nadir est arrêté | jour 13 : « dessine les nuits » |
+| Algorithmique 13 | un triangle, « en automne » | jour 14 : un registre de 464 cases |
+| Algorithmique 14 | il manque une case ; Zénith a « bien regardé » | jour 15 : tout relire |
+| Algorithmique 15 | elles partent toujours dans l'ordre ; à l'appel, quelque chose répond | jour 16 : mille portes |
+| Algorithmique 16 | Nadir est derrière la 731 ; Zénith parle de lui au présent | jour 17 : un point tiède sur le lac |
+| Algorithmique 17 | un trou, puis deux, puis trois | jour 18 : la carte du lac |
+| Algorithmique 18 | 465 trous, le même triangle ; « la place pour un pied de lampe » | jour 19 : un mot sous la glace |
+| Algorithmique 19 | RALLUME LES LAMPES ; ICI, lisible d'en haut | jour 20 : des morceaux qui portent un nom |
+| Algorithmique 20 | `allumer` : « un voleur n'allume pas » | jour 21 : le capitaine veut le registre |
+| Algorithmique 21 | il repart avec une copie, et une petite bougie | jour 22 : découper le problème |
+| Algorithmique 22 | `accueillir` ; le vol, comme celui des oiseaux | jour 23 : libérer Nadir en dix essais |
+| Algorithmique 23 | les chaussettes de Zénith | jour 24 : ranger les lampes dans le noir |
+| Algorithmique 24 | le capitaine vient là quand il a peur du noir ; il ferme les yeux | jour 25 : deux façons de trier |
+| Algorithmique 25 | 464 lampes, 465 trous ; il manque la plus petite | jour 26 : une lampe dans une lampe |
+| Algorithmique 26 | « Et moi ? », « chut » ; Dernière n'est plus là | jour 27 : la chercher |
+| Algorithmique 27 | elle n'est pas perdue, elle est montée | jour 28 : que tout soit prêt à temps |
+| Algorithmique 28 | mille maisons savent, aucune n'ose | jour 29 : que personne ne double |
+| Algorithmique 29 | « J'en ai oublié une. » « Moi aussi. » | jour 30 : faire tomber le plan exprès |
+| Algorithmique 30 | plus une étoile ; « et si personne ne venait ? » ; le capitaine rallume | jour 31 : minuit |
+| Algorithmique 31 | les étoiles sont des dragonnes ; Dernière revient avec la 465e ; « Et toi ? » | rien : le livre est fini |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
 
-## Où vont les deux autres livres (à discuter, rien n'est écrit)
+## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre » est fini : Ombeline a retrouvé son nom, et Tison sa taille (Brasier). Après lui, dans les deux autres livres, ne dis rien
-de cette fin : on peut les ouvrir avant. Basalte gagne une capacité par leçon, jusqu'à se programmer lui-même. Aux Îles, chaque
-dragon rencontré rend un mot que la brume avait pris. Les trois livres se rejoignent devant une page restée blanche.
+« Le Registre », « Le Golem », « La Fausse Note » et « Le Vol des étoiles » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

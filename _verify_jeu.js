@@ -4,9 +4,11 @@
      A. Forme   — les champs de chaque sorte d'étape, 3 à 5 étapes, 3 indices différents, des textes courts.
      B. Juges   — la réponse de référence passe ; le vide et chaque réponse fausse prévue sont refusés,
                   avec un message qui dit quoi corriger.
-     C. Preuves — chaque requête tourne dans SQLite, chaque programme montré ou demandé passe par _verify.js.
+     C. Preuves — chaque requête tourne dans SQLite, chaque programme est compilé et lancé pour de vrai : la bonne
+                  réponse donne ce qui est annoncé, et aucune des fausses.
      D. Secret  — la réponse n'est écrite ni dans le récit, ni dans la consigne, ni dans un indice, ni dans le carnet.
-   Usage : node _verify_jeu.js [cours-xxx/jeuNN.js…]      N'écrit rien dans le dépôt. */
+   Usage : node _verify_jeu.js [--voir] [cours-xxx/jeuNN.js…]      N'écrit rien dans le dépôt.
+   --voir montre ce que chaque réponse, juste ou fausse, donne vraiment dans le compilateur. */
 "use strict";
 const fs = require("fs");
 const os = require("os");
@@ -14,6 +16,7 @@ const path = require("path");
 const vm = require("vm");
 const { spawnSync } = require("child_process");
 const Jeu = require("./jeu.js");
+const Pseudo = require("./pseudo.js");
 const { texte } = require("./exercices.js");
 
 const lire = f => fs.readFileSync(path.join(__dirname, f), "utf8");
@@ -26,9 +29,9 @@ const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant b
 const ETAPE = ["type recit demande indices reussite", "base tables compare"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
-  ecrire: ["reponses faux", "comme montre preuve"],
-  toucher: ["choix", "code titre colonnes preuve"],
-  ordonner: ["morceaux", "code intrus preuve"]
+  ecrire: ["reponses faux", "comme montre preuve exige"],
+  toucher: ["choix", "code titre colonnes montre preuve"],
+  ordonner: ["morceaux", "code intrus montre preuve"]
 };
 const MOTS = { debut: 60, recit: 40, demande: 25, reussite: 35, trouve: 20, fin: 55, suite: 50 };     // un jeu ne se gagne pas en lisant
 const longueur = html => (texte(html).match(/[\p{L}\d'’]+/gu) || []).length;
@@ -67,6 +70,7 @@ const JUGES = {
     e.reponses.forEach(r => accepter(e, r, "« " + r + " »"));
     refuser(e, "", RIEN);
     e.faux.forEach(f => refuser(e, f.t, "« " + f.t + " »", f.non));
+    e.faux.filter(f => f.marche && e.preuve.lang === "pseudo" && !(e.exige && !RegExp(e.exige.motif).test(Pseudo.nu(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
   },
   toucher(e) {
     const textes = e.choix.map(c => String(c.t));
@@ -133,23 +137,130 @@ function preuveSql(e, base) {
   });
 }
 
-/* Le programme d'une étape : celui qu'elle montre, ou celui où la réponse prend la place de « @ ». */
+/* Java et C# : _outils/jeu/Banc.java et Banc.cs compilent et lancent tout en une fois. Chaque programme rend
+   { ligne, erreur }, ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
+const OUTILS = path.join(__dirname, "_outils", "jeu");
+const BANCS = {
+  pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
+  java: () => ["java", [path.join(OUTILS, "Banc.java")]],
+  csharp(ici) {
+    const commande = require("./_csharp.js")();
+    if (!commande) return ["dotnet", ["--sdk-10-absent"]];
+    const roslyn = path.dirname(commande[2]), liens = commande.filter(x => x.startsWith("-r:")), siens = ["Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll"];
+    siens.forEach(d => fs.copyFileSync(path.join(roslyn, d), path.join(ici, d)));
+    fs.writeFileSync(path.join(ici, "prog.runtimeconfig.json"), JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.NETCore.App", version: "10.0.0" } } }));
+    const r = spawnSync(commande[0], [...commande.slice(1, -1), ...siens.map(d => "-r:" + d), path.join(OUTILS, "Banc.cs")], { cwd: ici, encoding: "utf8" });
+    if (r.status !== 0) throw new Error("Banc.cs ne compile pas : " + (r.error || r.stdout));
+    return ["dotnet", ["exec", path.join(ici, "prog.dll"), ...liens.map(x => x.slice(3))]];
+  }
+};
+const ENVELOPPES = { csharp: ["using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text; using System.Text.Json; using System.Text.RegularExpressions; using System.Threading.Tasks;", "@"], java: ["import java.util.*; import java.util.function.*; import java.util.stream.*; import java.io.*; import java.nio.file.*; import java.time.*; import java.time.temporal.*; public class Preuve { public static void main(String[] args) throws Exception {", "@", "} }"] };
+/* JUnit n'est pas dans le JDK. Une classe de test qui « extends Essais » reçoit ce qu'il en faut ici, avec ses messages. */
+const JUNIT = `
+@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface Test { }
+@java.lang.annotation.Retention(java.lang.annotation.RetentionPolicy.RUNTIME) @interface BeforeEach { }
+class Essais {
+    static void assertEquals(Object attendu, Object obtenu) { if (!java.util.Objects.equals(attendu, obtenu)) throw new AssertionError("expected: <" + attendu + "> but was: <" + obtenu + ">"); }
+    static void assertTrue(boolean b) { assertEquals(true, b); }
+    static void assertFalse(boolean b) { assertEquals(false, b); }
+    static void jouer(Class<?> c) throws Exception {
+        int verts = 0;
+        for (var m : c.getDeclaredMethods()) if (m.isAnnotationPresent(Test.class)) {
+            var o = c.getDeclaredConstructor().newInstance();
+            for (var a : c.getDeclaredMethods()) if (a.isAnnotationPresent(BeforeEach.class)) a.invoke(o);
+            try { m.invoke(o); verts++; } catch (java.lang.reflect.InvocationTargetException e) { System.out.println("rouge : " + e.getCause()); }
+        }
+        System.out.println(verts + (verts > 1 ? " tests verts" : " test vert"));
+    }
+}`;
+/* xUnit non plus n'est pas dans le SDK. Essais.Jouer(typeof(…)) lance les [Fact], et chaque [InlineData] des [Theory]. */
+const XUNIT = `
+class FactAttribute : Attribute { }
+class TheoryAttribute : Attribute { }
+[AttributeUsage(AttributeTargets.Method, AllowMultiple = true)] class InlineDataAttribute : Attribute { public object[] Valeurs; public InlineDataAttribute(params object[] v) { Valeurs = v; } }
+static class Assert
+{
+    public static void Equal(object attendu, object obtenu) { if (!Equals(attendu, obtenu)) throw new Exception($"Assert.Equal() Failure: Expected: {attendu} Actual: {obtenu}"); }
+    public static void True(bool b) => Equal(true, b);
+    public static void False(bool b) => Equal(false, b);
+    public static void NotNull(object o) { if (o == null) throw new Exception("Assert.NotNull() Failure"); }
+    public static void Throws<T>(Action geste) where T : Exception
+    {
+        try { geste(); } catch (T) { return; }
+        throw new Exception("Assert.Throws() Failure: No exception was thrown");
+    }
+}
+static class Essais
+{
+    public static void Jouer(Type c)
+    {
+        int verts = 0;
+        foreach (var m in c.GetMethods())
+        {
+            var essais = m.IsDefined(typeof(FactAttribute), false) ? new[] { new object[0] }
+                : m.IsDefined(typeof(TheoryAttribute), false) ? m.GetCustomAttributes(typeof(InlineDataAttribute), false).Select(a => ((InlineDataAttribute)a).Valeurs).ToArray() : new object[0][];
+            foreach (var valeurs in essais)
+                try { m.Invoke(Activator.CreateInstance(c), valeurs); verts++; } catch (Exception e) { Console.WriteLine("rouge : " + (e.InnerException ?? e).Message); }
+        }
+        Console.WriteLine(verts + (verts > 1 ? " tests verts" : " test vert"));
+    }
+}`;
+function banc(lang, programmes) {
+  if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
+  const b64 = t => Buffer.from(t || "").toString("base64"), clair = t => Buffer.from(t.replace(/\?/g, ""), "base64").toString();
+  const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), table = path.join(ici, "table");           // les fichiers qu'un programme écrit restent là
+  fs.mkdirSync(table);
+  const r = spawnSync(...BANCS[lang](ici), { cwd: table, input: programmes.map(p => b64(p.texte) + " " + b64(p.entree)).join("\n"), encoding: "utf8", maxBuffer: 1 << 28 });
+  fs.rmSync(ici, { recursive: true, force: true });
+  if (r.error && !process.env.CI) return null;                                                           // l'outil manque sur ce poste
+  if (r.error || r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr));
+  return r.stdout.trim().split("\n").map(l => { const [n, e, sortie, arret] = l.split(" "); return +n ? { ligne: +n, erreur: clair(e) } : { sortie: clair(sortie), arret: clair(arret) }; });
+}
+
+/* Les programmes d'une étape. « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce
+   qu'elle ne montre pas (preuve.dans). Sans méthode main, le texte est mis dans une classe toute faite. */
+const ordres = m => m.length < 6 ? dispositions(m) : [m, ...m.flatMap((x, i) => m.slice(i + 1).map((y, k) => { const l = m.slice(); l[i] = y; l[i + 1 + k] = x; return l; }))];     // au-delà de cinq, on se contente d'échanger deux morceaux
+const { TROU, percer } = Jeu;
 function programmes(e, base) {
-  const p = e.preuve, lignes = e.montre || e.morceaux || (e.choix && e.choix.map(c => c.t));
+  const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
-  const attendu = p.sortie === undefined ? (e.reponses || [])[0] : p.sortie;
-  return (p.dans ? e.reponses.map(r => p.dans.map(l => l.replace("@", () => r))) : [lignes]).map(l => ({
-    lang: p.lang, solution: l.join("\n"), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
+  const entier = r => { const t = percer(p.dans, percer(e.montre, r)); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || /\bmain\s*\(/i.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
+  const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
+  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
+  if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
+    lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
   }));
+  if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length })]; }
+  if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche))];
+  if (e.type === "ordonner") return ordres(e.morceaux).map(m => un(m.join("\n"), joints(m) === joints(e.morceaux)));
+  if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));
+  return [un(lignes.join("\n"), true)];
 }
-function lancer(liste) {                                           // [[étape, programme]], tous dans une même page jetable
+function lancer(liste) {                                           // [[étape, programme]]
+  const autres = [], parBanc = {};
+  liste.forEach(x => BANCS[x[1].lang] ? (parBanc[x[1].lang] = parBanc[x[1].lang] || []).push(x) : autres.push(x));
+  for (const lang in parBanc) {
+    const l = parBanc[lang], rendus = banc(lang, l.map(x => x[1]));
+    if (!rendus) { compte.ignores += l.length; continue; }
+    compte.programmes += l.length;
+    l.forEach(([nom, p], i) => {
+      const r = rendus[i], net = s => String(s).replace(/\r/g, "").replace(/[ \t]+$/gm, "").replace(/\s+$/, ""), vu = JSON.stringify(r);
+      ou = nom;
+      if (process.argv.includes("--voir") && !(p.dit.includes("\n") && !p.juste && r.erreur)) console.log(nom.replace(/.*étape /, "étape ") + (p.juste ? " ✓ " : " ✗ ") + p.dit.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur ? "ne compile pas, ligne " + r.ligne + " : " + r.erreur.split("\n")[0] : JSON.stringify(net(r.sortie).slice(0, 160)) + (r.arret ? " puis " + r.arret.slice(0, 120) : "")));
+      if (p.faute) return r.ligne === p.faute || ko("la faute devait être à la ligne " + p.faute + " → " + vu);
+      const ok = r.sortie !== undefined && net(r.sortie) === net(p.attendu) && (p.exception ? r.arret.includes(p.exception) : !r.arret);
+      if (ok !== p.juste) ko((p.juste ? "n'a pas l'effet annoncé : " : "marche aussi : ") + p.dit + " → " + vu.slice(0, 600));
+    });
+  }
+  if (autres.length) ailleurs(autres);
+}
+function ailleurs(liste) {                                         // les autres langages : _verify.js, tous dans une même page jetable
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), "jeu-")), page = path.join(dossier, "preuves.html");
   fs.writeFileSync(page, "<script>var ECRITURE = " + JSON.stringify({ items: liste.map(([, p], i) => Object.assign({ id: i }, p)) }).replace(/</g, "\\u003c") + ";</script>");
-  const env = Object.assign({}, process.env, { JAVA_TOOL_OPTIONS: (process.env.JAVA_TOOL_OPTIONS || "") + " -Dstdout.encoding=UTF-8" });     // les accents, quel que soit le poste
-  const r = spawnSync("node", [path.join(__dirname, "_verify.js"), page], { encoding: "utf8", maxBuffer: 1 << 26, env });
+  const r = spawnSync("node", [path.join(__dirname, "_verify.js"), page], { encoding: "utf8", maxBuffer: 1 << 26 });
   fs.rmSync(dossier, { recursive: true, force: true });
   const dits = (r.stdout + r.stderr).split(page + " ").slice(1);
   liste.forEach(([nom, { faute, lang }], i) => {
@@ -202,7 +313,7 @@ function episode(nom, source) {
   return jeu;
 }
 
-const demandes = process.argv.slice(2).map(f => f.replace(/\\/g, "/"));
+const demandes = process.argv.slice(2).filter(f => f !== "--voir").map(f => f.replace(/\\/g, "/"));
 const fichiers = demandes.length ? demandes : fs.readdirSync(__dirname).filter(d => /^cours-/.test(d)).flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /^jeu.*\.js$/.test(f)).map(f => d + "/" + f));
 for (const f of fichiers) {
   const [, cours, n] = f.match(/^(cours-[\w-]+)\/jeu0*(\d+)\.js$/) || [], nn = String(n).padStart(2, "0"), jeu = episode(f, lire(f));

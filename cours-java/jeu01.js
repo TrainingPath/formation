@@ -109,7 +109,7 @@ var JEU = {
       faux: [
         { t: "System.out.println(ENVOL);" },
         { t: "System.out.println(\"ENVOL\")" },
-        { t: "System.out.print(\"ENVOL\");", non: "Il le dirait, mais sans passer à la ligne." },
+        { t: "System.out.print(\"ENVOL\");", non: "Il le dirait, mais sans passer à la ligne.", marche: true },
         { t: "System.out.println(\"CHUTE\");", non: "Surtout pas celui-là ! Relis ton carnet." }
       ],
       preuve: { lang: "java", sortie: "ENVOL", dans: ["public class Pont {", "    public static void main(String[] args) {", "@", "    }", "}"] },
