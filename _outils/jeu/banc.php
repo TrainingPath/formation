@@ -5,7 +5,7 @@
    requêtes : ["GET ?plat=soupe", "POST nom=Ana&age=12"]. La page est alors servie pour de vrai, et le visiteur garde ses cookies. */
 
 const REGLAGES = ["display_errors=1", "error_reporting=-1", "html_errors=0", "log_errors=0", "xdebug.mode=off", "max_execution_time=2",
-    "date.timezone=Europe/Paris", "session.save_path=.", "expose_php=0"];
+    "date.timezone=Europe/Paris", "session.save_path=.", "expose_php=0", "fatal_error_backtraces=0"];     // PHP 8.5 ajoute sinon « Stack trace » après l'erreur
 
 /* PHPUnit ne vient pas avec PHP. Une classe qui « extends TestCase » reçoit ce qu'il en faut ici, avec ses messages. */
 const PHPUNIT = <<<'FIN'
