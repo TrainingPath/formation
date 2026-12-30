@@ -1,6 +1,8 @@
 /* Monte et joue les programmes Spring et Hibernate des jeux, chacun dans une application neuve : le vrai conteneur, le vrai Tomcat, une vraie base H2 ; et le vrai MySQL pour Hibernate seul.
    Argument : un dossier où Maven a écrit, pour chaque brique (web, data-jpa, h2…), la liste de ses bibliothèques : web.txt, data-jpa.txt…
    Entrée et sortie : comme Banc.java, une ligne par programme. Le travail se partage entre plusieurs machines Java.
+   « // pom : web, data-jpa, flyway, mysql(maison) » : le vrai MySQL, dans une base à soi, à l'adresse localhost:3306/maison ; ${DB_USER} et ${DB_PASSWORD} sont les bons. Un fichier « // V1__tables.sql » va dans db/migration ;
+   « // registre.sql », s'il y en a un, remplit la base avant le démarrage. sql("SELECT …") lit la base ; dits() et combien() disent les ordres partis depuis le dernier appel, abrégés comme dans les leçons, et leur nombre.
    Une ligne « // Guichet.java » (ou « // dehors/Galanthe.java », pour un autre paquet) ouvre un fichier du projet ; de même « # application.properties » et « <!-- etiquette.html --> ».
    Sans dossier, le paquet est « bureau ». Les import et la ligne package sont mis tout seuls ; sans classe principale, il y en a une toute faite.
    « // pom : web, h2 » dit les briques ; un vrai <artifactId> dans « // pom.xml » aussi. Sans rien : web. « // terminal » donne la ligne qui lance l'application, variables d'environnement comprises.
@@ -30,14 +32,15 @@ public class BancSpring {
         org.springframework.stereotype.{Component,Service,Repository,Controller} org.springframework.beans.factory.annotation.{Autowired,Qualifier,Value}
         org.springframework.web.bind.annotation.{RestController,RequestMapping,GetMapping,PostMapping,PutMapping,DeleteMapping,PathVariable,RequestParam,RequestBody,ResponseStatus,RestControllerAdvice,ExceptionHandler,ModelAttribute}
         org.springframework.web.bind.MethodArgumentNotValidException org.springframework.http.{HttpStatus,ResponseEntity,HttpMethod,MediaType} org.springframework.ui.Model org.springframework.validation.BindingResult
-        org.springframework.data.jpa.repository.{JpaRepository,Query} org.springframework.data.repository.query.Param org.springframework.data.domain.{Sort,Page,PageRequest,Pageable}
+        org.springframework.data.jpa.repository.{JpaRepository,Query,EntityGraph} org.springframework.data.repository.query.Param org.springframework.data.domain.{Sort,Page,PageRequest,Pageable}
         org.springframework.transaction.annotation.Transactional org.springframework.security.access.prepost.PreAuthorize org.springframework.security.web.SecurityFilterChain
         org.springframework.security.config.{Customizer,annotation.web.builders.HttpSecurity,annotation.method.configuration.EnableMethodSecurity}
         org.springframework.security.crypto.{password.PasswordEncoder,bcrypt.BCryptPasswordEncoder} org.springframework.security.core.userdetails.{User,UserDetails,UserDetailsService,UsernameNotFoundException}
         org.springframework.security.provisioning.InMemoryUserDetailsManager org.springframework.test.web.servlet.MockMvc org.springframework.test.context.bean.override.mockito.MockitoBean
-        org.springframework.security.test.context.support.WithMockUser org.junit.jupiter.api.{Test,BeforeEach}
+        org.springframework.security.test.context.support.WithMockUser org.springframework.security.core.Authentication org.junit.jupiter.api.{Test,BeforeEach,extension.ExtendWith}
+        org.mockito.{Mock,InjectMocks,junit.jupiter.MockitoExtension} org.springframework.test.context.{ActiveProfiles,jdbc.Sql} org.springframework.dao.DataIntegrityViolationException
         jakarta.validation.Valid jakarta.validation.constraints.{NotBlank,NotNull,NotEmpty,Size,Min,Max,Email,Positive,PositiveOrZero,Past,Future,Pattern}
-        jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType,Embeddable,Embedded,AttributeOverride,Persistence}
+        jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,Enumerated,EnumType,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType,Embeddable,Embedded,AttributeOverride,Persistence}
         jakarta.persistence.{EntityManager,EntityManagerFactory,EntityTransaction,TypedQuery,NoResultException,NonUniqueResultException,criteria.CriteriaBuilder,criteria.CriteriaQuery,criteria.Root,criteria.Predicate}
         org.hibernate.LazyInitializationException""";
     static final String[] STATIQUES = { "org.junit.jupiter.api.Assertions", "org.mockito.Mockito", "org.springframework.test.web.servlet.request.MockMvcRequestBuilders", "org.springframework.test.web.servlet.result.MockMvcResultMatchers" };
@@ -76,14 +79,21 @@ public class BancSpring {
             static void codes(String... demandes) throws Exception { for (String d : demandes) System.out.println(demander(d).statusCode()); }
             static void lire(String... demandes) throws Exception { for (String d : demandes) System.out.println(demander(d).body().replaceAll("<[^>]*>", "").lines().map(String::strip).filter(l -> !l.isEmpty()).collect(Collectors.joining("\\n"))); }
             static void tables() throws Exception {
-                try (var c = bean(javax.sql.DataSource.class).getConnection(); var r = c.createStatement().executeQuery("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'PUBLIC' ORDER BY table_name, ordinal_position")) {
+                try (var c = bean(javax.sql.DataSource.class).getConnection(); var r = c.createStatement().executeQuery("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema IN ('PUBLIC', DATABASE()) AND table_name <> 'flyway_schema_history' ORDER BY table_name, ordinal_position")) {
                     var t = new LinkedHashMap<String, List<String>>();
                     while (r.next()) t.computeIfAbsent(r.getString(1), x -> new ArrayList<>()).add(r.getString(2));
                     t.forEach((n, l) -> System.out.println(n + " : " + String.join(", ", l)));
                 }
             }
-            /*TESTS*/
-            public static void jouer() throws Exception {""";
+            static void sql(String... ordres) throws Exception {
+                try (var c = bean(javax.sql.DataSource.class).getConnection(); var s = c.createStatement()) {
+                    for (String o : ordres) if (s.execute(o)) try (var r = s.getResultSet()) {
+                        for (int n = r.getMetaData().getColumnCount(); r.next(); ) { var l = new StringJoiner(" | "); for (int i = 1; i <= n; i++) l.add(String.valueOf(r.getString(i))); System.out.println(l); }
+                    }
+                }
+            }
+            /*ORDRES*/ /*TESTS*/
+            public static void jouer() throws Exception { /*VIDER*/ """;
     static final String TESTS = """
             static void essayer(Class<?>... classes) { jouer(classes).forEach((n, r) -> System.out.println(n + " : " + r)); }
             static void couleur(Class<?>... classes) { System.out.println(jouer(classes).values().stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
@@ -99,11 +109,9 @@ public class BancSpring {
                 return vus;
             }""";
 
-    static final String HIBERNATE = """
-        public class Console__ {
-            public static EntityManagerFactory emf; static EntityManager em; static EntityTransaction tx;
+    static final String ORDRES = """
             static final List<String> PARTIS = Collections.synchronizedList(new ArrayList<>());
-            public static class Oreille implements org.hibernate.resource.jdbc.spi.StatementInspector { public String inspect(String sql) { PARTIS.add(sql); return sql; } }
+            public static class Compteur implements org.hibernate.resource.jdbc.spi.StatementInspector { public String inspect(String sql) { PARTIS.add(sql); return sql; } }
             static String abrege(String s) {
                 s = s.strip().replaceAll("\\\\s+", " ").replaceAll("\\\\b[a-z]+\\\\d+_\\\\d+\\\\.", "").replaceAll(" [a-z]+\\\\d+_\\\\d+\\\\b", "");
                 int f = s.indexOf(" from ");
@@ -112,6 +120,12 @@ public class BancSpring {
             }
             static void dits() { PARTIS.forEach(s -> System.out.println(abrege(s))); PARTIS.clear(); }
             static void combien() { System.out.println(PARTIS.size()); PARTIS.clear(); }
+            """;
+
+    static final String HIBERNATE = """
+        public class Console__ {
+            public static EntityManagerFactory emf; static EntityManager em; static EntityTransaction tx;
+            /*ORDRES*/
             static java.sql.Connection jdbc() throws Exception { return java.sql.DriverManager.getConnection("/*BASE*/", "root", "/*MOT*/"); }
             static void lire(String sql) throws Exception {
                 try (var c = jdbc(); var r = c.createStatement().executeQuery(sql)) {
@@ -141,7 +155,7 @@ public class BancSpring {
     static String persistance(String t, String base, String classes) {
         Matcher m = UNITE.matcher(t);
         if (m.find()) t = t.replace("localhost:3306/" + m.group(2) + "\"", "localhost:3306/" + base + OPTIONS.replace("&", "&amp;") + "\"");
-        t = t.replace("value=\"secret\"", "value=\"" + MOT + "\"").replaceFirst("<properties>", classes + "<properties><property name=\"hibernate.session_factory.statement_inspector\" value=\"bureau.Console__\\$Oreille\"/>");
+        t = t.replace("value=\"secret\"", "value=\"" + MOT + "\"").replaceFirst("<properties>", classes + "<properties><property name=\"hibernate.session_factory.statement_inspector\" value=\"bureau.Console__\\$Compteur\"/>");
         return t.contains("<persistence ") ? t : "<persistence xmlns=\"https://jakarta.ee/xml/ns/persistence\" version=\"3.2\">" + t + "</persistence>";
     }
 
@@ -212,6 +226,8 @@ public class BancSpring {
         if (noms.isEmpty()) noms.add("web");
         boolean spring = !noms.contains("hibernate");
         if (spring) noms.add("base");
+        String cave = null;                                                                  // « mysql(maison) » : Spring Boot sur le vrai MySQL, dans une base à soi
+        for (String n : List.copyOf(noms)) if (n.startsWith("mysql(")) { cave = n.substring(6, n.length() - 1); noms.remove(n); noms.add("mysql"); }
         Bibliotheque b;
         try { b = bibliotheque(javac, noms); } catch (IOException e) { return "0 ? ? " + ecrire(e.getMessage()) + "?"; }
         URLClassLoader bibli = b.chargeur;
@@ -221,7 +237,7 @@ public class BancSpring {
         Morceau registre = fichiers.remove("registre.sql");
         String base = "";
         try {
-            if (!spring) base = creer(b, registre == null ? "" : registre.texte.toString());
+            if (!spring || cave != null) base = creer(b, registre == null ? "" : registre.texte.toString());
             Map<String, String> siens = new LinkedHashMap<>();                                // nom de classe → paquet
             boolean depart = false;
             StringBuilder classes = new StringBuilder();                                     // depuis la version 7, hibernate-core ne cherche plus les entités tout seul : on les lui dit
@@ -233,21 +249,24 @@ public class BancSpring {
             if (!depart && spring) { Morceau m = new Morceau(); m.texte.append("@SpringBootApplication public class Application__ { public static void main(String[] args) { SpringApplication.run(Application__.class, args); } }"); fichiers.put("Application__.java", m); }
             Morceau outils = new Morceau();
             Matcher unite = UNITE.matcher(fichiers.containsKey("persistence.xml") ? fichiers.get("persistence.xml").texte : "");
-            outils.texte.append((spring ? OUTILS.replace("/*TESTS*/", noms.contains("test") ? TESTS : "") : HIBERNATE.replace("/*BASE*/", CAVE + base + OPTIONS).replace("/*MOT*/", MOT).replace("/*OUVRIR*/", console.texte.indexOf("createEntityManagerFactory") >= 0 || !unite.find() ? ""
-                : "emf = Persistence.createEntityManagerFactory(\"" + unite.group(1) + "\"); em = emf.createEntityManager(); tx = em.getTransaction(); PARTIS.clear();")).replace("\n", " ")).append(console.texte).append("\n}}");
+            outils.texte.append((spring ? OUTILS.replace("/*TESTS*/", noms.contains("test") ? TESTS : "").replace("/*VIDER*/", noms.contains("data-jpa") ? "PARTIS.clear();" : "") : HIBERNATE.replace("/*BASE*/", CAVE + base + OPTIONS).replace("/*MOT*/", MOT).replace("/*OUVRIR*/", console.texte.indexOf("createEntityManagerFactory") >= 0 || !unite.find() ? ""
+                : "emf = Persistence.createEntityManagerFactory(\"" + unite.group(1) + "\"); em = emf.createEntityManager(); tx = em.getTransaction(); PARTIS.clear();")).replace("/*ORDRES*/", noms.contains("data-jpa") || !spring ? ORDRES : "").replace("\n", " ")).append(console.texte).append("\n}}");
             outils.debut = console.debut;
             fichiers.put("Console__.java", outils);
             List<Source> sources = new ArrayList<>();
             StringBuilder reglages = new StringBuilder(REGLAGES);
             boolean vraiePorte = Pattern.compile("8080|\\bporte\\(").matcher(texte).find();
             if (!vraiePorte) reglages.append("server.port=0\n");
+            if (noms.contains("data-jpa")) reglages.append("spring.jpa.properties.hibernate.session_factory.statement_inspector=bureau.Console__$Compteur\n");
+            if (cave != null) reglages.append("DB_USER=root\nDB_PASSWORD=" + MOT + "\n");
             if (spring) fichiers.putIfAbsent("application.properties", new Morceau());
             for (var f : fichiers.entrySet()) {
                 String nom = f.getKey(), t = f.getValue().texte.toString();
                 if (!nom.endsWith(".java")) {
-                    Path p = dossier.resolve(nom.endsWith(".html") && !nom.contains("/") ? "templates/" + nom : nom.endsWith(".xml") ? "META-INF/" + nom : nom);
+                    Path p = dossier.resolve(nom.endsWith(".html") && !nom.contains("/") ? "templates/" + nom : nom.endsWith(".xml") ? "META-INF/" + nom : nom.matches("\\w*__?\\w+\\.sql") ? "db/migration/" + nom : nom);
+                    String x = cave == null || !nom.endsWith(".properties") ? t : t.replaceAll("jdbc:mysql://(localhost|db-prod):3306/" + cave + "(?=\\s|$)", Matcher.quoteReplacement(CAVE + base + OPTIONS));
                     Files.createDirectories(p.getParent());
-                    Files.writeString(p, nom.equals("application.properties") ? reglages + t : nom.equals("persistence.xml") ? persistance(t, base, classes.toString()) : t);
+                    Files.writeString(p, nom.equals("application.properties") ? reglages + x : nom.equals("persistence.xml") ? persistance(t, base, classes.toString()) : x);
                     continue;
                 }
                 String paquet = nom.contains("/") ? nom.substring(0, nom.lastIndexOf('/')).replace('/', '.') : "bureau";
@@ -260,7 +279,7 @@ public class BancSpring {
                     if (!mis.contains(simple) && Pattern.compile("\\b" + simple + "\\b").matcher(t).find() && bibli.getResource(c.replace('.', '/') + ".class") != null) { tete.append("import ").append(c).append("; "); mis.add(simple); }
                 }
                 siens.forEach((c, p) -> { if (!p.equals(paquet) && Pattern.compile("\\b" + c + "\\b").matcher(t).find()) tete.append("import ").append(p).append('.').append(c).append("; "); });
-                if (nom.endsWith("Test.java")) for (String s : STATIQUES) if (bibli.getResource(s.replace('.', '/') + ".class") != null) tete.append("import static ").append(s).append(".*; ");
+                if (nom.endsWith("Test.java") || nom.endsWith("IT.java")) for (String s : STATIQUES) if (bibli.getResource(s.replace('.', '/') + ".class") != null) tete.append("import static ").append(s).append(".*; ");
                 sources.add(new Source(nom, t.startsWith("package ") ? t.replaceFirst(";", ";" + Matcher.quoteReplacement(tete.substring(tete.indexOf(";") + 1))) : tete + t));
             }
             boolean tests = Pattern.compile("\\b(essayer|couleur)\\(").matcher(console.texte).find();
@@ -275,13 +294,15 @@ public class BancSpring {
             }
             try (URLClassLoader chargeur = new URLClassLoader(new URL[] { dossier.toUri().toURL() }, bibli); var verrou = vraiePorte ? new RandomAccessFile(new File(System.getProperty("java.io.tmpdir"), "formation-porte-8080"), "rw") : null) {
                 if (verrou != null) verrou.getChannel().lock();
-                return jouer(chargeur, siens, spring, tests, terminal == null ? "" : terminal.texte.toString().strip());
+                return jouer(chargeur, siens, spring, tests, terminal == null ? "" : uneLigne(terminal.texte.toString()).strip());
             }
         } finally {
             if (!base.isEmpty()) effacer(base);
             try (Stream<Path> l = Files.walk(dossier)) { l.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
         }
     }
+
+    static String uneLigne(String t) { return t.replaceAll("(?m)^export (\\w+=\\S+)\\n", "$1 "); }                   // « export X=1 », puis la commande : le même effet que « X=1 commande »
 
     static String jouer(ClassLoader chargeur, Map<String, String> siens, boolean spring, boolean tests, String terminal) throws Exception {
         Method depart = null;
@@ -336,7 +357,7 @@ public class BancSpring {
         Map<Map<String, String>, Queue<Integer>> files = new LinkedHashMap<>();               // une variable d'environnement se règle avant de lancer Java : ces programmes-là ont leur machine à eux
         for (int i = 0; i < rendus.length; i++) {
             Map<String, String> env = new TreeMap<>();
-            Matcher m = Pattern.compile("(?m)^// terminal\\n((?:\\w+=\\S+ )+)").matcher(lire(travaux.get(i).split(" ")[0]));
+            Matcher m = Pattern.compile("(?m)^// terminal\\n((?:\\w+=\\S+ )+)").matcher(uneLigne(lire(travaux.get(i).split(" ")[0])));
             if (m.find()) for (String v : m.group(1).strip().split(" ")) env.put(v.split("=", 2)[0], v.split("=", 2)[1]);
             files.computeIfAbsent(env, x -> new ConcurrentLinkedQueue<>()).add(i);
         }
