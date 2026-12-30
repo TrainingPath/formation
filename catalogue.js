@@ -52,7 +52,7 @@ var CATALOGUE = {
 "cours-php": ["🐘","PHP","php21-l",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]],
 "cours-powerpoint": ["📊","PowerPoint","ppt21-j",21],
 "cours-projet-asm": ["🛠️","Projet système — ludostat","projasm8-l",8],
-"cours-projet-c": ["🧩","Projet full-stack — La Ludothèque (C · SQL · MySQL)","projc21-l",21],
+"cours-projet-c": ["🧩","Projet full-stack — La Ludothèque (C · SQL · MySQL)","projc21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-projet-c-pro": ["🏆","Projet outillé — La Ludothèque pro (C · conteneurisé · CI/CD · sécurisé)","projcpro21-l",21],
 "cours-projet-cpp": ["🧩","Projet full-stack — La Ludothèque (C++ · SQL · MySQL)","projcpp21-l",21],
 "cours-projet-cpp-pro": ["🏆","Projet outillé — La Ludothèque pro (C++ · conteneurisé · CI/CD · sécurisé)","projcpppro21-l",21],

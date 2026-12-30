@@ -179,6 +179,7 @@ function jouer(array $travail, string $ici): void
     if ($base && !($m = mysql())) { file_put_contents("$ici.json", 'null'); return; }                                // pas de MySQL ici
     if ($base) $m->exec("CREATE DATABASE $base");
     $fin = function () use (&$arret, $ici, $base) {                 // même après un exit, un dd(), ou une erreur que rien n'attrape
+        pcntl_alarm(0);                                               // le programme a fini : que le réveil ne sonne plus, au milieu de notre réponse
         $e = error_get_last(); while (ob_get_level() > 1) ob_end_flush();
         if (!$arret && $e && $e['type'] & (E_ERROR | E_PARSE | E_COMPILE_ERROR | E_CORE_ERROR)) $arret = strtok($e['message'], "\n");
         file_put_contents("$ici.json", json_encode(['sortie' => ob_get_clean(), 'arret' => $arret], JSON_INVALID_UTF8_SUBSTITUTE));

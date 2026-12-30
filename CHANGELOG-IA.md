@@ -9606,3 +9606,25 @@ Vent-Coulis, une rue qui monte, trois cents portes de couleur, et la pluie. Une 
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 870 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Dix-sept pannes provoquées une par une, dans le banc et les épisodes : dix-sept vues. L'une d'elles a montré qu'une preuve était trop lâche (une vue de santé qui n'interrogeait pas la base passait) : elle compte maintenant les questions posées.
+
+## Les jeux du projet C : « Le vingt et unième don », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Coupe-Court, un château vide. Le roi a loué, ou vendu, tout ce qui pourrait blesser sa fille : les escaliers, les fourchettes, les coins des tables. À son baptême, vingt parrains lui ont fait chacun un don. Une vieille machine les affiche, et ce sont vingt malédictions. Et il y en a un vingt et unième.
+
+- **Une mécanique de plus au banc du C** : `#include "base.h"` ouvre le vrai MySQL au programme, par sa bibliothèque pour le C ; chaque programme a sa base, créée, remplie, puis effacée. Un résultat qu'on oublie de rendre (`mysql_free_result`) fait rater la réponse, comme n'importe quelle fuite. GitHub installe `libmysqlclient-dev`.
+- 276 programmes compilés et lancés avec gcc, dont ceux qui parlent au vrai MySQL, et 17 requêtes jouées comme dans la page. Ni bibliothèque ni page de plus pour le site : `requete` est jouée par `mysql.js`, déjà là ; le C est comparé, et le jeu ne fait pas semblant de le lancer.
+- La vérification joue désormais aussi les réponses `comme: "sql"` d'une étape prouvée en C : elles étaient crues sur parole. Et elle dit ce que répond un banc d'essai qui ne répond pas comme prévu.
+- Le banc de Laravel arrête son réveil quand le programme a fini : il pouvait sonner au milieu de la réponse, et faire rater la vérification au hasard (une fois, le 30 décembre).
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 20 (vérifié), **`make test` ne peut pas se construire** : `tests.c` et `services.o` seuls, il manque `dao_ajouter_stock` à l'édition de liens (`undefined reference`) ;
+  - leçon 4 (vérifié), `char nom[100]` pour un `VARCHAR(100)` : un nom de cent lettres perd la dernière ; pareil, lu, pour `char login[50]` en leçon 9. Il faut une case de plus, celle du `'\0'` ;
+  - leçon 6 (vérifié), l'exemple `x'); DROP TABLE jeu;--` ne détruit rien : `mysql_query` refuse deux ordres d'un coup (erreur 1064), et MySQL veut une espace après `--`. Une injection à l'intérieur du même INSERT, elle, marche ;
+  - leçon 15 (vérifié), « même avec un % » : l'injection est bien neutralisée, mais un `%` ou un `_` tapé par le client reste un joker dans `LIKE CONCAT('%', ?, '%')`, et ramène tout le catalogue ;
+  - lu, pas essayé : `service_reappro` rend `ERR_SAISIE` pour un droit qui manque en leçon 7, `ERR_DROIT` en leçon 11 ; la transaction est dans le DAO dans l'exercice de la leçon 1, dans le service en leçon 12.
+
+### Contrôles
+
+- 84 étapes ; 151 bonnes réponses acceptées, 304 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 856 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une, dans le banc et les épisodes : dix-sept vues.

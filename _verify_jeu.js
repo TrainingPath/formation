@@ -354,6 +354,7 @@ function banc(lang, programmes) {
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
     if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
     if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400) || "outil absent"));
+    if (!/^\s*\[/.test(r.stdout)) throw new Error("le banc d'essai " + lang + " répond de travers : " + r.stdout.trim().slice(0, 1500));
     return JSON.parse(r.stdout).map(lang === "python" ? Python.expliquer : x => x);
   }
   if (lang === "web") {
@@ -404,7 +405,7 @@ function programmes(e, base) {
     return [Object.assign(un(tout, false), { dit: "avec la ligne fautive" }), Object.assign(un(tout.replace(fautive, () => p.corrige), true), { dit: "une fois corrigée" })];
   }
   if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length + (+p.refuse - 1) })]; }
-  if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche)),
+  if (e.type === "ecrire" && /^(code|sql)$/.test(e.comme)) return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche)),
     ...(p.lang === "asm" ? dispositions(e.reponses[0].split("\n")).slice(1).map(m => m.join("\n")).filter(r => Jeu.juger(e, r)[0]).map(r => un(r, true)) : [])];     // l'ordre où la page accepte ces lignes doit marcher, lui aussi
   if (e.type === "ordonner") return ordres(e.morceaux).map(m => un(m.join("\n"), joints(m) === joints(e.morceaux)));
   if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));

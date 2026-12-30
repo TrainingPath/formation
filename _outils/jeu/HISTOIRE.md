@@ -42,6 +42,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Qui a mangé l'âge du capitaine ? | `cours-projet-php-pro` | Ridule-les-Bains, ville d'eaux au bord d'un lac à pédalos, et sa pâtisserie « À l'Âge d'Or », où un gâteau est un âge ; du dimanche 1er au samedi 21 août 2027 | `age-…` : `boutique`, `boite`, `docteur`, `tortue`, `palais`, `premier-mot`, `grands-ages`, `paillasson`, `gateaux`, `blague`, `billes`, `anatole`, `huissier`, `affiche`, `courrier`, `chanson`, `nuit`, `tableau`, `rue`, `boite-ouverte`, `demi`, `file`, `lait`, `jardin`, `danse`, `ponton`, `secret`, `cle`, `chateau`, `tableau-mots`, `portes`, `coupes`, `detecteur`, `phrase`, `registre`, `chale`, `lac`, `rire`, `aveu`, `fours`, `brume`, `arrivee` |
 | Pas l'ombre d'un dragon | `cours-projet-python` | Cuit-sur-Place, ville toute blanche, sans un nuage ni un morceau de bois, et sa boutique « Aux Ombres portées » ; du vendredi 3 au jeudi 23 septembre 2027 | `cagnard-…` : `porte`, `plafond`, `place`, `cadran`, `prune`, `plouf`, `messieurs`, `toit`, `route`, `rire`, `pluie`, `calendrier`, `machine`, `brouette`, `fiche`, `couvercle`, `file`, `silence`, `serrure`, `couture`, `retard`, `peuplier`, `vitrine`, `quatorze`, `armoire`, `trappe`, `affiches`, `reste`, `registre`, `ligne`, `cri`, `valise`, `manuel`, `seau`, `repetition`, `chaud`, `journal`, `compte`, `veille`, `pied`, `midi`, `doigt` |
 | Frapper avant d'entrer | `cours-projet-python-pro` | Vent-Coulis, une seule rue qui monte sous la pluie, trois cents portes de couleur, et tout en haut la boutique « À la Porte d'à côté » ; du lundi 11 au dimanche 31 octobre 2027 | `toc-…` : `boutique`, `verte`, `balais`, `verre`, `portier`, `vert`, `registre`, `croix`, `maree`, `soupe`, `quai`, `horloge`, `liste`, `calendrier`, `mouette`, `cadenas`, `serrurier`, `cave`, `cidre`, `chaises`, `dimanche`, `sifflet`, `huit`, `soixante`, `seize`, `briques`, `cles`, `papier`, `trottoir`, `crounch`, `titre`, `rendue`, `recette`, `cordes`, `neuve`, `cour`, `repetition`, `demandes`, `tempete`, `louche`, `murs`, `entrez` |
+| Le vingt et unième don | `cours-projet-c` | Coupe-Court, un château au milieu de sa douve, vidé de tout ce qui a un coin, une pointe ou une marche, et le Garde-Meuble royal, qui loue et vend le reste ; du lundi 1er au dimanche 21 novembre 2027 | `don-…` : `baquet`, `tableau`, `copie`, `berceau`, `panier`, `parrains`, `fiches`, `malice`, `sablier`, `fenetre`, `baron`, `griffes`, `piece`, `jeux`, `valet`, `couloir`, `douve`, `escalier`, `experts`, `nage`, `porte`, `canard`, `ficelles`, `canons`, `courbe`, `invitations`, `ecoute`, `scene`, `liste`, `bougie`, `crayon`, `grille`, `puree`, `etoiles`, `mouchoirs`, `oubliette`, `journal`, `flamme`, `orage`, `saut`, `defense`, `rire` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -777,6 +778,25 @@ Un épisode, un jour : le *n* est le *n* + 2 septembre 2027 (le 3 est un vendred
 
 Un épisode, un jour : le *n* est le *n* + 10 octobre 2027 (le 11 est un lundi). Une porte, c'est cinq écus les sept jours, cinquante centimes le jour de plus.
 Après 22 h 14, portes perdues : quinze par nuit jusqu'au 8 (120), rien les 9, 10 et 11, 180 au 12, puis quinze par nuit (300 au 20). « En attente » : de 1 à 8 ; 8 trois fois ; de 9 à 17.
+
+## Le secret de Le vingt et unième don
+
+**Elle mourra… de rire.** Le vingt et unième parrain, que personne n'avait invité, a fait un don comme les autres. Il a ri, et tout le monde a cru au tonnerre : on n'a pas entendu la fin. La phrase continue, au dos de la page : *Et elle en redemandera.*
+
+- **Les vingt dons étaient bons.** C'est l'ancien programme de Maître Paraphe qui les abîme : un mot coupé, un nombre mal lu, une ligne qui manque. À chaque leçon, un bug, et un don qu'on rend. Un seul est perdu pour de bon : le troisième, coupé dans la base (`VARCHAR(12)`). *Elle tombera…* toujours sur ses pieds : on ne l'apprend qu'au 20, quand elle tombe.
+- **Il arrive une blague par semaine**, le lundi (1, 8, 15), sous la fenêtre, les bords brûlés, une odeur de poudre mouillée. C'est lui, **Pétard-Mouillé**. Un don se réalise à la lettre : il a compris dans la nuit ce qu'il avait dit. Alors il lui envoie des blagues mauvaises, exprès, pour l'habituer. Les notes de Malice montent (4, 9, 14), elle rit un peu (15) : il prend peur, et la suivante est la pire de toutes (16, 1/20) ; puis « Pas de blague aujourd'hui » (18), puis une feuille blanche, mouillée des deux côtés (19).
+- **« De quoi ? — De rire ? — On ne meurt pas de rire. — Dommage »** (10). Personne ne relève.
+- **« Je reviendrai ce jour-là. Je ne raterais ça pour rien au monde »** (2) : il parlait de son anniversaire.
+- **Les griffes du berceau** (6) : il ne serrait pas, il la berçait. L'œil à la fenêtre (11), l'invitation prise dans la suie (13), la chose énorme qui écoute sur le toit et cesse de respirer quand elle rit (14), les étoiles qui s'éteignent (17), les ardoises qui tremblent (18).
+- **« Comme s'il y en avait des deux côtés »** (15) : le dos de la page 21, vu à la bougie.
+- **Maître Paraphe l'a vu le premier soir** (4, 7, 8), et il a remis au lendemain, tous les jours, pendant vingt et un ans. Il abrège tout ; sa première phrase entière est son aveu (19). Une erreur que personne ne dit dure vingt et un ans.
+- **Médor est un dragon**, et Malice le sait depuis lundi (9). Le panneau INTERDIT AUX DRAGONS tombe au 16.
+- **Les canons** : loués au cirque Patatras (12), qui a laissé les siens, rouges, avec des étoiles. Ils tirent des confettis (20).
+- **Malice a toujours le dernier mot** : c'est son deuxième don (2). Dans tout le livre, aucune conversation où elle parle ne finit par un autre qu'elle. Le dernier mot du livre est le sien : « Encore. »
+- **Louer**, dernière lecture : *Ce qui se loue revient. Ce qui se vend s'en va. Ce qui se donne reste.* Jamais avant le 21.
+
+Un épisode, un jour : le *n* est le *n* novembre 2027 (le 1er est un lundi, le 21 un dimanche). La page du jour s'ouvre le matin ; la vingt et unième, à dix-huit heures.
+La demi-moustache du capitaine Qui-Vive date du 7 : il l'a perdue au jeu. Les autres la voient toujours, lui aussi.
 
 ## Ce que chaque épisode a promis
 
@@ -1515,8 +1535,29 @@ Après 22 h 14, portes perdues : quinze par nuit jusqu'au 8 (120), rien les 9, 1
 | Projet Python pro 19 | quinze demandes : Verte, entrer, 22 h 14 | leçon 20 : le troisième coup ne vient pas |
 | Projet Python pro 20 | la neuve s'ouvre sur tout à la fois ; « C'est… la porte » | leçon 21 : les fenêtres deviennent des murs |
 | Projet Python pro 21 | tout est vert, et quelqu'un dit oui ; « Entrez » | rien : le livre est fini |
+| Projet C 1 | « Un seul mot de trop » ; « Je m'appelle Mal » ; des blagues, sur du papier aux bords brûlés | leçon 2 : le vingt et unième don, on ne l'affiche pas |
+| Projet C 2 | *Elle aura le dernier mot*, et personne n'ajoute rien ; la poudre mouillée ; « et là, le tonnerre » | leçon 3 : douze canons regardent le ciel |
+| Projet C 3 | `VARCHAR(12)` ; la suite n'a jamais été écrite ; Dame Gouttière tombe du toit, l'air contente | leçon 4 : le chien a passé la nuit dehors |
+| Projet C 4 | quatre cases, l'idée de Maître Paraphe ; « C'était affiché » | leçon 5 : « Et s'il en manquait ailleurs ? » |
+| Projet C 5 | deux cents mains | leçon 6 : neuf cent douze lettres sous le toit |
+| Projet C 6 | « Cette ligne, je crois qu'elle parlait de moi » | leçon 7 : quatre griffes : « Il la berçait » |
+| Projet C 7 | Maître Paraphe compte des lettres ; « Dem. » | leçon 8 : voilà vingt et un ans qu'il dit demain |
+| Projet C 8 | 9/20 ; « Tu n'as jamais dit que c'était faux » | leçon 9 : *à corriger demain*, en marge |
+| Projet C 9 | onze pièces, puis quatre cents, et une baleine | leçon 10 : « Ton chien est un dragon » |
+| Projet C 10 | « Elle s'endormait avec » | leçon 11 : « De rire ? — On ne meurt pas de rire. — Dommage » |
+| Projet C 11 | « Je les entendais passer » ; une poignée en forme de canard | leçon 12 : un œil, grand comme une assiette |
+| Projet C 12 | les canons du cirque, rouges, avec des étoiles | leçon 13 : « On recommence ? » |
+| Projet C 13 | *À celui qu'on n'avait pas invité* | leçon 14 : la suie sur le rebord ; Tison ment très mal |
+| Projet C 14 | elle joue les blagues ; tout le monde rit | leçon 15 : sur le toit, il s'arrête de respirer |
+| Projet C 15 | 14/20, j'ai ri, un peu ; la dernière qualité : drôle | leçon 16 : des lettres des deux côtés |
+| Projet C 16 | la pire de toutes, un mardi ; ce qu'on cachait au roi | leçon 17 : « Il en vient dix, dimanche » |
+| Projet C 17 | la purée, vingt ans de fiançailles | leçon 18 : il manque des étoiles |
+| Projet C 18 | « C'est mon préféré » ; « Pas de blague aujourd'hui. Désolé » | leçon 19 : là-haut, quelqu'un tremble |
+| Projet C 19 | « 35 signes lus, 12 gardés » ; « tout le monde pleurait déjà » ; elle brûle le mot de passe | leçon 20 : une feuille blanche, mouillée des deux côtés |
+| Projet C 20 | *Elle tombera toujours sur ses pieds* ; des confettis | leçon 21 : « Les blagues. C'était toi » |
+| Projet C 21 | le bout de la ligne n'est pas le bout du texte ; « Encore » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon » et « Frapper avant d'entrer » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer » et « Le vingt et unième don » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
