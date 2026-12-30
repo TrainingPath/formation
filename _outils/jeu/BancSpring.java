@@ -97,15 +97,19 @@ public class BancSpring {
             public static void jouer() throws Exception { /*VIDER*/ """;
     static final String TESTS = """
             static void essayer(Class<?>... classes) { jouer(classes).forEach((n, r) -> System.out.println(n + " : " + r)); }
-            static String faux;                                                                /* un test qui n'a même pas commencé n'est pas « rouge » : le banc s'arrête, et dit pourquoi */
-            static void couleur(Class<?>... classes) { faux = null; var vus = jouer(classes).values(); if (faux != null) throw new IllegalStateException(faux); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
+            public static String raisons = "", manque;                                            /* pourquoi un test est rouge ; et ce qui a empêché un test de commencer : celui-là n'est pas « rouge », le banc s'arrête */
+            static void couleur(Class<?>... classes) { manque = null; var vus = jouer(classes).values(); if (manque != null) throw new IllegalStateException(manque); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
             static Map<String, String> jouer(Class<?>... classes) {
                 var demande = org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request().selectors(Arrays.stream(classes).map(org.junit.platform.engine.discovery.DiscoverySelectors::selectClass).toList()).build();
                 var vus = new TreeMap<String, String>();
                 org.junit.platform.launcher.core.LauncherFactory.create().execute(demande, new org.junit.platform.launcher.TestExecutionListener() {
                     public void executionFinished(org.junit.platform.launcher.TestIdentifier t, org.junit.platform.engine.TestExecutionResult r) {
                         boolean vert = r.getStatus() == org.junit.platform.engine.TestExecutionResult.Status.SUCCESSFUL;
-                        if (!vert && (!t.isTest() || String.valueOf(r.getThrowable().map(Throwable::getMessage).orElse("")).startsWith("Failed to load ApplicationContext"))) faux = r.getThrowable().map(e -> { var l = new StringJoiner(" / "); for (Throwable x = e; x != null && x != x.getCause(); x = x.getCause()) l.add(x.getClass().getSimpleName() + " : " + String.valueOf(x.getMessage()).lines().findFirst().orElse("")); return l.toString(); }).orElse("sans raison");
+                        if (!vert) {
+                            var l = new StringJoiner(" / ");
+                            for (Throwable x = r.getThrowable().orElse(null); x != null; x = x.getCause()) l.add(x.getClass().getSimpleName() + " : " + String.valueOf(x.getMessage()).strip().lines().findFirst().orElse(""));
+                            raisons += l + " ; "; if (!t.isTest() || l.toString().startsWith("IllegalStateException : Failed to load ApplicationContext")) manque = l.toString();
+                        }
                         if (t.isTest() || !vert) vus.put(t.getDisplayName().replace("()", ""), vert ? "vert" : "rouge, " + r.getThrowable().map(e -> { while (e.getCause() != null) e = e.getCause(); return String.valueOf(e.getMessage()).lines().findFirst().orElse(""); }).orElse(""));
                     }
                 });
@@ -355,7 +359,7 @@ public class BancSpring {
         System.setOut(avant);
         Matcher rate = Pattern.compile("\\n\\*+\\nAPPLICATION FAILED TO START\\n\\*+\\n\\nDescription:\\n\\n(.*?)\\n+Action:.*", Pattern.DOTALL).matcher(dit);
         if (rate.find()) { fin[0] = rate.group(1).strip().replaceAll("\\s*\\n\\s*", " "); dit = dit.substring(0, rate.start()); }
-        return "0 ? " + ecrire(dit) + "? " + ecrire(fin[0]) + "?";
+        return "0 " + ecrire(tests ? (String) outils.getField("raisons").get(null) : "") + "? " + ecrire(dit) + "? " + ecrire(fin[0]) + "?";
     }
 
     static void enfant() throws Exception {

@@ -1,7 +1,8 @@
 /* Joue les commandes de terminal des jeux, chacune dans un dossier vide et une maison vide, avec le vrai bash et le vrai Git. Reçoit, en JSON,
    [[texte, entrée, options], …]. Rend, en JSON, { sortie, arret } : arret est la plainte de la commande qui a tout arrêté, « sans fin », ou rien.
    La première commande qui échoue arrête tout. La date et l'auteur sont fixés : les commits portent donc toujours les mêmes numéros.
-   options : { tout: true } mêle à la sortie ce que les commandes disent sur l'autre canal (« Switched to branch… »).
+   options : { tout: true } mêle à la sortie ce que les commandes disent sur l'autre canal (« Switched to branch… ») ; { seul: true } attend que les autres programmes aient fini
+   (le cache de Docker : deux constructions qui commencent ensemble, par les mêmes lignes, se le font manquer).
    Pour préparer un dépôt sans le montrer, preuve.dans dispose de trois mots : « carnet » (un dépôt neuf, signé Rature),
    « page dragon.txt "ailes : 2" "queue : 1" » (écrit un fichier, une ligne par texte) et « photo "message" » (tout ajouter, puis commit).
    « dotnet ef » est le vrai outil de migrations ; « dotnet new », le vrai aussi, sans chercher de paquets sur Internet.

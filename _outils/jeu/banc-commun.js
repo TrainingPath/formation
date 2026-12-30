@@ -14,8 +14,9 @@ const lancer = (commande, args, cwd, entree, delai, env) => new Promise(fin => {
 async function servir(juger) {
   const travaux = JSON.parse(fs.readFileSync(0, "utf8")), rendus = [];
   let k = 0;
-  const ouvrier = async () => { while (k < travaux.length) { const i = k++; rendus[i] = await juger(travaux[i], i); } };
+  const seuls = travaux.map((t, i) => i).filter(i => (travaux[i][2] || {}).seul), ouvrier = async () => { while (k < travaux.length) { const i = k++; if (!seuls.includes(i)) rendus[i] = await juger(travaux[i], i); } };
   await Promise.all(Array.from({ length: os.cpus().length + 1 }, ouvrier));
+  for (const i of seuls) rendus[i] = await juger(travaux[i], i);                // options : { seul: true }, quand les voisins fausseraient la mesure
   process.stdout.write(JSON.stringify(rendus));
 }
 module.exports = { lancer, servir };
