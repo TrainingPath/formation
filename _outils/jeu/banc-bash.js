@@ -48,6 +48,7 @@ function atelier(texte, ici) {
 async function juger([texte, entree, options], i) {
   const dossier = path.join(ICI, String(i)), maison = path.join(dossier, "maison"), ici = path.join(dossier, "ici");
   fs.mkdirSync(maison, { recursive: true }); fs.mkdirSync(ici);
+  if (fs.existsSync(path.join(os.homedir(), ".my.cnf"))) fs.copyFileSync(path.join(os.homedir(), ".my.cnf"), path.join(maison, ".my.cnf"));      // de quoi parler au MySQL de la machine
   fs.writeFileSync(path.join(maison, ".gitconfig"), "[init]\n\tdefaultBranch = master\n[advice]\n\tstatusHints = false\n\tdetachedHead = false\n[core]\n\tquotePath = false\n");
   const env = { PATH: process.env.PATH, HOME: maison, LC_ALL: "C.UTF-8", TZ: "Europe/Brussels", GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE, GIT_CONFIG_NOSYSTEM: "1", GIT_DEFAULT_HASH: "sha1", GIT_EDITOR: "true", GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" }, commandes = atelier(texte, ici);
   if (commandes !== null) {
