@@ -9202,3 +9202,22 @@ Elle durait 9 min 24 avec 303 épisodes, et la limite est de 15. Elle se fait ma
 - Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
   1 392 gestes, rien de caché ; contraste le plus bas, 4,96, dans les deux thèmes.
 - Quatre pannes de plus provoquées une par une : chacune a été vue.
+
+## Les jeux de Tests logiciels : « Les Presque », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un petit port, un lac trop lisse, et des gens justes presque tout le temps. On les démasque avec des tests ; puis on apprend à poser la question avant.
+
+- **On écrit de vrais tests, et ils sont vraiment joués.** `python.js` contient maintenant un petit pytest. Le jeu demande une fiche, la joue sur la bonne règle et sur
+  celui qui se trompe, et vérifie qu'elle est verte pour l'un et rouge pour l'autre : toute fiche juste est acceptée, quelle que soit sa forme.
+- **Le petit pytest est comparé au vrai** à chaque vérification, sur 27 tests verts et rouges (`_outils/jeu/essai_pytest.py`).
+- **Les comptes rendus sont ceux des vrais outils** : pytest, sa couverture, flake8, black. Les leçons 15 et 16 sont prouvées par un vrai Django (`_outils/jeu/banc-django.py`), avec
+  une vraie base ; la page, elle, compare, et le dit.
+- `cours-tests/exo-ecriture.js` : deux lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python, comme dans `cours-python`. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 90 étapes ; 128 bonnes réponses acceptées, 281 vides ou fausses refusées avec un message utile, 259 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  3 048 gestes, rien de caché ; contraste le plus bas, 4,96, sur 896 écrans, dans les deux thèmes.
+- Une vraie panne trouvée en jouant dans le navigateur : Python ne se chargeait pas dans ce cours. Réparée, et la vérification automatique la voit maintenant.
+- Six pannes provoquées une par une : chacune a été vue.
