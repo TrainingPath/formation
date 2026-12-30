@@ -2,7 +2,7 @@
 Rend, en JSON, { sortie, arret } : arret est la dernière ligne de l'erreur, « sans fin », ou rien.
 Une ligne « # port/models.py » ouvre un fichier du projet ; « # console » referme : ce qui n'est dans aucun fichier est joué à la fin, tables créées.
 Ce programme-là dispose de essayer("le vrai"), qui joue les fiches de tous les tests.py et affiche « le vrai : vert », « rouge » ou « aucun test trouvé »,
-et de visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER"), qui affiche ce que reçoit un vrai navigateur ; lire(…) n'en garde que le texte.
+et de visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER"), qui affiche ce que reçoit un vrai navigateur ; lire(…) n'en garde que le texte. dire(qs) écrit le SQL d'un QuerySet, abrégé comme dans les leçons.
 Un dossier est une application ; les adresses sont dans le premier urls.py, celui de config d'abord ; un settings.py peut ajouter des réglages."""
 import contextlib, glob, html, importlib, io, json, logging, multiprocessing, os, re, signal, sys, tempfile, traceback, unittest
 from urllib.parse import parse_qsl
@@ -28,6 +28,12 @@ def essayer(nom):
     for f in sorted(glob.glob("*/tests.py")): fiches.addTests(unittest.TestLoader().loadTestsFromModule(importlib.import_module(f[:-3].replace("/", "."))))
     fiches.run(vu)
     if nom: print(nom, ":", "aucun test trouvé" if not vu.testsRun else "vert" if vu.wasSuccessful() else "rouge")
+
+
+def dire(qs):
+    """Le SQL d'un QuerySet, abrégé comme dans les leçons : sans guillemets, « … » pour la liste des colonnes, et leur nom court s'il n'y a qu'une table."""
+    sql = re.sub(r"^SELECT (DISTINCT )?\w+\.\w+(, \w+\.\w+)* FROM", r"SELECT \1… FROM", str(qs.query).replace('"', ""))
+    print(sql if " JOIN " in sql else re.sub(r"\b[a-z_]+\.(\w+)", r"\1", sql))
 
 
 class Visiteur:
@@ -85,7 +91,7 @@ def jouer(travail):
         os.chdir(ici)
         try:
             fichiers = ranger(texte); monter(fichiers)
-            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True)})
+            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "dire": dire, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True)})
         except BaseException as e:
             arret = "sans fin" if str(e) == "sans fin" else traceback.format_exception_only(e)[-1].strip()
         os.chdir("/")
@@ -94,4 +100,5 @@ def jouer(travail):
 
 if __name__ == "__main__":
     with multiprocessing.get_context("fork").Pool(os.cpu_count() + 1, maxtasksperchild=1) as p:       # un processus neuf par programme : un seul projet Django par processus
-        print(json.dumps(p.map(jouer, json.load(sys.stdin), chunksize=1)))
+        rendu = p.map(jouer, json.load(sys.stdin), chunksize=1)
+    print(json.dumps(rendu))          # une fois les ouvriers partis : un remplaçant né à cet instant l'écrirait une seconde fois
