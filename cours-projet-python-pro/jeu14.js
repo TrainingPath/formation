@@ -59,7 +59,7 @@ var JEU = {
         { t: "--verbose", non: "Il raconte tout, au contraire. Avec les mots de passe." },
         { t: "--quiet", non: "Tu veux qu'il parle, et qu'il se taise sur une seule chose." }
       ],
-      preuve: { lang: "atelier", dans: ["# ordre.sh", "@", "# terminal", "git init -q -b main; git config user.name P; git config user.email p@portes.example", "printf 'api_key = \"%s\"\\n' \"$(printf potiron | sha1sum | cut -c1-40)\" > cles.py; git add cles.py; git commit -qm un; echo 1 > a.txt; git add a.txt; git commit -qm deux", "bash ordre.sh -v > rapport.txt 2>&1 && echo \"rien trouvé\" || true", "grep -q \"$(printf potiron | sha1sum | cut -c1-40)\" rapport.txt && echo \"tout le monde l'a lu\" || { grep -q REDACTED rapport.txt && echo \"trouvé, et masqué\"; }"], sortie: "trouvé, et masqué" },
+      preuve: { lang: "atelier", dans: ["# ordre.sh", "@", "# terminal", "git init -q -b main; git config user.name P; git config user.email p@portes.example", "printf 'api_key = \"%s\"\\n' \"$(printf potiron | sha1sum | cut -c1-40)\" > cles.py; git add cles.py; git commit -qm un; echo 1 > a.txt; git add a.txt; git commit -qm deux", "sed -i 's/$/ -v/' ordre.sh; bash ordre.sh > rapport.txt 2>&1 && echo \"rien trouvé\" || true", "grep -q \"$(printf potiron | sha1sum | cut -c1-40)\" rapport.txt && echo \"tout le monde l'a lu\" || { grep -q REDACTED rapport.txt && echo \"trouvé, et masqué\"; }"], sortie: "trouvé, et masqué" },
       indices: [
         "Quand on noircit des lignes dans un document, l'anglais a un verbe pour cela.",
         "Il commence comme « rédiger ».",

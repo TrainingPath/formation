@@ -19,7 +19,7 @@ var JEU = {
         { t: "env: { DJANGO_SECRET_KEY: cle-de-ci }", oui: true },
         { t: "name: DJANGO_SECRET_KEY=cle-de-ci", non: "Un très joli nom, pour une étape. Rien de plus." }
       ],
-      preuve: { lang: "actions", dans: ["# etape.yml", "@", "# terminal", "django-admin startproject ville . ; sed -i 's/^SECRET_KEY = .*/import os; SECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]/' ville/settings.py", "mkdir -p .github/workflows outils; ln -s \"$(command -v python3)\" outils/python; git init -q", "{ printf 'name: CI\\non: push\\njobs:\\n  verifier:\\n    runs-on: ubuntu-latest\\n    steps:\\n'; sed 's/^/      /' etape.yml; } > .github/workflows/ci.yml", "PATH=$PWD/outils:$PATH act push > sortie 2>&1 && echo \"vert\" || echo \"rouge\""], sortie: "vert" },
+      preuve: { lang: "actions", dans: ["# etape.yml", "@", "# terminal", "django-admin startproject ville . ; sed -i 's/^SECRET_KEY = .*/import os; SECRET_KEY = os.environ[\"DJANGO_SECRET_KEY\"]/' ville/settings.py", "mkdir -p .github/workflows outils; ln -s \"$(command -v python3)\" outils/python; git init -q", "{ printf 'name: CI\\non: push\\njobs:\\n  verifier:\\n    runs-on: ubuntu-latest\\n    steps:\\n      - uses: actions/checkout@v4\\n'; sed 's/^/      /' etape.yml; } > .github/workflows/ci.yml", "git config user.name P; git config user.email p@portes.example; git add -A; git commit -qm un", "PATH=$PWD/outils:$PATH act push > sortie 2>&1 && echo \"vert\" || echo \"rouge\""], sortie: "vert" },
       indices: [
         "C'est une variable d'environnement qui manque.",
         "GitHub a un mot pour les poser, sous une étape.",

@@ -50,13 +50,13 @@ var JEU = {
       type: "ecrire",
       recit: "« Les portes se font au gabarit, dit-elle. Un gabarit, autant de portes qu'on veut. — Quel gabarit ? — Oh, un vieux. » Docker fait pareil : une image, des conteneurs. Dans l'image <code>porte</code>, couleur.txt dit « verte ».",
       demande: "Combien de conteneurs disent « rouge » ? En chiffres.",
-      montre: ["docker run -d --name a porte sleep 99", "docker run -d --name b porte sleep 99", "docker run -d --name c porte sleep 99", "docker exec a sh -c 'echo rouge > couleur.txt'"],
+      montre: ["docker run -d --name mer porte sleep 99", "docker run -d --name quai porte sleep 99", "docker run -d --name cave porte sleep 99", "docker exec mer sh -c 'echo rouge > couleur.txt'"],
       reponses: ["1"],
       faux: [
         { t: "3", non: "Tu n'as repeint ni le gabarit, ni les deux autres. Ils ne se connaissent même pas." },
-        { t: "0", non: "Si, si. <code>exec</code> est entré dans <code>a</code>, avec un pinceau." }
+        { t: "0", non: "Si, si. <code>exec</code> est entré dans <code>mer</code>, avec un pinceau." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# Dockerfile", "FROM alpine", "RUN echo verte > /couleur.txt", "# terminal", "docker rm -f a b c > /dev/null 2>&1 || true", "docker build -q -t porte . > /dev/null 2>&1", "{", "@", "} > /dev/null", "for x in a b c; do docker exec $x cat couleur.txt; done | grep -c rouge", "docker rm -f a b c > /dev/null 2>&1"], sortie: "1" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# Dockerfile", "FROM alpine", "RUN echo verte > /couleur.txt", "# terminal", "docker rm -f mer quai cave > /dev/null 2>&1 || true", "docker build -q -t porte . > /dev/null 2>&1", "{", "@", "} > /dev/null", "for x in mer quai cave; do docker exec $x cat couleur.txt; done | grep -c rouge", "docker rm -f mer quai cave > /dev/null 2>&1"], sortie: "1" },
       indices: [
         "Trois conteneurs, faits sur la même image.",
         "On n'a touché ni à l'image, ni à toute la famille.",
