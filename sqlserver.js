@@ -626,7 +626,7 @@
       const n = bas(f.nom); if (!f.args && !f.db) { for (let e = env; e; e = e.haut) if (e.ctes && n in e.ctes) return e.ctes[n](); if (this.cadre.pseudo && n in this.cadre.pseudo) { const p = this.cadre.pseudo[n]; return this.sec ? { ...p, lignes: [] } : p; } }
       const o = this.objet(f.nom, f.db); if (!o || !(o.g === "TABLE" || o.g === "VIEW" || (o.g === "FUNCTION" && o.q)) || !f.args !== (o.g !== "FUNCTION")) aLaLigne(f.l, () => refus(208, f.dit || f.nom));
       if (o.g === "TABLE") return this.sec ? { ...o, lignes: [] } : o;
-      if (o.params && f.args.length < o.params.length) aLaLigne(f.l, () => refus(313, f.dit)); const vars = new Map((o.params || []).map((p, i) => [p.nom, { type: p.type, v: f.args[i] && f.args[i].t !== "defaut" ? convertir(this.val(f.args[i], env), this.typer(f.args[i], env), p.type) : p.def ? this.val(p.def, null) : null }])), r = this.entrer({ vars }, () => this.requete(o.q, null));
+      if (o.g === "FUNCTION" && f.args.length < o.params.length) aLaLigne(f.l, () => refus(313, f.dit)); const vars = new Map((o.params || []).map((p, i) => [p.nom, { type: p.type, v: f.args[i] && f.args[i].t !== "defaut" ? convertir(this.val(f.args[i], env), this.typer(f.args[i], env), p.type) : p.def ? this.val(p.def, null) : null }])), r = this.entrer({ vars }, () => this.requete(o.q, null));
       return { cols: r.cols.map((c, i) => ({ ...c, nom: o.cols ? o.cols[i] : c.nom })), lignes: r.lignes };
     }
     requete(q, env) {
