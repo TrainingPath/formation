@@ -214,6 +214,25 @@ function laravel() {
   }
   return projet = ici;
 }
+/* Spring et Hibernate : les bibliothèques de chaque brique (web, data-jpa…), que Maven va chercher une fois. SPRING, s'il est posé, désigne un dossier tout prêt. Rien, si Maven manque. */
+let briques;
+function spring() {
+  if (briques !== undefined) return briques;
+  const VERSION = "4.0.1", ici = process.env.SPRING || path.join(os.tmpdir(), "formation-spring-" + VERSION), BOOT = "org.springframework.boot", H2 = ["com.h2database", "h2"];
+  if (process.env.SPRING || fs.existsSync(path.join(ici, "base.txt"))) return briques = ici;
+  const liste = { base: [[BOOT, "spring-boot-starter"]], h2: [H2], hibernate: [["org.hibernate.orm", "hibernate-core"], H2], test: [[BOOT, "spring-boot-starter-webmvc-test"], ["org.junit.platform", "junit-platform-launcher"]], "security-test": [[BOOT, "spring-boot-starter-security-test"]] };
+  ["web", "data-jpa", "validation", "security", "thymeleaf", "actuator"].forEach(n => liste[n] = [[BOOT, "spring-boot-starter-" + n]]);
+  const projet = fs.mkdtempSync(path.join(os.tmpdir(), "briques-")), pom = (dossier, parent, reste) => { fs.mkdirSync(path.join(projet, dossier), { recursive: true });
+    fs.writeFileSync(path.join(projet, dossier, "pom.xml"), '<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><parent>' + parent + "</parent><groupId>jeux</groupId><version>1</version>" + reste + "</project>"); };
+  pom(".", "<groupId>" + BOOT + "</groupId><artifactId>spring-boot-starter-parent</artifactId><version>" + VERSION + "</version><relativePath/>", "<artifactId>jeux</artifactId><packaging>pom</packaging><modules>" + Object.keys(liste).map(n => "<module>" + n + "</module>").join("") + "</modules>");
+  for (const n in liste) pom(n, "<groupId>jeux</groupId><artifactId>jeux</artifactId><version>1</version>", "<artifactId>jeux-" + n + "</artifactId><dependencies>" + liste[n].map(([g, a]) => "<dependency><groupId>" + g + "</groupId><artifactId>" + a + "</artifactId></dependency>").join("") + "</dependencies>");
+  const r = spawnSync("mvn", ["-B", "-q", "dependency:build-classpath", "-Dmdep.outputFile=liste.txt"], { cwd: projet, encoding: "utf8", shell: process.platform === "win32" });
+  if (r.error || r.status !== 0) { fs.rmSync(projet, { recursive: true, force: true }); if (process.env.CI) throw new Error("les bibliothèques de Spring ne viennent pas : " + (r.error || r.stdout.slice(-1500))); return briques = ""; }
+  fs.mkdirSync(ici, { recursive: true });
+  Object.keys(liste).reverse().forEach(n => fs.copyFileSync(path.join(projet, n, "liste.txt"), path.join(ici, n + ".txt")));      // « base » en dernier : il dit que tout y est
+  fs.rmSync(projet, { recursive: true, force: true });
+  return briques = ici;
+}
 const BANCS = {
   mysql: () => { },                                                // mysql.js, ici, et le vrai à la fin : memesServeurs
   sqlserver: () => { },
@@ -241,6 +260,8 @@ const BANCS = {
   yaml: () => ["python3", ["-c", "import json, sys\ntry: import yaml\nexcept ImportError: sys.exit(3)\ndef lire(t):\n    try: return {'sortie': json.dumps(yaml.safe_load(t), ensure_ascii=False, sort_keys=True), 'arret': ''}\n    except yaml.YAMLError as e: return {'sortie': '', 'arret': ' '.join(str(e).split())}\nprint(json.dumps([lire(t) for t, *_ in json.load(sys.stdin)]))"]],     // ce que la machine y lit, en JSON
   ...Object.fromEntries(["asm", "att", "arm64", "c-asm"].map(l => [l, () => ["node", [path.join(OUTILS, "banc-asm.js"), l]]])),
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
+  spring: () => spring() ? ["java", [path.join(OUTILS, "BancSpring.java"), spring(), path.join(OUTILS, "BancSpring.java")]] : ["maven-absent", []],
+  thymeleaf: () => BANCS.spring(),
   csharp(ici) {
     const commande = require("./_csharp.js")();
     if (!commande) return ["dotnet", ["--sdk-10-absent"]];

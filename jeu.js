@@ -110,7 +110,9 @@ var Jeu = (function () {
     laravel: s => PAREIL.php(s),
     blade: s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{\{--[^]*?--\}\}/g),
     razor: s => droit(s).replace(/("[^"\n]*")|<!--[^]*?-->|@\*[^]*?\*@/g, (x, texte) => texte || ""),
-    dotnet: s => droit(s).replace(NOTES, (x, texte) => texte || "")
+    dotnet: s => droit(s).replace(NOTES, (x, texte) => texte || ""),
+    spring: s => PAREIL.dotnet(s),
+    thymeleaf: s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->/g)
   });
   const sortie = s => droit(s).replace(/\s+$/, "").split("\n").map(l => l.trimEnd());
   /* Jusqu'où deux lignes de code disent la même chose : [nombre de signes communs, le début écrit par l'élève]. */
