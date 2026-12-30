@@ -89,7 +89,7 @@ var JEU = {
       reussite: "Un seul nom, tous les mercredis : A. Personne d'autre, jamais. Frangipane regarde ses douze cloches. « Les gens n'en veulent pas », dit-elle."
     }
   ],
-  fin: "Le capitaine passe. « Toujours rien ? » Il s'assied près du poêle, et raconte une blague à la tortue : « Une tortue se fait attaquer par deux escargots. « Racontez », dit le gendarme. « Je ne sais pas, tout est allé si vite ! » » Elle le regarde. Elle ne rit pas. Elle ne rit jamais.",
+  fin: "Le capitaine passe. « Toujours rien ? » Il s'assied près du poêle, et raconte une blague à la tortue : « Une tortue se fait attaquer par deux escargots. Le gendarme lui dit : racontez. Elle répond : je ne sais pas, tout est allé si vite ! » Elle le regarde. Elle ne rit pas. Elle ne rit jamais.",
   acquis: "Tu sais donner la parole à un modèle, et surveiller ce qu'il dit.",
   suite: "« Depuis quand Vitesse a-t-elle des lunettes ? » demande Tison. « Depuis qu'elle voit moins bien », dit Frangipane. C'est logique. La clochette tinte. Un petit garçon pose une bille sur le comptoir. Puis une autre. Puis une autre. « C'est pour quatre-vingts ans, s'il vous plaît. »"
 };
