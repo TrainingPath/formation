@@ -5,7 +5,7 @@
    dans aucun fichier est joué à la fin, tables créées. Les « use » habituels et l'espace de noms sont mis tout seuls ; une migration peut se réduire à ses Schema::create, un contrôleur, un modèle ou un test à ses méthodes.
    Ce programme-là dispose de visiter("GET /messages", "POST /messages auteur=Tison&contenu=Oui", "ACTUALISER"), qui affiche ce que reçoit un vrai navigateur : le code
    s'il n'est pas 200, « → /messages » pour une redirection, et la page ; lire(…) n'en garde que le texte, page(…) la rend sans rien écrire. Un corps qui s'ouvre par { est du JSON. comme($user) entre sous ce nom.
-   dire($requete) écrit son SQL, valeurs comprises ; ordres(fn () => …) rend la liste de ceux qu'elle envoie. essayer("le vrai") joue les tests, et dit « le vrai : vert ». */
+   ensemble(fn () => …, fn () => …) joue les deux à la même seconde, chacun dans son processus. dire($requete) écrit son SQL, valeurs comprises ; ordres(fn () => …) rend la liste de ceux qu'elle envoie. essayer("le vrai") joue les tests, et dit « le vrai : vert ». */
 use Illuminate\Contracts\Console\Kernel as Console;
 use Illuminate\Contracts\Http\Kernel as Http;
 use Illuminate\Http\Request;
@@ -66,7 +66,7 @@ function meubler(string $ici): void
 {
     global $projet;
     poser("$ici/vendor/autoload.php", '<?php $c = require ' . var_export("$projet/vendor/autoload.php", true) . '; foreach (' . var_export(CLASSES, true) . ' as $e => $d) $c->setPsr4($e, dirname(__DIR__) . "/$d"); $c->addClassMap(array_filter(' . var_export(siennes($ici), true) . ', "is_file")); $_ENV["APP_BASE_PATH"] ??= dirname(__DIR__); return $c;');
-    foreach (['bin', 'composer', 'laravel'] as $d) symlink("$projet/vendor/$d", "$ici/vendor/$d");
+    foreach (glob("$projet/vendor/*", GLOB_ONLYDIR) as $d) symlink($d, "$ici/vendor/" . basename($d));
     touch("$ici/database/database.sqlite");
 }
 
@@ -95,6 +95,14 @@ function monter(string $ici, array $fichiers): void
     foreach (CLASSES as $e => $d) $chargeur->setPsr4($e, "$ici/$d");
     $chargeur->addClassMap(array_filter(siennes($ici), 'is_file'));
 }
+
+/* « // mysql », seul sur sa ligne : le vrai MySQL, dans une base à soi. MYSQL_MDP : le mot de passe de root, sur cette machine ; ou MYSQL_PRISE, le chemin de sa prise. */
+function mysql(): ?PDO
+{
+    [$mdp, $prise] = [getenv('MYSQL_MDP'), getenv('MYSQL_PRISE')];
+    try { return $mdp === false && !$prise ? null : new PDO('mysql:' . ($prise ? "unix_socket=$prise" : 'host=127.0.0.1'), 'root', $mdp ?: ''); } catch (PDOException) { return null; }
+}
+function sous_mysql(string $base): string { return "DB_CONNECTION=mysql\nDB_HOST=127.0.0.1\nDB_SOCKET=" . getenv('MYSQL_PRISE') . "\nDB_DATABASE=$base\nDB_USERNAME=root\nDB_PASSWORD=" . getenv('MYSQL_MDP') . "\n"; }
 
 /* Un projet qui vient de s'ouvrir, comme à chaque requête : rien ne reste de la précédente, sauf ce qui est écrit sur le disque. */
 function ouvrir(string $ici, bool $console)
@@ -151,25 +159,39 @@ function page(string $d): string { return Visiteur::demander(...explode(' ', $d,
 function comme($user): void { Visiteur::$moi['qui'] = $user; }
 function dire($requete): void { echo str_replace('"', '', $requete->toRawSql()), "\n"; }
 function ordres(Closure $f): array { $l = []; app('db')->listen(function ($q) use (&$l) { $l[] = str_replace('"', '', $q->toRawSql()); }); $f(); return $l; }
-function essayer(string $nom): void
+function essayer(string $nom, bool $mysql = false): void              // true : les mêmes essais, mais dans une base MySQL toute neuve
 {
-    exec('php -d xdebug.mode=off vendor/bin/phpunit --colors=never --no-progress --do-not-cache-result 2>&1', $dit, $code);
+    if ($mysql) { $base = 'jeu_essai_' . getmypid(); mysql()->exec("CREATE DATABASE $base"); }
+    exec(($mysql ? 'env ' . strtr(trim(sous_mysql($base)), "\n", ' ') . ' ' : '') . 'php -d xdebug.mode=off vendor/bin/phpunit --colors=never --no-progress --do-not-cache-result 2>&1', $dit, $code);
+    if ($mysql) mysql()->exec("DROP DATABASE $base");
     echo "$nom : ", preg_grep('~No tests executed~', $dit) ? 'aucun test trouvé' : ($code ? 'rouge' : 'vert'), "\n";
+}
+
+/* Deux gens, à la même seconde : chacun son processus et sa connexion, et l'on traîne un peu après chaque lecture. */
+function ensemble(Closure ...$gens): void
+{
+    $app = app(); $app['db']->purge();
+    foreach ($gens as $f) if (!pcntl_fork()) { $GLOBALS['fin'] = null; ob_start(); $app['db']->listen(fn ($q) => str_starts_with($q->sql, 'select') && usleep(250000)); try { $f(); } catch (Throwable) { } posix_kill(getmypid(), SIGKILL); }
+    while (pcntl_wait($s) > 0);
 }
 
 function jouer(array $travail, string $ici): void
 {
-    global $fin; $arret = '';
-    $fin = function () use (&$arret, $ici) {                 // même après un exit, un dd(), ou une erreur que rien n'attrape
+    global $fin; $arret = ''; $base = preg_match('~^// mysql$~m', $travail[0]) ? 'jeu_' . getmypid() : '';
+    if ($base && !($m = mysql())) { file_put_contents("$ici.json", 'null'); return; }                                // pas de MySQL ici
+    if ($base) $m->exec("CREATE DATABASE $base");
+    $fin = function () use (&$arret, $ici, $base) {                 // même après un exit, un dd(), ou une erreur que rien n'attrape
         $e = error_get_last(); while (ob_get_level() > 1) ob_end_flush();
         if (!$arret && $e && $e['type'] & (E_ERROR | E_PARSE | E_COMPILE_ERROR | E_CORE_ERROR)) $arret = strtok($e['message'], "\n");
         file_put_contents("$ici.json", json_encode(['sortie' => ob_get_clean(), 'arret' => $arret], JSON_INVALID_UTF8_SUBSTITUTE));
+        if ($base) mysql()->exec("DROP DATABASE $base");
     };
     pcntl_async_signals(true); pcntl_signal(SIGALRM, fn () => throw new Error('sans fin')); pcntl_alarm(5);
     ob_start();
     try {
         mkdir($ici); chdir($ici);
-        monter($ici, $f = ranger($travail[0]));
+        $f = ranger($travail[0]); if ($base) $f['.env'] = ($f['.env'] ?? '') . sous_mysql($base);
+        monter($ici, $f);
         ouvrir($ici, true)->make(Console::class)->call('migrate', ['--force' => true]);
         (static function () { require 'jeu.php'; })();
     } catch (Throwable $e) {

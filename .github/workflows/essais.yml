@@ -1,0 +1,29 @@
+name: Essais
+on:
+  push:
+    branches: [onglet-jeu]
+jobs:
+  essais:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    continue-on-error: true
+    steps:
+      - name: Le Dockerfile de la leçon 17
+        run: |
+          composer create-project --quiet --no-interaction laravel/laravel ludotheque 2>&1 | tail -3
+          cd ludotheque; printf '.env\n.git\n' > .dockerignore
+          printf '%s\n' 'FROM composer:2 AS build' 'WORKDIR /app' 'COPY composer.json composer.lock ./' 'RUN composer install --no-dev --no-scripts --optimize-autoloader --no-interaction' 'COPY . .' 'RUN composer dump-autoload --optimize' 'FROM php:8.5-fpm-alpine' 'RUN docker-php-ext-install pdo_mysql opcache' 'WORKDIR /var/www' 'COPY --from=build --chown=www-data:www-data /app .' 'USER www-data' 'EXPOSE 9000' 'CMD ["php-fpm"]' > Dockerfile
+          docker build -t ludo . 2>&1 | tail -25; echo "CODE ${PIPESTATUS[0]}"
+          sed -i 's/ opcache$//' Dockerfile; docker build -q -t ludo2 . 2>&1 | tail -5; echo "CODE ${PIPESTATUS[0]}"
+          docker run --rm ludo2 sh -c 'whoami; php -m | grep -i opcache; ls vendor/bin; ls -la .env 2>&1'
+      - name: Le ping de la leçon 2
+        if: always()
+        run: |
+          docker run -d --name m -e MYSQL_ROOT_PASSWORD=x -e MYSQL_DATABASE=ludotheque -e MYSQL_USER=ludo_app -e MYSQL_PASSWORD=y mysql:8.4 > /dev/null
+          for i in $(seq 1 90); do a=$(docker exec m mysqladmin ping -h localhost 2>&1 | grep -c alive || true); b=$(docker exec m mysql -h 127.0.0.1 -uludo_app -py ludotheque -e 'select 1' 2>&1 | grep -c '^1' || true); echo "$i localhost=$a vraie=$b"; sleep .25; done | awk '{ if ($2 $3 != avant) print; avant = $2 $3 }'
+      - name: exec sans -T
+        if: always()
+        run: |
+          mkdir c; cd c; printf 'services:\n  app:\n    image: alpine\n    command: sleep 60\n' > compose.yaml; docker compose up -d --quiet-pull 2>&1 | tail -1
+          docker compose exec app echo salut; echo "code $?"
+          docker compose exec app echo salut < /dev/null > fichier 2>&1; echo "code $?"; cat fichier; docker compose version; docker version --format '{{.Server.Version}}'

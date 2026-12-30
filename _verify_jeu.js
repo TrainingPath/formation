@@ -86,7 +86,7 @@ const JUGES = {
       if (/\["/.test(e.reponses[0])) refuser(e, e.reponses[0].replace(/"/g, "'"), "avec des apostrophes entre les crochets");
     }
     if (e.comme === "code" && /^(bash|atelier)$/.test((e.preuve || {}).lang)) {
-      accepter(e, "  " + e.reponses[0].replace(/ /g, "  ").replace(/"([^"$\\]*)"/g, (x, y) => "'" + y.replace(/ {2}/g, " ") + "'").replace(/\n/g, "  # ici\n\n"), "la même réponse, avec des espaces, des apostrophes et une note");
+      accepter(e, "  " + e.reponses[0].replace(/ /g, "  ").replace(/(?<=^|[\s=])"([^"$\\]*)"/gm, (x, y) => "'" + y.replace(/ {2}/g, " ") + "'").replace(/\n/g, "  # ici\n\n"), "la même réponse, avec des espaces, des apostrophes et une note");
       const colle = e.reponses[0].replace(/(?<!>) (?=[^\w"'>&|;])/, "");
       if (colle !== e.reponses[0]) refuser(e, colle, "sans une espace qui compte");
       const fige = e.reponses[0].replace(/"([^"']*\$[^"']*)"/, "'$1'");
@@ -350,7 +350,7 @@ function banc(lang, programmes) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
       env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }, lang === "bash" && programmes.some(p => /\bdotnet ef\b/.test(p.texte)) ? { BANC_WEB: JSON.stringify((bancWeb() || [])[1] || []) } : {},
-        lang === "bash" && programmes.some(p => /\b(artisan|composer)\b/.test(p.texte)) ? { LARAVEL: laravel() } : {}) });
+        programmes.some(p => /\bcomposer create-project\b/.test(p.texte)) ? { LARAVEL: laravel() } : {}) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
     if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
     if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400) || "outil absent"));
@@ -424,6 +424,7 @@ function lancer(liste) {                                           // [[étape, 
     if (!rendus) { compte.ignores += l.length; continue; }
     compte.programmes += l.length;
     l.forEach(([nom, p], i) => {
+      if (!rendus[i] && !process.env.CI) { compte.programmes--; return compte.ignores++; }                // un outil manque sur ce poste, pour ce programme-là seulement
       const r = rendus[i], net = s => String(s).replace(/\r/g, "").replace(/[ \t]+$/gm, "").replace(/\s+$/, ""), vu = JSON.stringify(r);
       ou = nom;
       if (process.argv.includes("--voir") && !(p.dit.includes("\n") && !p.juste && r.erreur)) console.log(nom.replace(/.*étape /, "étape ") + (p.juste ? " ✓ " : " ✗ ") + p.dit.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur ? "ne compile pas, ligne " + r.ligne + " : " + r.erreur.split("\n")[0] : JSON.stringify(net(r.sortie).slice(0, 160)) + (r.arret ? " puis " + r.arret.slice(0, 120) : "") + (r.rouge ? " car " + r.rouge.slice(0, 200) : "")));
