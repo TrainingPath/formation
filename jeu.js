@@ -105,7 +105,9 @@ var Jeu = (function () {
       const l = nue(s, /("[^"\n]*"|'[^'\n]*')|#.*/g).split("\n").filter(x => x.trim()), crans = [...new Set(l.map(marge))].sort((a, b) => a - b);
       return l.map(x => "⇥".repeat(crans.indexOf(marge(x))) + x.trim()).join("⏎");
     },
-    yaml: s => PAREIL.django(s),
+    /* En YAML, l'espace qui suit « : » ou « - » compte : « needs:tests » n'est pas une clé. */
+    yaml: s => PAREIL.django(s).replace(/:(?= |⏎|$)/g, "∷").replace(/(^|[⏎⇥])- /g, "$1–"),
+    compose: s => PAREIL.yaml(s), actions: s => PAREIL.yaml(s), dockerfile: s => PAREIL.bash(s), atelier: s => PAREIL.bash(s),
     "django-html": s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{#.*?#\}/g),
     laravel: s => PAREIL.php(s),
     blade: s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{\{--[^]*?--\}\}/g),

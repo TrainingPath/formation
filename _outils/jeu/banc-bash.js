@@ -6,9 +6,11 @@
    « page dragon.txt "ailes : 2" "queue : 1" » (écrit un fichier, une ligne par texte) et « photo "message" » (tout ajouter, puis commit).
    « dotnet ef » est le vrai outil de migrations ; « dotnet new », le vrai aussi, sans chercher de paquets sur Internet.
    « python manage.py runserver » et « php artisan serve » ouvrent pour de vrai, sur un port libre, écrivent le titre de la page d'accueil, et referment.
-   « composer create-project laravel/laravel x » copie un vrai projet Laravel, déjà téléchargé ; composer ne sait rien faire d'autre ici. */
+   « composer create-project laravel/laravel x » copie un vrai projet Laravel, déjà téléchargé ; composer ne sait rien faire d'autre ici.
+   Un atelier : « # compose.yaml », « # Dockerfile », « # src/App.java »… ouvrent un fichier, et « # terminal » donne les commandes. Le vrai Docker, le vrai Maven et le vrai act (qui joue sur cette
+   machine les workflows de GitHub Actions) y ont trois minutes ; à la fin, les conteneurs s'en vont. */
 "use strict";
-const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process"), { lancer, servir } = require("./banc-commun.js");
+const fs = require("fs"), os = require("os"), path = require("path"), { spawnSync } = require("child_process"), { lancer, servir } = require("./banc-commun.js");
 
 const ICI = process.cwd(), DATE = "2026-03-02T09:00:00+01:00";
 if (spawnSync("git", ["--version"]).error || spawnSync("bash", ["--version"]).error) process.exit(3);
@@ -34,12 +36,26 @@ page() { local f="$1"; shift; mkdir -p "$(dirname "$f")"; printf '%s\\n' "$@" > 
 photo() { git add -A; git commit -qm "$1"; }
 ` + (process.env.BANC_WEB ? "BANC_WEB=(" + JSON.parse(process.env.BANC_WEB).slice(0, -1).map(x => "'" + x + "'").join(" ") + ")\n" : "");
 
+const FICHIER = /^(?:#|\/\/|<!--) ((?:[\w.-]+\/)*(?:[\w-]*\.[\w.-]+|Dockerfile))(?: -->)?$/;
+function atelier(texte, ici) {
+  const lignes = texte.split("\n"), fin = lignes.indexOf("# terminal");
+  if (fin < 0) return null;
+  let f;
+  lignes.slice(0, fin).forEach(l => { const m = l.match(FICHIER); if (m) { f = path.join(ici, m[1]); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ""); } else fs.appendFileSync(f, l + "\n"); });
+  return lignes.slice(fin + 1).join("\n");
+}
+
 async function juger([texte, entree, options], i) {
   const dossier = path.join(ICI, String(i)), maison = path.join(dossier, "maison"), ici = path.join(dossier, "ici");
   fs.mkdirSync(maison, { recursive: true }); fs.mkdirSync(ici);
   fs.writeFileSync(path.join(maison, ".gitconfig"), "[init]\n\tdefaultBranch = master\n[advice]\n\tstatusHints = false\n\tdetachedHead = false\n[core]\n\tquotePath = false\n");
-  const env = { PATH: process.env.PATH, HOME: maison, LC_ALL: "C.UTF-8", TZ: "Europe/Brussels", GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE, GIT_CONFIG_NOSYSTEM: "1", GIT_DEFAULT_HASH: "sha1", GIT_EDITOR: "true", GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
-  const r = await lancer("bash", ["-e", "-c", MOTS + ((options || {}).tout ? "exec 2>&1\n" : "") + texte], ici, entree, 20000, env);
+  const env = { PATH: process.env.PATH, HOME: maison, LC_ALL: "C.UTF-8", TZ: "Europe/Brussels", GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE, GIT_CONFIG_NOSYSTEM: "1", GIT_DEFAULT_HASH: "sha1", GIT_EDITOR: "true", GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" }, commandes = atelier(texte, ici);
+  if (commandes !== null) {
+    fs.mkdirSync(path.join(maison, ".config/act"), { recursive: true }); fs.writeFileSync(path.join(maison, ".config/act/actrc"), "-P ubuntu-latest=-self-hosted\n");
+    Object.assign(env, { COMPOSE_PROJECT_NAME: "jeu" + process.pid + "-" + i, JAVA_HOME: process.env.JAVA_HOME || "", MAVEN_ARGS: "-B -Dmaven.repo.local=" + path.join(os.tmpdir(), "formation-maven") });
+  }
+  const r = await lancer("bash", ["-e", "-c", MOTS + ((options || {}).tout ? "exec 2>&1\n" : "") + (commandes === null ? texte : commandes)], ici, entree, commandes === null ? 20000 : 170000, env);
+  if (commandes !== null && fs.existsSync(path.join(ici, "compose.yaml"))) await lancer("docker", ["compose", "down", "--volumes", "--timeout", "1"], ici, "", 60000, env);
   return { sortie: r.sortie.replace(/\t/g, "        "), arret: r.sansFin ? "sans fin" : r.code ? r.bruit.trim() || "code " + r.code : "" };
 }
 servir(juger);

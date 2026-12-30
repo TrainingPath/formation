@@ -33,18 +33,18 @@ public class BancSpring {
         org.springframework.stereotype.{Component,Service,Repository,Controller} org.springframework.beans.factory.annotation.{Autowired,Qualifier,Value}
         org.springframework.web.bind.annotation.{RestController,RequestMapping,GetMapping,PostMapping,PutMapping,DeleteMapping,PathVariable,RequestParam,RequestBody,ResponseStatus,RestControllerAdvice,ExceptionHandler,ModelAttribute}
         org.springframework.web.bind.MethodArgumentNotValidException org.springframework.http.{HttpStatus,ResponseEntity,HttpMethod,MediaType} org.springframework.ui.Model org.springframework.validation.BindingResult
-        org.springframework.data.jpa.repository.{JpaRepository,Query,EntityGraph} org.springframework.data.repository.query.Param org.springframework.data.domain.{Sort,Page,PageRequest,Pageable}
+        org.springframework.data.jpa.repository.{JpaRepository,Query,EntityGraph,Lock} org.springframework.data.repository.query.Param org.springframework.data.domain.{Sort,Page,PageRequest,Pageable}
         org.springframework.transaction.annotation.Transactional org.springframework.security.access.prepost.PreAuthorize org.springframework.security.web.SecurityFilterChain
         org.springframework.security.config.{Customizer,annotation.web.builders.HttpSecurity,annotation.method.configuration.EnableMethodSecurity}
         org.springframework.security.crypto.{password.PasswordEncoder,bcrypt.BCryptPasswordEncoder} org.springframework.security.core.userdetails.{User,UserDetails,UserDetailsService,UsernameNotFoundException}
         org.springframework.security.provisioning.InMemoryUserDetailsManager org.springframework.test.web.servlet.MockMvc org.springframework.test.context.bean.override.mockito.MockitoBean
-        org.springframework.security.test.context.support.WithMockUser org.springframework.security.core.Authentication org.junit.jupiter.api.{Test,BeforeEach,extension.ExtendWith}
+        org.springframework.security.test.context.support.WithMockUser org.springframework.security.core.{Authentication,annotation.AuthenticationPrincipal} org.junit.jupiter.api.{Test,BeforeEach,extension.ExtendWith}
         org.mockito.{Mock,InjectMocks,junit.jupiter.MockitoExtension} org.springframework.test.context.{ActiveProfiles,jdbc.Sql} org.springframework.dao.DataIntegrityViolationException
         jakarta.validation.Valid jakarta.validation.constraints.{NotBlank,NotNull,NotEmpty,Size,Min,Max,Email,Positive,PositiveOrZero,Past,Future,Pattern}
         jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,Enumerated,EnumType,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType,Embeddable,Embedded,AttributeOverride,Persistence}
-        jakarta.persistence.{EntityManager,EntityManagerFactory,EntityTransaction,TypedQuery,NoResultException,NonUniqueResultException,criteria.CriteriaBuilder,criteria.CriteriaQuery,criteria.Root,criteria.Predicate}
-        org.hibernate.LazyInitializationException""";
-    static final String[] STATIQUES = { "org.junit.jupiter.api.Assertions", "org.mockito.Mockito", "org.springframework.test.web.servlet.request.MockMvcRequestBuilders", "org.springframework.test.web.servlet.result.MockMvcResultMatchers" };
+        jakarta.persistence.{LockModeType,EntityNotFoundException,ElementCollection,EntityManager,EntityManagerFactory,EntityTransaction,TypedQuery,NoResultException,NonUniqueResultException,criteria.CriteriaBuilder,criteria.CriteriaQuery,criteria.Root,criteria.Predicate}
+        org.hibernate.{LazyInitializationException,SessionFactory,stat.Statistics}""";
+    static final String[] STATIQUES = { "org.junit.jupiter.api.Assertions", "org.assertj.core.api.Assertions", "org.springframework.http.MediaType", "org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors", "org.mockito.Mockito", "org.springframework.test.web.servlet.request.MockMvcRequestBuilders", "org.springframework.test.web.servlet.result.MockMvcResultMatchers" };
     static final String REGLAGES = "spring.main.banner-mode=off\nspring.main.register-shutdown-hook=false\nspring.main.log-startup-info=false\nlogging.level.root=off\nlogging.level.org.springframework.boot.diagnostics=error\nlogging.pattern.console=%msg%n\nspring.datasource.hikari.maximum-pool-size=3\nspring.test.mockmvc.print=none\n";
 
     /* Ce dont dispose « // console ». Compilé avec chaque programme, dans son paquet. */
@@ -163,7 +163,7 @@ public class BancSpring {
     static final Base64.Encoder COUDRE = Base64.getEncoder();
     static String lire(String s) { return new String(Base64.getDecoder().decode(s), StandardCharsets.UTF_8); }
     static String ecrire(String s) { return COUDRE.encodeToString(s.getBytes(StandardCharsets.UTF_8)); }
-    static final Pattern FICHIER = Pattern.compile("^(?://|#|--|<!--) (?:(console|terminal)|((?:[\\w-]+/)*[\\w-]+\\.(?:java|properties|html|xml|sql)))(?: -->)?$"), POM = Pattern.compile("^// pom : (.+)$"),
+    static final Pattern FICHIER = Pattern.compile("^(?://|#|--|<!--) (?:(console|terminal)|((?:[\\w-]+/)*[\\w-]+\\.(?:java|properties|yml|html|xml|sql)))(?: -->)?$"), POM = Pattern.compile("^// pom : (.+)$"),
         TYPE = Pattern.compile("(?m)^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|final|abstract|sealed)\\s+)*(?:class|interface|enum|record)\\s+(\\w+)");
     static class Morceau { final StringBuilder texte = new StringBuilder(); int debut; }
 
