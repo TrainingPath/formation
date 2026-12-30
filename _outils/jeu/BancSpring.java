@@ -9,7 +9,7 @@
    essayer(XTest.class) joue les tests sans lancer l'application, et dit « nom : vert » ; couleur(XTest.class), « vert » ou « rouge » pour l'ensemble. Un démarrage raté rend l'explication de Spring.
    « // pom : hibernate » : Hibernate seul, sur une base MySQL à soi (root, mot de passe dans MYSQL_MDP, « root » sinon), que « // registre.sql » remplit. « // persistence.xml » dit les réglages ; l'unité « maisonPU » a pour base
    « maison ». La console dispose de emf, em et tx, déjà ouverts si le programme ne les crée pas ; de dits(), les ordres partis vers la base depuis le dernier appel, abrégés comme dans les leçons, et de combien(), leur nombre ;
-   de lire("SELECT …"), qui prend une autre connexion et voit donc ce que voit le reste du monde ; de tables(). */
+   de lire("SELECT …"), qui prend une autre connexion et voit donc ce que voit le reste du monde ; de jdbc(), une connexion toute nue ; de tables(). */
 import java.io.*;
 import java.lang.reflect.*;
 import java.net.*;
@@ -23,7 +23,7 @@ import javax.tools.*;
 
 public class BancSpring {
     static final String CONNUES = """
-        java.security.Principal org.slf4j.{Logger,LoggerFactory} com.fasterxml.jackson.annotation.JsonIgnore
+        java.security.Principal java.sql.{PreparedStatement,ResultSet} org.slf4j.{Logger,LoggerFactory} com.fasterxml.jackson.annotation.JsonIgnore
         org.springframework.boot.{SpringApplication,CommandLineRunner,autoconfigure.SpringBootApplication,context.properties.ConfigurationProperties,test.context.SpringBootTest}
         org.springframework.boot.webmvc.test.autoconfigure.{WebMvcTest,AutoConfigureMockMvc} org.springframework.boot.test.autoconfigure.web.servlet.{WebMvcTest,AutoConfigureMockMvc}
         org.springframework.context.{ApplicationContext,ConfigurableApplicationContext} org.springframework.context.annotation.{Bean,Configuration,Primary,Profile}
@@ -112,8 +112,9 @@ public class BancSpring {
             }
             static void dits() { PARTIS.forEach(s -> System.out.println(abrege(s))); PARTIS.clear(); }
             static void combien() { System.out.println(PARTIS.size()); PARTIS.clear(); }
+            static java.sql.Connection jdbc() throws Exception { return java.sql.DriverManager.getConnection("/*BASE*/", "root", "/*MOT*/"); }
             static void lire(String sql) throws Exception {
-                try (var c = java.sql.DriverManager.getConnection("/*BASE*/", "root", "/*MOT*/"); var r = c.createStatement().executeQuery(sql)) {
+                try (var c = jdbc(); var r = c.createStatement().executeQuery(sql)) {
                     for (int n = r.getMetaData().getColumnCount(); r.next(); ) { var l = new StringJoiner(" | "); for (int i = 1; i <= n; i++) l.add(String.valueOf(r.getString(i))); System.out.println(l); }
                 }
             }

@@ -26,7 +26,7 @@ let ou;
 const ko = quoi => problemes.push(ou + " : " + quoi);
 
 /* ---------- A. forme : [champs requis, champs permis] ---------- */
-const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur moteur"];
+const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur moteur projet"];
 const ETAPE = ["type recit demande indices reussite", "base tables compare moteur"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
@@ -396,6 +396,12 @@ function programmes(e, base) {
   if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));
   return [un(lignes.join("\n"), true)];
 }
+/* « projet » : les fichiers que partagent les programmes d'un épisode. L'étape qui ouvre le même fichier garde le sien. */
+const FICHIER = /^(\/\/|#|<!--) [\w/-]+\.\w+( -->)?$/;
+function partager(projet, texte) {
+  const siens = texte.split("\n").filter(l => FICHIER.test(l)); let garde = true;
+  return [texte, ...projet.filter(l => FICHIER.test(l) ? garde = !siens.includes(l) : garde)].join("\n");
+}
 function lancer(liste) {                                           // [[étape, programme]]
   const autres = [], parBanc = {};
   liste.forEach(x => BANCS[x[1].lang] ? (parBanc[x[1].lang] = parBanc[x[1].lang] || []).push(x) : autres.push(x));
@@ -478,7 +484,7 @@ function episode(nom, source) {
     JUGES[e.type](e, base);
     secret(e, carnet);
     carnet.push(e.trouve || "");
-    preuves.push(...programmes(e, base).map(p => [ou, p]));
+    preuves.push(...programmes(e, base).map(p => [ou, jeu.projet ? { ...p, texte: partager(jeu.projet, p.texte) } : p]));
   });
   return jeu;
 }

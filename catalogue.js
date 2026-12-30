@@ -38,7 +38,7 @@ var CATALOGUE = {
 "cours-git-avance": ["🔧","Git avancé — le couteau suisse, lame par lame","gitadv31-j",31],
 "cours-github-avance": ["🚀","GitHub — intermédiaire à avancé","ghadv31-j",31],
 "cours-github-debutant": ["🐙","GitHub — débutant à intermédiaire","ghdeb31-j",31],
-"cours-hibernate": ["🐻","Hibernate / JPA — la persistance de la Ludothèque","hibernate21-l",21],
+"cours-hibernate": ["🐻","Hibernate / JPA — la persistance de la Ludothèque","hibernate21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-initiation-bdd": ["🗃️","Initiation aux bases de données","initbdd31-j",31],
 "cours-java": ["☕","Java","java21-l",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]],
 "cours-laravel": ["🐘","Laravel","laravel21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
