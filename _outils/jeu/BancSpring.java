@@ -137,10 +137,10 @@ public class BancSpring {
         try (var s = cave.createStatement()) { for (String n : restent) try { s.execute("KILL " + n); } catch (java.sql.SQLException e) { } s.execute("DROP DATABASE " + base); }
     }
     static final Pattern UNITE = Pattern.compile("persistence-unit\\s+name=\"((\\w+?)(?:PU)?)\"");
-    static String persistance(String t, String base) {
+    static String persistance(String t, String base, String classes) {
         Matcher m = UNITE.matcher(t);
         if (m.find()) t = t.replace("localhost:3306/" + m.group(2) + "\"", "localhost:3306/" + base + OPTIONS.replace("&", "&amp;") + "\"");
-        t = t.replace("value=\"secret\"", "value=\"" + MOT + "\"").replaceFirst("<properties>", "<properties><property name=\"hibernate.session_factory.statement_inspector\" value=\"bureau.Console__\\$Oreille\"/>");
+        t = t.replace("value=\"secret\"", "value=\"" + MOT + "\"").replaceFirst("<properties>", classes + "<properties><property name=\"hibernate.session_factory.statement_inspector\" value=\"bureau.Console__\\$Oreille\"/>");
         return t.contains("<persistence ") ? t : "<persistence xmlns=\"https://jakarta.ee/xml/ns/persistence\" version=\"3.2\">" + t + "</persistence>";
     }
 
@@ -223,9 +223,10 @@ public class BancSpring {
             if (!spring) base = creer(b, registre == null ? "" : registre.texte.toString());
             Map<String, String> siens = new LinkedHashMap<>();                                // nom de classe → paquet
             boolean depart = false;
+            StringBuilder classes = new StringBuilder();                                     // depuis la version 7, hibernate-core ne cherche plus les entités tout seul : on les lui dit
             for (var f : fichiers.entrySet()) if (f.getKey().endsWith(".java")) {
                 Matcher t = TYPE.matcher(f.getValue().texte);
-                while (t.find()) siens.put(t.group(1), f.getKey().contains("/") ? f.getKey().substring(0, f.getKey().lastIndexOf('/')).replace('/', '.') : "bureau");
+                while (t.find()) { siens.put(t.group(1), f.getKey().contains("/") ? f.getKey().substring(0, f.getKey().lastIndexOf('/')).replace('/', '.') : "bureau"); if (t.group().matches("(?s).*@(Entity|Embeddable)\\b.*")) classes.append("<class>").append(siens.get(t.group(1))).append('.').append(t.group(1)).append("</class>"); }
                 depart |= f.getValue().texte.toString().contains(" main(");
             }
             if (!depart && spring) { Morceau m = new Morceau(); m.texte.append("@SpringBootApplication public class Application__ { public static void main(String[] args) { SpringApplication.run(Application__.class, args); } }"); fichiers.put("Application__.java", m); }
@@ -245,7 +246,7 @@ public class BancSpring {
                 if (!nom.endsWith(".java")) {
                     Path p = dossier.resolve(nom.endsWith(".html") && !nom.contains("/") ? "templates/" + nom : nom.endsWith(".xml") ? "META-INF/" + nom : nom);
                     Files.createDirectories(p.getParent());
-                    Files.writeString(p, nom.equals("application.properties") ? reglages + t : nom.equals("persistence.xml") ? persistance(t, base) : t);
+                    Files.writeString(p, nom.equals("application.properties") ? reglages + t : nom.equals("persistence.xml") ? persistance(t, base, classes.toString()) : t);
                     continue;
                 }
                 String paquet = nom.contains("/") ? nom.substring(0, nom.lastIndexOf('/')).replace('/', '.') : "bureau";
