@@ -9450,3 +9450,25 @@ En haut d'une colline, un vieux relais, des têtes qui dépassent du toit, et un
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 888 gestes, rien de caché ; contraste le plus bas, 4,91, sur 850 écrans, dans les deux thèmes.
 - Huit pannes provoquées une par une, dans l'atelier, le banc, le moteur et les épisodes : huit vues.
+
+## Les jeux du projet C# : « L'habit fait le dragon », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Comme-Il-Faut, ville très convenable : NI ÉCAILLES, NI AILES, NI FEU. Tison se cache chez Madame Popeline, qui loue des costumes ; et dans un costume de la maison, pour tout le monde, on *est* ce qu'on porte. Un comte tout gris cherche un dragon, un vrai, « client chez vous ». Ce n'est pas Tison.
+
+- **Le vrai SQL Server répond.** Les programmes d'EF Core qui l'emploient (catalogue, locations, achats, transactions) tournent sur GitHub contre SQL Server 2025, dans une base créée pour chacun et effacée après lui. ASP.NET Core Identity, Moq et `dotnet publish` sont les vrais, eux aussi. 287 programmes.
+- La vérification dit pourquoi un test de .NET est rouge, comme elle le faisait déjà pour Spring.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec le vrai .NET :
+  - leçon 12, la transaction seule n'empêche pas de louer deux fois le dernier exemplaire : deux clients en même temps, sur le vrai SQL Server, donnent deux locations et un stock à 0. Il faut un verrou, ou un jeton de concurrence ;
+  - leçon 9, `AppDbContext : DbContext` avec `AddEntityFrameworkStores` échoue au premier compte ; il faut `IdentityDbContext<IdentityUser>`. Et les règles par défaut d'un mot de passe demandent aussi un chiffre, une majuscule et un signe ;
+  - leçon 14, l'application ne connaît que le jeton JWT : dans un navigateur, `User.Identity!.Name!` est vide, et le bouton « Louer » répond 500. De même leçon 16, `/Client` répond 401 à tout le monde. Des pages demandent un cookie de connexion ;
+  - leçons 5 et 19, sans `Include`, `Categorie` vaut `null` (le programme tombe) : ce n'est pas « N+1 », car rien ne se charge tout seul par défaut. Et la leçon 19 lit `j.Categorie.Nom`, alors que la propriété s'appelle `Libelle` ;
+  - leçon 19, la connexion s'appelle `Ludotheque`, et leçon 2 `Default` : la variable de l'une ne remplace pas la valeur de l'autre ;
+  - leçon 20, `dotnet Ludotheque.dll` : le projet créé leçon 2 s'appelle `Ludotheque.Api`, et son fichier `Ludotheque.Api.dll`.
+
+### Contrôles
+
+- 84 étapes ; 111 bonnes réponses acceptées, 272 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 842 écrans, dans les deux thèmes.
+- Sept pannes provoquées une par une, dans le banc et les épisodes : sept vues. L'une d'elles donne un mauvais mot de passe à SQL Server : c'est donc bien lui qui répond.
