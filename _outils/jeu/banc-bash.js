@@ -4,6 +4,7 @@
    options : { tout: true } mêle à la sortie ce que les commandes disent sur l'autre canal (« Switched to branch… »).
    Pour préparer un dépôt sans le montrer, preuve.dans dispose de trois mots : « carnet » (un dépôt neuf, signé Rature),
    « page dragon.txt "ailes : 2" "queue : 1" » (écrit un fichier, une ligne par texte) et « photo "message" » (tout ajouter, puis commit).
+   « dotnet ef » est le vrai outil de migrations ; « dotnet new », le vrai aussi, sans chercher de paquets sur Internet.
    « python manage.py runserver » ouvre pour de vrai, sur un port libre, écrit le titre de la page d'accueil, et referme. */
 "use strict";
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process"), { lancer, servir } = require("./banc-commun.js");
@@ -24,16 +25,17 @@ if not page: sys.exit(serveur.stderr.read().strip().split("\\n")[-1])
 print(" ".join(re.search("<title>(.*?)</title>", page, re.S)[1].split()))
 `;
 const MOTS = `python() { if [ "$1 $2" = "manage.py runserver" ] && [ -f manage.py ]; then python3 -c '${OUVRIR}'; else python3 "$@"; fi; }
+dotnet() { if [ "$1" = ef ]; then shift; command dotnet "\${BANC_WEB[@]}" ef "$@"; elif [ "$1" = new ]; then command dotnet "$@" --no-restore; else command dotnet "$@"; fi; }
 carnet() { git config --global user.name "Rature"; git config --global user.email "rature@moulin.example"; git init -q; }
 page() { local f="$1"; shift; mkdir -p "$(dirname "$f")"; printf '%s\\n' "$@" > "$f"; }
 photo() { git add -A; git commit -qm "$1"; }
-`;
+` + (process.env.BANC_WEB ? "BANC_WEB=(" + JSON.parse(process.env.BANC_WEB).slice(0, -1).map(x => "'" + x + "'").join(" ") + ")\n" : "");
 
 async function juger([texte, entree, options], i) {
   const dossier = path.join(ICI, String(i)), maison = path.join(dossier, "maison"), ici = path.join(dossier, "ici");
   fs.mkdirSync(maison, { recursive: true }); fs.mkdirSync(ici);
   fs.writeFileSync(path.join(maison, ".gitconfig"), "[init]\n\tdefaultBranch = master\n[advice]\n\tstatusHints = false\n\tdetachedHead = false\n[core]\n\tquotePath = false\n");
-  const env = { PATH: process.env.PATH, HOME: maison, LC_ALL: "C.UTF-8", TZ: "Europe/Brussels", GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE, GIT_CONFIG_NOSYSTEM: "1", GIT_DEFAULT_HASH: "sha1", GIT_EDITOR: "true", GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0" };
+  const env = { PATH: process.env.PATH, HOME: maison, LC_ALL: "C.UTF-8", TZ: "Europe/Brussels", GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE, GIT_CONFIG_NOSYSTEM: "1", GIT_DEFAULT_HASH: "sha1", GIT_EDITOR: "true", GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0", DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" };
   const r = await lancer("bash", ["-e", "-c", MOTS + ((options || {}).tout ? "exec 2>&1\n" : "") + texte], ici, entree, 20000, env);
   return { sortie: r.sortie.replace(/\t/g, "        "), arret: r.sansFin ? "sans fin" : r.code ? r.bruit.trim() || "code " + r.code : "" };
 }

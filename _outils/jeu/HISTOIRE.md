@@ -27,6 +27,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Personne au numéro 47 | `cours-mysql` | la Veilleuse, train de nuit tiré par une dragonne ; vingt et un arrêts, de Bout-du-Quai (minuit) à Aube-Haute (l'aube) | `veilleuse-…` : `quai`, `plaine`, `lanternes`, `viaduc`, `tunnel`, `neige`, `aube`, `couloir`, `fourgon`, `nid`, `bar`, `couchette`, `jumelles`, `tete`, `mallette`, `oeuf`, `eclosion` |
 | Un château avant ce soir | `cours-django` | Bientôt, château de carton livré en un après-midi, en haut d'une colline de chardons ; à la fin, il s'appelle Voilà | `bientot-…` : `colline`, `ombre`, `vide`, `chambre`, `fissure`, `valise`, `galerie`, `ancetres`, `salon`, `blanc`, `cuisine`, `carrosse`, `envers`, `terre`, `cave`, `tantot`, `lettres`, `couloir-7`, `couloir-4`, `levier`, `fils`, `grille`, `souffle`, `fenetre`, `rideau`, `transparent`, `ferme`, `paille`, `armures`, `garde`, `porte`, `liste`, `accolades`, `torches`, `siege`, `eteignoir`, `manteaux`, `petite`, `voila` |
 | La Langue fourchue | `cours-django-orm` | Cent pas de pierre : une table, moitié au soleil (les dragons), moitié dans le noir (les Alignés) ; entre les deux, un mur qui monte, puis qui descend | `table-…` : `vide`, `face`, `truchement`, `mots`, `fiches`, `burin`, `muree`, `breche`, `drap`, `jouet`, `eteinte`, `sommeil`, `nuit`, `coffre`, `messages`, `soleil`, `briques`, `sceaux`, `brulure`, `registre`, `case-vide`, `galerie`, `seule`, `clou`, `chiffres`, `facture`, `proces`, `enfant`, `echange`, `ombre`, `foule`, `tisane`, `lettres`, `soeurs`, `trouvee`, `mur-1` à `mur-4` |
+| Le méchant ne salue pas | `cours-dotnet` | le Théâtre de la Belle-Mort, qui ne joue qu'une pièce depuis cinquante ans : au cinquième acte, un dragon meurt ; vingt et un soirs, le dernier devant le roi | `scene-…` : `rideau`, `papier`, `magasin`, `bougie`, `lustre`, `liste`, `guichet`, `places`, `dame`, `relache`, `rond`, `toque`, `vide`, `cave`, `manteau`, `arbre`, `nuit`, `registres`, `filigrane`, `billets`, `ps`, `fiche`, `corde`, `trappe`, `filet`, `machines`, `craie`, `doublure`, `chut`, `cire`, `ticket`, `trousseau`, `siphon`, `livre`, `crayon`, `boite`, `ordre`, `gala`, `gong`, `silence`, `salut` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -456,6 +457,26 @@ savoir ce qu'il a dit.**
 
 Indices semés : le dragon de bois, un V sous le ventre (5) ; la seule date de naissance « on ne sait pas » (3) ; le pouce qui brûle en trois pointes, comme la flamme de Cinabre (11) ; l'ombre avec deux ailes (17).
 
+## Le secret de Le méchant ne salue pas
+
+« Ici, on n'entre pas en scène. On est *appelé*. » Un théâtre est un framework : on n'appelle personne, un tube de cuivre appelle. Personne n'apporte son épée : on la demande au Magasin, qui regarde son
+registre. Changer une ligne de ce registre suffit pour qu'une épée de bois se mette à couper (2). Changer une ligne suffit aussi pour réparer (21). Le thème du livre : **on ne voit pas ce qui se passe
+quand le rideau tombe.**
+
+- **Vésuve l'Effroyable**, le dragon qui meurt tous les soirs en vingt minutes et trois râles, s'appelle **Firmin**. Il boit du chocolat. Il croit que la salle le déteste. Une règle de la maison dit :
+  « Le méchant ne salue pas. » Personne, dans la salle, ne l'a donc jamais vu se relever.
+- **Le premier soir**, il y a cinquante ans, il s'est relevé pour saluer. La salle a cru à un vrai dragon : panique, quatre cents personnes aux portes. Un petit garçon de cinq ans, place 8, a été emporté
+  par la foule. Une petite fille, place 7, n'a pas bougé : « Si on se perd, on se retrouve à nos places. » La règle date de ce soir-là ; c'est la mère de Madame Tringle qui l'a écrite.
+- **La dame du 7**, **Églantine Siphon**, revient tous les soirs depuis, et paie la place 8 (4, 10, 11). Elle attend son frère. Et elle s'est attachée au dragon : le rideau tombe toujours avant qu'elle
+  sache s'il s'est relevé. Le papier du premier épisode, « Un soir, il ne se relèvera pas », est d'elle : c'était une inquiétude, pas une menace (18).
+- **Placide Siphon**, le pompier de service, c'est lui, P. S. Il est debout au fond de la salle depuis six ans, à douze mètres de sa place, et il ne le sait pas. Il a peur du dragon. C'est lui qui met la
+  vraie épée, pour la « trouver » et fermer le théâtre, article 8 ; il n'a jamais voulu blesser personne. Ses traces : un rond d'eau (6, 14), l'odeur de savon (9), des capitales bien droites (14),
+  l'affiche RELÂCHE (6), la cave inondée (8), le rôle « pompier » (17).
+- **Filigrane**, la doublure que personne ne remarque, remet chaque nuit l'épée de bois. Elle dit bonsoir aux arbres et sent la poudre de riz (9, 10, 15). Elle veut le rôle de Firmin depuis vingt ans.
+- **Pacotille**, le Magasin (le conteneur), magicien à six bras et deux paires de lunettes : « Je ne regarde jamais ce que je donne. Je regarde le registre. » **Galéjade**, le chevalier, s'évanouit
+  souvent. **Tison** joue l'arbre numéro trois.
+- À la fin, tu poses le petit manteau bleu sur le fauteuil 8. Siphon le voit des coulisses, court, et l'épée se plante dans son seau. *Gong.* Églantine dit son prénom. On barre la règle. Firmin salue.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -878,8 +899,29 @@ Indices semés : le dragon de bois, un V sous le ventre (5) ; la seule date de n
 | Django ORM 19 | les lettres s'envolent ; Madame Un en lit une, sans capitales | leçon 20 : la dernière brique |
 | Django ORM 20 | une brique par signature ; Grabuge s'est muré dedans | leçon 21 : deux signatures manquent, et Truchement te tend sa cravate |
 | Django ORM 21 | « Cent. Trouvée. » | rien : le livre est fini |
+| .NET 1 | on lève le rideau ; le dragon meurt, se relève derrière, et demande si le deuxième râle était bien | leçon 2 : « Un soir, il ne se relèvera pas » |
+| .NET 2 | Pacotille et son registre ; l'épée coupe une bougie en deux ; l'encre n'est pas la sienne | leçon 3 : une liste des entrées, toujours blanche |
+| .NET 3 | la liste se souvient : 2 h 04, puis 3 h 05 | leçon 4 : « il y a des spectateurs bizarres, ici » |
+| .NET 4 | place 7, la même vieille dame ; place 8, payée, vide, depuis toujours | leçon 5 : la dame, les mains jointes |
+| .NET 5 | « Cette place est prise. Par quelqu'un qui est en retard. » | leçon 6 : « Cinquante ans » |
+| .NET 6 | RELÂCHE ; un rond d'eau sur le pavé | leçon 7 : Vésuve a quelque chose à demander |
+| .NET 7 | « Le méchant ne salue pas » ; au dos, la date du premier soir | leçon 8 : la dame attend quelque chose, derrière le rideau |
+| .NET 8 | la cave inondée ; la première page arrachée ; un manteau non réclamé, cinq ans | leçon 9 : le crochet numéro 8 |
+| .NET 9 | l'arbre numéro trois monte la garde ; « Bonsoir, l'arbre » | leçon 10 : deux mains, dans quel ordre ? |
+| .NET 10 | 18 239 soirs, sur 18 239 | leçon 11 : Filigrane sent la poudre de riz |
+| .NET 11 | É. S. paie les deux places ; la 8 est pour P. S. | leçon 12 : Siphon, la figure mouillée, exige des fiches |
+| .NET 12 | une fiche parfaite, une épée qui ment, un cordage tranché | leçon 13 : il a changé d'heure |
+| .NET 13 | la trappe, le filet ; « En vrai, je m'appelle Firmin » | leçon 14 : « on finit par croire qu'on leur fait plaisir » |
+| .NET 14 | THEATRE__EPEE=vraie, à la craie, en belles capitales ; un rond d'eau | leçon 15 : le pompier a toutes les clés |
+| .NET 15 | Filigrane remet l'épée de bois, depuis le soir de la bougie | leçon 16 : « à clé. Avec sa clé » |
+| .NET 16 | Églantine Siphon ; le pompier s'appelle Placide | leçon 17 : il est à douze mètres de sa place |
+| .NET 17 | « Vous avez une sœur ? » Le seau tombe | leçon 18 : « je l'aurais trouvée avant » |
+| .NET 18 | la même écriture : ce n'était pas une menace | leçon 19 : personne, dans la salle, ne l'a jamais vu debout |
+| .NET 19 | la boîte noire : le premier soir, la panique, deux enfants | leçon 20 : « demain soir, je ferme » |
+| .NET 20 | devant le roi ; le manteau sur le fauteuil 8 ; *Gong* | leçon 21 : « Placide ? » |
+| .NET 21 | la règle est barrée ; Firmin salue ; « Tous les soirs, madame » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir » et « La Langue fourchue » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue » et « Le méchant ne salue pas » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

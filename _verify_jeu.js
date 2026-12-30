@@ -170,6 +170,36 @@ function preuveSql(e, base) {
 /* Java et C# : _outils/jeu/Banc.java et Banc.cs compilent et lancent tout en une fois. Chaque programme rend
    { ligne, erreur }, ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
 const OUTILS = path.join(__dirname, "_outils", "jeu");
+/* ASP.NET Core et EF Core : _outils/jeu/BancWeb.cs, compilé une fois. EF Core, les jetons et l'usine de tests ne sont pas dans le SDK : ils viennent de NuGet, une fois
+   pour toutes, dans un dossier à part. DOTNET_PAQUETS, s'il est posé, en désigne un tout prêt. Rien, si .NET ou ces paquets manquent. */
+let web;
+function bancWeb() {
+  if (web !== undefined) return web;
+  web = null;
+  const commande = require("./_csharp.js")();
+  if (!commande) return web;
+  const VERSION = "10.0.1", paquets = process.env.DOTNET_PAQUETS || path.join(os.tmpdir(), "formation-paquets-" + VERSION), pret = path.join(paquets, "pret");
+  if (!process.env.DOTNET_PAQUETS && !fs.existsSync(pret)) {
+    const projet = fs.mkdtempSync(path.join(os.tmpdir(), "paquets-"));
+    fs.writeFileSync(path.join(projet, "Paquets.csproj"), '<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Library</OutputType></PropertyGroup><ItemGroup>'
+      + [["Microsoft.EntityFrameworkCore.Sqlite", VERSION], ["Microsoft.EntityFrameworkCore.Design", VERSION], ["Microsoft.AspNetCore.Authentication.JwtBearer", VERSION], ["Microsoft.AspNetCore.Mvc.Testing", VERSION], ["BCrypt.Net-Next", "4.0.3"]]
+        .map(([n, v]) => '<PackageReference Include="' + n + '" Version="' + v + '"><IncludeAssets>all</IncludeAssets><PrivateAssets>none</PrivateAssets></PackageReference>').join("") + "</ItemGroup></Project>");
+    const r = spawnSync("dotnet", ["publish", "-r", process.platform === "win32" ? "win-x64" : "linux-x64", "--self-contained", "false", "-v", "q", "-o", paquets], { cwd: projet, encoding: "utf8", env: Object.assign({}, process.env, { DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" }) });
+    fs.rmSync(projet, { recursive: true, force: true, maxRetries: 5 });
+    if (r.status !== 0) { if (process.env.CI) throw new Error("les paquets de .NET ne viennent pas : " + (r.error || r.stdout.slice(-1500))); return web; }
+    fs.writeFileSync(pret, "");
+  }
+  const roslyn = path.dirname(commande[2]), sdk = path.join(roslyn, "..", ".."), net = commande.filter(x => x.startsWith("-r:")), asp = path.join(sdk, "..", "..", "packs", "Microsoft.AspNetCore.App.Ref");
+  const refs = path.join(asp, fs.readdirSync(asp).filter(v => v.startsWith("10.")).pop(), "ref", "net10.0"), liens = [...net.map(x => x.slice(3)), ...fs.readdirSync(refs).filter(f => f.endsWith(".dll")).map(f => path.join(refs, f))];
+  const ici = fs.mkdtempSync(path.join(os.tmpdir(), "bancweb-")), siens = ["Microsoft.CodeAnalysis.dll", "Microsoft.CodeAnalysis.CSharp.dll"];
+  process.on("exit", () => fs.rmSync(ici, { recursive: true, force: true }));
+  siens.forEach(d => fs.copyFileSync(path.join(roslyn, d), path.join(ici, d)));
+  fs.writeFileSync(path.join(ici, "BancWeb.runtimeconfig.json"), JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.AspNetCore.App", version: "10.0.0" } } }));
+  const r = spawnSync("dotnet", ["exec", commande[2], "-nologo", "-langversion:preview", "-nowarn:CS1701,CS1702", "-out:BancWeb.dll", ...liens.map(l => "-r:" + l), ...siens.map(d => "-r:" + d),
+    ...["", ".Abstractions", ".Relational", ".Design"].map(x => "-r:" + path.join(paquets, "Microsoft.EntityFrameworkCore" + x + ".dll")), "-r:" + path.join(paquets, "Microsoft.Data.Sqlite.dll"), path.join(OUTILS, "BancWeb.cs")], { cwd: ici, encoding: "utf8" });
+  if (r.status !== 0) throw new Error("BancWeb.cs ne compile pas : " + (r.error || r.stdout));
+  return web = ["dotnet", ["exec", path.join(ici, "BancWeb.dll"), paquets, path.join(sdk, "Sdks", "Microsoft.NET.Sdk.Razor", "source-generators", "Microsoft.CodeAnalysis.Razor.Compiler.dll"), ...liens, "0/0"]];
+}
 const BANCS = {
   mysql: () => { },                                                // mysql.js, ici, et le vrai à la fin : memesServeurs
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
@@ -186,6 +216,8 @@ const BANCS = {
   c: () => ["node", [path.join(OUTILS, "banc-c.js"), "c"]],
   cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
   bash: () => ["node", [path.join(OUTILS, "banc-bash.js")]],
+  dotnet: () => bancWeb() || ["node", ["-e", "process.exit(3)"]],
+  razor: () => BANCS.dotnet(),
   django: () => ["python3", [path.join(OUTILS, "banc-django.py")]],
   "django-html": () => BANCS.django(),
   http: () => ["node", [path.join(OUTILS, "banc-http.js")]],
@@ -262,9 +294,10 @@ static class Essais
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
-  if (/^(python|php|typescript|c|cpp|bash|django(-html)?|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp|bash|django(-html)?|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
-    const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
+    const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
+      env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }, lang === "bash" && programmes.some(p => /\bdotnet ef\b/.test(p.texte)) ? { BANC_WEB: JSON.stringify((bancWeb() || [])[1] || []) } : {}) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
     if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
     if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400) || "outil absent"));

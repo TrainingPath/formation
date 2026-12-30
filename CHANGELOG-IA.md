@@ -9294,3 +9294,22 @@ Deux peuples de part et d'autre d'une table de pierre, un seul interprète, et u
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
 - Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de .NET : « Le méchant ne salue pas », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un théâtre ne joue qu'une pièce depuis cinquante ans : tous les soirs, au cinquième acte, un dragon meurt. On te confie la régie. Sur ta table, un papier : « Un soir, il ne se relèvera pas. »
+
+- **Le vrai ASP.NET Core prouve tout.** Un nouveau banc, `_outils/jeu/BancWeb.cs`, compile chaque réponse, juste ou fausse, ouvre un vrai serveur, lui parle avec un vrai client, garde ses cookies, porte de
+  vrais jetons signés, et lit une vraie base SQLite par EF Core. Les pages Razor sont compilées par le vrai compilateur, les migrations écrites par le vrai outil. Dix programmes à la seconde.
+- **On voit la page** que Razor a produite, comme pour Django. Et deux étapes se jouent sur le petit serveur HTTP de la page, qui répond pour de vrai.
+- **Quatre mauvais choix récrits, parce qu'ils marchaient** : ASP.NET Core exige tout seul un texte non nul, pose tout seul l'étage qui lit les billets, et une méthode sans étiquette répond à tous les gestes.
+  Le vrai serveur le savait mieux que moi.
+- EF Core, les jetons et l'usine de tests ne sont pas dans le SDK : la vérification les prend sur NuGet, une fois. Rien de plus dans le site. xUnit y est remplacé par une trentaine de lignes, comme en C#.
+- Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 85 étapes ; 116 bonnes réponses acceptées, 292 vides ou fausses refusées avec un message utile, 399 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 860 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.

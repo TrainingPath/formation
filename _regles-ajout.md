@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"django-html"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -258,6 +258,14 @@ Django et une base SQLite en mémoire. Une ligne `# port/models.py` ouvre un fic
 quatre mots : `dire(qs)` écrit le SQL d'un QuerySet, abrégé comme dans les leçons ; `essayer("le vrai")` joue les tests ; `visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER")` affiche ce que reçoit un vrai navigateur, qui garde ses cookies et renvoie le jeton
 du dernier formulaire (« → /salon/ » pour une redirection, le code s'il n'est pas 200) ; `lire(…)` n'en garde que le texte. En Python, le décalage des lignes compte, pas le nombre d'espaces ; dans un
 template, non. Dans le terminal (`"bash"`), `django-admin` et `python manage.py …` sont les vrais ; `runserver` s'ouvre, écrit le titre de sa page, et se referme.
+
+**ASP.NET Core et EF Core** (`"dotnet"`, et `"razor"` quand la réponse est un morceau de page `.cshtml`) ne tournent pas dans la page : elle compare. La preuve est jouée par `_outils/jeu/BancWeb.cs` : chaque
+réponse est compilée avec le compilateur du SDK, puis servie pour de vrai par Kestrel, avec une vraie base SQLite et de vrais jetons signés. Une ligne `// Controllers/PlacesController.cs` ouvre un fichier du
+projet (`.cs`, `.json`, `.cshtml`), `// env NOM=valeur` pose une variable d'environnement. Sans `Program.cs`, le banc fournit le plus simple ; `// services` et `// app` y ajoutent leurs lignes. `// console` est
+joué une fois le serveur ouvert, et dispose de `Visiter("GET /api/x", "POST /api/x {…}")` (le code et la réponse), `Lire(…)` (la réponse seule, sans balises), `Texte(…)` (la même, rendue au programme),
+`Frapper(…)` (sans rien écrire), `Porter(Jeton("7", "Nom", "role"))`, `Service<T>()`, `Sql(requête)`, `Essais.Jouer(typeof(X))` et `Essais.Couleur(typeof(X))`. Les `using` habituels sont déjà là. EF Core, les
+jetons et l'usine de tests viennent de NuGet, une fois, dans un dossier à part ; `DOTNET_PAQUETS` peut en désigner un tout prêt. Dans un template Razor, le trou est un `@` seul. Dans le terminal, `dotnet ef`
+est le vrai outil de migrations, et `dotnet new` crée le vrai projet.
 
 **Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de
