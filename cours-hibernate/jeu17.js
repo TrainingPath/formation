@@ -52,7 +52,7 @@ var JEU = {
       demande: "Quelle ligne, dans le <code>catch</code>, ne laisse rien en suspens ?",
       montre: ["try {", "    tx.begin();", "    em.persist(new Occupant(null));", "    tx.commit();", "} catch (RuntimeException e) {", "    @", "    throw e;", "} finally {", "    System.out.println(tx.isActive());", "    em.close();", "}"],
       choix: [
-        { t: "tx.commit();", non: "Valider ce qui vient d'échouer ? Il refusera une deuxième fois." },
+        { t: "tx.begin();", non: "En ouvrir une deuxième, par-dessus celle qui vient de casser ? Il refuse, et la première reste ouverte." },
         { t: "if (tx.isActive()) tx.rollback();", oui: true },
         { t: "em.clear();", non: "Tu vides la table, mais la transaction reste ouverte. C'est justement ce qu'on reproche à 1926." }
       ],

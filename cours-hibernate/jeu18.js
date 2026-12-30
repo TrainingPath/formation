@@ -60,7 +60,7 @@ var JEU = {
         { t: "FETCH JOIN", non: "Les bons mots, dans l'autre sens." },
         { t: "LEFT JOIN", non: "Celui-là garde tout le monde, mais il ne rapporte rien non plus." }
       ],
-      preuve: { lang: "spring", affiche: true, dans: ["@", "dits();"], sortie: "SELECT … FROM occupant JOIN chambre ON id=chambre_id" },
+      preuve: { lang: "spring", affiche: true, dans: ["@", "combien();"], sortie: "1" },
       indices: [
         "Le premier mot, Tison l'a déjà trouvé.",
         "Le second : « va chercher ! »",
@@ -78,7 +78,7 @@ var JEU = {
       faux: [
         { t: "\"SELECT a FROM Apparition a\"", non: "La séance est fermée, et les chaises sont vides : au premier prénom, tout s'arrête." },
         { t: "\"SELECT a FROM Apparition a JOIN a.occupant\"", non: "Tu joins, mais tu ne rapportes pas. C'est la phrase de Tison." },
-        { t: "\"SELECT a FROM Apparition a JOIN FETCH occupant\"", non: "L'occupant de qui ? Suis le lien, depuis <code>a</code>." }
+        { t: "\"SELECT a FROM Apparition a JOIN FETCH occupant\"", non: "Hibernate devinerait, ici, parce qu'il n'y en a qu'un. Prends l'habitude de dire de qui : depuis <code>a</code>.", marche: true }
       ],
       preuve: { lang: "spring", dans: ["@"], sortie: "Gaspard\nErnestine\nHortense\nAnatole\nHortense" },
       indices: [

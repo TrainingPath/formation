@@ -14,7 +14,7 @@ var JEU = {
       type: "toucher", code: true,
       recit: "Chaque <code>Part</code> connaît son <code>occupant</code>. On commence simple : les parts d'Anatole. En JPQL, on ne joint pas des tables. On suit un lien que les classes connaissent déjà.",
       demande: "Comment suit-on le lien, depuis <code>p</code> ?",
-      montre: ["List<Part> l = em.createQuery(", "    \"SELECT p FROM Part p JOIN @\"", "    + \" WHERE o.prenom = :n\", Part.class)", "    .setParameter(\"n\", \"Anatole\")", "    .getResultList();", "System.out.println(l.size());"],
+      montre: ["List<Part> l = em.createQuery(", "    \"SELECT p FROM Part p JOIN @ \"", "    + \"WHERE o.prenom = :n\", Part.class)", "    .setParameter(\"n\", \"Anatole\")", "    .getResultList();", "System.out.println(l.size());"],
       choix: [
         { t: "occupant o ON p.occupant_id = o.id", non: "C'est la façon du SQL, avec ses tables et ses colonnes. Le lien est déjà écrit dans la classe." },
         { t: "p.occupant o", oui: true },

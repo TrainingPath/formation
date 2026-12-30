@@ -97,7 +97,7 @@ var JEU = {
       faux: [
         { t: "plume.close();", non: "Sans valider ? Allumette n'aurait jamais signé. On finit sa phrase, d'abord." },
         { t: "plume.getTransaction().commit();", non: "C'est validé. Mais la séance reste ouverte. Encore cent ans ?" },
-        { t: "plume.close();\nplume.getTransaction().commit();", non: "Une fois la porte fermée, il n'y a plus de page à valider." }
+        { t: "plume.getTransaction().rollback();\nplume.close();", non: "Annuler ? <em>Maintenant</em> ? Allumette n'aurait jamais signé, et Perséverin non plus." }
       ],
       preuve: { lang: "spring", affiche: true, dans: ["EntityManager plume = emf.createEntityManager(); plume.getTransaction().begin(); plume.persist(new Occupant(\"Allumette\"));", "tx.begin(); em.persist(new Occupant(\"Tison\")); em.persist(new Occupant(\"Moi\")); tx.commit(); em.clear();", "List<Occupant> condamnes = plume.createQuery(\"SELECT o FROM Occupant o WHERE o.id <> 13 ORDER BY o.id\", Occupant.class).getResultList(); for (Occupant o : condamnes) plume.remove(o);", "for (Occupant o : condamnes) plume.persist(o); plume.persist(new Occupant(\"Perséverin\")); plume.persist(new Occupant(\"M. Lambris\"));", "@", "if (plume.isOpen()) throw new RuntimeException(\"encore ouverte\"); lire(\"SELECT id, prenom FROM occupant ORDER BY id\");"], sortie: "1 | Anatole\n2 | Hortense\n3 | Gontran\n4 | Ernestine\n5 | Théodule\n6 | Mathurin\n7 | Léontine\n8 | Zélie\n9 | Zoé\n10 | Gaspard\n11 | Victorine\n12 | Achille\n13 | Allumette\n14 | Tison\n15 | Moi\n16 | Perséverin\n17 | M. Lambris" },
       indices: [
