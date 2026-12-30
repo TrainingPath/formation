@@ -6,6 +6,7 @@
    Une ligne « // Guichet.java » (ou « // dehors/Galanthe.java », pour un autre paquet) ouvre un fichier du projet ; de même « # application.properties » et « <!-- etiquette.html --> ».
    Sans dossier, le paquet est « bureau ». Les import et la ligne package sont mis tout seuls ; sans classe principale, il y en a une toute faite.
    « // pom : web, h2 » dit les briques ; un vrai <artifactId> dans « // pom.xml » aussi. Sans rien : web. « // terminal » donne la ligne qui lance l'application, variables d'environnement comprises.
+   Une commande mvn dans « // terminal » : un vrai projet, d'après « // pom.xml » et les fichiers écrits en entier, est construit pour de vrai ; la sortie est celle des commandes qui suivent (« ls target/*.jar »).
    « // console » referme : la suite est jouée quand l'application tourne. Elle dispose de visiter("GET /bleus", "POST /plaintes {\"objet\":\"…\"}"), qui affiche ce que reçoit un vrai client, le code d'abord s'il n'est
    pas 200 ; codes(…), qui n'affiche que les codes ; lire(…), le texte sans les balises ; comme("nom", "mot"), qui entre sous ce nom ; bean(X.class), champ(o, "nom"), porte(), et tables(), les tables et leurs colonnes.
    essayer(XTest.class) joue les tests sans lancer l'application, et dit « nom : vert » ; couleur(XTest.class), « vert » ou « rouge » pour l'ensemble. Un démarrage raté rend l'explication de Spring.
@@ -162,7 +163,7 @@ public class BancSpring {
     static final Base64.Encoder COUDRE = Base64.getEncoder();
     static String lire(String s) { return new String(Base64.getDecoder().decode(s), StandardCharsets.UTF_8); }
     static String ecrire(String s) { return COUDRE.encodeToString(s.getBytes(StandardCharsets.UTF_8)); }
-    static final Pattern FICHIER = Pattern.compile("^(?://|#|<!--) (?:(console|terminal)|((?:[\\w-]+/)*[\\w-]+\\.(?:java|properties|html|xml|sql)))(?: -->)?$"), POM = Pattern.compile("^// pom : (.+)$"),
+    static final Pattern FICHIER = Pattern.compile("^(?://|#|--|<!--) (?:(console|terminal)|((?:[\\w-]+/)*[\\w-]+\\.(?:java|properties|html|xml|sql)))(?: -->)?$"), POM = Pattern.compile("^// pom : (.+)$"),
         TYPE = Pattern.compile("(?m)^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|final|abstract|sealed)\\s+)*(?:class|interface|enum|record)\\s+(\\w+)");
     static class Morceau { final StringBuilder texte = new StringBuilder(); int debut; }
 
@@ -222,6 +223,7 @@ public class BancSpring {
             } else { if (ici.texte.isEmpty() && ici.debut == 0) ici.debut = i; ici.texte.append(lignes[i]).append('\n'); }
         }
         Morceau pom = fichiers.remove("pom.xml"), console = fichiers.remove("console"), terminal = fichiers.remove("terminal");
+        if (terminal != null && terminal.texte.indexOf("mvn") >= 0) return construire(pom.texte.toString(), fichiers, terminal.texte.toString());
         if (pom != null) { Matcher m = Pattern.compile("<artifactId>(?:spring-boot-starter-)?([^<]*)</artifactId>").matcher(pom.texte); while (m.find()) noms.add(m.group(1)); }
         if (noms.isEmpty()) noms.add("web");
         boolean spring = !noms.contains("hibernate");
@@ -300,6 +302,24 @@ public class BancSpring {
             if (!base.isEmpty()) effacer(base);
             try (Stream<Path> l = Files.walk(dossier)) { l.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
         }
+    }
+
+    /* « mvn … » dans le terminal : un vrai projet Maven, avec ses fichiers à leur place, écrits comme dans la vie, import compris. La sortie est celle des autres commandes. */
+    static String construire(String pom, Map<String, Morceau> fichiers, String terminal) throws Exception {
+        Path projet = Files.createTempDirectory("maven-");
+        try {
+            Files.writeString(projet.resolve("pom.xml"), pom);
+            for (var f : fichiers.entrySet()) if (!f.getKey().equals("console")) {
+                Path p = projet.resolve((f.getKey().endsWith("Test.java") ? "src/test/java/" : f.getKey().endsWith(".java") ? "src/main/java/" : "src/main/resources/") + f.getKey());
+                Files.createDirectories(p.getParent()); Files.writeString(p, f.getValue().texte.toString());
+            }
+            ProcessBuilder b = new ProcessBuilder("bash", "-e", "-c", "mvn() { command mvn -B -q \"$@\" > maven.log || { grep -m1 ERROR maven.log >&2; return 1; }; }\n" + terminal.replace("./mvnw ", "mvn ")).directory(projet.toFile());
+            Process p = b.start();
+            CompletableFuture<String> bruit = CompletableFuture.supplyAsync(() -> { try { return new String(p.getErrorStream().readAllBytes(), StandardCharsets.UTF_8); } catch (IOException e) { return ""; } });
+            CompletableFuture<String> dit = CompletableFuture.supplyAsync(() -> { try { return new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8); } catch (IOException e) { return ""; } });
+            if (!p.waitFor(150, TimeUnit.SECONDS)) { p.descendants().forEach(ProcessHandle::destroyForcibly); p.destroyForcibly(); return "0 ? ? " + ecrire("sans fin") + "?"; }
+            return "0 ? " + ecrire(dit.get()) + "? " + ecrire(p.exitValue() == 0 ? "" : (bruit.get().strip() + " code " + p.exitValue()).strip()) + "?";
+        } finally { try (Stream<Path> l = Files.walk(projet)) { l.sorted(Comparator.reverseOrder()).forEach(x -> x.toFile().delete()); } }
     }
 
     static String uneLigne(String t) { return t.replaceAll("(?m)^export (\\w+=\\S+)\\n", "$1 "); }                   // « export X=1 », puis la commande : le même effet que « X=1 commande »

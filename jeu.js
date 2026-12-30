@@ -72,7 +72,7 @@ var Jeu = (function () {
   const code = s => droit(s).trim().split(/("[^"]*"|'[^'\n]*')/).map((x, i) => i % 2 ? x : x.replace(/\s+/g, " ").replace(/ ?([^\w ]) ?/g, "$1")).join("");
   /* Un langage que la page compare sans l'exécuter : ce qui n'y change rien (un commentaire, le guillemet choisi) ne compte pas. */
   const nue = (s, note) => droit(s).replace(note, (x, texte) => texte || "").replace(/'([^'"$\\\n]*)'/g, '"$1"');
-  const NOTES = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\/\/.*|\/\*[\s\S]*?\*\//g;
+  const NOTES = /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|\w:\/\/)|\/\/.*|\/\*[\s\S]*?\*\//g;                                      // « mysql:// » est une adresse, pas une note
   const PAREIL = {
     /* En C, 'A' et "A" ne disent pas la même chose. Seul sur sa ligne ou dans un for, i++ vaut ++i. */
     c: s => droit(s).replace(NOTES, (x, texte) => texte || "").replace(/(^|[;{})]\s*)([\w.[\]]+)(\+\+|--)(?=\s*[;)])/g, "$1$3$2"),
@@ -144,7 +144,7 @@ var Jeu = (function () {
 
   /* « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce qu'elle ne montre pas (preuve.dans).
      Seul sur sa ligne, il donne son décalage à toute la réponse : en Python, c'est lui qui fait les blocs. */
-  const TROU = /(^|[^@])@(?![\w"@])/, marge = l => l.match(/^\s*/)[0].length;
+  const TROU = /(^|[^@])@(?![\w"@{])/, marge = l => l.match(/^\s*/)[0].length;
   function percer(lignes, r) {
     if (!lignes || !lignes.some(l => TROU.test(l))) return r;
     const siennes = r.split("\n"), commune = Math.min(...siennes.filter(l => l.trim()).map(marge));
