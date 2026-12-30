@@ -15,7 +15,7 @@ var JEU = {
       demande: "Quel attribut affiche sans obéir ?",
       montre: ["<td @=\"${avis.texte}\">—</td>"],
       choix: [
-        { t: "th:utext", non: "Le <em>u</em> veut dire « sans protection ». C'est par là qu'il est entré." },
+        { t: "th:utext", non: "Le <em>u</em> veut dire « sans protection ». C'est par là que c'est entré." },
         { t: "text", non: "Thymeleaf ne lit que les attributs qui portent sa marque. Ici, on ne verrait jamais qu'un tiret." },
         { t: "th:text", oui: true }
       ],
@@ -30,7 +30,7 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "Plus sournois. Sur une page du docteur, « Cueillez la violette ! » envoie, sans le dire, un formulaire de location chez <em>nous</em>. Nos vrais formulaires portent un jeton. Encore faut-il laisser Thymeleaf le glisser.",
+      recit: "Plus sournois. Quelque part, sur une jolie page, « Cueillez la violette ! » envoie, sans le dire, un formulaire de location chez <em>nous</em>. Nos vrais formulaires portent un jeton. Encore faut-il laisser Thymeleaf le glisser.",
       demande: "Laquelle de ces balises recevra le jeton ?",
       montre: ["@", "  <button>Louer</button>", "</form>"],
       choix: [
@@ -44,12 +44,12 @@ var JEU = {
         "Louer, c'est écrire. On écrit en…",
         "La marque de Thymeleaf, <em>et</em> <code>post</code>."
       ],
-      reussite: "Un champ invisible apparaît, <code>_csrf</code>, avec un long nombre au hasard. Les violettes du docteur n'en ont pas. Elles fanent.",
+      reussite: "Un champ invisible apparaît, <code>_csrf</code>, avec un long nombre au hasard. Les violettes n'en ont pas. Elles fanent.",
       trouve: "Avec <code>th:action</code>, Thymeleaf glisse lui-même le jeton dans le formulaire."
     },
     {
       type: "toucher", code: true,
-      recit: "Et comment nous volait-il des clics ? Il posait notre page, transparente, par-dessus la sienne. On croyait cueillir une fleur, on appuyait sur <em>notre</em> bouton. Un en-tête peut interdire qu'on nous encadre.",
+      recit: "Et comment nous volait-on des clics ? La jolie page posait la nôtre, transparente, par-dessus la sienne. On croyait cueillir une fleur, on appuyait sur <em>notre</em> bouton. Un en-tête peut interdire qu'on nous encadre.",
       demande: "Personne ne doit pouvoir encadrer nos pages.",
       montre: ["http.headers(h -> h", "  .frameOptions(f -> f.@()));"],
       choix: [
@@ -63,7 +63,7 @@ var JEU = {
         "On refuse.",
         "Le plus court."
       ],
-      reussite: "Le navigateur refuse de nous mettre sous verre. « Dommage, soupire le docteur. Vous auriez été <em>ravissants</em>. »",
+      reussite: "Le navigateur refuse de nous mettre sous verre. « Dommage, soupire le docteur, qui passait par là. Vous auriez été <em>ravissants</em>. »",
       trouve: "<code>X-Frame-Options: DENY</code> : nul ne peut encadrer nos pages."
     },
     {
@@ -74,7 +74,7 @@ var JEU = {
       reponses: ["\"default-src 'self'\""],
       faux: [
         { t: "\"default-src self\"", non: "Sans ses apostrophes, le navigateur cherche un site qui s'appellerait « self »." },
-        { t: "\"default-src *\"", non: "L'étoile, c'est tout le monde. Le docteur aussi." },
+        { t: "\"default-src *\"", non: "L'étoile, c'est tout le monde. Les violettes aussi." },
         { t: "\"'self'\"", non: "De chez nous, d'accord. Mais <em>quoi</em> ? Commence par nommer la règle : « source par défaut »." }
       ],
       preuve: { lang: "spring", dans: ["// pom : web, security", "// SecuriteConfig.java", "@Configuration public class SecuriteConfig { @Bean SecurityFilterChain chaine(HttpSecurity http) throws Exception {", "@", "return http.build(); } }", "// Pages.java", "@RestController class Pages { @GetMapping(\"/\") String a() { return \"la vitrine\"; } }", "// console", "System.out.println(\"Content-Security-Policy: \" + demander(\"GET /\").headers().firstValue(\"Content-Security-Policy\").orElse(\"rien\"));"], sortie: "Content-Security-Policy: default-src 'self'" },

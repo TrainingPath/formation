@@ -48,7 +48,7 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "Dans l'ancien guichet, on répondait « interdit » aux curieux. Tison sourit. « Interdit… donc elle <em>existe</em>. » Il essaie 43 : introuvable. En dix minutes, il sait combien on a de clients.",
+      recit: "Dans l'ancien guichet, on répondait « interdit » aux curieux. Tison sourit. « Interdit… donc elle <em>existe</em>. » Il essaie 43 : introuvable. En dix minutes, il sait tout ce qu'on a loué.",
       demande: "Quelle réponse ne lui apprend rien ?",
       montre: ["// la location est à quelqu'un d'autre", "@ExceptionHandler(", "    PasAToiException.class)", "@ResponseStatus(@)"],
       choix: [
@@ -85,7 +85,7 @@ var JEU = {
       reussite: "Vert. On rouvre la faille, exprès : rouge. Personne ne l'enlèvera plus sans réveiller l'oie."
     }
   ],
-  fin: "C'est refermé. On ne saura pas la suite. Tison gémit : « Mais on allait <em>comprendre</em> ! » C'est vrai. Tu as refermé quand même, et personne ne t'a vu faire. Maître Barème, lui, trace déjà deux courbes. Après le docteur : plus trois mètres. Après la 42 : moins deux.",
+  fin: "C'est refermé. On ne saura pas la suite. Tison gémit : « Mais on allait <em>comprendre</em> ! » C'est vrai. Tu as refermé quand même. Personne ne regardait, pourtant. Maître Barème, lui, trace déjà deux courbes. Après le docteur : plus trois mètres. Après la 42 : moins deux.",
   acquis: "Tu sais protéger chaque donnée, pas seulement chaque page.",
   suite: "Dimanche, l'orage. Le pont de la Gorge s'est ouvert en deux, et une voiture pend au-dessus du vide. Dedans : la princesse Opaline, un cocher, deux chèvres. Il faut un dragon, tout de suite. Or il n'en reste <em>qu'un</em> au Relais."
 };

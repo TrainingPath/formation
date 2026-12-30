@@ -97,13 +97,15 @@ public class BancSpring {
             public static void jouer() throws Exception { /*VIDER*/ """;
     static final String TESTS = """
             static void essayer(Class<?>... classes) { jouer(classes).forEach((n, r) -> System.out.println(n + " : " + r)); }
-            static void couleur(Class<?>... classes) { System.out.println(jouer(classes).values().stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
+            static String faux;                                                                /* un test qui n'a même pas commencé n'est pas « rouge » : le banc s'arrête, et dit pourquoi */
+            static void couleur(Class<?>... classes) { faux = null; var vus = jouer(classes).values(); if (faux != null) throw new IllegalStateException(faux); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
             static Map<String, String> jouer(Class<?>... classes) {
                 var demande = org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request().selectors(Arrays.stream(classes).map(org.junit.platform.engine.discovery.DiscoverySelectors::selectClass).toList()).build();
                 var vus = new TreeMap<String, String>();
                 org.junit.platform.launcher.core.LauncherFactory.create().execute(demande, new org.junit.platform.launcher.TestExecutionListener() {
                     public void executionFinished(org.junit.platform.launcher.TestIdentifier t, org.junit.platform.engine.TestExecutionResult r) {
                         boolean vert = r.getStatus() == org.junit.platform.engine.TestExecutionResult.Status.SUCCESSFUL;
+                        if (!vert && (!t.isTest() || String.valueOf(r.getThrowable().map(Throwable::getMessage).orElse("")).startsWith("Failed to load ApplicationContext"))) faux = r.getThrowable().map(e -> { var l = new StringJoiner(" / "); for (Throwable x = e; x != null && x != x.getCause(); x = x.getCause()) l.add(x.getClass().getSimpleName() + " : " + String.valueOf(x.getMessage()).lines().findFirst().orElse("")); return l.toString(); }).orElse("sans raison");
                         if (t.isTest() || !vert) vus.put(t.getDisplayName().replace("()", ""), vert ? "vert" : "rouge, " + r.getThrowable().map(e -> { while (e.getCause() != null) e = e.getCause(); return String.valueOf(e.getMessage()).lines().findFirst().orElse(""); }).orElse(""));
                     }
                 });

@@ -11,7 +11,7 @@ var JEU = {
   etapes: [
     {
       type: "toucher",
-      recit: "Esquive garde Grandiose dix jours. « Prix affiché jusqu'à sept jours, dit Maître Barème. Ensuite, un demi-écu par jour de plus. » Prix affiché : cinq écus. Tison compte sur ses griffes. Il lui en manque.",
+      recit: "Esquive voudrait Grandiose pendant dix jours. « Prix affiché jusqu'à sept jours, dit Maître Barème. Ensuite, un demi-écu par jour de plus. » Prix affiché : cinq écus. Tison compte sur ses griffes. Il lui en manque.",
       demande: "Combien, pour dix jours ?",
       montre: ["// base : 5.00      nbJours : 10", "return nbJours <= 7 ? base", "  : base.add(", "      BigDecimal.valueOf(nbJours - 7)", "        .multiply(new BigDecimal(\"0.50\")));"],
       choix: [
@@ -25,7 +25,7 @@ var JEU = {
         "Combien de jours dépassent ?",
         "Trois fois un demi, en plus de cinq."
       ],
-      reussite: "Six écus cinquante. Esquive paie en soupirant. « Il était plus grand, sur l'affiche. » C'est tout ce qu'il trouve à dire.",
+      reussite: "Six écus cinquante. Esquive fait la moue. « Il était plus grand, sur l'affiche. » C'est tout ce qu'il trouve à dire. Il le prendra pour une heure.",
       trouve: "Une décision du métier vit dans un <code>@Service</code>."
     },
     {

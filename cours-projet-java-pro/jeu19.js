@@ -86,7 +86,7 @@ var JEU = {
       reussite: "<code>UP</code>. C'est livré, et cette fois, c'est vrai. Maître Barème range son stylo. Puis il le ressort : on lui tend une feuille."
     }
   ],
-  fin: "« L'ordre de départ, pour mercredi. Une simple formalité, dit le docteur Pommade. Un homme de votre <em>précision</em> n'a pas besoin de relire. » Maître Barème rougit, jusqu'à la pointe du chapeau. Et il signe. Sans relire. Au comptoir, l'oie ouvre le bec. Mais elle n'a que les machines sur sa liste.",
+  fin: "« L'ordre de départ, pour mercredi. Une simple formalité, dit le docteur Pommade. Un homme de votre <em>précision</em> n'a pas besoin de relire. » Maître Barème rougit, jusqu'à la pointe du chapeau. Et il signe. Sans relire. Au portail, l'oie ouvre le bec. Puis elle le referme : les signatures ne sont pas sur sa liste.",
   acquis: "Tu sais livrer sans te connecter au serveur, et vérifier que c'est vraiment livré.",
   suite: "Minuit. Tison te tire jusqu'à la tour du Trésor. Porte fermée, sceaux intacts. Et à l'intérieur, plus un seul écu ! Rien n'est entré, rien n'est sorti. Sauf les gardiens, chaque matin, très droits, très lourds. <em>Ding</em>, fait quelqu'un, là-bas, dans l'écurie."
 };

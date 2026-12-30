@@ -68,7 +68,7 @@ var JEU = {
     },
     {
       type: "ecrire", comme: "code",
-      recit: "Et maintenant, le plus beau retour en arrière de l'histoire du Relais. La version du docteur, <code>2.0.0</code>, on n'en veut plus. Celle d'avant, <code>1.0.0</code>, dort toujours au registre, intacte. Maître Barème retrousse ses manches.",
+      recit: "Et maintenant, le plus beau retour en arrière de l'histoire du Relais. La <code>2.0.0</code>, celle de la Grande Tournée, on n'en veut plus. La <code>1.0.0</code>, elle, dort au registre, intacte. Maître Barème retrousse ses manches.",
       demande: "Remets la version d'avant.",
       montre: ["# .env.version", "@", "", "# puis : docker compose pull", "#        docker compose up -d"],
       reponses: ["VERSION=1.0.0"],

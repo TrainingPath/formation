@@ -25,7 +25,7 @@ var JEU = {
         "Une seule oblige à croire quelqu'un sur parole.",
         "« Chez moi » n'est pas une preuve."
       ],
-      reussite: "Maître Barème l'efface avec sa manche. Tout en bas, il restait encore une ligne, très ancienne, presque partie : « <em>… on le lui a</em> » Il accroche le calendrier par-dessus. « Conforme. » C'est son plus beau mot.",
+      reussite: "Maître Barème l'efface avec sa manche. Tout en bas, il restait encore une ligne, très ancienne, presque partie : « <em>on le lui a…</em> » Et il accroche le calendrier par-dessus. « Conforme. » C'est son plus beau mot.",
       trouve: "Fait, c'est : écrit, testé, propre, emballé, relu."
     },
     {
@@ -77,7 +77,7 @@ var JEU = {
       reponses: ["feature/comptoir"],
       faux: [
         { t: "comptoir", non: "Dans un mois, on ne saura plus si c'était une nouveauté ou une fuite d'eau. Dis la sorte d'abord." },
-        { t: "fix/comptoir", non: "« Fix », c'est réparer. Il n'y a encore rien à casser." },
+        { t: "fix/comptoir", non: "« Fix », c'est réparer. Il n'y a encore rien de cassé." },
         { t: "main/comptoir", non: "Git refuse : <code>main</code> est déjà une branche, pas un tiroir où en ranger d'autres." }
       ],
       preuve: { lang: "bash", dans: ["carnet; page a.txt un; photo un; git branch -M main", "@", "case \"$(git branch --show-current)\" in feature/*) echo \"une nouveauté\";; fix/*) echo \"une réparation\";; *) echo \"on ne sait pas\";; esac"], sortie: "une nouveauté" },

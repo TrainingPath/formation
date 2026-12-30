@@ -6,7 +6,7 @@ var JEU = {
   decor: "relais-pots",
   decorFin: "relais-eulalie",
   avant: "On a trouvé la cliente 42 dans l'écurie, en pleine nuit. Elle avait la clé, et elle savait depuis longtemps où elle était.",
-  debut: "Mercredi. « Une clé que tout le monde connaît, dit Maître Barème, n'est pas une clé. » Il a raison. C'est bien ce qui est triste. Et ce n'est pas la seule : le mot de passe de la base est écrit dans <code>application.yml</code>, en toutes lettres, depuis le premier jour.",
+  debut: "Mercredi. « Une clé que tout le monde connaît, dit Maître Barème, n'est pas une clé. » Il a raison. C'est bien ce qui est triste. Et ce n'est pas la seule : le mot de passe de la base est resté treize jours dans <code>application.yml</code>, en toutes lettres.",
   but: "Sortir les secrets du code, et changer les serrures.",
   etapes: [
     {

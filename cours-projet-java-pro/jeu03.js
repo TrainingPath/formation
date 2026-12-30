@@ -64,7 +64,7 @@ var JEU = {
         "Spotless sait faire deux choses : contrôler, ou remettre en forme.",
         "Contrôler, en anglais, comme on contrôle un billet."
       ],
-      reussite: "« COUAC ! » Esquive reprend son contrat. « Mais c'est juste une <em>espace</em> ! » L'oie le fixe. Longtemps. Il corrige l'espace.",
+      reussite: "« COUAC ! » Esquive reprend son contrat. « Mais ce ne sont que des <em>espaces</em> ! » L'oie le fixe. Longtemps. Il corrige les espaces.",
       trouve: "En CI, on contrôle le format. On ne le corrige pas en douce."
     },
     {

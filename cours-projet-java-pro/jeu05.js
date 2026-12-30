@@ -11,14 +11,14 @@ var JEU = {
   etapes: [
     {
       type: "toucher", code: true,
-      recit: "Une dame a choisi Bouillon dans la vitrine. Or Bouillon est sorti depuis l'aube ! Au comptoir, on le savait. Sur l'affiche aussi. La même règle est écrite à trois endroits. Enfin… <em>presque</em> la même.",
+      recit: "Une dame a choisi Bouillon sur le tableau. Or Bouillon est sorti depuis l'aube ! Au comptoir, on le savait. Sur l'affiche aussi. La même règle est écrite à trois endroits. Enfin… <em>presque</em> la même.",
       demande: "Touche la ligne qui montre un dragon parti.",
       choix: [
         { t: "if (d.getStockLocation() > 0) comptoir(d);", non: "Au comptoir, on avait raison : il en faut plus de zéro." },
-        { t: "if (d.getStockLocation() >= 0) vitrine(d);", oui: true },
+        { t: "if (d.getStockLocation() >= 0) tableau(d);", oui: true },
         { t: "if (d.getStockLocation() > 0) affiche(d);", non: "L'affiche ne s'est pas trompée. Elle est très fière." }
       ],
-      preuve: { lang: "java", corrige: "if (d.estLouable()) vitrine(d);", dans: ["import java.util.*;", "public class Preuve {", "  record Dragon(String nom, int stock) { int getStockLocation() { return stock; } boolean estLouable() { return stock > 0; } }", "  static void comptoir(Dragon d) { System.out.println(\"comptoir : \" + d.nom()); }", "  static void vitrine(Dragon d) { System.out.println(\"vitrine : \" + d.nom()); }", "  static void affiche(Dragon d) { System.out.println(\"affiche : \" + d.nom()); }", "  public static void main(String[] args) {", "    for (Dragon d : List.of(new Dragon(\"Moyen\", 1), new Dragon(\"Bouillon\", 0))) {", "@", "    }", "  }", "}"], sortie: "comptoir : Moyen\nvitrine : Moyen\naffiche : Moyen" },
+      preuve: { lang: "java", corrige: "if (d.estLouable()) tableau(d);", dans: ["import java.util.*;", "public class Preuve {", "  record Dragon(String nom, int stock) { int getStockLocation() { return stock; } boolean estLouable() { return stock > 0; } }", "  static void comptoir(Dragon d) { System.out.println(\"comptoir : \" + d.nom()); }", "  static void tableau(Dragon d) { System.out.println(\"tableau : \" + d.nom()); }", "  static void affiche(Dragon d) { System.out.println(\"affiche : \" + d.nom()); }", "  public static void main(String[] args) {", "    for (Dragon d : List.of(new Dragon(\"Moyen\", 1), new Dragon(\"Bouillon\", 0))) {", "@", "    }", "  }", "}"], sortie: "comptoir : Moyen\ntableau : Moyen\naffiche : Moyen" },
       indices: [
         "Ne lis pas les mots. Compare les signes.",
         "Que donne chaque ligne pour un stock à zéro ?",

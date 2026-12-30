@@ -89,5 +89,5 @@ var JEU = {
   ],
   fin: "Au village, une affiche : LA GRANDE TOURNÉE. Mercredi, à midi, les vingt dragons du docteur quittent le Relais, pour faire le tour du monde ! « Une petite idée à moi », dit-il. Tout le monde applaudit. Grandiose traverse la cour. Et Tison dresse l'oreille. À chaque pas, Grandiose fait : <em>ding</em>.",
   acquis: "Tu sais enchaîner les contrôles, et livrer une version avec une seule étiquette.",
-  suite: "« Un dragon ne fait pas <em>ding</em>, dit Tison. Je le saurais. » Il colle l'oreille contre un flanc énorme. On dirait une tirelire. Demain, répétition générale. Mercredi, le vrai départ. Entre les deux, il ne manque qu'une signature."
+  suite: "« Un dragon ne fait pas <em>ding</em>, dit Tison. Je le saurais. » Il colle l'oreille contre un flanc énorme. On dirait une tirelire. Et cette nuit, Grandiose ne gardera plus le Trésor tout seul. Le docteur a prêté les vingt. « Pour plus de sûreté. »"
 };

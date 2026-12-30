@@ -87,7 +87,7 @@ var JEU = {
       reussite: "Le videur est là. Le vendeur repart. Maître Barème entre, et salue le videur. Le videur lui demande son badge. « Conforme », dit Maître Barème, ravi."
     }
   ],
-  fin: "On reprend son badge au docteur. « Vous avez bien fait. Quelle <em>rigueur</em> ! » Il n'est pas fâché. Il a passé la nuit dans l'espace de gestion, à lire les plannings. Une vieille ligne lui a plu : chaque nuit, depuis quarante ans, le roi loue un dragon, pour dormir sur son Trésor. Grandiose.",
+  fin: "On reprend son badge au docteur. « Une étourderie de mon secrétaire. Mais quelle <em>rigueur</em>, cher maître ! » Maître Barème a déjà pardonné. Or le docteur a passé la nuit à la gestion, dans les plannings. Une vieille ligne lui a plu : chaque nuit, depuis quarante ans, le roi loue Grandiose, pour qu'il dorme sur son Trésor.",
   acquis: "Tu sais donner à chacun son espace, et prouver qu'il n'entre pas chez les autres.",
   suite: "Samedi matin, une rafale. Grandiose, soixante mètres, quitte le sol. D'un mètre, pas plus. Puis il redescend, tout doucement, comme une feuille. « Il est en pleine forme ! » dit Maître Barème. Tison, lui, regarde la vieille bascule à foin."
 };
