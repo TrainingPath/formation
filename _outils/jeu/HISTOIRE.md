@@ -626,8 +626,29 @@ Enclume** : la façon qu'elle a d'obéir, vue de l'intérieur. Elle a tout exéc
 | C++ bas niveau 20 | la dernière place : Décalque, `nullptr` | leçon 21 : « Demain, on en fait *deux* » |
 | C++ bas niveau 21 | séparer sans refondre ; « C'est ma pomme ! — Non, la mienne ! » ; leur première dispute | rien : le livre est fini ; chacune désigne l'autre |
 | Anglais 1 | le dragon des îles attendait un merci depuis cent ans ; il veut savoir qui tu es | jour 2 : se présenter |
+| Assembleur 1 | Enclume replie ses ailes ; la porte dans l'oreille, une seconde dehors pour une heure dedans, Illico, trois manuels dont un d'une autre tête | leçon 2 : un siège encore tiède, et le dernier programme de la pilote |
+| Assembleur 2 | ce programme a rendu 47 ; la page 47 du manuel a été emportée ; le Noyau tamponne : « C'est vous qui le dites » | leçon 3 : dire quelque chose aux voyageurs |
+| Assembleur 3 | ACCROCHEZ-VOU ; puis trois petits coups, derrière les tiroirs | leçon 4 : savoir à quelle hauteur on est |
+| Assembleur 4 | un tiroir contient 2045 au lieu de 2085 ; les tiroirs n'ont pas de fond, ils traversent le mur | leçon 5 : ranger ailleurs, dans les rayons |
+| Assembleur 5 | 214 billets, 215 paires de pieds | leçon 6 : partager, et regarder ce qui reste |
+| Assembleur 6 | le passager de trop était au dernier banc ; il reste une caisse percée de trois trous et une feuille de salade | leçon 7 : un piège, sans « si » |
+| Assembleur 7 | l'ombre d'un magicien immense, derrière le mur ; il a eu aussi peur que vous | leçon 8 : les ordres de l'aile droite |
+| Assembleur 8 | quatre coups d'aile, Enclume ralentit (et c'était l'erreur) ; quelqu'un met le compteur à zéro | leçon 9 : mettre ses nombres hors de portée |
+| Assembleur 9 | une assiette essuyée, calée avec un mouchoir : 19 ; l'Autre met ses affaires à l'abri, mais de qui ? | leçon 10 : des pièces où aller et d'où revenir |
+| Assembleur 10 | deux plus deux, à travers le mur : 4, dans les règles | leçon 11 : la règle de politesse, que l'Autre respecte et pas toi |
+| Assembleur 11 | c'est de vous qu'il protégeait son 19 ; votre pièce devient polie, il reprend son assiette | leçon 12 : ce qu'Enclume sent sur son dos |
+| Assembleur 12 | deux places se sont vidées à la même seconde : 3 kilos et 62 kilos, la petite caisse et la pilote | leçon 13 : une étiquette où il manque un octet |
+| Assembleur 13 | la note de l'Autre : « Quelqu'un, à droite, casse tout ce que je répare. J'ai peur. » | leçon 14 : écouter ce qu'on crie dehors |
+| Assembleur 14 | « PLUS VITE ! » ; l'œil s'ouvre : la pilote, un tout petit dragon, et Enclume qui ne tombe pas, qui plonge | leçon 15 : suivre une adresse jusqu'à la manœuvre 47 |
+| Assembleur 15 | vos quatre coups d'aile ont coûté 40 pas ; il faut ouvrir les deux ailes *ensemble* | leçon 16 : parler à l'Autre avec de vraies phrases |
+| Assembleur 16 | « Je croyais que vous étiez le saboteur. — Nous aussi. » | leçon 17 : la porte du milieu s'ouvre |
+| Assembleur 17 | Rebours, dix-neuf sur vingt à l'examen, il lui manquait la 47 ; le troisième manuel est celui de Puce ; les deux écritures visent le milieu | leçon 18 : la capitaine crie en C |
+| Assembleur 18 | la capitaine Aplomb ; la traduction est exacte et bien trop longue ; Illico s'assoit | leçon 19 : une molette, `-O2` |
+| Assembleur 19 | quarante lignes, puis douze ; il manque la longueur d'une main | leçon 20 : tout sur une seule feuille |
+| Assembleur 20 | quarante de poussée pour quarante pas de retard ; deux feuilles, pas un mot de pareil, rien de différent | leçon 21 : trois ordres au même instant |
+| Assembleur 21 | Puce ouvre ses ailes ; `exit 0`, « Je confirme » ; Illico, c'était Enclume : « Ça tombait bien » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils » et « Escarbille et Escarbille » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille » et « Pendant qu'Enclume tombe » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

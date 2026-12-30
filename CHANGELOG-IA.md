@@ -9150,3 +9150,31 @@ Septième cours de programmation. **Rien n'est en ligne** : tout est sur la bran
 
 - **La vérification du C++ moderne a échoué sur GitHub** : son épisode 10 portait le même titre qu'un épisode de PHP. Renommé. Je ne contrôlais ici
   que le cours que j'écrivais ; les titres de tous les cours sont maintenant comparés avant chaque envoi.
+
+---
+
+## « Pendant qu'Enclume tombe » : l'étape « Jeu » de tout le cours d'assembleur
+
+Huitième cours de programmation, et le dernier des langages. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 89 étapes, du premier `mov` au programme complet qui appelle `printf`. NASM sert de fil ; l'écriture AT&T et ARM64 reviennent
+  aux épisodes 1, 17 et 21, où l'histoire en a besoin.
+- La page compare, elle ne fait pas semblant d'exécuter. La vérification, elle, traduit, relie et lance chaque réponse : `_outils/jeu/banc-asm.js`, avec `nasm` et `ld`
+  (ou `gcc` dès qu'il y a un `main`), l'outil GNU pour l'AT&T, et un processeur ARM64 imité par `qemu`. Il rend aussi l'assembleur que `gcc -S` fait d'une fonction en C.
+- Il y a souvent plusieurs façons justes d'écrire la même chose : les `mov` d'un appel système dans un autre ordre, `xor rax, rax` ou `mov rax, 0`, `inc` ou
+  `add … 1`. La page les accepte toutes, et la vérification lance chaque ordre que la page accepterait.
+- Une soixantaine de dessins, faits par la même poignée de fonctions : l'horloge y compte les secondes qui restent.
+- Ce que les bancs du C et de l'assembleur ont en commun est dans `_outils/jeu/banc-commun.js`.
+- La vérification automatique installe deux outils de plus, l'assembleur ARM64 et `qemu`.
+
+### Contrôles
+
+- 120 bonnes réponses acceptées, 353 vides ou fausses refusées avec un message utile, 515 programmes lancés.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  3 016 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Les 303 épisodes du fichier unique gagnés dans le moteur de Safari.
+- Huit pannes de plus provoquées une par une : chacune a été vue.
+
+### Remarqué, pas corrigé
+
+- Leçon 20 : `main` se sert de `rbx` et de `r12` sans les rendre, alors que la leçon 11 apprend à le faire. Le programme marche ; l'épisode 20 les rend.

@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"asm"` |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"bash"` |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -195,7 +195,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `fichiers`, `reseau` | avec `"web"` : `{ "style.css": "…" }`, et ce que répond `fetch` : `{ "https://…": données }`, `404` ou `null` pour une panne |
 | `exception` | un bout du message qui arrête le programme, quand il doit s'arrêter |
 | `requetes` | avec `"php"` : `["GET ?plat=soupe", "POST nom=Persil"]` ; la page est servie, une demande après l'autre, au même visiteur |
-| `options` | avec `"typescript"` : des options de `tsconfig.json`, par-dessus `strict` : `{ noUncheckedIndexedAccess: true }` ; `{ noCheck: true }` pour du JavaScript, que personne ne contrôle. Avec `"c"` ou `"cpp"` : `{ averti: true }`, un avertissement de `gcc -Wall -Wextra` compte alors comme un refus |
+| `options` | avec `"typescript"` : des options de `tsconfig.json`, par-dessus `strict` : `{ noUncheckedIndexedAccess: true }` ; `{ noCheck: true }` pour du JavaScript, que personne ne contrôle. Avec `"c"` ou `"cpp"` : `{ averti: true }`, un avertissement de `gcc -Wall -Wextra` compte alors comme un refus. Avec `"asm"` : `{ code: true }` écrit le code de sortie même s'il vaut 0 ; `{ prog: [lignes] }` donne le `prog.asm` sur lequel jouer des commandes de terminal. Avec `"c-asm"` : `{ niveau: "-O2" }` |
 | `refuse: true` | le programme est refusé, à la ligne du bon choix ; `refuse: 2` quand l'outil ne le dit qu'à la ligne d'après (le point-virgule oublié) |
 | `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
 | `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
@@ -231,6 +231,13 @@ case de trop, une place rendue deux fois ou jamais rendue, un pointeur nul suivi
 ceux de tous les jours. Plusieurs fichiers se découpent avec `// --- tarif.h ---` ; une ligne `gcc main.c tarif.c -o app` dit lesquels compiler. En C++, une exception que
 personne n'attrape donne son nom (`exception: "out_of_range"`). La page ne compte ni les espaces, ni les commentaires ; `i++` seul vaut `++i`, et
 `std::endl` vaut `"\n"`.
+
+**L'assembleur** est traduit, lié et lancé par `_outils/jeu/banc-asm.js` : `nasm` et `ld` (ou `gcc`, dès qu'il y a un `main`), l'outil GNU pour l'écriture AT&T, et, pour
+ARM64, `aarch64-linux-gnu-as` et `qemu-aarch64`. Un code de sortie autre que 0 s'écrit à la fin de l'affichage, comme le ferait `echo $?` ; un programme qui tombe dit ce qu'en
+dirait le terminal (`exception: "Segmentation fault"`, `"Floating point exception"`), ou `"sans fin"`. Des instructions seules, sans `_start` ni `main`, sont mises dans un
+programme qui écrit à la fin `rax` (ou `x0`) en chiffres ; dans `dans`, `jmp montrer` y va tout de suite. `"c-asm"` rend l'assembleur que `gcc -S` fait d'une fonction, sans
+ses lignes de service. La page ne compte ni les notes, ni les majuscules, ni l'ordre de deux `mov` de suite qui ne se touchent pas ; `xor rax, rax` y vaut `mov rax, 0`, et
+`add rax, 1`, `inc rax`. Une instruction par ligne.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
 juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).

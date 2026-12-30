@@ -60,7 +60,7 @@ var JEU = {
       ],
       preuve: { lang: "asm", sortie: "ACCROCHEZ-VOUS", exception: "Segmentation fault" },
       indices: [
-        "Compare la fin avec celle du programme d'avant.",
+        "Le programme d'avant finissait par trois lignes de plus.",
         "Il y manque une demande au Noyau.",
         "Après la dernière ligne, Illico patine toujours."
       ],

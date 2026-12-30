@@ -72,6 +72,10 @@ const JUGES = {
     e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
     if (e.comme === "code" && /^(php|typescript)$/.test((e.preuve || {}).lang)) accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
     if (e.comme === "code" && /^(c|cpp)$/.test((e.preuve || {}).lang)) accepter(e, "/* moi */ " + e.reponses[0].replace(/\+\+(\w+)\)/g, "$1++)").replace(/\\n";/g, e.preuve.lang === "cpp" ? '" << std::endl;' : '\\n";') + " // fini", "la même réponse, avec un commentaire");
+    if (e.comme === "code" && (e.preuve || {}).lang === "asm") {
+      accepter(e, e.reponses[0].split("\n").map(l => "  " + l.replace(/^\w+/, m => m.toUpperCase()) + "   ; ici").join("\n\n"), "la même réponse, avec des majuscules et des notes");
+      if (/\n/.test(e.reponses[0])) refuser(e, e.reponses[0].replace(/\n/g, " "), "tout sur une seule ligne");
+    }
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));
     if (joue) e.faux.filter(f => f.marche && !(e.exige && !RegExp(e.exige.motif).test(joue.relire(f.t)))).forEach(f => ko("« " + f.t + " » marche : il faut « exige », sinon une variante passerait"));
@@ -272,7 +276,8 @@ function programmes(e, base) {
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
   }));
   if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length + (+p.refuse - 1) })]; }
-  if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche))];
+  if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche)),
+    ...(p.lang === "asm" ? dispositions(e.reponses[0].split("\n")).slice(1).map(m => m.join("\n")).filter(r => Jeu.juger(e, r)[0]).map(r => un(r, true)) : [])];     // l'ordre où la page accepte ces lignes doit marcher, lui aussi
   if (e.type === "ordonner") return ordres(e.morceaux).map(m => un(m.join("\n"), joints(m) === joints(e.morceaux)));
   if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));
   return [un(lignes.join("\n"), true)];

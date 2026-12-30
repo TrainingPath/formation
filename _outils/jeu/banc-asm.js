@@ -27,7 +27,8 @@ async function juger([texte, entree, reglages], i) {
   if (reglages.prog) {
     fs.writeFileSync(path.join(dossier, "prog.asm"), reglages.prog.join("\n") + "\n");
     const r = await va("bash", ["-e", "-c", texte.replace(/ ; echo \$\?/g, " || echo $?")]);                  // -e : la première commande qui échoue arrête tout
-    return r.bruit ? { ligne: 0, erreur: r.bruit.trim() } : conclure(r, reglages);
+    const plainte = r.bruit.split("\n").filter(l => l && !/warning:|NOTE:/.test(l)).join("\n");
+    return plainte ? { ligne: 0, erreur: plainte } : conclure(r, reglages);
   }
   if (lang === "c-asm") {
     fs.writeFileSync(path.join(dossier, "f.c"), texte + "\n");
@@ -41,6 +42,6 @@ async function juger([texte, entree, reglages], i) {
   const l = /^\s*global main\b/m.test(texte) ? await va("gcc", ["programme.o", "-o", "programme", "-no-pie", "-z", "noexecstack"]) : await va(lieur, ["programme.o", "-o", "programme"]);
   if (l.code || /warning/.test(l.bruit)) return { ligne: 0, erreur: l.bruit.trim().split("\n").pop() };
   const [outil, ...suite] = [...lance, "./programme"];
-  return conclure(await va(outil, suite, entree, 1500), reglages);
+  return conclure(await va(outil, suite, entree, 800), reglages);
 }
 servir(juger);
