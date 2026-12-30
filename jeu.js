@@ -37,18 +37,8 @@ var Jeu = (function () {
     [/cannot (commit|rollback) - no transaction/, () => "Aucune transaction n'est ouverte : il n'y a rien à valider ni à annuler."],
     [/no such function: (\S+)/, m => "Le registre ne connaît pas de fonction « " + net(m[1]) + " »."]
   ];
-  /* MySQL parle anglais, et par numéros. On garde sa phrase, et on dit ce qu'elle veut dire. */
-  const SENS = {
-    1064: "MySQL ne comprend pas la phrase. L'erreur est au premier mot cité après « near », ou juste avant.", 1054: "Aucune colonne ne porte ce nom ici. Et si c'est un texte, il lui faut des apostrophes.", 1146: "Aucune table ne porte ce nom.",
-    1062: "Cette valeur est déjà prise, dans une colonne où elle ne sert qu'une fois.", 1048: "Cette colonne ne peut pas rester vide.", 1364: "Cette colonne est obligatoire, et n'a pas de valeur par défaut : il faut la donner.", 1452: "Le lien pointe vers une ligne qui n'existe pas.",
-    1451: "D'autres lignes dépendent encore de celle-ci.", 3819: "Une règle <code>CHECK</code> dit non.", 1406: "C'est trop long pour cette colonne.", 1264: "Ce nombre ne tient pas dans cette colonne.", 1366: "Cette valeur n'est pas du bon type.", 1292: "Cette date n'existe pas.",
-    1265: "Cette valeur n'est pas de celles que la colonne accepte.", 1136: "Il n'y a pas autant de valeurs que de colonnes.", 1055: "Cette colonne n'est ni dans le <code>GROUP BY</code>, ni dans un calcul : pour tout un groupe, laquelle montrer ?", 1140: "Un calcul sur toutes les lignes, et une colonne qui en a plusieurs : laquelle montrer ?",
-    1111: "Un calcul comme <code>COUNT</code> n'a pas sa place ici : les lignes ne sont pas encore regroupées.", 1052: "Plusieurs tables ont une colonne de ce nom : dis laquelle, avec son nom devant et un point.", 1222: "Les deux SELECT doivent montrer le même nombre de colonnes.", 1242: "La requête entre parenthèses rend plusieurs lignes, là où il en faut une.",
-    1241: "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne.", 1248: "Une table écrite entre parenthèses a besoin d'un surnom.", 1305: "Cela n'existe pas dans cette base.", 1318: "Il n'y a pas le bon nombre de valeurs entre les parenthèses.", 1050: "Ce nom est déjà pris.", 1304: "Ce nom est déjà pris.", 1359: "Ce nom est déjà pris.",
-    1093: "On ne modifie pas une table en la lisant dans la même phrase.", 1630: "Pas d'espace entre le nom de cette fonction et sa parenthèse.", 1824: "La table désignée n'existe pas encore.", 1701: "Une autre table pointe vers celle-ci : on ne la vide pas d'un coup.", 1075: "Une colonne <code>AUTO_INCREMENT</code> doit être une clé.",
-    1363: "Il n'y a pas de <code>NEW</code> quand on efface, ni de <code>OLD</code> quand on ajoute.", 1362: "Trop tard : après l'écriture, <code>NEW</code> ne se change plus."
-  };
-  const traduire = (brut, e) => { const n = brut.match(/^ERROR (\d+) /); if (n) return "<code>" + net(brut) + "</code>" + (SENS[n[1]] ? "<br>" + SENS[n[1]] : ""); for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
+  /* MySQL et SQL Server parlent anglais, et par numéros. On garde leur phrase ; leur « sens », dans leur fichier, dit ce qu'elle veut dire. */
+  const traduire = (brut, e) => { const n = e.moteur && brut.match(/^(?:ERROR|Msg) (\d+)/), sens = n && SERVEURS[e.moteur]().sens[n[1]]; if (n) return "<code>" + net(brut) + "</code>" + (sens ? "<br>" + sens : ""); for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
 
   /* r : { colonnes, lignes }, { erreur }, ou {} quand il n'y a rien à montrer. pieges : ce que donnent les ordres
      faux prévus ; un résultat identique dit quelle erreur on a faite. L'ordre des lignes ne compte que si « trie ». */
@@ -90,7 +80,7 @@ var Jeu = (function () {
     cpp: s => PAREIL.c(s).replace(/'\\n'|std::endl/g, '"\\n"').replace(/"\s*<<\s*"/g, ""),
     php: s => nue(s, /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|\/\/.*|#(?!\[).*|\/\*[\s\S]*?\*\//g).replace(/\belse\s+if\b/g, "elseif"),
     /* Un point-virgule, une virgule ou un simple retour à la ligne séparent de la même façon ; (x) => et x => disent la même chose. */
-    typescript: s => nue(s, /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\/\/.*|\/\*[\s\S]*?\*\//g).trim().replace(/;/g, ",").replace(/=\s*\|/g, "=").replace(/([\w"'`\])}>?])[ \t]*\n\s*(?=[\w"'`{[@#])/g, "$1,").replace(/,(\s*,)*\s*/g, ",").replace(/,(?=[}\])]|$)|(?<=[{([])\s*,/g, "").replace(/\((\w+)\)\s*=>/g, "$1=>")
+    typescript: s => nue(s, /("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|`[^`]*`)|\/\/.*|\/\*[\s\S]*?\*\//g).trim().replace(/;/g, ",").replace(/=\s*\|/g, "=").replace(/([\w"'`\])}>?])[ \t]*\n\s*(?=[\w"'`{[@#])/g, "$1,").replace(/,(\s*,)*\s*/g, ",").replace(/,(?=[}\])]|$)/g, "").replace(/([{([])\s*,/g, "$1").replace(/\((\w+)\)\s*=>/g, "$1=>")
   };
   /* L'assembleur : une instruction par ligne (« ⏎ » sépare). Ni les notes, ni les majuscules des instructions et des registres, ni l'écriture
      d'un nombre ne comptent ; « xor rax, rax » vaut « mov rax, 0 », « add rax, 1 » vaut « inc rax ». Deux « mov » de suite qui ne se
@@ -152,11 +142,11 @@ var Jeu = (function () {
 
   /* « @ » marque la place de la réponse, dans ce que la page montre (montre) ou dans ce qu'elle ne montre pas (preuve.dans).
      Seul sur sa ligne, il donne son décalage à toute la réponse : en Python, c'est lui qui fait les blocs. */
-  const TROU = /@(?![\w"])/, marge = l => l.match(/^\s*/)[0].length;
+  const TROU = /(^|[^@])@(?![\w"@])/, marge = l => l.match(/^\s*/)[0].length;
   function percer(lignes, r) {
     if (!lignes || !lignes.some(l => TROU.test(l))) return r;
     const siennes = r.split("\n"), commune = Math.min(...siennes.filter(l => l.trim()).map(marge));
-    return lignes.map(l => /^\s*@\s*$/.test(l) ? siennes.map(x => " ".repeat(marge(l)) + x.slice(commune)).join("\n") : l).join("\n").replace(TROU, () => r);
+    return lignes.map(l => /^\s*@\s*$/.test(l) ? siennes.map(x => " ".repeat(marge(l)) + x.slice(commune)).join("\n") : l).join("\n").replace(TROU, (x, avant) => avant + r);
   }
   /* Trois langages se jouent pour de vrai dans la page, avec pseudo.js, python.js et web.js : ce qui compte, c'est ce que fait
      le programme, pas la façon de l'écrire. « plat » reconnaît une réponse prévue, « relire » prépare le texte pour « exige ». */
@@ -185,8 +175,8 @@ var Jeu = (function () {
   };
   /* Le cours sur les API : http.js répond comme un vrai serveur. Ce qu'on attend, c'est la réponse que reçoit la solution. */
   MOTEURS.http = { titre: "La réponse :", champ: "Ta requête…", de: () => typeof Http === "undefined" ? require("./http.js") : Http, relire: s => s, plat: s => MOTEURS.http.de().plat(s) };
-  /* Le cours sur MySQL : mysql.js répond comme le vrai. SERVEURS joue l'ordre d'une requête, et MOTEURS les autres étapes. */
-  const SERVEURS = { mysql: () => typeof MySQL === "undefined" ? require("./mysql.js") : MySQL };
+  /* Les cours sur MySQL et SQL Server : mysql.js et sqlserver.js répondent comme les vrais. SERVEURS joue l'ordre d'une requête, et MOTEURS les autres étapes. */
+  const SERVEURS = { mysql: () => typeof MySQL === "undefined" ? require("./mysql.js") : MySQL, sqlserver: () => typeof SqlServer === "undefined" ? require("./sqlserver.js") : SqlServer };
   const table = ({ resultats }) => resultats.filter(x => x.lignes && x.lignes.length).pop() || {};
   function servir(moteur, base, ordre, { ensuite, voir } = {}) {
     const b = new (SERVEURS[moteur]().Base)(); b.jouer(base); let r = b.jouer(ordre), passes; if (r.erreur) return { ordre, erreur: r.erreur };
@@ -194,9 +184,9 @@ var Jeu = (function () {
     return { ordre, passes, dit, ...table(r) };
   }
   for (const m in SERVEURS) MOTEURS[m] = {
-    titre: "MySQL répond :", champ: "Ton ordre SQL…", relire: s => s, plat: s => code(s.toLowerCase()), tables: true,
-    de: () => ({ jouer(texte, entree, preuve) { const b = new (SERVEURS[m]().Base)(); b.jouer(preuve.base || ""); const r = b.jouer(texte); if (!r.erreur && preuve.voir) { const v = b.jouer(preuve.voir); r.resultats.push(...v.resultats); r.erreur = v.erreur; } return { resultats: r.resultats, sortie: r.resultats.flatMap(x => (x.lignes || []).map(l => l.map(v => v === null ? "NULL" : v).join(" | "))).join("\n"), arret: r.erreur || "" }; } }),
-    vue: (e, t, r) => r.resultats.map(x => x.lignes && x.lignes.length ? x : x.lignes ? "Empty set" : x.message).reduce((l, x) => (typeof x + typeof l[l.length - 1] === "stringstring" ? l[l.length - 1] += "\n" + x : l.push(x), l), []).map(x => x.lignes ? tableau({ titre: "", ...x }) : programme(x))
+    get titre() { return SERVEURS[m]().nom + " répond :"; }, champ: "Ton ordre SQL…", relire: s => s, plat: s => code(s.toLowerCase()), tables: true,
+    de: () => ({ jouer(texte, entree, preuve) { const b = new (SERVEURS[m]().Base)(); b.jouer(preuve.base || ""); const r = b.jouer(texte); if (!r.erreur && preuve.voir) { const v = b.jouer(preuve.voir); r.resultats.push(...v.resultats); r.erreur = v.erreur; } return { resultats: r.resultats, sortie: r.resultats.flatMap(x => x.dit ? [x.message] : (x.lignes || []).map(l => l.map(v => v === null ? "NULL" : v).join(" | "))).join("\n"), arret: r.erreur || "" }; } }),
+    vue: (e, t, r) => r.resultats.map(x => x.lignes && x.lignes.length ? x : x.lignes ? SERVEURS[m]().rien : x.message).reduce((l, x) => (typeof x + typeof l[l.length - 1] === "stringstring" ? l[l.length - 1] += "\n" + x : l.push(x), l), []).map(x => x.lignes ? tableau({ titre: "", ...x }) : programme(x))
   };
   const seJoue = e => MOTEURS[(e.preuve || {}).lang], entier = (e, r) => percer(e.preuve.dans, percer(e.montre, r));
   const lancer = (e, r) => seJoue(e).de().jouer(entier(e, r), e.preuve.entree, e.preuve);                // le résultat, ou sa promesse
@@ -210,6 +200,7 @@ var Jeu = (function () {
     if (connue) return [false, connue.non];
     if (!r) return e.reponses.some(a => plat(a) === plat(v)) ? [true] : [false, "Ici, sans Internet, Python ne tourne pas : la page compare, et ta réponse n'est pas écrite comme la sienne. Elle est peut-être juste !"];
     const dit = r.dit || r.erreur || r.arret, x = sortie(r.sortie || ""), y = sortie(attendue(e)), i = x.findIndex((l, k) => l !== y[k]);
+    if (dit && e.moteur) return [false, traduire(dit, e)];
     if (dit) return [false, "<code>" + net(r.extrait || "") + "</code> : " + net(dit)];
     if (x.join("\n") !== y.join("\n")) return [false, i < 0 ? "C'est juste jusque-là, mais il manque des lignes." : y[i] === undefined ? "Il y a des lignes de trop." : "À la ligne " + (i + 1) + ", on attend « " + net(y[i]) + " », et on lit « " + net(x[i]) + " »."];
     return e.exige && !RegExp(e.exige.motif).test(relire(v).trim()) ? [false, e.exige.non] : [true];
@@ -1102,7 +1093,7 @@ var Jeu = (function () {
   }
   /* Sur un petit écran, une ligne coupée reste sous son début, et « // » ne se sépare pas de ce qu'il met en commentaire. */
   const ligne = l => '<code class="ligne" style="--retrait:' + l.search(/\S|$/) + '">' + net(l.trim().replace(/^(\/\/|#|--) /, "$1\u00a0")) + "</code>";
-  const programme = texte => el("pre", "ligne-code", texte.replace(TROU, "✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
+  const programme = texte => el("pre", "ligne-code", texte.replace(TROU, "$1✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
 
   /* Ce que chaque sorte d'étape montre, et comment on y lit la réponse. */
   function champ(e, nom, lignes) {
@@ -1188,7 +1179,7 @@ var Jeu = (function () {
         catch (x) { return dire("doute", "📡 Le registre est hors de portée : exécuter du SQL demande une connexion Internet. Ta place est gardée, réessaie dans un instant."); }
         finally { occupe = false; }
         const n = (r.lignes || []).length, titre = (e.voir && !regarde ? "Dans le registre, maintenant" : "Ce que ton ordre affiche") + (n > 15 ? " (15 lignes sur " + n + ")" : "");
-        resultat.replaceChildren(...(r.dit && !regarde ? [p("jeu-tables", "MySQL répond :"), programme(r.dit)] : []), ...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
+        resultat.replaceChildren(...(r.dit && !regarde ? [p("jeu-tables", MOTEURS[e.moteur].titre), programme(r.dit)] : []), ...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
         if (regarde && !r.erreur) return dire("", "👀 Regarder avant de toucher, c'est sage. " + (n ? "Rien n'a changé pour l'instant : à toi de le faire." : "Mais il n'y a aucune ligne à voir."));
       }
       const essaye = e.comme === "code" ? v : e.code && (e.type === "ordonner" ? v.length === e.morceaux.length && v.map(t => entiers(e).find(m => m.trim() === t)).join("\n") : e.montre ? e.choix[choix].t : e.choix[choix].oui && e.choix.map(c => c.t).join("\n"));

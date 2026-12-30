@@ -970,6 +970,18 @@
     l.push(t.slice(d).trimEnd()); l.fin = fin; return l;
   }
 
+  /* Les refus du jeu, en français : leur numéro, et ce qu'ils veulent dire. */
+  const sens = {
+    1064: "MySQL ne comprend pas la phrase. L'erreur est au premier mot cité après « near », ou juste avant.", 1054: "Aucune colonne ne porte ce nom ici. Et si c'est un texte, il lui faut des apostrophes.", 1146: "Aucune table ne porte ce nom.",
+    1062: "Cette valeur est déjà prise, dans une colonne où elle ne sert qu'une fois.", 1048: "Cette colonne ne peut pas rester vide.", 1364: "Cette colonne est obligatoire, et n'a pas de valeur par défaut : il faut la donner.", 1452: "Le lien pointe vers une ligne qui n'existe pas.",
+    1451: "D'autres lignes dépendent encore de celle-ci.", 3819: "Une règle <code>CHECK</code> dit non.", 1406: "C'est trop long pour cette colonne.", 1264: "Ce nombre ne tient pas dans cette colonne.", 1366: "Cette valeur n'est pas du bon type.", 1292: "Cette date n'existe pas.",
+    1265: "Cette valeur n'est pas de celles que la colonne accepte.", 1136: "Il n'y a pas autant de valeurs que de colonnes.", 1055: "Cette colonne n'est ni dans le <code>GROUP BY</code>, ni dans un calcul : pour tout un groupe, laquelle montrer ?", 1140: "Un calcul sur toutes les lignes, et une colonne qui en a plusieurs : laquelle montrer ?",
+    1111: "Un calcul comme <code>COUNT</code> n'a pas sa place ici : les lignes ne sont pas encore regroupées.", 1052: "Plusieurs tables ont une colonne de ce nom : dis laquelle, avec son nom devant et un point.", 1222: "Les deux SELECT doivent montrer le même nombre de colonnes.", 1242: "La requête entre parenthèses rend plusieurs lignes, là où il en faut une.",
+    1241: "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne.", 1248: "Une table écrite entre parenthèses a besoin d'un surnom.", 1305: "Cela n'existe pas dans cette base.", 1318: "Il n'y a pas le bon nombre de valeurs entre les parenthèses.", 1050: "Ce nom est déjà pris.", 1304: "Ce nom est déjà pris.", 1359: "Ce nom est déjà pris.",
+    1093: "On ne modifie pas une table en la lisant dans la même phrase.", 1630: "Pas d'espace entre le nom de cette fonction et sa parenthèse.", 1824: "La table désignée n'existe pas encore.", 1701: "Une autre table pointe vers celle-ci : on ne la vide pas d'un coup.", 1075: "Une colonne <code>AUTO_INCREMENT</code> doit être une clé.",
+    1363: "Il n'y a pas de <code>NEW</code> quand on efface, ni de <code>OLD</code> quand on ajoute.", 1362: "Trop tard : après l'écriture, <code>NEW</code> ne se change plus."
+  };
+
   /* sqlserver.js bâtit sur ce cœur, avec ses propres mots, ses refus et son alphabet : c'est « autre ». */
-  return { Base, decouper, atelier: { Refus, inconnu, Dec, exact, un, zero, bool, vrai, bas, comparer, cles, uniques, op, lit, FENETRES, AGREGATS, Lecteur, chercher, enfants, agrege, vide } };
+  return { Base, decouper, nom: "MySQL", rien: "Empty set", sens, atelier: { Refus, inconnu, Dec, exact, un, zero, bool, vrai, bas, comparer, cles, uniques, op, lit, FENETRES, AGREGATS, Lecteur, chercher, enfants, agrege, vide } };
 });

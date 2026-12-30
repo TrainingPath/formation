@@ -436,7 +436,7 @@
     EXEC(p) {
       if (p.est("(")) inconnu("EXEC ('…')"); let r = null; if (p.j.k === "var") { r = p.variable(); p.veut("="); }
       const o = { t: "exec", r, ...p.cible(), args: [] }, fin = () => p.j.k === "fin" || p.est(";") || (p.j.k === "mot" && RESERVES.has(p.j.u) && !p.est("NULL", "DEFAULT"));
-      const val = () => p.prend("DEFAULT") ? { t: "defaut" } : p.prend("-") ? p.j.k === "num" ? op("-", lit(zero), p.primaire()) : p.faute() : p.libre() ? lit(p.nom()) : /num|txt|var/.test(p.j.k) || p.est("NULL") ? p.primaire() : (p.prend("("), p.faute());      // ici, ni calcul ni fonction : une valeur, ou une variable
+      const val = () => p.prend("DEFAULT") ? { t: "defaut" } : p.prend("-") ? p.j.k === "num" ? op("-", lit(zero), p.primaire()) : p.faute() : p.libre() ? { ...lit(p.nom()), u: true } : /num|txt|var/.test(p.j.k) || p.est("NULL") ? p.primaire() : (p.prend("("), p.faute());      // ici, ni calcul ni fonction : une valeur, ou une variable
       if (!fin()) o.args = p.liste(() => { const v = p.j.k === "var" && p.J[p.i + 1].u === "=" ? p.variable() : null; if (v) p.i++; const l = p.j.ligne, e = val(), sortie = !!p.prend("OUTPUT", "OUT"); if (sortie && e.t !== "var") aLaLigne(l, () => refus(179)); return { v, e, sortie }; }); const mele = o.args.findIndex((a, i) => i && !a.v && o.args[i - 1].v); if (mele > 0) aLaLigne(p.j.ligne, () => refus(119, mele + 1)); if (p.prend("(")) p.faute();
       return o;
     }
@@ -960,5 +960,26 @@
   /* GO, seul sur sa ligne, n'est pas du T-SQL : c'est l'outil qui envoie ce qui précède. */
   const decouper = t => t.split(/^[ \t]*GO[ \t]*(?:--.*)?(?:\r?\n|$)/im);
 
-  return { Base: Serveur, decouper };
+  /* Les refus du jeu, en français : leur numéro, et ce qu'ils veulent dire. */
+  const COMPTE = "Il n'y a pas autant de valeurs que de colonnes.", OCCUPE = "Ce nom est déjà pris.", DOUBLON = "Cette valeur est déjà prise, dans une colonne où elle ne sert qu'une fois.", DEBORDE = "Ce nombre ne tient pas dans ce type.";
+  const ILLISIBLE = "SQL Server ne lit pas de date dans ce texte.", SANS_TRANS = "Aucune transaction n'est ouverte : il n'y a rien à valider ni à annuler.", TENUE = "Quelque chose dépend encore de cette colonne : une contrainte, un index ou une vue.", PAS_NOMBRE = "Ce texte ne se change pas en nombre.";
+  const sens = {
+    102: "SQL Server ne comprend pas la phrase. L'erreur est au mot cité, ou juste avant.", 105: "Une apostrophe ouvre un texte, et rien ne le ferme.", 109: COMPTE, 110: COMPTE, 120: COMPTE, 121: COMPTE, 213: COMPTE,
+    111: "Cet ordre veut être le premier de son lot : il lui faut un <code>GO</code> juste avant, seul sur sa ligne.", 116: "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne.", 134: "Cette variable est déjà déclarée, dans ce lot.",
+    137: "Cette variable n'est pas déclarée, dans ce lot.", 141: "Un même <code>SELECT</code> range dans des variables, ou montre des lignes. Pas les deux.", 145: "Avec <code>DISTINCT</code>, on ne trie que sur ce qu'on montre.",
+    147: "Un calcul comme <code>COUNT</code> n'a pas sa place dans un <code>WHERE</code> : les lignes ne sont pas encore regroupées.", 156: "Ce mot-là est réservé, et il n'est pas à sa place. L'erreur est là, ou juste avant.", 174: "Il n'y a pas le bon nombre de valeurs entre les parenthèses.",
+    178: "Ici, <code>RETURN</code> ne rend pas de valeur.", 189: "Il n'y a pas le bon nombre de valeurs entre les parenthèses.", 195: "Aucune fonction de SQL Server ne porte ce nom. Les tiennes s'appellent avec <code>dbo.</code> devant.", 201: "Il manque une valeur à cette procédure.",
+    205: "Les <code>SELECT</code> réunis doivent montrer le même nombre de colonnes.", 207: "Aucune colonne ne porte ce nom ici.", 208: "Aucune table ne porte ce nom.", 209: "Plusieurs tables ont une colonne de ce nom : dis laquelle, avec son nom devant et un point.",
+    220: DEBORDE, 8115: DEBORDE, 241: ILLISIBLE, 242: "Cette date n'existe pas.", 245: PAS_NOMBRE, 8114: PAS_NOMBRE, 313: "Il manque une valeur entre les parenthèses de la fonction.", 319: "Avant un <code>WITH</code>, l'ordre précédent se termine par un point-virgule.",
+    512: "La requête entre parenthèses rend plusieurs lignes, là où il en faut une.", 515: "Cette colonne est obligatoire : il lui faut une valeur.", 544: "SQL Server numérote cette colonne tout seul : on ne lui donne pas de valeur.",
+    547: "Une règle dit non : un <code>CHECK</code>, ou un lien avec une autre table. Son nom est dans la phrase.", 1033: "Un <code>ORDER BY</code> n'a pas sa place ici, à moins d'un <code>TOP</code>.", 1505: "Il y a déjà des doublons : cette colonne ne peut pas devenir unique.",
+    1767: "La table désignée n'existe pas encore.", 1088: "Cela n'existe pas dans cette base.", 2601: DOUBLON, 2627: DOUBLON, 2628: "C'est trop long pour cette colonne.", 2705: OCCUPE, 2714: OCCUPE, 2812: "Aucune procédure ne porte ce nom.", 3701: "Il n'y a rien de ce nom-là à effacer.",
+    3726: "Une autre table pointe vers celle-ci : on ne l'efface pas.", 3728: "Aucune contrainte ne porte ce nom.", 3902: SANS_TRANS, 3903: SANS_TRANS, 4104: "Aucune table de cette requête ne porte ce nom, ou ce surnom.", 4108: "Une fonction de fenêtre se calcule après le <code>WHERE</code> : range-la d'abord dans un <code>WITH</code>.",
+    4121: "Aucune fonction ne porte ce nom.", 4145: "Il faut ici une condition, vraie ou fausse : une comparaison, par exemple.", 4712: "Une autre table pointe vers celle-ci : on ne la vide pas d'un coup.", 4901: "Des lignes existent déjà : une nouvelle colonne obligatoire a besoin d'une valeur par défaut, pour elles.",
+    4922: TENUE, 5074: TENUE, 8120: "Cette colonne n'est ni dans le <code>GROUP BY</code>, ni dans un calcul : pour tout un groupe, laquelle montrer ?", 8121: "<code>HAVING</code> trie des groupes : une colonne seule n'y a pas sa place, sauf si c'est elle qui fait le groupe.", 8134: "On ne divise pas par zéro.",
+    8144: "Il y a trop de valeurs pour cette procédure.", 8145: "Cette procédure n'attend pas de valeur de ce nom.", 8155: "Dans une table écrite entre parenthèses, chaque colonne a besoin d'un nom.", 8156: "Dans une table écrite entre parenthèses, deux colonnes ne portent pas le même nom.",
+    8162: "Cette procédure ne rend rien par cette variable : là où elle est créée, il manque <code>OUTPUT</code>.", 8672: "Plusieurs lignes de la source visent la même ligne : <code>MERGE</code> ne sait pas laquelle suivre.", 10713: "<code>MERGE</code> se termine par un point-virgule."
+  };
+
+  return { Base: Serveur, decouper, nom: "SQL Server", rien: "(0 rows affected)", sens };
 });

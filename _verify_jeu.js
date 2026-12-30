@@ -140,7 +140,7 @@ function sqlite(base, ordres, { ensuite, voir }) {
   return JSON.parse(r.stdout).map((x, i) => Object.assign({ ordre: ordres[i] }, x));
 }
 
-/* Un épisode qui dit « moteur » : mysql.js répond tout de suite, comme dans la page. À la fin, le vrai serveur rejoue tout, et l'on compare. */
+/* Un épisode qui dit « moteur » : mysql.js, ou sqlserver.js, répond tout de suite, comme dans la page. À la fin, le vrai serveur rejoue tout, et l'on compare. */
 const aComparer = {};
 const inscrire = (moteur, job) => { (aComparer[moteur] = aComparer[moteur] || []).push([ou, job]); };
 function serveur(base, ordres, e) {
@@ -216,6 +216,7 @@ function laravel() {
 }
 const BANCS = {
   mysql: () => { },                                                // mysql.js, ici, et le vrai à la fin : memesServeurs
+  sqlserver: () => { },
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
   python: () => ["python3", ["-c", Python.HARNAIS + "\nprint(json.dumps([json.loads(jouer(*x)) for x in json.load(sys.stdin)]))"]],       // comme dans la page
   /* Une page jetable, ouverte dans Chrome : le même web.js que dans la leçon. L'heure y avance toute seule, on n'attend rien. */
@@ -350,7 +351,7 @@ function programmes(e, base) {
   if (p.ecran) {                                                   // la page montre un écran : voici les commandes qui l'affichent ; « dans », s'il y est, prouve la réponse
     const avant = p.avant || [], x = { lang: p.lang, preuve: p, juste: true };
     return [{ ...x, dit: "l'écran", texte: [...avant, ...p.ecran].join("\n"), attendu: (e.montre || []).join("\n") }, ...(p.dans ? (e.type === "ecrire" && e.comme === "code" ? [...e.reponses.map(r => [r, true]), ...e.faux.map(f => [f.t, !!f.marche])] : [["", true]])
-      .map(([r, juste]) => ({ ...x, juste, dit: r || "la réponse", texte: [...avant, ...p.dans].join("\n").replace(TROU, () => r), attendu: p.sortie !== undefined ? p.sortie : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : e.reponses[0] })) : [])];
+      .map(([r, juste]) => ({ ...x, juste, dit: r || "la réponse", texte: [...avant, ...p.dans].join("\n").replace(TROU, (x, avant) => avant + r), attendu: p.sortie !== undefined ? p.sortie : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : e.reponses[0] })) : [])];
   }
   const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || p.options && p.options.prog || /\bmain\s*\(|^\s*(_start|main):/im.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
