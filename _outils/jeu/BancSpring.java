@@ -122,9 +122,10 @@ public class BancSpring {
 
     /* La base MySQL d'un programme : créée pour lui, effacée après lui, même s'il laisse une transaction ouverte. */
     static final String MOT = System.getenv().getOrDefault("MYSQL_MDP", "root");
+    static final String CAVE = "jdbc:mysql://localhost:3306/", OPTIONS = "?sslMode=DISABLED&allowPublicKeyRetrieval=true&allowMultiQueries=true&sessionVariables=innodb_lock_wait_timeout=3";
     static java.sql.Connection cave; static int numero;
     static String creer(Bibliotheque b, String registre) throws Exception {
-        if (cave == null) { Properties p = new Properties(); p.put("user", "root"); p.put("password", MOT); cave = ((java.sql.Driver) b.chargeur.loadClass("com.mysql.cj.jdbc.Driver").getConstructor().newInstance()).connect("jdbc:mysql://localhost:3306/?allowMultiQueries=true", p); }
+        if (cave == null) { Properties p = new Properties(); p.put("user", "root"); p.put("password", MOT); cave = ((java.sql.Driver) b.chargeur.loadClass("com.mysql.cj.jdbc.Driver").getConstructor().newInstance()).connect(CAVE + OPTIONS, p); }
         String base = "jeu_" + ProcessHandle.current().pid() + "_" + ++numero;
         try (var s = cave.createStatement()) { s.execute("CREATE DATABASE " + base + "; USE " + base + ";" + registre); while (s.getMoreResults() || s.getUpdateCount() != -1); }
         return base;
@@ -137,7 +138,7 @@ public class BancSpring {
     static final Pattern UNITE = Pattern.compile("persistence-unit\\s+name=\"((\\w+?)(?:PU)?)\"");
     static String persistance(String t, String base) {
         Matcher m = UNITE.matcher(t);
-        if (m.find()) t = t.replace("localhost:3306/" + m.group(2) + "\"", "localhost:3306/" + base + "?sessionVariables=innodb_lock_wait_timeout=3\"");
+        if (m.find()) t = t.replace("localhost:3306/" + m.group(2) + "\"", "localhost:3306/" + base + OPTIONS.replace("&", "&amp;") + "\"");
         t = t.replace("value=\"secret\"", "value=\"" + MOT + "\"").replaceFirst("<properties>", "<properties><property name=\"hibernate.session_factory.statement_inspector\" value=\"bureau.Console__\\$Oreille\"/>");
         return t.contains("<persistence ") ? t : "<persistence xmlns=\"https://jakarta.ee/xml/ns/persistence\" version=\"3.2\">" + t + "</persistence>";
     }
@@ -229,7 +230,7 @@ public class BancSpring {
             if (!depart && spring) { Morceau m = new Morceau(); m.texte.append("@SpringBootApplication public class Application__ { public static void main(String[] args) { SpringApplication.run(Application__.class, args); } }"); fichiers.put("Application__.java", m); }
             Morceau outils = new Morceau();
             Matcher unite = UNITE.matcher(fichiers.containsKey("persistence.xml") ? fichiers.get("persistence.xml").texte : "");
-            outils.texte.append((spring ? OUTILS.replace("/*TESTS*/", noms.contains("test") ? TESTS : "") : HIBERNATE.replace("/*BASE*/", "jdbc:mysql://localhost:3306/" + base).replace("/*MOT*/", MOT).replace("/*OUVRIR*/", console.texte.indexOf("createEntityManagerFactory") >= 0 || !unite.find() ? ""
+            outils.texte.append((spring ? OUTILS.replace("/*TESTS*/", noms.contains("test") ? TESTS : "") : HIBERNATE.replace("/*BASE*/", CAVE + base + OPTIONS).replace("/*MOT*/", MOT).replace("/*OUVRIR*/", console.texte.indexOf("createEntityManagerFactory") >= 0 || !unite.find() ? ""
                 : "emf = Persistence.createEntityManagerFactory(\"" + unite.group(1) + "\"); em = emf.createEntityManager(); tx = em.getTransaction(); PARTIS.clear();")).replace("\n", " ")).append(console.texte).append("\n}}");
             outils.debut = console.debut;
             fichiers.put("Console__.java", outils);
@@ -317,7 +318,7 @@ public class BancSpring {
         System.setErr(new PrintStream(OutputStream.nullOutputStream()));
         for (String l; (l = entree.readLine()) != null; ) {
             String rendu;
-            try { rendu = essayer(javac, lire(l.split(" ")[0])); } catch (Throwable e) { rendu = "0 ? ? " + ecrire("le banc : " + e) + "?"; }
+            try { rendu = essayer(javac, lire(l.split(" ")[0])); } catch (Throwable e) { Throwable x = e; while (x.getCause() != null) x = x.getCause(); rendu = "0 ? ? " + ecrire("le banc : " + e + " / " + x) + "?"; }
             System.out.println(rendu);
         }
         System.exit(0);
