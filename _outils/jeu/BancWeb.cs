@@ -151,7 +151,7 @@ public static class Mots
     }
     class SansVerrou : DbCommandInterceptor
     {
-        static T Ouvrir<T>(System.Data.Common.DbCommand c, T suite) { c.CommandText = c.CommandText.Replace(" FOR UPDATE", ""); return suite; }
+        static T Ouvrir<T>(System.Data.Common.DbCommand c, T suite) { c.CommandText = c.CommandText.Replace(" FOR UPDATE", "", StringComparison.OrdinalIgnoreCase); return suite; }
         public override InterceptionResult<System.Data.Common.DbDataReader> ReaderExecuting(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<System.Data.Common.DbDataReader> r) => Ouvrir(c, r);
         public override ValueTask<InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<System.Data.Common.DbDataReader> r, CancellationToken a = default) => Ouvrir(c, ValueTask.FromResult(r));
     }

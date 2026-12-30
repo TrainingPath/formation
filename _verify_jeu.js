@@ -87,7 +87,7 @@ const JUGES = {
     }
     if (e.comme === "code" && /^(bash|atelier)$/.test((e.preuve || {}).lang)) {
       accepter(e, "  " + e.reponses[0].replace(/ /g, "  ").replace(/"([^"$\\]*)"/g, (x, y) => "'" + y.replace(/ {2}/g, " ") + "'").replace(/\n/g, "  # ici\n\n"), "la même réponse, avec des espaces, des apostrophes et une note");
-      const colle = e.reponses[0].replace(/(?<!>) (?=[^\w"'>])/, "");
+      const colle = e.reponses[0].replace(/(?<!>) (?=[^\w"'>&|;])/, "");
       if (colle !== e.reponses[0]) refuser(e, colle, "sans une espace qui compte");
       const fige = e.reponses[0].replace(/"([^"']*\$[^"']*)"/, "'$1'");
       if (fige !== e.reponses[0]) refuser(e, fige, "avec des apostrophes, qui figent le $");
