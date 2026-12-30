@@ -41,6 +41,6 @@ async function juger([texte, entree, reglages], i) {
   const l = /^\s*global main\b/m.test(texte) ? await va("gcc", ["programme.o", "-o", "programme", "-no-pie", "-z", "noexecstack"]) : await va(lieur, ["programme.o", "-o", "programme"]);
   if (l.code || /warning/.test(l.bruit)) return { ligne: 0, erreur: l.bruit.trim().split("\n").pop() };
   const [outil, ...suite] = [...lance, "./programme"];
-  return conclure(await va(outil, suite, entree, 3000), reglages);
+  return conclure(await va(outil, suite, entree, 1500), reglages);
 }
 servir(juger);
