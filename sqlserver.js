@@ -510,7 +510,7 @@
   const ressemble = (s, l, i = 0, j = 0) => { for (; j < l.length; i++, j++) { if (l[j] === "%") { for (let k = i; k <= s.length; k++) if (ressemble(s, l, k, j + 1)) return true; return false; } if (i >= s.length || !l[j](s[i])) return false; } return i === s.length; };
 
   class Serveur extends Base {
-    constructor(o) { super(o); Object.assign(this, { cadre: this.nouveau(), options: {}, dits: [], refuses: [], touchees: 0, essais: 0, niveau: 0, trans: null, erreur: null, identite: null, reveils: 0, tirage: 0, forcee: null }); }
+    constructor(o) { super(o); Object.assign(this, { cadre: this.nouveau(), options: {}, dits: [], refuses: [], touchees: 0, essais: 0, niveau: 0, trans: null, erreur: null, identite: null, reveils: 0, tirage: 0, forcee: null }); for (const n of ["master", "model", "msdb", "tempdb"]) this.creerBase(n); }
     nouveau(plus) { return { vars: new Map(), identite: null, ...plus }; }
     creerBase(nom) { this.bases.set(nom, { objets: new Map() }); }
     base(nom = this.db) { return [...this.bases].filter(([n]) => bas(n) === bas(nom)).map(x => x[1])[0] || refus(911, nom); }
@@ -953,7 +953,7 @@
     }
     jouer(texte) {
       this.dits = []; this.refuses = [];
-      try { for (const l of decouper(texte)) if (l.trim()) this.lot(l); } catch (x) { if (!(x instanceof Refus)) throw x; return { resultats: this.dits, erreur: x.message }; }
+      try { for (const l of decouper(texte)) if (l.trim()) this.lot(l); } catch (x) { if (!(x instanceof Refus)) throw x; return { resultats: this.dits.slice(0, 20), erreur: x.message }; }
       if (!this.dits.length) this.dits.push({ message: "Commands completed successfully.", compte: true }); return { resultats: this.dits, erreur: this.refuses[0] || "" };
     }
   }
