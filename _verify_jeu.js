@@ -7,7 +7,7 @@
      C. Preuves — chaque requête tourne dans SQLite, chaque programme est compilé et lancé pour de vrai : la bonne
                   réponse donne ce qui est annoncé, et aucune des fausses.
      D. Secret  — la réponse n'est écrite ni dans le récit, ni dans la consigne, ni dans un indice, ni dans le carnet.
-   Usage : node _verify_jeu.js [--voir] [cours-xxx/jeuNN.js…]      N'écrit rien dans le dépôt.
+   Usage : node _verify_jeu.js [--voir] [cours-xxx/jeuNN.js…]      N'écrit rien dans le dépôt. SANS=cours-xxx laisse ce cours de côté.
    --voir montre ce que chaque réponse, juste ou fausse, donne vraiment dans le compilateur. */
 "use strict";
 const fs = require("fs");
@@ -458,7 +458,7 @@ function episode(nom, source) {
 }
 
 const demandes = process.argv.slice(2).filter(f => f !== "--voir").map(f => f.replace(/\\/g, "/"));
-const fichiers = demandes.length ? demandes : fs.readdirSync(__dirname).filter(d => /^cours-/.test(d)).flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /^jeu.*\.js$/.test(f)).map(f => d + "/" + f));
+const fichiers = demandes.length ? demandes : fs.readdirSync(__dirname).filter(d => /^cours-/.test(d) && d !== process.env.SANS).flatMap(d => fs.readdirSync(path.join(__dirname, d)).filter(f => /^jeu.*\.js$/.test(f)).map(f => d + "/" + f));
 for (const f of fichiers) {
   const [, cours, n] = f.match(/^(cours-[\w-]+)\/jeu0*(\d+)\.js$/) || [], nn = String(n).padStart(2, "0"), jeu = episode(f, lire(f));
   ou = f;

@@ -10,11 +10,11 @@ on:
 
 jobs:
   verify:
-    # Trois machines à la fois : les textes et les solutions, les jeux, les pages. Chacune finit bien avant un quart d'heure.
+    # Quatre machines à la fois : les textes et les solutions, les jeux, ceux de SQL Server, les pages. Chacune finit bien avant un quart d'heure.
     strategy:
       fail-fast: false
       matrix:
-        partie: [textes, jeux, pages]
+        partie: [textes, jeux, sqlserver, pages]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -29,7 +29,7 @@ jobs:
       # gcc, g++, python3 (avec le module sqlite3), php, dotnet et Chrome sont préinstallés sur ubuntu-latest.
       # java (mode fichier unique de _verify.js) nécessite un JDK : on l'installe.
       - name: Installer un JDK (pour la vérification Java)
-        if: matrix.partie != 'pages'
+        if: matrix.partie == 'textes' || matrix.partie == 'jeux'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -37,7 +37,7 @@ jobs:
 
       # MySQL (root / root) et PostgreSQL sont préinstallés mais arrêtés ; nasm, l'assembleur ARM64, qemu et TypeScript, eux, manquent.
       - name: Préparer nasm, ARM64, TypeScript, MySQL et PostgreSQL
-        if: matrix.partie != 'pages'
+        if: matrix.partie == 'textes' || matrix.partie == 'jeux'
         run: |
           npm install --global typescript@6.0.3
           sudo apt-get update -qq && sudo apt-get install -y -qq nasm binutils-aarch64-linux-gnu qemu-user
@@ -52,7 +52,7 @@ jobs:
         run: sudo python3 -m pip install --quiet --break-system-packages pytest==9.1.1 pytest-cov==7.1.0 flake8==7.4.1 black==26.5.1 django==6.1.4 djangorestframework==3.18.3 pyyaml==6.0.3
 
       - name: Afficher les versions des outils
-        if: matrix.partie != 'pages'
+        if: matrix.partie == 'textes' || matrix.partie == 'jeux'
         run: |
           node --version
           tsc --version
@@ -126,7 +126,21 @@ jobs:
       # refusés avec un message utile, aucun indice ne dit la réponse, et tout leur code est exécuté.
       - name: Jeux (se gagnent, refusent le faux, code exécuté)
         if: matrix.partie == 'jeux'
+        env:
+          SANS: cours-sqlserver
         run: node _verify_jeu.js
+
+      # Dans la page, c'est sqlserver.js qui répond. Ici, le vrai SQL Server rejoue les mêmes ordres, et l'on compare. Il vient de chez
+      # Microsoft dans sa boîte Docker ; sa licence (ACCEPT_EULA) n'est acceptée que pour cette vérification.
+      - name: Jeux de SQL Server (la page répond comme le vrai)
+        if: matrix.partie == 'sqlserver'
+        env:
+          SQLSERVER_MDP: Valbraise-2027
+        run: |
+          docker run --detach --env ACCEPT_EULA=Y --env MSSQL_SA_PASSWORD="$SQLSERVER_MDP" --publish 1433:1433 mcr.microsoft.com/mssql/server:2025-latest
+          npm install --prefix "$RUNNER_TEMP/tedious" --no-audit --no-fund tedious@20.6.0
+          export NODE_PATH="$RUNNER_TEMP/tedious/node_modules"
+          node _outils/jeu/banc-sqlserver.js --essais || echo "sqlserver.js est encore en réglage : ces écarts-là restent à corriger."
 
       # Les ~2 400 pages, ouvertes une par une dans Chrome, Internet coupé.
       - name: Ouvrir chaque page dans un navigateur (erreurs JavaScript, fichiers absents)

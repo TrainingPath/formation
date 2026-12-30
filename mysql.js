@@ -9,7 +9,7 @@
 
    Sommaire : 1. les refus — 2. les nombres et les textes — 3. lire un ordre — 4. les fonctions — 5. interroger
               — 6. les tables — 7. écrire dans les tables — 8. procédures, déclencheurs, transactions — 9. le client */
-(function (ici, faire) { if (typeof module === "object" && module.exports) module.exports = faire(); else ici.MySQL = faire(); })(this, function () {
+(function (ici, faire) { const M = Object.assign(faire({}), { faire }); if (typeof module === "object" && module.exports) module.exports = M; else ici.MySQL = M; })(this, function (autre) {
   "use strict";
 
   /* ---------- 1. les refus ---------- */
@@ -37,9 +37,9 @@
     3813: ["HY000", "Column check constraint '%s' references other column."], 3819: ["HY000", "Check constraint '%s' is violated."], 3820: ["42000", "Check constraint '%s' refers to non-existing column '%s'."], 3822: ["HY000", "Duplicate check constraint name '%s'."], 3959: ["HY000", "Check constraint '%s' uses column '%s', hence column cannot be dropped or renamed."],
     1553: ["HY000", "Cannot drop index '%s': needed in a foreign key constraint"], 1471: ["HY000", "The target table %s of the %s is not insertable-into"], 3593: ["HY000", "You cannot use the window function '%s' in this context.'"], 3940: ["HY000", "Constraint '%s' does not exist."]
   };
-  const refus = (code, ...a) => { const x = new Refus("ERROR " + (code > 9999 ? 1292 : code) + " (" + PHRASES[code][0] + "): " + PHRASES[code][1].replace(/%s/g, () => a.shift())); x.code = code; throw x; };
+  const refus = (code, ...a) => { if (autre.refus) autre.refus(code, a); const x = new Refus("ERROR " + (code > 9999 ? 1292 : code) + " (" + PHRASES[code][0] + "): " + PHRASES[code][1].replace(/%s/g, () => a.shift())); x.code = code; throw x; };
   const octets = (s, n) => { let t = ""; for (const c of s) { if ((n -= new TextEncoder().encode(c).length) < 0) break; t += c; } return t; };      // MySQL coupe sa citation à 80 octets
-  const inconnu = quoi => { throw new Refus("Ce petit MySQL ne connaît pas " + quoi + "."); };
+  const inconnu = quoi => { throw new Refus("Ce petit " + (autre.nom || "MySQL") + " ne connaît pas " + quoi + "."); };
 
   /* ---------- 2. les nombres et les textes ---------- */
   class Dec {                                                      // un nombre exact : v sans sa virgule, s chiffres après elle
@@ -70,8 +70,8 @@
     const s = Math.max(a.s, b.s), x = a.a(s).v, y = b.a(s).v;
     return o === "+" ? new Dec(x + y, s) : o === "-" ? new Dec(x - y, s) : o === "*" ? new Dec(a.v * b.v, a.s + b.s) : y === 0n ? null : o === "/" ? quotient(a, b, a.s + 4) : o === "%" ? new Dec(x % y, s) : new Dec(x / y);
   }
-  const ALPHABET = new Intl.Collator("en", { sensitivity: "base" });                          // utf8mb4_0900_ai_ci : ni majuscules, ni accents
-  const plat = s => s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae");
+  const ALPHABET = autre.alphabet || new Intl.Collator("en", { sensitivity: "base" });        // utf8mb4_0900_ai_ci : ni majuscules, ni accents
+  const plat = autre.plat || (s => s.normalize("NFD").replace(/\p{M}+/gu, "").toLowerCase().replace(/œ/g, "oe").replace(/æ/g, "ae"));
   function comparer(a, b) {
     if (a === null || b === null) return null;
     if (typeof a === "string" && typeof b === "string") return ALPHABET.compare(a, b);
@@ -103,8 +103,8 @@
 
   /* ---------- 3. lire un ordre ---------- */
   const JETON = /(\s+|--(?=\s|$)[^\n]*|#[^\n]*|\/\*[\s\S]*?\*\/)|('(?:[^'\\]|\\[\s\S]|'')*'|"(?:[^"\\]|\\[\s\S]|"")*")|`((?:[^`]|``)+)`|((?:\d+\.?\d*(?:e[-+]?\d+)?|\.\d+)(?![\p{L}_$\d]))|(@@?[\w$.]+)|([\p{L}\d_$]+)|(<=>|<>|!=|<=|>=|:=|&&|\|\||[^\s])/uy;
-  const RESERVES = new Set("ADD ALL ALTER AND AS ASC BEFORE BETWEEN BY CALL CASCADE CASE CHANGE CHAR CHECK COLUMN CONDITION CONSTRAINT CONTINUE CREATE CROSS CURRENT_DATE CURRENT_TIMESTAMP CURRENT_USER CURSOR DATABASE DATABASES DECIMAL DECLARE DEFAULT DELETE DENSE_RANK DESC DESCRIBE DETERMINISTIC DISTINCT DIV DOUBLE DROP EACH ELSE ELSEIF EMPTY EXCEPT EXISTS EXIT EXPLAIN FALSE FETCH FLOAT FOR FOREIGN FROM FULLTEXT FUNCTION GRANT GROUP GROUPS HAVING IF IGNORE IN INDEX INNER INOUT INSERT INT INTEGER INTERSECT INTERVAL INTO IS ITERATE JOIN KEY KEYS LAG LAST_VALUE LEAD LEAVE LEFT LIKE LIMIT LINES LOAD LOCK LOOP MATCH MOD NATURAL NOT NTILE NULL OF ON OPTION OR ORDER OUT OUTER OVER PARTITION PRIMARY PROCEDURE RANGE RANK READ RECURSIVE REFERENCES REGEXP RENAME REPEAT REPLACE RESTRICT RETURN REVOKE RIGHT RLIKE ROW ROWS ROW_NUMBER SELECT SEPARATOR SET SHOW SIGNAL SMALLINT SYSTEM TABLE THEN TINYINT TO TRIGGER TRUE UNION UNIQUE UNLOCK UNSIGNED UPDATE USAGE USE USING VALUES VARCHAR WHEN WHERE WHILE WINDOW WITH WRITE XOR".split(" "));
-  const FENETRES = new Set("ROW_NUMBER RANK DENSE_RANK NTILE LAG LEAD FIRST_VALUE LAST_VALUE".split(" ")), AGREGATS = new Set("COUNT SUM AVG MIN MAX GROUP_CONCAT".split(" "));
+  const RESERVES = autre.reserves || new Set("ADD ALL ALTER AND AS ASC BEFORE BETWEEN BY CALL CASCADE CASE CHANGE CHAR CHECK COLUMN CONDITION CONSTRAINT CONTINUE CREATE CROSS CURRENT_DATE CURRENT_TIMESTAMP CURRENT_USER CURSOR DATABASE DATABASES DECIMAL DECLARE DEFAULT DELETE DENSE_RANK DESC DESCRIBE DETERMINISTIC DISTINCT DIV DOUBLE DROP EACH ELSE ELSEIF EMPTY EXCEPT EXISTS EXIT EXPLAIN FALSE FETCH FLOAT FOR FOREIGN FROM FULLTEXT FUNCTION GRANT GROUP GROUPS HAVING IF IGNORE IN INDEX INNER INOUT INSERT INT INTEGER INTERSECT INTERVAL INTO IS ITERATE JOIN KEY KEYS LAG LAST_VALUE LEAD LEAVE LEFT LIKE LIMIT LINES LOAD LOCK LOOP MATCH MOD NATURAL NOT NTILE NULL OF ON OPTION OR ORDER OUT OUTER OVER PARTITION PRIMARY PROCEDURE RANGE RANK READ RECURSIVE REFERENCES REGEXP RENAME REPEAT REPLACE RESTRICT RETURN REVOKE RIGHT RLIKE ROW ROWS ROW_NUMBER SELECT SEPARATOR SET SHOW SIGNAL SMALLINT SYSTEM TABLE THEN TINYINT TO TRIGGER TRUE UNION UNIQUE UNLOCK UNSIGNED UPDATE USAGE USE USING VALUES VARCHAR WHEN WHERE WHILE WINDOW WITH WRITE XOR".split(" "));
+  const FENETRES = new Set("ROW_NUMBER RANK DENSE_RANK NTILE LAG LEAD FIRST_VALUE LAST_VALUE".split(" ")), AGREGATS = autre.agregats || new Set("COUNT SUM AVG MIN MAX GROUP_CONCAT".split(" "));
   const APPELS = new Set(("IF LEFT RIGHT REPLACE REPEAT MOD CHAR DATABASE INSERT VALUES " + [...FENETRES].join(" ")).split(" "));      // réservés, mais ce sont aussi des fonctions
   const COLLEES = new Set("CAST COUNT CURDATE CURTIME DATE_ADD DATE_SUB EXTRACT GROUP_CONCAT MAX MID MIN NOW POSITION SUBSTR SUBSTRING SUM SYSDATE TRIM".split(" "));   // pas d'espace avant la parenthèse
   const GRAMMAIRE = new Set("COUNT SUM AVG MIN MAX GROUP_CONCAT IF LEFT RIGHT COALESCE MOD REPLACE SUBSTRING SUBSTR MID DATE_ADD DATE_SUB ADDDATE SUBDATE NOW CURDATE YEAR MONTH DAY HOUR MINUTE SECOND QUARTER DATE TRUNCATE REPEAT FORMAT CHAR ROW_NUMBER RANK DENSE_RANK NTILE LAG LEAD FIRST_VALUE LAST_VALUE".split(" "));      // des mots de la grammaire, pas des fonctions comme les autres
@@ -113,8 +113,9 @@
   const op = (o, a, b) => ({ t: "op", o, a, b }), lit = v => ({ t: "lit", v });
 
   class Lecteur {
-    constructor(texte) {
-      this.texte = texte; this.J = []; this.i = 0; JETON.lastIndex = 0;
+    constructor(texte) { this.texte = texte; this.J = []; this.i = 0; this.jetons(texte); }
+    jetons(texte) {
+      JETON.lastIndex = 0;
       for (let m, colle = true; m = JETON.exec(texte);) {
         if (m[1] !== undefined) { colle = false; continue; }
         const k = m[2] !== undefined ? "txt" : m[3] !== undefined ? "nom" : m[4] !== undefined ? "num" : m[5] !== undefined ? "var" : m[6] !== undefined ? "mot" : "op";
@@ -652,7 +653,7 @@
       if (q.ordre && q.corps.t !== "coeur") {
         const sc = [{ alias: "", cols: r.cols }], rang = this.dans("order clause", () => this.trier(r.lignes.map(l => ({ sc, l: [l] })), q.ordre, (o, e) => o.e.t === "lit" ? e.l[0][+o.e.v - 1] : this.val(o.e.q ? { ...o.e, q: undefined } : o.e, e))); r = { cols: r.cols, lignes: rang.map(e => e.l[0]) };
       }
-      if (q.limite) { const d = borne(q.saut) || 0; r = { cols: r.cols, lignes: r.lignes.slice(d, d + borne(q.limite)) }; }
+      if (q.limite || q.saut) { const d = borne(q.saut) || 0; r = { ...r, lignes: r.lignes.slice(d, q.limite ? d + borne(q.limite) : undefined) }; }
       return r;
     }
     ensemble(c, env) {
@@ -969,5 +970,6 @@
     l.push(t.slice(d).trimEnd()); l.fin = fin; return l;
   }
 
-  return { Base, decouper };
+  /* sqlserver.js bâtit sur ce cœur, avec ses propres mots, ses refus et son alphabet : c'est « autre ». */
+  return { Base, decouper, atelier: { Refus, inconnu, Dec, exact, un, zero, bool, vrai, bas, comparer, cles, uniques, op, lit, FENETRES, AGREGATS, Lecteur, chercher, enfants, agrege, vide } };
 });
