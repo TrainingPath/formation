@@ -218,7 +218,7 @@ function laravel() {
 let briques;
 function spring() {
   if (briques !== undefined) return briques;
-  const VERSION = "4.0.1", ici = process.env.SPRING || path.join(os.tmpdir(), "formation-spring-" + VERSION), BOOT = "org.springframework.boot", H2 = ["com.h2database", "h2"];
+  const VERSION = "4.2.1", ici = process.env.SPRING || path.join(os.tmpdir(), "formation-spring-" + VERSION), BOOT = "org.springframework.boot", H2 = ["com.h2database", "h2"];
   if (process.env.SPRING || fs.existsSync(path.join(ici, "base.txt"))) return briques = ici;
   const liste = { base: [[BOOT, "spring-boot-starter"]], h2: [H2], hibernate: [["org.hibernate.orm", "hibernate-core"], H2], test: [[BOOT, "spring-boot-starter-webmvc-test"], ["org.junit.platform", "junit-platform-launcher"]], "security-test": [[BOOT, "spring-boot-starter-security-test"]] };
   ["web", "data-jpa", "validation", "security", "thymeleaf", "actuator"].forEach(n => liste[n] = [[BOOT, "spring-boot-starter-" + n]]);

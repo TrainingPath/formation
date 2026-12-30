@@ -36,7 +36,7 @@ public class BancSpring {
         jakarta.validation.Valid jakarta.validation.constraints.{NotBlank,NotNull,NotEmpty,Size,Min,Max,Email,Positive,PositiveOrZero,Past,Future,Pattern}
         jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType}""";
     static final String[] STATIQUES = { "org.junit.jupiter.api.Assertions", "org.mockito.Mockito", "org.springframework.test.web.servlet.request.MockMvcRequestBuilders", "org.springframework.test.web.servlet.result.MockMvcResultMatchers" };
-    static final String REGLAGES = "spring.main.banner-mode=off\nspring.main.register-shutdown-hook=false\nlogging.level.root=off\nlogging.level.org.springframework.boot.diagnostics=error\nlogging.pattern.console=%msg%n\nspring.datasource.hikari.maximum-pool-size=3\n";
+    static final String REGLAGES = "spring.main.banner-mode=off\nspring.main.register-shutdown-hook=false\nlogging.level.root=off\nlogging.level.org.springframework.boot.diagnostics=error\nlogging.pattern.console=%msg%n\nspring.datasource.hikari.maximum-pool-size=3\nspring.test.mockmvc.print=none\n";
 
     /* Ce dont dispose « // console ». Compilé avec chaque programme, dans son paquet. */
     static final String OUTILS = """
@@ -123,6 +123,7 @@ public class BancSpring {
         StandardJavaFileManager classeur = javac.getStandardFileManager(null, null, StandardCharsets.UTF_8);
         classeur.setLocationFromPaths(StandardLocation.CLASS_PATH, l);
         Bibliotheque b = new Bibliotheque(new URLClassLoader(u.toArray(URL[]::new), ClassLoader.getPlatformClassLoader()), classeur);
+        try { b.chargeur.loadClass("org.apache.catalina.webresources.TomcatURLStreamHandlerFactory").getMethod("disable").invoke(null); } catch (ReflectiveOperationException e) { }      // Java n'en accepte qu'une, et chaque jeu de briques a son Tomcat
         BIBLIOTHEQUES.put(noms, b);
         return b;
     }
@@ -200,6 +201,8 @@ public class BancSpring {
                 if (nom.endsWith("Test.java")) for (String s : STATIQUES) if (bibli.getResource(s.replace('.', '/') + ".class") != null) tete.append("import static ").append(s).append(".*; ");
                 sources.add(new Source(nom, t.startsWith("package ") ? t.replaceFirst(";", ";" + Matcher.quoteReplacement(tete.substring(tete.indexOf(";") + 1))) : tete + t));
             }
+            boolean tests = console.texte.toString().contains("essayer(");
+            if (tests) Files.writeString(dossier.resolve("logback-test.xml"), "<configuration><root level=\"OFF\"/></configuration>");
             if (spring) { Files.createDirectories(dossier.resolve("META-INF")); Files.writeString(dossier.resolve("META-INF/spring.factories"), "org.springframework.context.ApplicationListener=bureau.Console__$Oreille\n"); }
 
             DiagnosticCollector<JavaFileObject> avis = new DiagnosticCollector<>();
@@ -211,7 +214,7 @@ public class BancSpring {
             }
             try (URLClassLoader chargeur = new URLClassLoader(new URL[] { dossier.toUri().toURL() }, bibli); var verrou = vraiePorte ? new RandomAccessFile(new File(System.getProperty("java.io.tmpdir"), "formation-porte-8080"), "rw") : null) {
                 if (verrou != null) verrou.getChannel().lock();
-                return jouer(chargeur, siens, spring, console.texte.toString().contains("essayer("), terminal == null ? "" : terminal.texte.toString().strip());
+                return jouer(chargeur, siens, spring, tests, terminal == null ? "" : terminal.texte.toString().strip());
             }
         } finally {
             try (Stream<Path> l = Files.walk(dossier)) { l.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
