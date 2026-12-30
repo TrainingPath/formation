@@ -372,10 +372,10 @@
         if (unique) this.faute();
         if (this.prend("PROCEDURE")) {
           const o = { t: "creerProc", si: si("NOT", "EXISTS"), nom: this.cible().nom, params: [] }; this.veut("(");
-          if (!this.est(")")) o.params = this.liste(() => { const g = this.prend("IN", "OUT", "INOUT") || "IN"; return { g, nom: this.nom(), type: this.type() }; }); this.veut(")"); this.traits(); o.corps = this.ordre(); return o;
+          if (!this.est(")")) o.params = this.liste(() => { const g = this.prend("IN", "OUT", "INOUT") || "IN"; return { g, nom: this.nom(), type: this.type() }; }); this.veut(")"); this.traits(); o.corps = this.corps(); return o;
         }
-        if (this.prend("FUNCTION")) { const o = { t: "creerFonc", nom: this.cible().nom, params: [] }; this.veut("("); if (!this.est(")")) o.params = this.liste(() => ({ g: "IN", nom: this.nom(), type: this.type() })); this.veut(")", "RETURNS"); o.type = this.type(); this.traits(); o.corps = this.ordre(); return o; }
-        if (this.prend("TRIGGER")) { const o = { t: "creerDecl", si: si("NOT", "EXISTS"), nom: this.nom() }; o.quand = this.prend("BEFORE", "AFTER") || this.faute(); o.quoi = this.prend("INSERT", "UPDATE", "DELETE") || this.faute(); this.veut("ON"); o.table = this.cible().nom; this.veut("FOR", "EACH", "ROW"); o.corps = this.ordre(); return o; }
+        if (this.prend("FUNCTION")) { const o = { t: "creerFonc", nom: this.cible().nom, params: [] }; this.veut("("); if (!this.est(")")) o.params = this.liste(() => ({ g: "IN", nom: this.nom(), type: this.type() })); this.veut(")", "RETURNS"); o.type = this.type(); this.traits(); o.corps = this.corps(); return o; }
+        if (this.prend("TRIGGER")) { const o = { t: "creerDecl", si: si("NOT", "EXISTS"), nom: this.nom() }; o.quand = this.prend("BEFORE", "AFTER") || this.faute(); o.quoi = this.prend("INSERT", "UPDATE", "DELETE") || this.faute(); this.veut("ON"); o.table = this.cible().nom; this.veut("FOR", "EACH", "ROW"); o.corps = this.corps(); return o; }
         this.faute();
       }
       if (this.prend("DROP")) {
@@ -398,6 +398,7 @@
       if (this.prend("CALL")) { const o = { t: "call", nom: this.cible().nom, args: [] }; if (this.prend("(")) { if (!this.est(")")) o.args = this.liste(() => this.expr()); this.veut(")"); } return o; }
       if (this.prend("SET")) return { t: "set", l: this.liste(() => { this.prend("SESSION", "GLOBAL", "LOCAL"); const c = this.j.k === "var" ? { t: "var", n: bas(this.J[this.i++].v) } : this.primaire(); this.prend(":=", "=") || this.faute(); return { c, e: this.est("ON", "OFF") ? lit(this.prend("ON", "OFF") === "ON" ? un : zero) : this.expr() }; }) };
       if (this.prend("SIGNAL")) { this.veut("SQLSTATE"); this.prend("VALUE"); this.chaine(); let e = lit("Unhandled user-defined exception condition"); if (this.prend("SET")) { this.veut("MESSAGE_TEXT", "="); e = this.primaire(); } return { t: "signal", e }; }
+      if (!this.dedans) this.faute(this.est("BEGIN") ? this.J[this.i + 1] : this.j);              // BEGIN … END, IF, DECLARE : seulement dans une procédure ou un déclencheur
       if (this.prend("BEGIN")) return this.bloc("END");
       if (this.prend("DECLARE")) { if (this.est("CONTINUE", "EXIT") || this.J[this.i + 1].u === "CURSOR") inconnu("les curseurs ni les gestionnaires d'erreur"); const noms = this.liste(() => this.nom()), type = this.type(); return { t: "declare", noms, type, def: this.prend("DEFAULT") ? this.expr() : lit(null) }; }
       if (this.prend("IF")) {
@@ -408,6 +409,7 @@
       if (this.prend("RETURN")) return { t: "retour", e: this.expr() };
       this.faute();
     }
+    corps() { this.dedans = true; return this.ordre(); }
     traits() { while (this.prend("DETERMINISTIC", "COMMENT") || this.suite("NOT", "DETERMINISTIC") || this.suite("READS", "SQL", "DATA") || this.suite("MODIFIES", "SQL", "DATA") || this.suite("CONTAINS", "SQL") || this.suite("NO", "SQL")) if (this.J[this.i - 1].u === "COMMENT") this.chaine(); }
     bloc(...fins) { const l = []; while (!this.est(...fins)) { l.push(this.ordre()); this.veut(";"); } this.i++; return { t: "bloc", l }; }
     affectations() { return this.liste(() => { const n = this.nom(), c = this.prend(".") ? { t: "col", q: n, n: this.nom() } : { t: "col", n }; this.veut("="); return { c, e: this.expr() }; }); }
