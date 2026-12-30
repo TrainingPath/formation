@@ -220,7 +220,7 @@ function spring() {
   if (briques !== undefined) return briques;
   const VERSION = "4.2.1", ici = process.env.SPRING || path.join(os.tmpdir(), "formation-spring-" + VERSION), BOOT = "org.springframework.boot", H2 = ["com.h2database", "h2"];
   if (process.env.SPRING || fs.existsSync(path.join(ici, "base.txt"))) return briques = ici;
-  const liste = { base: [[BOOT, "spring-boot-starter"]], h2: [H2], hibernate: [["org.hibernate.orm", "hibernate-core"], H2], test: [[BOOT, "spring-boot-starter-webmvc-test"], ["org.junit.platform", "junit-platform-launcher"]], "security-test": [[BOOT, "spring-boot-starter-security-test"]] };
+  const liste = { base: [[BOOT, "spring-boot-starter"]], h2: [H2], hibernate: [["org.hibernate.orm", "hibernate-core"], ["com.mysql", "mysql-connector-j"]], test: [[BOOT, "spring-boot-starter-webmvc-test"], ["org.junit.platform", "junit-platform-launcher"]], "security-test": [[BOOT, "spring-boot-starter-security-test"]] };
   ["web", "data-jpa", "validation", "security", "thymeleaf", "actuator"].forEach(n => liste[n] = [[BOOT, "spring-boot-starter-" + n]]);
   const projet = fs.mkdtempSync(path.join(os.tmpdir(), "briques-")), pom = (dossier, parent, reste) => { fs.mkdirSync(path.join(projet, dossier), { recursive: true });
     fs.writeFileSync(path.join(projet, dossier, "pom.xml"), '<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><parent>' + parent + "</parent><groupId>jeux</groupId><version>1</version>" + reste + "</project>"); };

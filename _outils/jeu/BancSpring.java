@@ -1,4 +1,4 @@
-/* Monte et joue les programmes Spring et Hibernate des jeux, chacun dans une application neuve : le vrai conteneur, le vrai Tomcat, une vraie base H2.
+/* Monte et joue les programmes Spring et Hibernate des jeux, chacun dans une application neuve : le vrai conteneur, le vrai Tomcat, une vraie base H2 ; et le vrai MySQL pour Hibernate seul.
    Argument : un dossier où Maven a écrit, pour chaque brique (web, data-jpa, h2…), la liste de ses bibliothèques : web.txt, data-jpa.txt…
    Entrée et sortie : comme Banc.java, une ligne par programme. Le travail se partage entre plusieurs machines Java.
    Une ligne « // Guichet.java » (ou « // dehors/Galanthe.java », pour un autre paquet) ouvre un fichier du projet ; de même « # application.properties » et « <!-- etiquette.html --> ».
@@ -6,7 +6,10 @@
    « // pom : web, h2 » dit les briques ; un vrai <artifactId> dans « // pom.xml » aussi. Sans rien : web. « // terminal » donne la ligne qui lance l'application, variables d'environnement comprises.
    « // console » referme : la suite est jouée quand l'application tourne. Elle dispose de visiter("GET /bleus", "POST /plaintes {\"objet\":\"…\"}"), qui affiche ce que reçoit un vrai client, le code d'abord s'il n'est
    pas 200 ; codes(…), qui n'affiche que les codes ; lire(…), le texte sans les balises ; comme("nom", "mot"), qui entre sous ce nom ; bean(X.class), champ(o, "nom"), porte(), et tables(), les tables et leurs colonnes.
-   essayer(XTest.class) joue les tests sans lancer l'application, et dit « nom : vert » ; couleur(XTest.class), « vert » ou « rouge » pour l'ensemble. Un démarrage raté rend l'explication de Spring. */
+   essayer(XTest.class) joue les tests sans lancer l'application, et dit « nom : vert » ; couleur(XTest.class), « vert » ou « rouge » pour l'ensemble. Un démarrage raté rend l'explication de Spring.
+   « // pom : hibernate » : Hibernate seul, sur une base MySQL à soi (root, mot de passe dans MYSQL_MDP, « root » sinon), que « // registre.sql » remplit. « // persistence.xml » dit les réglages ; l'unité « maisonPU » a pour base
+   « maison ». La console dispose de emf, em et tx, déjà ouverts si le programme ne les crée pas ; de dits(), les ordres partis vers la base depuis le dernier appel, abrégés comme dans les leçons, et de combien(), leur nombre ;
+   de lire("SELECT …"), qui prend une autre connexion et voit donc ce que voit le reste du monde ; de tables(). */
 import java.io.*;
 import java.lang.reflect.*;
 import java.net.*;
@@ -34,7 +37,9 @@ public class BancSpring {
         org.springframework.security.provisioning.InMemoryUserDetailsManager org.springframework.test.web.servlet.MockMvc org.springframework.test.context.bean.override.mockito.MockitoBean
         org.springframework.security.test.context.support.WithMockUser org.junit.jupiter.api.{Test,BeforeEach}
         jakarta.validation.Valid jakarta.validation.constraints.{NotBlank,NotNull,NotEmpty,Size,Min,Max,Email,Positive,PositiveOrZero,Past,Future,Pattern}
-        jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType}""";
+        jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType,Embeddable,Embedded,AttributeOverride,Persistence}
+        jakarta.persistence.{EntityManager,EntityManagerFactory,EntityTransaction,TypedQuery,NoResultException,NonUniqueResultException,criteria.CriteriaBuilder,criteria.CriteriaQuery,criteria.Root,criteria.Predicate}
+        org.hibernate.LazyInitializationException""";
     static final String[] STATIQUES = { "org.junit.jupiter.api.Assertions", "org.mockito.Mockito", "org.springframework.test.web.servlet.request.MockMvcRequestBuilders", "org.springframework.test.web.servlet.result.MockMvcResultMatchers" };
     static final String REGLAGES = "spring.main.banner-mode=off\nspring.main.register-shutdown-hook=false\nspring.main.log-startup-info=false\nlogging.level.root=off\nlogging.level.org.springframework.boot.diagnostics=error\nlogging.pattern.console=%msg%n\nspring.datasource.hikari.maximum-pool-size=3\nspring.test.mockmvc.print=none\n";
 
@@ -94,10 +99,53 @@ public class BancSpring {
                 return vus;
             }""";
 
+    static final String HIBERNATE = """
+        public class Console__ {
+            public static EntityManagerFactory emf; static EntityManager em; static EntityTransaction tx;
+            static final List<String> PARTIS = Collections.synchronizedList(new ArrayList<>());
+            public static class Oreille implements org.hibernate.resource.jdbc.spi.StatementInspector { public String inspect(String sql) { PARTIS.add(sql); return sql; } }
+            static String abrege(String s) {
+                s = s.strip().replaceAll("\\\\s+", " ").replaceAll("\\\\b[a-z]+\\\\d+_\\\\d+\\\\.", "").replaceAll(" [a-z]+\\\\d+_\\\\d+\\\\b", "");
+                int f = s.indexOf(" from ");
+                if (s.startsWith("select ") && s.substring(0, f).split(",").length > 2) s = (s.startsWith("select distinct ") ? "select distinct …" : "select …") + s.substring(f);
+                return java.util.regex.Pattern.compile("\\\\b(select|distinct|from|where|and|or|order by|group by|having|limit|offset|left join|join|on|insert into|values|update|set|delete|is null|like|asc|desc)\\\\b").matcher(s).replaceAll(r -> r.group().toUpperCase());
+            }
+            static void dits() { PARTIS.forEach(s -> System.out.println(abrege(s))); PARTIS.clear(); }
+            static void combien() { System.out.println(PARTIS.size()); PARTIS.clear(); }
+            static void lire(String sql) throws Exception {
+                try (var c = java.sql.DriverManager.getConnection("/*BASE*/", "root", "/*MOT*/"); var r = c.createStatement().executeQuery(sql)) {
+                    for (int n = r.getMetaData().getColumnCount(); r.next(); ) { var l = new StringJoiner(" | "); for (int i = 1; i <= n; i++) l.add(String.valueOf(r.getString(i))); System.out.println(l); }
+                }
+            }
+            static void tables() throws Exception { lire("SELECT CONCAT(table_name, ' : ', GROUP_CONCAT(column_name ORDER BY ordinal_position SEPARATOR ', ')) FROM information_schema.columns WHERE table_schema = DATABASE() GROUP BY table_name ORDER BY table_name"); }
+            public static void jouer() throws Exception { /*OUVRIR*/ """;
+
+    /* La base MySQL d'un programme : créée pour lui, effacée après lui, même s'il laisse une transaction ouverte. */
+    static final String MOT = System.getenv().getOrDefault("MYSQL_MDP", "root");
+    static java.sql.Connection cave; static int numero;
+    static String creer(Bibliotheque b, String registre) throws Exception {
+        if (cave == null) { Properties p = new Properties(); p.put("user", "root"); p.put("password", MOT); cave = ((java.sql.Driver) b.chargeur.loadClass("com.mysql.cj.jdbc.Driver").getConstructor().newInstance()).connect("jdbc:mysql://localhost:3306/?allowMultiQueries=true", p); }
+        String base = "jeu_" + ProcessHandle.current().pid() + "_" + ++numero;
+        try (var s = cave.createStatement()) { s.execute("CREATE DATABASE " + base + "; USE " + base + ";" + registre); while (s.getMoreResults() || s.getUpdateCount() != -1); }
+        return base;
+    }
+    static void effacer(String base) throws Exception {
+        List<String> restent = new ArrayList<>();
+        try (var s = cave.createStatement(); var r = s.executeQuery("SHOW PROCESSLIST")) { while (r.next()) if (base.equals(r.getString("db"))) restent.add(r.getString("Id")); }
+        try (var s = cave.createStatement()) { s.execute("USE mysql"); for (String n : restent) try { s.execute("KILL " + n); } catch (java.sql.SQLException e) { } s.execute("DROP DATABASE " + base); }
+    }
+    static final Pattern UNITE = Pattern.compile("persistence-unit\\s+name=\"((\\w+?)(?:PU)?)\"");
+    static String persistance(String t, String base) {
+        Matcher m = UNITE.matcher(t);
+        if (m.find()) t = t.replace("localhost:3306/" + m.group(2) + "\"", "localhost:3306/" + base + "?sessionVariables=innodb_lock_wait_timeout=3\"");
+        t = t.replace("value=\"secret\"", "value=\"" + MOT + "\"").replaceFirst("<properties>", "<properties><property name=\"hibernate.session_factory.statement_inspector\" value=\"bureau.Console__\\$Oreille\"/>");
+        return t.contains("<persistence ") ? t : "<persistence xmlns=\"https://jakarta.ee/xml/ns/persistence\" version=\"3.2\">" + t + "</persistence>";
+    }
+
     static final Base64.Encoder COUDRE = Base64.getEncoder();
     static String lire(String s) { return new String(Base64.getDecoder().decode(s), StandardCharsets.UTF_8); }
     static String ecrire(String s) { return COUDRE.encodeToString(s.getBytes(StandardCharsets.UTF_8)); }
-    static final Pattern FICHIER = Pattern.compile("^(?://|#|<!--) (?:(console|terminal)|((?:[\\w-]+/)*[\\w-]+\\.(?:java|properties|html|xml)))(?: -->)?$"), POM = Pattern.compile("^// pom : (.+)$"),
+    static final Pattern FICHIER = Pattern.compile("^(?://|#|<!--) (?:(console|terminal)|((?:[\\w-]+/)*[\\w-]+\\.(?:java|properties|html|xml|sql)))(?: -->)?$"), POM = Pattern.compile("^// pom : (.+)$"),
         TYPE = Pattern.compile("(?m)^\\s*(?:@\\w+(?:\\([^)]*\\))?\\s+)*(?:(?:public|final|abstract|sealed)\\s+)*(?:class|interface|enum|record)\\s+(\\w+)");
     static class Morceau { final StringBuilder texte = new StringBuilder(); int debut; }
 
@@ -167,7 +215,10 @@ public class BancSpring {
 
         /* Chaque fichier Java reçoit son paquet et les import des noms qu'il emploie, sur sa première ligne : les numéros de ligne restent justes. */
         Path dossier = Files.createTempDirectory("spring-");
+        Morceau registre = fichiers.remove("registre.sql");
+        String base = "";
         try {
+            if (!spring) base = creer(b, registre == null ? "" : registre.texte.toString());
             Map<String, String> siens = new LinkedHashMap<>();                                // nom de classe → paquet
             boolean depart = false;
             for (var f : fichiers.entrySet()) if (f.getKey().endsWith(".java")) {
@@ -176,24 +227,23 @@ public class BancSpring {
                 depart |= f.getValue().texte.toString().contains(" main(");
             }
             if (!depart && spring) { Morceau m = new Morceau(); m.texte.append("@SpringBootApplication public class Application__ { public static void main(String[] args) { SpringApplication.run(Application__.class, args); } }"); fichiers.put("Application__.java", m); }
-            if (spring) {
-                Morceau m = new Morceau();
-                String entete = OUTILS.replace("/*TESTS*/", noms.contains("test") ? TESTS : "").replace("\n", " ");
-                m.texte.append(entete).append(console.texte).append("\n}}");
-                m.debut = console.debut;
-                fichiers.put("Console__.java", m);
-            }
+            Morceau outils = new Morceau();
+            Matcher unite = UNITE.matcher(fichiers.containsKey("persistence.xml") ? fichiers.get("persistence.xml").texte : "");
+            outils.texte.append((spring ? OUTILS.replace("/*TESTS*/", noms.contains("test") ? TESTS : "") : HIBERNATE.replace("/*BASE*/", "jdbc:mysql://localhost:3306/" + base).replace("/*MOT*/", MOT).replace("/*OUVRIR*/", console.texte.indexOf("createEntityManagerFactory") >= 0 || !unite.find() ? ""
+                : "emf = Persistence.createEntityManagerFactory(\"" + unite.group(1) + "\"); em = emf.createEntityManager(); tx = em.getTransaction(); PARTIS.clear();")).replace("\n", " ")).append(console.texte).append("\n}}");
+            outils.debut = console.debut;
+            fichiers.put("Console__.java", outils);
             List<Source> sources = new ArrayList<>();
             StringBuilder reglages = new StringBuilder(REGLAGES);
             boolean vraiePorte = Pattern.compile("8080|\\bporte\\(").matcher(texte).find();
             if (!vraiePorte) reglages.append("server.port=0\n");
-            fichiers.putIfAbsent("application.properties", new Morceau());
+            if (spring) fichiers.putIfAbsent("application.properties", new Morceau());
             for (var f : fichiers.entrySet()) {
                 String nom = f.getKey(), t = f.getValue().texte.toString();
                 if (!nom.endsWith(".java")) {
                     Path p = dossier.resolve(nom.endsWith(".html") && !nom.contains("/") ? "templates/" + nom : nom.endsWith(".xml") ? "META-INF/" + nom : nom);
                     Files.createDirectories(p.getParent());
-                    Files.writeString(p, nom.equals("application.properties") ? reglages + t : t);
+                    Files.writeString(p, nom.equals("application.properties") ? reglages + t : nom.equals("persistence.xml") ? persistance(t, base) : t);
                     continue;
                 }
                 String paquet = nom.contains("/") ? nom.substring(0, nom.lastIndexOf('/')).replace('/', '.') : "bureau";
@@ -224,6 +274,7 @@ public class BancSpring {
                 return jouer(chargeur, siens, spring, tests, terminal == null ? "" : terminal.texte.toString().strip());
             }
         } finally {
+            if (!base.isEmpty()) effacer(base);
             try (Stream<Path> l = Files.walk(dossier)) { l.sorted(Comparator.reverseOrder()).forEach(p -> p.toFile().delete()); }
         }
     }
@@ -232,8 +283,7 @@ public class BancSpring {
         Method depart = null;
         for (var c : siens.entrySet()) try { for (Method x : chargeur.loadClass(c.getValue() + "." + c.getKey()).getDeclaredMethods()) if (x.getName().equals("main") && Modifier.isStatic(x.getModifiers())) depart = x; } catch (ClassNotFoundException e) { }      // une classe dans une autre
         if (depart == null && spring) depart = chargeur.loadClass("bureau.Application__").getMethod("main", String[].class);
-        if (depart == null) return "1 " + ecrire("aucune méthode main") + " ? ?";
-        depart.setAccessible(true);
+        if (depart != null) depart.setAccessible(true);
         Matcher commande = Pattern.compile("^(?:\\w+=\\S+ )*(?:java -jar \\S+\\.jar|\\./mvnw spring-boot:run|)( .*)?$").matcher(terminal);
         if (!commande.matches()) return "0 ? ? " + ecrire("commande inconnue : " + terminal) + "?";
         String[] args = commande.group(1) == null || commande.group(1).isBlank() ? new String[0] : commande.group(1).strip().split("\\s+");
@@ -241,19 +291,20 @@ public class BancSpring {
         Bornee ecran = new Bornee();
         System.setOut(new PrintStream(ecran, true, StandardCharsets.UTF_8));
         Method lancer = depart;
-        Class<?> outils = spring ? chargeur.loadClass("bureau.Console__") : null;
+        Class<?> outils = chargeur.loadClass("bureau.Console__");
         String[] fin = { "sans fin" };
         Thread t = new Thread(() -> {
             try {
-                if (!tests) lancer.invoke(null, (Object) args);
-                if (spring) outils.getMethod("jouer").invoke(null);
+                if (!tests && lancer != null) lancer.invoke(null, (Object) args);
+                outils.getMethod("jouer").invoke(null);
                 fin[0] = "";
             } catch (InvocationTargetException e) { Throwable x = e.getCause(); while (x.getCause() != null && x.getCause() != x) x = x.getCause(); fin[0] = String.valueOf(x.getMessage() == null ? x : x.getClass().getSimpleName() + " : " + x.getMessage()); }
             catch (Throwable e) { fin[0] = String.valueOf(e); }
         });
         t.setContextClassLoader(chargeur); t.setDaemon(true); t.start(); t.join(40_000);
         String dit = ecran.toString(StandardCharsets.UTF_8);                                    // avant la fermeture, qui parle aussi
-        if (spring) { Object c = outils.getField("contexte").get(null); if (c != null) try { ((AutoCloseable) c).close(); } catch (Exception e) { } }
+        Object c = outils.getField(spring ? "contexte" : "emf").get(null);
+        if (c != null) try { ((AutoCloseable) c).close(); } catch (Exception e) { }
         System.setOut(avant);
         Matcher rate = Pattern.compile("\\n\\*+\\nAPPLICATION FAILED TO START\\n\\*+\\n\\nDescription:\\n\\n(.*?)\\n+Action:.*", Pattern.DOTALL).matcher(dit);
         if (rate.find()) { fin[0] = rate.group(1).strip().replaceAll("\\s*\\n\\s*", " "); dit = dit.substring(0, rate.start()); }
