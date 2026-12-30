@@ -29,6 +29,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Langue fourchue | `cours-django-orm` | Cent pas de pierre : une table, moitié au soleil (les dragons), moitié dans le noir (les Alignés) ; entre les deux, un mur qui monte, puis qui descend | `table-…` : `vide`, `face`, `truchement`, `mots`, `fiches`, `burin`, `muree`, `breche`, `drap`, `jouet`, `eteinte`, `sommeil`, `nuit`, `coffre`, `messages`, `soleil`, `briques`, `sceaux`, `brulure`, `registre`, `case-vide`, `galerie`, `seule`, `clou`, `chiffres`, `facture`, `proces`, `enfant`, `echange`, `ombre`, `foule`, `tisane`, `lettres`, `soeurs`, `trouvee`, `mur-1` à `mur-4` |
 | Le méchant ne salue pas | `cours-dotnet` | le Théâtre de la Belle-Mort, qui ne joue qu'une pièce depuis cinquante ans : au cinquième acte, un dragon meurt ; vingt et un soirs, le dernier devant le roi | `scene-…` : `rideau`, `papier`, `magasin`, `bougie`, `lustre`, `liste`, `guichet`, `places`, `dame`, `relache`, `rond`, `toque`, `vide`, `cave`, `manteau`, `arbre`, `nuit`, `registres`, `filigrane`, `billets`, `ps`, `fiche`, `corde`, `trappe`, `filet`, `machines`, `craie`, `doublure`, `chut`, `cire`, `ticket`, `trousseau`, `siphon`, `livre`, `crayon`, `boite`, `ordre`, `gala`, `gong`, `silence`, `salut` |
 | Encore mardi | `cours-efcore` | Laveille, village de potiers, la veille d'un mariage : chaque nuit, la journée éclate avant d'être cuite, et c'est de nouveau mardi ; à la fin, il pleut, et on est mercredi | `mardi-…` : `place`, `boum`, `coq`, `four`, `tour`, `moule`, `plans`, `agenda`, `braise`, `rebord`, `chouette`, `sept`, `chaises`, `rate`, `banquet`, `chaise-vide`, `casier`, `pont`, `tableau`, `clic`, `tison`, `carnet`, `poste`, `lettres`, `pilier`, `souffle`, `comptes`, `gilet`, `chiens`, `porte`, `entrepot`, `bocal`, `promesses`, `minuit`, `panier`, `cheminee`, `coussin`, `dehors`, `plateau`, `parapet`, `deux`, `mercredi` |
+| Cap sur nulle part | `cours-laravel` | *L'Éloquente*, un navire en pleine mer, dont on ne voit du dehors que les voiles peintes ; vingt et un jours, et une île au bout | `cap-…` : `hamac`, `voile`, `poulpe`, `affiche`, `rabot`, `chapeau`, `squelette`, `portrait`, `cageot`, `prince`, `exacte`, `compas`, `cabine`, `journal`, `cale`, `trappe`, `registre`, `colonne`, `fond`, `bastingage`, `fil`, `sans-nom`, `craque`, `mouette`, `mot`, `gant`, `enveloppe`, `aiguille`, `geraniums`, `repetition`, `coupee`, `rien`, `ile`, `brume`, `automate`, `gomme`, `boite`, `mouette-poste`, `couture`, `bleu`, `midi`, `gant-bleu` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -499,6 +500,28 @@ et ce qui est cuit reste. Depuis onze ans, la journée éclate chaque nuit *avan
   « Enfin ». **Céladon**, magicien vert pâle, n'ose pas. **Faïence**, magicienne, casse une assiette quand elle est contente, deux quand elle est triste.
 - À la fin (21), Céladon parle le premier, sans savoir. `Commit`. Il pleut : on est mercredi. Pour la photo, la chouette regarde aussi dans ta direction : *clic*. Sur la route, ton agenda dit mardi.
 
+## Le secret de Cap sur nulle part
+
+Tu te réveilles dans un hamac, sur un navire, sans savoir comment. Tout le monde à bord est « nouveau ». Le thème du livre : **savoir, et ne rien dire.** Et sa plaisanterie : toutes les réponses sont vraies, au pied de
+la lettre. « On va où ? — Nulle part. » C'est une île, et elle s'appelle **Nulle-Part** (14).
+
+- **Toi**, tu es **Capitaine Sans-Nom**, dont personne ne connaît le visage. Pendant un an, tu as conduit à Nulle-Part cent seize personnes que l'on cherchait trop : un roi qui ne voulait plus être roi, un fantôme
+  qu'on faisait visiter, des dragons qu'on obligeait à danser. Le 117e est **Bigorneau**, petit dragon de mer, neuf ans, Prince des Marées en fuite.
+- **Graticule**, géomètre du roi, en gants blancs, suit *L'Éloquente* sur *L'Exacte*. Il doit finir la carte du monde en vingt et un jours : il lui reste une case blanche. Il est poli, il ne ment jamais, il n'a « jamais
+  rien écrit de faux » (6). Son compas ne montre pas le nord : il montre ce que l'autre *sait*.
+- **L'eau bleue** : tu as donc choisi d'oublier. Tu as arraché les pages du carnet, vidé la cale, fait jurer l'équipage. Mais leçon après leçon, tu remets tout en place (13). Et quand tu ouvres l'enveloppe (14), le compas
+  s'arrête de tourner.
+- **L'équipage** : ***L'Éloquente***, dragonne de bois à la proue, *craque* quand elle ment. À relire : elle ne craque pas quand elle dit « Nulle part » (1), ni quand elle dit « Non » (12). **Bâbord**, poulpe, à la barre
+  (le routeur). **Rabot**, charpentier (artisan), qui ne dit que « Fait ». **Badigeon**, caméléone, peint les voiles (Blade). **Madame Coupée** garde la passerelle, et tricote les mots de passe (16). Le tien est « rien » :
+  « Alors ? — Rien. » **Prunelle**, géante, écrit beaucoup (19).
+- **403 ou 404.** Le poulpe répond « interdit » (17), et Graticule comprend : « On n'interdit pas le vide. » Tout l'acte III consiste à remplacer cet aveu par un « introuvable ». La toute première réponse du livre était la
+  bonne : `GET /nulle-part`, 404 (2). La dernière ligne qu'on écrit est `abort(404)` (21).
+- **La toile** (20, 21) : le dernier jour, la brume se lève. Badigeon peint, sur deux milles de draps, la mer, et rien d'autre. Graticule touche la toile. Elle n'était pas sèche : il a du bleu sur le gant. Il le regarde
+  longtemps, et il écrit : « Ici, rien. » C'est la première chose fausse de sa vie. Dans un coin de la case, il a dessiné un dragon, un doigt sur la bouche. Sa carte devient la meilleure serrure du monde.
+
+Indices semés : hamac, oreiller, trace de pas à ta taille (1) ; « Toujours un plaisir, cap… » (2) ; le chapeau (3) ; le portrait sans visage (4) ; « Merci pour rien » (5) ; la clé cousue avec tes propres points (6) ; « Celui
+qui demande ne voit que la dernière flèche » (7) ; « Interdit ? Ce serait avouer qu'il y a quelque chose là-bas » (2, dans une réponse fausse).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -963,8 +986,29 @@ et ce qui est cuit reste. Depuis onze ans, la journée éclate chaque nuit *avan
 | EF Core 19 | Tison sort du registre, et il se souvient | leçon 20 : le marché de Demain |
 | EF Core 20 | on ne retire pas les promesses ; seize oiseaux sur le parapet | leçon 21 : « J'aimerais bien avoir huit ans, s'il vous plaît » |
 | EF Core 21 | la première promesse part sans savoir ; minuit une, il pleut | rien : le livre est fini |
+| Laravel 1 | un hamac à ta taille ; « On va où ? — Nulle part » | leçon 2 : quelqu'un, à la barre, a beaucoup de bras |
+| Laravel 2 | Port-Tartine te salue ; `/nulle-part` donne 404, et *crac* | leçon 3 : on recherche Capitaine Sans-Nom |
+| Laravel 3 | un poste vide, un chapeau qui te va | leçon 4 : ce qu'il y a de peint sur les voiles |
+| Laravel 4 | un portrait sans visage : « le modèle a bougé » | leçon 5 : un cageot de sardines a demandé pardon |
+| Laravel 5 | Bigorneau voudrait aller nulle part ; le livre d'or : « Merci pour rien » | leçon 6 : *L'Exacte*, et un homme en gants blancs |
+| Laravel 6 | un compas qui montre ce que l'autre sait ; « et vous ne savez rien » | leçon 7 : une clé, cousue dans ton manteau, avec tes points |
+| Laravel 7 | le journal est de ta main : « ARRÊTE. N'apprends plus rien » | leçon 8 : la cale est trop propre |
+| Laravel 8 | sous le plancher, un autre plancher ; un registre des passagers | leçon 9 : une seule personne sait le lire, et elle ment très mal |
+| Laravel 9 | cent seize passagers, et personne n'est descendu | leçon 10 : poser la question avec des conditions |
+| Laravel 10 | « Arrivé nulle part. Arrivée nulle part. » C'est ta main | leçon 11 : suivre le fil jusqu'au capitaine |
+| Laravel 11 | Sans-Nom, c'est toi | leçon 12 : une question à laquelle on répond par oui ou par non |
+| Laravel 12 | « Leur ai-je fait du mal ? — Non. » Elle n'a pas craqué | leçon 13 : un mot qui ne se lira qu'une fois |
+| Laravel 13 | « Dès que tu le sauras, il le saura » ; tu avais bu l'eau bleue | leçon 14 : une enveloppe : « Surtout pas » |
+| Laravel 14 | Nulle-Part, une île ; tu te souviens de tout | leçon 15 : l'aiguille s'est arrêtée, il hisse toutes ses voiles |
+| Laravel 15 | on répète ; à la même adresse, « rien » pour l'un, « bonjour » pour les autres | leçon 16 : « Et s'il dit qu'il est toi ? » |
+| Laravel 16 | « Admettons » ; le mot de passe : « Rien » | leçon 17 : une lumière dans la brume |
+| Laravel 17 | onze minutes de soleil ; « 403 ! Interdit ! » | leçon 18 : « Ici, quelque chose » |
+| Laravel 18 | la machine coule ; « Lequel des deux jours vous trompiez-vous ? » | leçon 19 : une planche grince, à l'arrière |
+| Laravel 19 | il n'a lu que la première page | leçon 20 : après-demain, à midi, la brume se lèvera |
+| Laravel 20 | la mer, le ciel, et rien d'autre : le chef-d'œuvre de Badigeon | leçon 21 : la peinture n'est pas sèche |
+| Laravel 21 | du bleu sur le gant ; « Ici, rien » ; « De nulle part » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas » et « Encore mardi » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi » et « Cap sur nulle part » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

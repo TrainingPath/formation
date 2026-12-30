@@ -268,6 +268,13 @@ jetons et l'usine de tests viennent de NuGet, une fois, dans un dossier à part 
 est le vrai outil de migrations, et `dotnet new` crée le vrai projet. SQL Server n'est pas là : `UseSqlServer("Server=…;Database=X")` ouvre une base SQLite nommée X. `Ecouter()`, à la suite d'un
 `UseSqlite` ou d'un `UseSqlServer`, range dans `Ordres` le SQL que la base reçoit, abrégé comme dans les leçons.
 
+**Laravel et Eloquent** (`"laravel"`, et `"blade"` quand la réponse est un morceau de vue) ne tournent pas dans la page : elle compare, comme pour PHP. La preuve est jouée par `_outils/jeu/banc-laravel.php`, dans un vrai projet
+Laravel, neuf à chaque programme, avec une vraie base SQLite. Une ligne `// routes/web.php`, `{{-- resources/views/x.blade.php --}}` ou `# .env` ouvre un fichier du projet ; `// console` referme, et la suite est jouée une fois
+les tables créées. L'espace de noms et les `use` habituels sont mis tout seuls ; une migration peut se réduire à ses `Schema::create`, un contrôleur, un modèle, un middleware ou un test à ses méthodes. On dispose de
+`visiter("GET /x", "POST /x a=1&b=2", "ACTUALISER")` (un navigateur qui garde ses cookies, son jeton, et suit une redirection quand on actualise), `lire(…)` (le texte seul), `page("GET /x")` (la page, sans l'écrire),
+`comme($user)`, `dire($requete)` (son SQL), `ordres(fn () => …)` (la liste des requêtes envoyées) et `essayer("le vrai")` (les tests, « vert » ou « rouge »). Un corps qui s'ouvre par `{` est envoyé en JSON. Dans une vue, le trou est
+un `@` seul. Dans le terminal, `php artisan` est le vrai, et `composer create-project laravel/laravel x` copie un projet déjà téléchargé. La vérification installe Laravel une fois, avec composer ; `LARAVEL` peut désigner un projet tout prêt.
+
 **Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de
 faire recopier `HTTP/1.1`, `Host` et `Content-Type`. Dans `dans`, une ligne `###` sépare deux requêtes. On n'écrit pas la réponse attendue : c'est celle que reçoit la solution, et l'on

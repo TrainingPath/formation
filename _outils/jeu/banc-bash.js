@@ -5,7 +5,8 @@
    Pour préparer un dépôt sans le montrer, preuve.dans dispose de trois mots : « carnet » (un dépôt neuf, signé Rature),
    « page dragon.txt "ailes : 2" "queue : 1" » (écrit un fichier, une ligne par texte) et « photo "message" » (tout ajouter, puis commit).
    « dotnet ef » est le vrai outil de migrations ; « dotnet new », le vrai aussi, sans chercher de paquets sur Internet.
-   « python manage.py runserver » ouvre pour de vrai, sur un port libre, écrit le titre de la page d'accueil, et referme. */
+   « python manage.py runserver » et « php artisan serve » ouvrent pour de vrai, sur un port libre, écrivent le titre de la page d'accueil, et referment.
+   « composer create-project laravel/laravel x » copie un vrai projet Laravel, déjà téléchargé ; composer ne sait rien faire d'autre ici. */
 "use strict";
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process"), { lancer, servir } = require("./banc-commun.js");
 
@@ -13,7 +14,7 @@ const ICI = process.cwd(), DATE = "2026-03-02T09:00:00+01:00";
 if (spawnSync("git", ["--version"]).error || spawnSync("bash", ["--version"]).error) process.exit(3);
 const OUVRIR = `import re, socket, subprocess, sys, time, urllib.error, urllib.request
 s = socket.socket(); s.bind(("127.0.0.1", 0)); port = str(s.getsockname()[1]); s.close()
-serveur = subprocess.Popen([sys.executable, "manage.py", "runserver", "--noreload", "127.0.0.1:" + port], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+serveur = subprocess.Popen([sys.executable, "manage.py", "runserver", "--noreload", "127.0.0.1:" + port] if len(sys.argv) == 1 else ["php", "artisan", "serve", *[a for a in sys.argv[1:] if not re.fullmatch("--port=[0-9]+", a)], "--port=" + port], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
 page, sans = "", urllib.request.build_opener(urllib.request.ProxyHandler({}))
 while serveur.poll() is None and not page:
     time.sleep(.05)
@@ -25,6 +26,8 @@ if not page: sys.exit(serveur.stderr.read().strip().split("\\n")[-1])
 print(" ".join(re.search("<title>(.*?)</title>", page, re.S)[1].split()))
 `;
 const MOTS = `python() { if [ "$1 $2" = "manage.py runserver" ] && [ -f manage.py ]; then python3 -c '${OUVRIR}'; else python3 "$@"; fi; }
+php() { if [ "$1 $2" = "artisan serve" ] && [ -f artisan ]; then shift 2; python3 -c '${OUVRIR}' --host=127.0.0.1 "$@"; else command php -d xdebug.mode=off "$@"; fi; }
+composer() { if [ "$1 $2" = "create-project laravel/laravel" ] && [ $# = 3 ]; then command php -d xdebug.mode=off '${path.join(__dirname, "banc-laravel.php")}' '${process.env.LARAVEL}' "$3"; else echo "Command \"$1\" is not defined." >&2; return 1; fi; }
 dotnet() { if [ "$1" = ef ]; then shift; command dotnet "\${BANC_WEB[@]}" ef "$@"; elif [ "$1" = new ]; then command dotnet "$@" --no-restore; else command dotnet "$@"; fi; }
 carnet() { git config --global user.name "Rature"; git config --global user.email "rature@moulin.example"; git init -q; }
 page() { local f="$1"; shift; mkdir -p "$(dirname "$f")"; printf '%s\\n' "$@" > "$f"; }

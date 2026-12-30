@@ -70,7 +70,7 @@ const JUGES = {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
     const joue = e.comme === "code" && e.preuve && Jeu.seJoue(e), jouees = joue ? banc(e.preuve.lang, ["", ...e.reponses, ...e.faux.map(f => f.t)].map(r => ({ texte: Jeu.entier(e, r), entree: e.preuve.entree, preuve: e.preuve }))) : [];
     e.reponses.forEach((r, i) => accepter(e, r, "« " + r + " »", jouees[1 + i]));
-    if (e.comme === "code" && /^(php|typescript)$/.test((e.preuve || {}).lang)) accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
+    if (e.comme === "code" && /^(php|typescript|laravel)$/.test((e.preuve || {}).lang)) accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
     if (e.comme === "code" && /^(c|cpp)$/.test((e.preuve || {}).lang)) accepter(e, "/* moi */ " + e.reponses[0].replace(/\+\+(\w+)\)/g, "$1++)").replace(/\\n";/g, e.preuve.lang === "cpp" ? '" << std::endl;' : '\\n";') + " // fini", "la même réponse, avec un commentaire");
     if (e.comme === "code" && (e.preuve || {}).lang === "asm") {
       accepter(e, e.reponses[0].split("\n").map(l => "  " + l.replace(/^\w+/, m => m.toUpperCase()) + "   ; ici").join("\n\n"), "la même réponse, avec des majuscules et des notes");
@@ -200,6 +200,20 @@ function bancWeb() {
   if (r.status !== 0) throw new Error("BancWeb.cs ne compile pas : " + (r.error || r.stdout));
   return web = ["dotnet", ["exec", path.join(ici, "BancWeb.dll"), paquets, path.join(sdk, "Sdks", "Microsoft.NET.Sdk.Razor", "source-generators", "Microsoft.CodeAnalysis.Razor.Compiler.dll"), ...liens, "0/0"]];
 }
+/* Laravel et Eloquent : un vrai projet, que composer crée une fois. LARAVEL, s'il est posé, en désigne un tout prêt. Rien, si composer manque. */
+let projet;
+function laravel() {
+  if (projet !== undefined) return projet;
+  const VERSION = "13.50.0", ici = process.env.LARAVEL || path.join(os.tmpdir(), "formation-laravel-" + VERSION);
+  if (!process.env.LARAVEL && !fs.existsSync(path.join(ici, "vendor", "autoload.php"))) {
+    fs.rmSync(ici, { recursive: true, force: true });
+    for (const ordre of [["create-project", "--no-install", "laravel/laravel", ici, "13.11.0"], ["require", "--working-dir=" + ici, "--with-all-dependencies", "laravel/framework:" + VERSION]]) {
+      const r = spawnSync("composer", [...ordre, "--no-scripts", "--no-interaction", "--quiet"], { encoding: "utf8", env: Object.assign({}, process.env, { COMPOSER_ALLOW_SUPERUSER: "1" }) });
+      if (r.error || r.status !== 0) { if (process.env.CI) throw new Error("Laravel ne vient pas : " + (r.error || r.stderr || r.stdout)); return projet = ""; }
+    }
+  }
+  return projet = ici;
+}
 const BANCS = {
   mysql: () => { },                                                // mysql.js, ici, et le vrai à la fin : memesServeurs
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
@@ -220,6 +234,8 @@ const BANCS = {
   razor: () => BANCS.dotnet(),
   django: () => ["python3", [path.join(OUTILS, "banc-django.py")]],
   "django-html": () => BANCS.django(),
+  laravel: () => ["php", ["-d", "xdebug.mode=off", path.join(OUTILS, "banc-laravel.php"), laravel()]],
+  blade: () => BANCS.laravel(),
   http: () => ["node", [path.join(OUTILS, "banc-http.js")]],
   yaml: () => ["python3", ["-c", "import json, sys\ntry: import yaml\nexcept ImportError: sys.exit(3)\ndef lire(t):\n    try: return {'sortie': json.dumps(yaml.safe_load(t), ensure_ascii=False, sort_keys=True), 'arret': ''}\n    except yaml.YAMLError as e: return {'sortie': '', 'arret': ' '.join(str(e).split())}\nprint(json.dumps([lire(t) for t, *_ in json.load(sys.stdin)]))"]],     // ce que la machine y lit, en JSON
   ...Object.fromEntries(["asm", "att", "arm64", "c-asm"].map(l => [l, () => ["node", [path.join(OUTILS, "banc-asm.js"), l]]])),
@@ -294,10 +310,11 @@ static class Essais
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
-  if (/^(python|php|typescript|c|cpp|bash|django(-html)?|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp|bash|django(-html)?|laravel|blade|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
-      env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }, lang === "bash" && programmes.some(p => /\bdotnet ef\b/.test(p.texte)) ? { BANC_WEB: JSON.stringify((bancWeb() || [])[1] || []) } : {}) });
+      env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }, lang === "bash" && programmes.some(p => /\bdotnet ef\b/.test(p.texte)) ? { BANC_WEB: JSON.stringify((bancWeb() || [])[1] || []) } : {},
+        lang === "bash" && programmes.some(p => /\b(artisan|composer)\b/.test(p.texte)) ? { LARAVEL: laravel() } : {}) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
     if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
     if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400) || "outil absent"));

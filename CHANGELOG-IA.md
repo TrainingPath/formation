@@ -9330,3 +9330,20 @@ Un village de potiers, la veille d'un mariage. À minuit, un four-dragon cuit la
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
 - Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de Laravel : « Cap sur nulle part », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Tu te réveilles dans un hamac, sur un navire qui parle, sans aucun souvenir d'y être monté. « On va où ? — Nulle part. » Une voile blanche vous suit.
+
+- **Le vrai Laravel prouve tout.** Un nouveau banc, `_outils/jeu/banc-laravel.php`, monte un vrai projet pour chaque réponse, juste ou fausse : ses routes, ses vues, sa base, ses tests. Il le visite comme un navigateur,
+  avec ses cookies, son jeton, ses redirections. Chaque requête repart de zéro, comme sur un vrai serveur. Quatorze programmes à la seconde.
+- **Un mauvais choix récrit, parce qu'il marchait** : quand on écrit `['habitant', 'auth']`, Laravel remet tout seul `auth` en premier.
+- Laravel n'est pas installé sur les machines de GitHub : la vérification le prend une fois, avec composer.
+- Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 175 bonnes réponses acceptées, 295 vides ou fausses refusées avec un message utile, 306 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 854 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
