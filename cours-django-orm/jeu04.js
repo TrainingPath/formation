@@ -25,9 +25,9 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "L'après-midi, il y a deux plans de plus sur la table. Tu n'en avais demandé qu'un : ajouter la <code>devise</code> de chaque délégué. Tu lis les deux dans leur langue. L'un d'eux n'ajoute rien.",
+      recit: "L'après-midi, il y a deux plans de plus sur la table, le 0002 et le 0003. Tu n'en avais demandé qu'un : ajouter la <code>devise</code> de chacun. Tu les lis dans leur langue. L'un d'eux n'ajoute rien.",
       demande: "Touche la ligne que tu refuses de faire graver.",
-      montre: ["-- 0002", "ALTER TABLE paix_delegue ADD COLUMN devise varchar(80) NOT NULL;", "-- 0003", "ALTER TABLE paix_delegue DROP COLUMN nom;"],
+      montre: ["ALTER TABLE paix_delegue ADD COLUMN devise varchar(80) NOT NULL;", "ALTER TABLE paix_delegue DROP COLUMN nom;"],
       choix: [
         { t: "ALTER TABLE paix_delegue ADD COLUMN devise varchar(80) NOT NULL;", non: "C'est ta devise : une colonne de plus. Celle-là, on la grave." },
         { t: "ALTER TABLE paix_delegue DROP COLUMN nom;", oui: true }
