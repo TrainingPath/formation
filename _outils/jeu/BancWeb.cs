@@ -6,8 +6,8 @@
    une fois le serveur ouvert, et dispose de Visiter("GET /api/x", "POST /api/x {…}"), qui écrit le code et la réponse, Lire(…), la réponse seule, en
    clair, Texte(…), qui la rend sans l'écrire, Frapper(…), rien du tout, Porter(jeton), Jeton(…), Service<T>(), Sql(requête), Essais.Jouer(typeof(X)) et Essais.Couleur(typeof(X)), « vert » ou « rouge ». Si le projet n'a rien à servir, « // console » est tout simplement le programme.
 
-   Sans serveur non plus, EF Core dispose de deux choses : UseSqlServer("Server=…;Database=X"), qui ouvre une base SQLite nommée X (SQL Server n'est pas ici ; avec une ligne
-   « // sqlserver », c'est lui, le vrai, là où SQLSERVER_MDP donne son mot de passe : la base est créée pour ce programme, et effacée après lui), et
+   Sans serveur non plus, EF Core dispose de deux choses : UseSqlServer("Server=…;Database=X") et UseMySql("Server=…;Database=X", version), qui ouvrent une base SQLite nommée X
+   (avec une ligne « // sqlserver » ou « // mysql », c'est le vrai, là où SQLSERVER_MDP ou MYSQL_MDP donne son mot de passe : la base est créée pour ce programme, et effacée après lui), et
    Ecouter(), à la suite d'un UseSqlite ou d'un UseSqlServer : les ordres que reçoit la base, abrégés comme dans les leçons, se rangent dans Ordres. */
 using System;
 using System.Collections.Generic;
@@ -73,6 +73,9 @@ namespace Xunit
 }
 
 /* Les mots de « // console ». */
+#if !MYSQL
+public class ServerVersion { public static ServerVersion AutoDetect(string chaine) => null; }
+#endif
 public static class Mots
 {
     internal static IHost Hote;
@@ -118,21 +121,39 @@ public static class Mots
         return s.Contains(" JOIN ") ? s : Regex.Replace(Regex.Replace(s, @"\b[a-z]\d*\.(?=[A-Z])", ""), @"(FROM \w+) AS [a-z]\d*\b", "$1");
     }
 
-    internal static bool Vrai;                                                                                    // « // sqlserver »
-    static readonly HashSet<string> bases = new();
+    internal static bool Vrai;                                                                                    // « // sqlserver », « // mysql »
+    static readonly Dictionary<string, Func<DbContextOptionsBuilder>> bases = new();
     static DbContextOptionsBuilder Serveur(DbContextOptionsBuilder o, string nom)
     {
         string chaine = $"Server=localhost,1433;Database={nom}_{Environment.ProcessId};User Id=sa;Password={Environment.GetEnvironmentVariable("SQLSERVER_MDP")};TrustServerCertificate=True";
-        lock (bases) bases.Add(nom);
+        lock (bases) bases[nom] = () => Serveur(new(), nom);
         return (DbContextOptionsBuilder)Type.GetType("Microsoft.EntityFrameworkCore.SqlServerDbContextOptionsExtensions, Microsoft.EntityFrameworkCore.SqlServer", true).GetMethods()
             .First(m => m.Name == "UseSqlServer" && !m.IsGenericMethod && m.GetParameters() is { Length: 3 } p && p[1].ParameterType == typeof(string)).Invoke(null, new object[] { o, chaine, null });
     }
-    internal static void Effacer() { foreach (string b in bases.ToArray()) using (var d = new DbContext(Serveur(new DbContextOptionsBuilder(), b).Options)) d.Database.EnsureDeleted(); bases.Clear(); Vrai = false; }
+    internal static void Effacer() { foreach (var b in bases.Values.ToArray()) using (var d = new DbContext(b().Options)) d.Database.EnsureDeleted(); bases.Clear(); Vrai = false; }
     public static DbContextOptionsBuilder<T> UseSqlServer<T>(this DbContextOptionsBuilder<T> o, string chaine) where T : DbContext { UseSqlServer((DbContextOptionsBuilder)o, chaine); return o; }
     public static DbContextOptionsBuilder UseSqlServer(this DbContextOptionsBuilder o, string chaine)
     {
         var nom = Regex.Match(chaine ?? "", @"(?:Database|Initial Catalog)=(\w+)");
         return nom.Success ? Vrai ? Serveur(o, nom.Groups[1].Value) : o.UseSqlite("Data Source=" + nom.Groups[1].Value + ".db") : throw new ArgumentException("Cannot open database");
+    }
+
+    /* Pomelo, le fournisseur MySQL des leçons, attend EF Core 9 : il n'est là qu'avec MYSQL_MDP. Ailleurs, SQLite ne connaît pas FOR UPDATE, et s'en passe. */
+    public static DbContextOptionsBuilder UseMySql(this DbContextOptionsBuilder o, string chaine, ServerVersion version)
+    {
+        var nom = Regex.Match(chaine ?? "", @"Database=(\w+)");
+        if (!nom.Success) throw new ArgumentException("Cannot open database");
+#if MYSQL
+        string serveur = "Server=127.0.0.1;User=root;Password=" + Environment.GetEnvironmentVariable("MYSQL_MDP"), n = nom.Groups[1].Value;
+        if (Vrai) { lock (bases) bases[n] = () => new DbContextOptionsBuilder().UseMySql(chaine, null); return MySqlDbContextOptionsBuilderExtensions.UseMySql(o, serveur + ";Database=" + n + "_" + Environment.ProcessId, ServerVersion.AutoDetect(serveur)); }
+#endif
+        return o.UseSqlite("Data Source=" + nom.Groups[1].Value + ".db").AddInterceptors(new SansVerrou());
+    }
+    class SansVerrou : DbCommandInterceptor
+    {
+        static T Ouvrir<T>(System.Data.Common.DbCommand c, T suite) { c.CommandText = c.CommandText.Replace(" FOR UPDATE", ""); return suite; }
+        public override InterceptionResult<System.Data.Common.DbDataReader> ReaderExecuting(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<System.Data.Common.DbDataReader> r) => Ouvrir(c, r);
+        public override ValueTask<InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<System.Data.Common.DbDataReader> r, CancellationToken a = default) => Ouvrir(c, ValueTask.FromResult(r));
     }
 
     public static readonly List<string> Ordres = new();
@@ -264,7 +285,7 @@ static class BancWeb
     const string USINGS = "System;System.Collections.Generic;System.IO;System.Linq;System.Net;System.Net.Http;System.Net.Http.Json;System.Threading;System.Threading.Tasks;System.Security.Claims;System.Text;System.Text.Json;System.ComponentModel.DataAnnotations;System.ComponentModel.DataAnnotations.Schema;"
         + "Microsoft.AspNetCore.Authentication.JwtBearer;Microsoft.AspNetCore.Authorization;Microsoft.AspNetCore.Builder;Microsoft.AspNetCore.Diagnostics;Microsoft.AspNetCore.Hosting;Microsoft.AspNetCore.Http;Microsoft.AspNetCore.Mvc;Microsoft.AspNetCore.Mvc.RazorPages;Microsoft.AspNetCore.Mvc.Testing;Microsoft.AspNetCore.Routing;"
         + "Microsoft.EntityFrameworkCore;Microsoft.EntityFrameworkCore.Metadata.Builders;Microsoft.Extensions.Configuration;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Hosting;Microsoft.Extensions.Logging;Microsoft.Extensions.Options;Microsoft.IdentityModel.Tokens;Xunit";
-    static readonly (string, string)[] AU_BESOIN = { ("Mock", "Moq"), ("JwtSecurityToken|JwtSecurityTokenHandler", "System.IdentityModel.Tokens.Jwt"), ("RemoveAll", "Microsoft.Extensions.DependencyInjection.Extensions"), ("IdentityUser|IdentityRole|UserManager|RoleManager|PasswordHasher", "Microsoft.AspNetCore.Identity;Microsoft.AspNetCore.Identity.EntityFrameworkCore") };
+    static readonly (string, string)[] AU_BESOIN = { ("Mock", "Moq"), ("Should", "FluentAssertions"), ("JwtSecurityToken|JwtSecurityTokenHandler", "System.IdentityModel.Tokens.Jwt"), ("RemoveAll", "Microsoft.Extensions.DependencyInjection.Extensions"), ("IdentityUser|IdentityRole|UserManager|RoleManager|PasswordHasher", "Microsoft.AspNetCore.Identity;Microsoft.AspNetCore.Identity.EntityFrameworkCore") };
     const string SIMPLE = "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\n§services\nvar app = builder.Build();\n§app\napp.MapControllers();\napp.Run();\n";
     static MetadataReference[] liens;
     static ISourceGenerator razor;
@@ -275,7 +296,7 @@ static class BancWeb
         string ou = "Program.cs";
         foreach (string ligne in texte.Split('\n'))
         {
-            if (ligne == "// sqlserver") { Mots.Vrai = Environment.GetEnvironmentVariable("SQLSERVER_MDP") != null; continue; }
+            if (ligne is "// sqlserver" or "// mysql") { Mots.Vrai = Environment.GetEnvironmentVariable(ligne == "// mysql" ? "MYSQL_MDP" : "SQLSERVER_MDP") != null; continue; }
             var m = Regex.Match(ligne, @"^// (?:env (\w+=.*)|(console|services|app)|([\w./-]+\.\w+))$");
             if (m.Groups[1].Success) { env.Add(m.Groups[1].Value); continue; }
             if (m.Success) ou = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;

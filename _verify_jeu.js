@@ -189,11 +189,11 @@ function bancWeb() {
   web = null;
   const commande = require("./_csharp.js")();
   if (!commande) return web;
-  const VERSION = "10.0.1", serveur = process.env.SQLSERVER_MDP, paquets = process.env.DOTNET_PAQUETS || path.join(os.tmpdir(), "formation-paquets-" + VERSION + (serveur ? "-sqlserver" : "")), pret = path.join(paquets, "pret");
+  const VERSION = "10.0.1", serveur = process.env.SQLSERVER_MDP, mysql = process.env.MYSQL_MDP, EF = mysql ? "9.0.0" : VERSION, paquets = process.env.DOTNET_PAQUETS || path.join(os.tmpdir(), "formation-paquets-" + VERSION + (serveur ? "-sqlserver" : mysql ? "-mysql" : "")), pret = path.join(paquets, "pret");
   if (!process.env.DOTNET_PAQUETS && !fs.existsSync(pret)) {
     const projet = fs.mkdtempSync(path.join(os.tmpdir(), "paquets-"));
     fs.writeFileSync(path.join(projet, "Paquets.csproj"), '<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Library</OutputType></PropertyGroup><ItemGroup>'
-      + [["Microsoft.EntityFrameworkCore.Sqlite", VERSION], ["Microsoft.EntityFrameworkCore.Design", VERSION], ["Microsoft.AspNetCore.Authentication.JwtBearer", VERSION], ["Microsoft.AspNetCore.Mvc.Testing", VERSION], ["Microsoft.AspNetCore.Identity.EntityFrameworkCore", VERSION], ["BCrypt.Net-Next", "4.0.3"], ["Moq", "4.20.72"], ...(serveur ? [["Microsoft.EntityFrameworkCore.SqlServer", VERSION]] : [])]
+      + [["Microsoft.EntityFrameworkCore.Sqlite", EF], ["Microsoft.EntityFrameworkCore.Design", EF], ["Microsoft.AspNetCore.Authentication.JwtBearer", VERSION], ["Microsoft.AspNetCore.Mvc.Testing", VERSION], ["Microsoft.AspNetCore.Identity.EntityFrameworkCore", EF], ["BCrypt.Net-Next", "4.0.3"], ["Moq", "4.20.72"], ["FluentAssertions", "7.2.2"], ...(serveur ? [["Microsoft.EntityFrameworkCore.SqlServer", VERSION]] : []), ...(mysql ? [["Pomelo.EntityFrameworkCore.MySql", "9.0.0"]] : [])]
         .map(([n, v]) => '<PackageReference Include="' + n + '" Version="' + v + '"><IncludeAssets>all</IncludeAssets><PrivateAssets>none</PrivateAssets></PackageReference>').join("") + "</ItemGroup></Project>");
     const r = spawnSync("dotnet", ["publish", "-r", process.platform === "win32" ? "win-x64" : "linux-x64", "--self-contained", "false", "-v", "q", "-o", paquets], { cwd: projet, encoding: "utf8", env: Object.assign({}, process.env, { DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" }) });
     fs.rmSync(projet, { recursive: true, force: true, maxRetries: 5 });
@@ -207,7 +207,7 @@ function bancWeb() {
   siens.forEach(d => fs.copyFileSync(path.join(roslyn, d), path.join(ici, d)));
   fs.writeFileSync(path.join(ici, "BancWeb.runtimeconfig.json"), JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.AspNetCore.App", version: "10.0.0" } } }));
   const r = spawnSync("dotnet", ["exec", commande[2], "-nologo", "-langversion:preview", "-nowarn:CS1701,CS1702", "-out:BancWeb.dll", ...liens.map(l => "-r:" + l), ...siens.map(d => "-r:" + d),
-    ...["", ".Abstractions", ".Relational", ".Sqlite", ".Design"].map(x => "-r:" + path.join(paquets, "Microsoft.EntityFrameworkCore" + x + ".dll")), "-r:" + path.join(paquets, "Microsoft.Data.Sqlite.dll"), path.join(OUTILS, "BancWeb.cs")], { cwd: ici, encoding: "utf8" });
+    ...["", ".Abstractions", ".Relational", ".Sqlite", ".Design"].map(x => "-r:" + path.join(paquets, "Microsoft.EntityFrameworkCore" + x + ".dll")), "-r:" + path.join(paquets, "Microsoft.Data.Sqlite.dll"), ...(mysql ? ["-define:MYSQL", "-r:" + path.join(paquets, "Pomelo.EntityFrameworkCore.MySql.dll")] : []), path.join(OUTILS, "BancWeb.cs")], { cwd: ici, encoding: "utf8" });
   if (r.status !== 0) throw new Error("BancWeb.cs ne compile pas : " + (r.error || r.stdout));
   return web = ["dotnet", ["exec", path.join(ici, "BancWeb.dll"), paquets, path.join(sdk, "Sdks", "Microsoft.NET.Sdk.Razor", "source-generators", "Microsoft.CodeAnalysis.Razor.Compiler.dll"), ...liens, "0/0"]];
 }

@@ -352,14 +352,15 @@ public class BancSpring {
             } catch (InvocationTargetException e) { Throwable x = e.getCause(); while (x.getCause() != null && x.getCause() != x) x = x.getCause(); fin[0] = String.valueOf(x.getMessage() == null ? x : x.getClass().getSimpleName() + " : " + x.getMessage()); }
             catch (Throwable e) { fin[0] = String.valueOf(e); }
         });
-        t.setContextClassLoader(chargeur); t.setDaemon(true); t.start(); t.join(40_000);
+        t.setContextClassLoader(chargeur); t.setDaemon(true); t.start(); t.join(120_000);                               // Docker et Maven travaillent parfois en même temps
+        String arret = fin[0];                                                                  // avant la fermeture, qui ferait tomber un programme encore en route
         String dit = ecran.toString(StandardCharsets.UTF_8);                                    // avant la fermeture, qui parle aussi
         Object c = outils.getField(spring ? "contexte" : "emf").get(null);
         if (c != null) try { ((AutoCloseable) c).close(); } catch (Exception e) { }
         System.setOut(avant);
         Matcher rate = Pattern.compile("\\n\\*+\\nAPPLICATION FAILED TO START\\n\\*+\\n\\nDescription:\\n\\n(.*?)\\n+Action:.*", Pattern.DOTALL).matcher(dit);
-        if (rate.find()) { fin[0] = rate.group(1).strip().replaceAll("\\s*\\n\\s*", " "); dit = dit.substring(0, rate.start()); }
-        return "0 " + ecrire(tests ? (String) outils.getField("raisons").get(null) : "") + "? " + ecrire(dit) + "? " + ecrire(fin[0]) + "?";
+        if (rate.find()) { arret = rate.group(1).strip().replaceAll("\\s*\\n\\s*", " "); dit = dit.substring(0, rate.start()); }
+        return "0 " + ecrire(tests ? (String) outils.getField("raisons").get(null) : "") + "? " + ecrire(dit) + "? " + ecrire(arret) + "?";
     }
 
     static void enfant() throws Exception {
