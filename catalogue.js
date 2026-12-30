@@ -44,7 +44,7 @@ var CATALOGUE = {
 "cours-laravel": ["🐘","Laravel","laravel21-l",21],
 "cours-linux": ["🐧","Linux","lnx31-l",31],
 "cours-merise": ["🧩","Merise — Conception de bases de données","merise21-l",21],
-"cours-mysql": ["🐬","MySQL — Le SGBD open source le plus répandu","mysql21-l",21],
+"cours-mysql": ["🐬","MySQL — Le SGBD open source le plus répandu","mysql21-l",21,[1,2,3]],
 "cours-neerlandais-a1": ["🇳🇱","Néerlandais A1","nla1-j",30],
 "cours-neerlandais-a2": ["🇳🇱","Néerlandais A2","nla2-j",30],
 "cours-neerlandais-b1": ["🇳🇱","Néerlandais B1","nlb1-j",30],

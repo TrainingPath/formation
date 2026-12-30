@@ -26,8 +26,8 @@ let ou;
 const ko = quoi => problemes.push(ou + " : " + quoi);
 
 /* ---------- A. forme : [champs requis, champs permis] ---------- */
-const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur"];
-const ETAPE = ["type recit demande indices reussite", "base tables compare"];
+const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur moteur"];
+const ETAPE = ["type recit demande indices reussite", "base tables compare moteur"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
   ecrire: ["reponses faux", "comme montre preuve exige"],
@@ -61,7 +61,7 @@ const JUGES = {
   requete(e, base) {
     if (!e.faux.length) ko("aucune réponse fausse prévue");
     if (e.ensuite && (!e.voir || !e.ensuite.titre || !e.ensuite.ordres.every(o => o.nom && o.t))) ko("« ensuite » demande un titre, des ordres { nom, t }, et « voir »");
-    const [juste, ...fausses] = sqlite(base, [e.solution, ...e.faux.map(f => f.t)], e);
+    const [juste, ...fausses] = (e.moteur ? serveur : sqlite)(base, [e.solution, ...e.faux.map(f => f.t)], e);
     accepter(e, juste, "sa solution", fausses);
     refuser(e, {}, "un ordre qui n'affiche rien");
     fausses.forEach((r, i) => refuser(e, r, "« " + e.faux[i].t + " »", e.faux[i].non, fausses));
@@ -140,6 +140,22 @@ function sqlite(base, ordres, { ensuite, voir }) {
   return JSON.parse(r.stdout).map((x, i) => Object.assign({ ordre: ordres[i] }, x));
 }
 
+/* Un épisode qui dit « moteur » : mysql.js répond tout de suite, comme dans la page. À la fin, le vrai serveur rejoue tout, et l'on compare. */
+const aComparer = {};
+const inscrire = (moteur, job) => { (aComparer[moteur] = aComparer[moteur] || []).push([ou, job]); };
+function serveur(base, ordres, e) {
+  compte.requetes += ordres.length;
+  return ordres.map(ordre => { inscrire(e.moteur, { base, ordre, voir: e.voir, ensuite: e.ensuite && e.ensuite.ordres.map(o => o.t) }); const r = Jeu.servir(e.moteur, base, ordre, e); if (process.argv.includes("--voir")) console.log(ou.replace(/.*étape /, "étape ") + (ordre === e.solution ? " ✓ " : " ✗ ") + ordre.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur || JSON.stringify(r.lignes || r.dit))); return r; });
+}
+function memesServeurs() {
+  for (const moteur in aComparer) {
+    const r = spawnSync("node", [path.join(OUTILS, "banc-" + moteur + ".js")], { input: JSON.stringify(aComparer[moteur]), encoding: "utf8", maxBuffer: 1 << 28 });
+    if (r.status === 3 && !process.env.CI) { compte.ignores += aComparer[moteur].length; continue; }     // pas de serveur sur ce poste
+    if (r.status !== 0) throw new Error("le vrai serveur, " + moteur + ", s'arrête : " + (r.stderr || "absent"));
+    for (const [nom, ecart] of JSON.parse(r.stdout)) { ou = nom; ko(moteur + ".js ne répond pas comme le vrai serveur : " + ecart); }
+  }
+}
+
 /* Le SQL montré hors d'une requête : seul le bon choix, ou le bon ordre, donne le résultat annoncé. */
 const dispositions = l => l.length < 2 ? [l] : l.flatMap((x, i) => dispositions(l.filter((y, k) => k !== i)).map(suite => [x, ...suite]));
 function preuveSql(e, base) {
@@ -155,6 +171,7 @@ function preuveSql(e, base) {
    { ligne, erreur }, ou { sortie, arret } : arret est l'exception qui l'a fait tomber, « sans fin », ou rien. */
 const OUTILS = path.join(__dirname, "_outils", "jeu");
 const BANCS = {
+  mysql: () => { },                                                // mysql.js, ici, et le vrai à la fin : memesServeurs
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
   python: () => ["python3", ["-c", Python.HARNAIS + "\nprint(json.dumps([json.loads(jouer(*x)) for x in json.load(sys.stdin)]))"]],       // comme dans la page
   /* Une page jetable, ouverte dans Chrome : le même web.js que dans la leçon. L'heure y avance toute seule, on n'attend rien. */
@@ -243,6 +260,7 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
+  if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
   if (/^(python|php|typescript|c|cpp|bash|django|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
@@ -284,8 +302,8 @@ function programmes(e, base) {
   }
   const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || p.options && p.options.prog || /\bmain\s*\(|^\s*(_start|main):/im.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
-  const reference = p.lang === "http" && p.sortie === undefined && (e.comme === "code" || e.type === "toucher" && e.code && troue);      // ce que reçoit la solution, dont on annonce les codes
-  if (reference) { const vus = [...Jeu.attendue(e).matchAll(p.voir === "codes" ? /^(\d+)$/gm : /^HTTP\/1\.1 (\d+)/gm)].map(m => m[1]).join(" "); if (vus !== (p.codes || "")) ko("la solution reçoit « " + vus + " », et l'épisode annonce « " + p.codes + " »"); }
+  const reference = (p.lang === "http" || p.lang in Jeu.SERVEURS) && p.sortie === undefined && (e.comme === "code" || e.code && (troue || e.type === "ordonner"));      // ce que reçoit la solution, dont on annonce les codes
+  if (reference && p.lang === "http") { const vus = [...Jeu.attendue(e).matchAll(p.voir === "codes" ? /^(\d+)$/gm : /^HTTP\/1\.1 (\d+)/gm)].map(m => m[1]).join(" "); if (vus !== (p.codes || "")) ko("la solution reçoit « " + vus + " », et l'épisode annonce « " + p.codes + " »"); }
   const joints = m => m.map(x => x.trim()).join("\n"), attendu = reference ? Jeu.attendue(e) : p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, preuve: p, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
@@ -302,7 +320,7 @@ function lancer(liste) {                                           // [[étape, 
   const autres = [], parBanc = {};
   liste.forEach(x => BANCS[x[1].lang] ? (parBanc[x[1].lang] = parBanc[x[1].lang] || []).push(x) : autres.push(x));
   for (const lang in parBanc) {
-    const l = parBanc[lang], rendus = banc(lang, l.map(x => x[1]));
+    const l = parBanc[lang], rendus = banc(lang, l.map(x => Object.assign(x[1], { ou: x[0] })));
     if (!rendus) { compte.ignores += l.length; continue; }
     compte.programmes += l.length;
     l.forEach(([nom, p], i) => {
@@ -390,7 +408,7 @@ for (const f of fichiers) {
   if (!n || !f.endsWith("/jeu" + nn + ".js")) ko("ce nom n'est pas celui d'un jeu : jeu01.js, jeu02.js…");
   else if (!["lecon", "jour"].some(l => fs.existsSync(path.join(__dirname, cours, l + nn + ".html")))) ko("aucune leçon ne porte le numéro " + n);
   if (n > 1 && jeu && !jeu.avant) ko("il manque « avant » : qui commence ici doit pouvoir suivre l'histoire");
-  if (jeu && jeu.base && !lire(cours + "/exo-ecriture.js").includes('"' + Jeu.SQLJS + '"')) ko("jeu.js et exo-ecriture.js ne chargent pas le SQL à la même adresse");
+  if (jeu && jeu.base && !jeu.moteur && !lire(cours + "/exo-ecriture.js").includes('"' + Jeu.SQLJS + '"')) ko("jeu.js et exo-ecriture.js ne chargent pas le SQL à la même adresse");
   if (jeu && jeu.etapes.some(e => e.comme === "code" && (e.preuve || {}).lang === "python") && !lire(cours + "/exo-ecriture.js").includes("window.ExoRuntime =")) ko("Python ne tournera pas dans ce jeu : à la fin d'exo-ecriture.js, il manque window.ExoRuntime");
 }
 if (!demandes.length) {
@@ -399,6 +417,7 @@ if (!demandes.length) {
   else problemes.push("_regles-ajout.md : l'exemple de jeu a disparu");
 }
 if (preuves.length) lancer(preuves);
+memesServeurs();
 if (!demandes.length || demandes.some(f => f.startsWith("cours-tests/"))) memePytest();
 
 console.log("Épisodes : " + compte.episodes + " | étapes : " + compte.etapes);

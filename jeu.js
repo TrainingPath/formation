@@ -37,12 +37,23 @@ var Jeu = (function () {
     [/cannot (commit|rollback) - no transaction/, () => "Aucune transaction n'est ouverte : il n'y a rien à valider ni à annuler."],
     [/no such function: (\S+)/, m => "Le registre ne connaît pas de fonction « " + net(m[1]) + " »."]
   ];
-  const traduire = (brut, e) => { for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
+  /* MySQL parle anglais, et par numéros. On garde sa phrase, et on dit ce qu'elle veut dire. */
+  const SENS = {
+    1064: "MySQL ne comprend pas la phrase. L'erreur est au premier mot cité après « near », ou juste avant.", 1054: "Aucune colonne ne porte ce nom ici. Et si c'est un texte, il lui faut des apostrophes.", 1146: "Aucune table ne porte ce nom.",
+    1062: "Cette valeur est déjà prise, dans une colonne où elle ne sert qu'une fois.", 1048: "Cette colonne ne peut pas rester vide.", 1364: "Cette colonne est obligatoire, et n'a pas de valeur par défaut : il faut la donner.", 1452: "Le lien pointe vers une ligne qui n'existe pas.",
+    1451: "D'autres lignes dépendent encore de celle-ci.", 3819: "Une règle <code>CHECK</code> dit non.", 1406: "C'est trop long pour cette colonne.", 1264: "Ce nombre ne tient pas dans cette colonne.", 1366: "Cette valeur n'est pas du bon type.", 1292: "Cette date n'existe pas.",
+    1265: "Cette valeur n'est pas de celles que la colonne accepte.", 1136: "Il n'y a pas autant de valeurs que de colonnes.", 1055: "Cette colonne n'est ni dans le <code>GROUP BY</code>, ni dans un calcul : pour tout un groupe, laquelle montrer ?", 1140: "Un calcul sur toutes les lignes, et une colonne qui en a plusieurs : laquelle montrer ?",
+    1111: "Un calcul comme <code>COUNT</code> n'a pas sa place ici : les lignes ne sont pas encore regroupées.", 1052: "Plusieurs tables ont une colonne de ce nom : dis laquelle, avec son nom devant et un point.", 1222: "Les deux SELECT doivent montrer le même nombre de colonnes.", 1242: "La requête entre parenthèses rend plusieurs lignes, là où il en faut une.",
+    1241: "Ce qu'il y a entre parenthèses ne doit montrer qu'une colonne.", 1248: "Une table écrite entre parenthèses a besoin d'un surnom.", 1305: "Cela n'existe pas dans cette base.", 1318: "Il n'y a pas le bon nombre de valeurs entre les parenthèses.", 1050: "Ce nom est déjà pris.", 1304: "Ce nom est déjà pris.", 1359: "Ce nom est déjà pris.",
+    1093: "On ne modifie pas une table en la lisant dans la même phrase.", 1630: "Pas d'espace entre le nom de cette fonction et sa parenthèse.", 1824: "La table désignée n'existe pas encore.", 1701: "Une autre table pointe vers celle-ci : on ne la vide pas d'un coup.", 1075: "Une colonne <code>AUTO_INCREMENT</code> doit être une clé.",
+    1363: "Il n'y a pas de <code>NEW</code> quand on efface, ni de <code>OLD</code> quand on ajoute.", 1362: "Trop tard : après l'écriture, <code>NEW</code> ne se change plus."
+  };
+  const traduire = (brut, e) => { const n = brut.match(/^ERROR (\d+) /); if (n) return "<code>" + net(brut) + "</code>" + (SENS[n[1]] ? "<br>" + SENS[n[1]] : ""); for (const [motif, dire] of ERREURS) { const m = brut.match(motif); if (m) return dire(m, e); } return "Le registre refuse : " + net(brut); };
 
   /* r : { colonnes, lignes }, { erreur }, ou {} quand il n'y a rien à montrer. pieges : ce que donnent les ordres
      faux prévus ; un résultat identique dit quelle erreur on a faite. L'ordre des lignes ne compte que si « trie ». */
   function requete(e, r, pieges = []) {
-    const nom = c => c.toLowerCase(), v = x => typeof x === "number" ? Math.round(x * 1e6) / 1e6 : x;
+    const nom = c => c.toLowerCase(), v = x => typeof x === "number" || (e.moteur && /^-?\d+(\.\d+)?$/.test(x)) ? Math.round(x * 1e6) / 1e6 : x;
     const suite = lignes => lignes.map(l => JSON.stringify(l.map(v))), rang = lignes => suite(lignes).sort(), memes = (x, y) => rang(x).join() === rang(y).join();
     const vu = x => x.erreur || (x.lignes ? (e.nomme ? x.colonnes.map(nom) : "") + (e.trie ? suite : rang)(x.lignes).join() : "");
     const piege = e.faux.find((f, i) => f.non && pieges[i] && vu(pieges[i]) === vu(r));
@@ -169,10 +180,25 @@ var Jeu = (function () {
   };
   /* Le cours sur les API : http.js répond comme un vrai serveur. Ce qu'on attend, c'est la réponse que reçoit la solution. */
   MOTEURS.http = { titre: "La réponse :", champ: "Ta requête…", de: () => typeof Http === "undefined" ? require("./http.js") : Http, relire: s => s, plat: s => MOTEURS.http.de().plat(s) };
+  /* Le cours sur MySQL : mysql.js répond comme le vrai. SERVEURS joue l'ordre d'une requête, et MOTEURS les autres étapes. */
+  const SERVEURS = { mysql: () => typeof MySQL === "undefined" ? require("./mysql.js") : MySQL };
+  const table = ({ resultats }) => resultats.filter(x => x.lignes && x.lignes.length).pop() || {};
+  function servir(moteur, base, ordre, { ensuite, voir } = {}) {
+    const b = new (SERVEURS[moteur]().Base)(); b.jouer(base); let r = b.jouer(ordre), passes; if (r.erreur) return { ordre, erreur: r.erreur };
+    const dit = r.resultats.filter(x => x.message).map(x => x.message).join("\n"); if (voir) { passes = ensuite && ensuite.ordres.map(o => !b.jouer(o.t).erreur); r = b.jouer(voir); }
+    return { ordre, passes, dit, ...table(r) };
+  }
+  for (const m in SERVEURS) MOTEURS[m] = {
+    titre: "MySQL répond :", champ: "Ton ordre SQL…", relire: s => s, plat: s => code(s.toLowerCase()), tables: true,
+    de: () => ({ jouer(texte, entree, preuve) { const b = new (SERVEURS[m]().Base)(); b.jouer(preuve.base || ""); const r = b.jouer(texte); if (!r.erreur && preuve.voir) { const v = b.jouer(preuve.voir); r.resultats.push(...v.resultats); r.erreur = v.erreur; } return { resultats: r.resultats, sortie: r.resultats.flatMap(x => (x.lignes || []).map(l => l.map(v => v === null ? "NULL" : v).join(" | "))).join("\n"), arret: r.erreur || "" }; } }),
+    vue: (e, t, r) => r.resultats.map(x => x.lignes && x.lignes.length ? x : x.lignes ? "Empty set" : x.message).reduce((l, x) => (typeof x + typeof l[l.length - 1] === "stringstring" ? l[l.length - 1] += "\n" + x : l.push(x), l), []).map(x => x.lignes ? tableau({ titre: "", ...x }) : programme(x))
+  };
   const seJoue = e => MOTEURS[(e.preuve || {}).lang], entier = (e, r) => percer(e.preuve.dans, percer(e.montre, r));
   const lancer = (e, r) => seJoue(e).de().jouer(entier(e, r), e.preuve.entree, e.preuve);                // le résultat, ou sa promesse
-  const equiper = jeu => { jeu.etapes.forEach(e => { if (jeu.serveur && (e.preuve || {}).lang === "http") e.preuve.serveur = { ...jeu.serveur, ...e.preuve.serveur }; }); return jeu; };      // le serveur de l'épisode, et ce que l'étape y change
-  const attendue = e => e.preuve.sortie !== undefined || e.preuve.lang !== "http" ? e.preuve.sortie : lancer(e, e.reponses ? e.reponses[0] : e.choix.find(c => c.oui).t).sortie;
+  const equiper = jeu => { jeu.etapes.forEach(e => { if (jeu.serveur && (e.preuve || {}).lang === "http") e.preuve.serveur = { ...jeu.serveur, ...e.preuve.serveur };      // le serveur de l'épisode, et ce que l'étape y change
+    if (jeu.moteur) { const base = [jeu.base, e.base].join("\n"); e.moteur = jeu.moteur; if (e.preuve) e.preuve.base = base; if (e.type === "requete") { const { colonnes, lignes } = servir(jeu.moteur, base, e.solution, e); e.attendu = { colonnes, lignes }; } }      // ce qu'on attend, c'est ce que rend la solution
+  }); return jeu; };
+  const attendue = e => e.preuve.sortie !== undefined || !(e.preuve.lang === "http" || e.preuve.lang in SERVEURS) ? e.preuve.sortie : lancer(e, e.reponses ? e.reponses[0] : e.morceaux ? e.morceaux.join("\n") : e.choix.find(c => c.oui).t).sortie;
   /* r : ce que le programme vient de faire. Sans lui (le fichier unique, où Python ne tourne pas), on compare. */
   function jouee(e, v, r) {
     const { plat, relire } = seJoue(e), connue = e.faux.find(f => f.non && plat(f.t) === plat(v));
@@ -213,7 +239,7 @@ var Jeu = (function () {
   const sql = s => droit(s).replace(/\bSTART\s+TRANSACTION\b/gi, "BEGIN");                    // SQLite ne connaît que BEGIN
   /* Chaque ordre a sa base neuve. « ensuite » : les ordres lancés après le sien, que le registre accepte ou refuse ;
      « voir » : ce qu'on regarde à la fin, quand l'ordre lui-même n'affiche rien. */
-  const executer = (base, ordres, { ensuite, voir } = {}) => ouvrir().then(SQL => ordres.map(ordre => {
+  const executer = (base, ordres, { ensuite, voir, moteur } = {}) => moteur ? Promise.resolve(ordres.map(o => servir(moteur, base, o, { ensuite, voir }))) : ouvrir().then(SQL => ordres.map(ordre => {
     const b = new SQL.Database(), passe = s => { try { b.run(s); return true; } catch (x) { return false; } };
     try {
       b.run(base);
@@ -503,6 +529,41 @@ var Jeu = (function () {
     "aube-lettre": () => '<path d="M0 0h640v170H0z" fill="#4a4a6e"/><path d="M0 60h640v46H0z" fill="#8a6a84"/><path d="M0 84h640v22H0z" fill="#d9958a"/><circle cx="560" cy="104" r="30" fill="#ffe2a8"/><path d="M0 106h640v64H0z" fill="#355a78"/><path d="M530 114h60M520 124h80M536 136h48M300 126h70M330 148h90" stroke="#ffe2a8" stroke-width="2.4" stroke-linecap="round" opacity=".6"/><path d="M290 134h180v7H290z" fill="#8a6a52"/><path d="M308 141v18M356 141v22M404 141v22M452 141v18" stroke="#5a4236" stroke-width="5"/>' + pierre(478, 128, 20, 12, "#b6a8b0") + pierre(500, 132, 16, 10, "#9a8c99") + pierre(486, 116, 18, 12, "#a99ba6") + enveloppe(410, 70, 1.35, -10, true) + '<path d="M448 62c30-14 60-26 96-30" stroke="#fbf7ec" stroke-width="2" stroke-dasharray="3 7" fill="none" opacity=".7"/>'
   };
 
+  /* La Veilleuse, le train de nuit : une dragonne la tire, une lanterne au front. Dehors, un paysage par arrêt ; dedans, le couloir, le fourgon, le bar. */
+  const roue = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="#1b1726"/><circle cx="' + x + '" cy="' + y + '" r="' + r * .55 + '" fill="none" stroke="#7a6a8a" stroke-width="1.6"/>';
+  const voiture = (x, y, eteintes = 0) => '<path d="M' + x + " " + y + 'v-34c0-7 3-10 10-10h62c7 0 10 3 10 10v34z" fill="#7a2f46"/><path d="M' + (x - 2) + " " + (y - 38) + 'c4-9 10-11 18-11h54c8 0 14 2 18 11z" fill="#4a2238"/><path d="M' + x + " " + (y - 9) + 'h82v3h-82z" fill="#d9a75a"/>' + [0, 1, 2, 3].map(k => '<path d="M' + (x + 7 + 18 * k) + " " + (y - 30) + 'h13v15h-13z" fill="' + (k < 4 - eteintes ? "#ffd98a" : "#2a1a2c") + '"/>').join("") + roue(x + 18, y + 3, 6) + roue(x + 64, y + 3, 6);
+  const vespree = (x, y, t = 1) => place(halo(74, -44, 40) + '<path d="M-44 0c-6-30 14-46 44-44 18 0 30-2 40-10l10 22C40-12 34 0 22 0z" fill="#b8683c"/><path d="M-34 0c-2-16 12-24 30-22 14 1 22 8 20 22z" fill="#e8a96a"/><path d="M34-50c4-16 20-24 36-20 14 3 26 14 28 24 1 7-8 10-18 10-10 6-26 8-36 4-10-3-13-10-10-18z" fill="#b8683c"/><path d="M66-38c10 4 22 4 32-4 0 6-8 8-18 8-6 0-11-1-14-4z" fill="#8a4a2a"/><circle cx="62" cy="-56" r="3.4" fill="#fff3cf"/><circle cx="63.4" cy="-56" r="1.7" fill="#1b1420"/><path d="M40-66l-14-12 4 16zM52-72l-6-15-4 16z" fill="#e8c48a"/><path d="M68-72h12v10H68z" fill="#3a2c3c"/><path d="M70-70h8v6h-8z" fill="#fff1c0"/><path d="M-20-44l4-10 8 9 6-10 7 10 7-9 5 9z" fill="#8a4a2a"/><path d="M-46-14h70M-40-26h58" stroke="#3a2c3c" stroke-width="3.4"/>' + roue(-26, 2, 9) + roue(4, 2, 9) + '<path d="M92-46c10-6 8-14 18-16M96-42c12 0 14-6 22-4" stroke="#efe6ee" stroke-width="3" fill="none" stroke-linecap="round" opacity=".55"/>', x, y, t);
+  const fumee = '<g fill="#efe6ee" opacity=".16"><ellipse cx="520" cy="56" rx="30" ry="11"/><ellipse cx="462" cy="46" rx="42" ry="13"/><ellipse cx="388" cy="38" rx="52" ry="14"/></g>';
+  const convoi = (eteintes = 0) => fumee + voiture(292, 130) + voiture(378, 130, eteintes) + voiture(464, 130) + '<path d="M374 128h6M460 128h6M546 128h10" stroke="#1b1726" stroke-width="4"/>' + vespree(588, 131, .62);
+  const rails = '<path d="M0 139h640v3H0z" fill="#8d8398"/>', nuitee = ETOILES.slice(0, 26).map(([x, y, e]) => y < 74 ? etoile(x, y * .8, e * .75) : "").join("");
+  const dedans = plus => '<path d="M0 0h640v170H0z" fill="#3a1f2c"/><path d="M290 0h350v138H290z" fill="#5c3040"/><path d="M290 92h350v46H290z" fill="#4a2436"/><path d="M290 90h350v3H290z" fill="#d9a75a"/><path d="M0 138h640v32H0z" fill="#2a1622"/>' + plus;
+  const vitre = (x, y, l, h) => '<path d="M' + (x - 4) + " " + (y - 4) + "h" + (l + 8) + "v" + (h + 8) + "h-" + (l + 8) + 'z" fill="#d9a75a"/><svg x="' + x + '" y="' + y + '" width="' + l + '" height="' + h + '"><path d="M0 0h200v200H0z" fill="#141a38"/><circle cx="' + l * .72 + '" cy="' + h * .3 + '" r="6" fill="#fff1c9"/><path d="M0 ' + h * .8 + "q" + l * .3 + "-" + h * .3 + " " + l * .55 + "-2t" + l * .6 + '-6V200H0z" fill="#0c1026"/>' + etoile(l * .2, h * .24, 1.1) + etoile(l * .42, h * .46, .8) + "</svg>";
+  const bagage = (x, y, l, h, c) => '<path d="M' + x + " " + y + "h" + l + "v-" + h + "h-" + l + 'z" fill="' + c + '"/><path d="M' + (x + l * .36) + " " + (y - h) + "v-5h" + l * .28 + 'v5" stroke="#2a1622" stroke-width="2.4" fill="none"/><path d="M' + (x + l * .2) + " " + y + "v-" + h + "M" + (x + l * .8) + " " + y + "v-" + h + '" stroke="#2a1622" stroke-width="2" opacity=".5"/>';
+  const fourgon = nid => dedans('<path d="M290 0h350v138H290z" fill="#4a3a34"/><path d="' + Array.from({ length: 13 }, (_, k) => "M" + (304 + 28 * k) + " 0v138").join("") + '" stroke="#5a4840" stroke-width="3"/><path d="M290 62h350v5H290zM290 132h350v6H290z" fill="#8a6a4e"/>' + bagage(306, 62, 34, 22, "#8a5c3e") + bagage(346, 62, 26, 30, "#4f6a7a") + bagage(384, 62, 44, 18, "#6d5a80") + bagage(560, 62, 30, 26, "#a5713e") + bagage(596, 62, 28, 18, "#5a6a4e") + bagage(302, 132, 46, 34, "#6d4a62") + bagage(356, 132, 34, 24, "#a5713e") + bagage(572, 132, 50, 40, "#54647c") + lampe(474, 34)
+    + (nid ? '<circle cx="480" cy="112" r="46" fill="#ffb24d" opacity=".12"/><path d="M430 132h100l-6-30h-88z" fill="#8a3f4a"/><path d="M436 102l10-34h74l4 34z" fill="#a5525c"/><path d="M448 104c4-12 60-12 64 0 4 14-68 14-64 0z" fill="#e8c48a"/><path d="M452 104c8-8 48-8 56 0-8 8-48 8-56 0z" fill="#5a3a28"/><path d="M444 108l12-10M516 108l-12-10M470 98l-6-6M492 98l6-6" stroke="#e8c48a" stroke-width="2.4"/>' : '<circle cx="480" cy="112" r="40" fill="#ffb24d" opacity=".16"/>' + bagage(432, 132, 96, 46, "#a5525c") + '<path d="M470 128h20v-14h-20z" fill="#f4efe2"/><path d="M474 118h12M474 123h8" stroke="#2a1622" stroke-width="1.6"/><path d="M448 82c4-8-4-10 0-18M480 80c4-8-4-10 0-18M512 82c4-8-4-10 0-18" stroke="#ffcf8a" stroke-width="2.6" fill="none" stroke-linecap="round" opacity=".6"/>'));
+  const oeuf = (x, y, t, c = "#e8a96a", fele) => place('<path d="M0 0c-16 0-22-14-20-28C-17-46-8-56 0-56s17 10 20 28C22-14 16 0 0 0z" fill="' + c + '"/><path d="M-10-40c-6 8-7 18-4 26" stroke="#fff" stroke-width="4" fill="none" stroke-linecap="round" opacity=".35"/>' + (fele ? '<path d="M-20-26l9 6 7-8 8 9 7-8 9 6" stroke="#5a2a1c" stroke-width="2.4" fill="none"/>' : '<circle cx="8" cy="-18" r="3" fill="#8a4a2a" opacity=".4"/><circle cx="2" cy="-32" r="2.4" fill="#8a4a2a" opacity=".4"/><circle cx="-5" cy="-14" r="2" fill="#8a4a2a" opacity=".4"/>'), x, y, t);
+  const praline = (x, y, t) => place('<path d="M-26 0c-6-34 4-50 26-50S32-34 26 0z" fill="#c98a4a"/><path d="M-10-48L0-20l10-28z" fill="#fff3e0"/><path d="M-4-44h8l-4 8z" fill="#c9434f"/><circle cx="0" cy="-26" r="1.8" fill="#6b3a2a"/><circle cx="0" cy="-16" r="1.8" fill="#6b3a2a"/><path d="M-15-62c0-13 6-17 15-17s15 4 15 17-6 15-15 15-15-2-15-15z" fill="#f0c4a0"/><circle cx="-5" cy="-64" r="1.7" fill="#241f33"/><circle cx="6" cy="-64" r="1.7" fill="#241f33"/><circle cx="-9" cy="-58" r="3" fill="#e8907a" opacity=".6"/><circle cx="10" cy="-58" r="3" fill="#e8907a" opacity=".6"/><path d="M-6-55c4 4 9 4 13 0" stroke="#8a4a3a" stroke-width="1.8" fill="none" stroke-linecap="round"/><path d="M-13-74c4-10 22-10 26 0z" fill="#6b4a36"/><path d="M-17-74h34v3h-34z" fill="#53382a"/><path d="M24-24l16-4" stroke="#c98a4a" stroke-width="8" stroke-linecap="round"/><path d="M36-34h16l-2 18H38z" fill="#fff"/><path d="M36-34l4 18M44-34v18M52-34l-4 18" stroke="#e07a9a" stroke-width="2.4"/>', x, y, t);
+  const jumelle = (x, y, t, sage) => place('<path d="M-15 0c-3-30 2-46 15-46S18-30 15 0z" fill="#2f3a5c"/><path d="M0-44V-4" stroke="#d9a75a" stroke-width="1.6"/><circle cx="-4" cy="-34" r="1.4" fill="#d9a75a"/><circle cx="-4" cy="-24" r="1.4" fill="#d9a75a"/>' + (sage ? "" : '<path d="M-14-60c-6 10-6 24-2 30M14-60c6 10 6 24 2 30" stroke="#a5452c" stroke-width="6" fill="none" stroke-linecap="round"/>') + '<path d="M-10-58c0-10 4-13 10-13s10 3 10 13-4 12-10 12-10-2-10-12z" fill="#f0cdb0"/><circle cx="-4" cy="-58" r="1.5" fill="#241f33"/><circle cx="4" cy="-58" r="1.5" fill="#241f33"/><path d="' + (sage ? "M-3-51h6" : "M-4-52c2 3 6 3 8 0") + '" stroke="#8a4a3a" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M-12-61c0-14 24-14 24 0-7-5-17-5-24 0z" fill="#a5452c"/>' + (sage ? '<circle cy="-75" r="5" fill="#a5452c"/>' : "") + '<path d="M-12-66h24v-6h-24z" fill="#2f3a5c"/><path d="M-13-66h26v2h-26z" fill="#d9a75a"/>', x, y, t);
+  const paysage = (fond, derriere, devant = "") => () => '<path d="M0 0h640v170H0z" fill="' + fond + '"/>' + nuitee + derriere + rails + convoi() + devant;
+  const VEILLEUSE = {
+    "veilleuse-quai": () => '<path d="M0 0h640v170H0z" fill="#171a38"/>' + nuitee + '<path d="M300 142h340v28H300zM0 142h300v28H0z" fill="#3a3448"/><path d="M0 142h640v4H0z" fill="#8d8398"/>' + convoi() + '<path d="M418 142V70h4v72z" fill="#120f24"/><circle cx="420" cy="66" r="17" fill="#d9a75a"/><circle cx="420" cy="66" r="14" fill="#fff6dc"/><path d="M420 66l-3-9M420 66l-8-7" stroke="#241f33" stroke-width="2.2" stroke-linecap="round"/>' + lampe(520, 66) + jumelle(344, 160, .62, true),
+    "veilleuse-plaine": paysage("#141a38", '<path d="M280 128c60-34 120-30 180-10s110 6 180-14v36H280z" fill="#1d2547"/>'),
+    "veilleuse-lanternes": paysage("#1a1a3a", '<path d="M280 118h360v24H280z" fill="#23224a"/>' + [[312, 96], [352, 108], [430, 72], [392, 90], [476, 88], [548, 66], [616, 92], [338, 62], [590, 52]].map(([x, y], i) => halo(x, y, 14) + '<path d="M' + (x - 4) + " " + (y - 6) + "h8v11h-8z" + '" fill="' + ["#ffb24d", "#ff8a6a", "#ffe08a"][i % 3] + '"/>').join("")),
+    "veilleuse-viaduc": () => '<path d="M0 0h640v170H0z" fill="#161c3e"/>' + nuitee + '<path d="M280 170v-20c80-20 260-20 360 0v20z" fill="#0d1026"/><path d="M280 141h360v10H280z" fill="#5a5470"/>' + [0, 1, 2, 3, 4].map(k => '<path d="M' + (290 + 72 * k) + ' 170v-14c0-12 56-12 56 0v14h16v-24h-88v24z" fill="#4a4560"/>').join("") + rails + convoi(),
+    "veilleuse-tunnel": () => '<path d="M0 0h640v170H0z" fill="#10132a"/><path d="M280 0h360v170H280z" fill="#1c1a2e"/><path d="M286 142c0-90 60-128 174-128s180 38 180 128z" fill="#0a0a16"/>' + Array.from({ length: 11 }, (_, k) => { const a = Math.PI * (k + .5) / 11, x = 463 - 182 * Math.cos(a), y = 142 - 134 * Math.sin(a); return place('<path d="M-13-9h26v18h-26z" fill="#4a4560" stroke="#2b2840" stroke-width="2"/>', x, y, 1, a * 57.3 - 90); }).join("") + rails + convoi(2),
+    "veilleuse-neige": paysage("#1c2748", '<path d="M280 130l60-74 44 40 52-66 62 72 40-34 60 52 42-30v50H280z" fill="#3a4f7a"/><path d="M340 56l-20 26 12-4 10 8 12-10 10 6zM436 30l-24 32 16-6 12 10 12-10 12 6zM538 68l-14 14 14-2 12 8z" fill="#e6eef8"/><path d="M280 132h360v10H280z" fill="#dfe8f4"/>', [[310, 40], [360, 90], [410, 60], [470, 18], [520, 84], [560, 40], [610, 74], [388, 20], [596, 20], [330, 112]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="1.9" fill="#fff"/>').join("")),
+    "veilleuse-aube": () => '<path d="M0 0h640v170H0z" fill="#5a4a7a"/><path d="M0 60h640v80H0z" fill="#c97a7a"/><path d="M0 92h640v50H0z" fill="#f0b07a"/><circle cx="420" cy="118" r="34" fill="#fff1c9"/><circle cx="420" cy="118" r="60" fill="#fff1c9" opacity=".25"/><path d="M0 76c110-14 230 6 300 50 70 2 130-4 200-8s90-20 140-8v60H0z" fill="#4a2c4e"/>' + rails + convoi(),
+    "veilleuse-couloir": () => dedans(vitre(306, 26, 56, 46) + [0, 1, 2].map(k => { const x = 390 + 84 * k; return '<path d="M' + x + ' 138V26h50v112z" fill="#7a4a34"/><path d="M' + (x + 6) + ' 34h38v34H' + (x + 6) + 'z" fill="' + (k === 1 ? "#ffd98a" : "#2a1a2c") + '"/><circle cx="' + (x + 43) + '" cy="92" r="3" fill="#d9a75a"/><path d="M' + (x + 14) + ' 76h22v10h-22z" fill="#d9a75a"/>'; }).join("") + lampe(375, 22) + lampe(626, 22)),
+    "veilleuse-fourgon": () => fourgon(false), "veilleuse-nid": () => fourgon(true),
+    "veilleuse-bar": () => dedans(vitre(320, 22, 84, 48) + vitre(430, 22, 84, 48) + vitre(540, 22, 84, 48) + '<path d="M312 104h120v7H312z" fill="#a5713e"/><path d="M366 111h10v27h-10z" fill="#7a4a2a"/>' + [[336, "#f4efe2"], [396, "#e07a9a"]].map(([x, c]) => '<path d="M' + x + ' 92h16v12h-16z" fill="' + c + '"/><path d="M' + (x + 4) + ' 88c3-5-3-7 0-12M' + (x + 11) + ' 88c3-5-3-7 0-12" stroke="#efe6ee" stroke-width="2" fill="none" stroke-linecap="round" opacity=".6"/>').join("") + praline(512, 150, 1.05)),
+    "veilleuse-couchette": () => dedans(vitre(338, 20, 92, 54) + '<path d="M452 60h170v78H452z" fill="#8a3f4a"/><path d="M452 104h170v12H452z" fill="#a5525c"/><path d="M452 60h170v6H452z" fill="#d9a75a"/>' + place('<path d="M-20 0c-6-34 4-52 20-52S26-34 20 0z" fill="#3d5a52"/><path d="M-11-64c0-11 5-15 11-15s11 4 11 15-5 13-11 13-11-2-11-13z" fill="#efc9a8"/><circle cx="-4" cy="-64" r="1.6" fill="#241f33"/><circle cx="5" cy="-64" r="1.6" fill="#241f33"/><path d="M-3-57h6" stroke="#8a4a3a" stroke-width="1.6" stroke-linecap="round"/><path d="M-13-68c0-17 26-17 26 0-6-5-20-5-26 0z" fill="#c9c4ce"/><path d="M-19-70h38c-4-8-34-8-38 0z" fill="#2a4a44"/>', 540, 134, 1.02) + '<circle cx="540" cy="112" r="26" fill="#ffb24d" opacity=".18"/><path d="M520 122h40V98h-40z" fill="#2f4a5c"/><path d="M518 98h44v-5h-44z" fill="#4a6a7e"/><path d="M536 106h8v7h-8z" fill="#d9a75a"/>'),
+    "veilleuse-jumelles": () => dedans(vitre(438, 18, 76, 46) + '<path d="M330 106h290v9H330z" fill="#a5713e"/><path d="M340 115h270v23H340z" fill="#7a4a2a"/>' + jumelle(392, 112, .98, true) + jumelle(560, 112, .98) + '<path d="M416 106h34l4-9h-34z" fill="#f4efe2"/><path d="M424 101h20" stroke="#8a4a3a" stroke-width="1.6"/><path d="M504 106c0-10 14-10 14 0z" fill="#d9a75a"/>'),
+    "veilleuse-tete": () => '<path d="M0 0h640v170H0z" fill="#131735"/>' + nuitee + '<path d="M280 150c80-26 220-28 360-6v26H280z" fill="#0c1026"/>' + vespree(414, 158, 1.75),
+    "veilleuse-mallette": () => dedans('<path d="M300 128h330v10H300z" fill="#8a6a4e"/><path d="M350 128V84h232v44z" fill="#4f6a8a"/><path d="M350 84l14-60h204l14 60z" fill="#6d8aa8"/><path d="M360 80l12-50h188l12 50z" fill="#dfeaf6"/>' + [0, 1, 2, 3, 4, 5].map(k => oeuf(382 + 34 * k, 114, .62, ["#a9c4dc", "#9ab6d0", "#b6cfe4"][k % 3])).join("") + '<path d="M350 104h232v24H350z" fill="#4f6a8a"/><path d="M458 108h16v12h-16z" fill="#d9a75a"/><path d="M372 70l8-8M520 60l9-7M440 52l7-7M556 74l8-8" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/>'),
+    "veilleuse-oeuf": () => '<path d="M0 0h640v170H0z" fill="#2a1622"/>' + halo(480, 104, 130) + '<path d="M400 140c10-22 150-22 160 0 6 20-166 20-160 0z" fill="#e8c48a"/><path d="M406 138c14-14 134-14 148 0-14 14-134 14-148 0z" fill="#5a3a28"/>' + oeuf(480, 142, 1.6, "#e8a96a", true) + '<path d="M396 146l22-14M564 146l-22-14M430 156l10-12M530 156l-10-12" stroke="#e8c48a" stroke-width="3.4" stroke-linecap="round"/>',
+    "veilleuse-eclosion": () => '<path d="M0 0h640v170H0z" fill="#5a4a7a"/><path d="M0 60h640v110H0z" fill="#c97a7a"/><path d="M0 96h640v74H0z" fill="#f0b07a"/><circle cx="560" cy="96" r="34" fill="#fff1c9"/><path d="M0 76c110-14 230 6 300 50 40 22 60 28 90 44H0z" fill="#4a2c4e"/>' + vespree(352, 156, 1.3) + halo(546, 132, 60) + '<path d="M500 152c8-16 84-16 92 0 4 14-96 14-92 0z" fill="#e8c48a"/>' + place('<path d="M-12-6c-6-16 2-26 12-26S18-22 12-6z" fill="#e88a5a"/><path d="M-6-6c-2-9 2-15 6-15s8 6 6 15z" fill="#ffd9a0"/><path d="M-11-34c0-10 5-14 12-14s13 4 14 11c0 6-6 8-13 8s-13 1-13-5z" fill="#e88a5a"/><circle cx="3" cy="-39" r="3" fill="#fff"/><circle cx="4" cy="-39" r="1.6" fill="#1b1420"/><path d="M-4-47l-3-8-3 9z" fill="#ffd9a0"/><path d="M-12-22c-10-10-20-8-24-2 8 0 12 6 22 8zM12-22c8-10 18-10 22-4-8 0-10 6-20 9z" fill="#c9604a"/><path d="M-16-6l5 5 5-6 6 7 5-7 6 6 5-5c2 14-32 14-32 0z" fill="#e8a96a"/>', 546, 152, 1.15)
+  };
+
   /* Le Dernier Pont : le guichet où l'on déclare, le pont dehors, l'étude du notaire, et le Vague, où rien n'a de bord. Tout ce qui est
      mauve est la même personne, dessinée debout sur (0, 0) : il n'y a donc jamais deux choses mauves dans une image. */
   const MAUVE = {
@@ -557,6 +618,7 @@ var Jeu = (function () {
     ...MOULIN,
     ...RESTELA,
     ...PERDUES,
+    ...VEILLEUSE,
     forge: () => forge(""), "forge-double": () => forge("double"), "forge-coeur": () => forge("coeur"), "forge-soeurs": () => forge("soeurs"), "double-exact": () => doubleExact,
     soierie, ...Object.fromEntries(["", "-nuit", "-orage", "-delest", "-amarre"].flatMap(q => Array.from({ length: 22 }, (_, n) => ["fils-" + n + q, () => ciel(n, q.slice(1))]))),
     ...Object.fromEntries(Object.keys(MAUVE).map(q => ["guichet-" + q, () => guichet(q)])),                  // un dessin qui a beaucoup de sœurs n'est fait qu'au moment de le montrer
@@ -671,7 +733,7 @@ var Jeu = (function () {
 
   /* Ce qu'un programme vient de faire : la page qu'il dessine, ses quinze premières lignes, et ce qui l'a arrêté. */
   function rejouer(e, r, texte) {
-    const M = seJoue(e), l = sortie(r.ecran || r.sortie || ""), dit = lisible(r.dit || r.erreur || r.arret || ""), vue = M.vue ? M.vue(e, entier(e, texte)) : [];
+    const M = seJoue(e), l = M.tables ? [] : sortie(r.ecran || r.sortie || ""), dit = lisible(r.dit || r.erreur || r.arret || ""), vue = M.vue ? M.vue(e, entier(e, texte), r) : [];
     return [p("jeu-tables", M.titre || "Ce que fait " + M.nom + " :"), ...vue, ...(vue.length && !dit && !l.join("") ? [] : [programme((r.erreur ? ["⛔ " + r.extrait, dit] : [...(l.join("") ? l.slice(0, 15) : ["(rien ne s'affiche)"]), ...(l.length > 15 ? ["…"] : []), ...(r.arret ? ["⛔ " + dit] : [])]).join("\n"))])];
   }
 
@@ -695,11 +757,11 @@ var Jeu = (function () {
       if (e.type === "requete") {
         const regarde = e.voir && /^\s*select\b[^;]*;?\s*$/i.test(v);                          // on a le droit de regarder avant de toucher
         occupe = true; dire("", "⏳ Le registre s'ouvre…");
-        try { [r, ...pieges] = await API.executer(base, [v, ...e.faux.map(f => f.t)], regarde ? {} : e); }
+        try { [r, ...pieges] = await API.executer(base, [v, ...e.faux.map(f => f.t)], regarde ? { moteur: e.moteur } : e); }
         catch (x) { return dire("doute", "📡 Le registre est hors de portée : exécuter du SQL demande une connexion Internet. Ta place est gardée, réessaie dans un instant."); }
         finally { occupe = false; }
         const n = (r.lignes || []).length, titre = (e.voir && !regarde ? "Dans le registre, maintenant" : "Ce que ton ordre affiche") + (n > 15 ? " (15 lignes sur " + n + ")" : "");
-        resultat.replaceChildren(...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
+        resultat.replaceChildren(...(r.dit && !regarde ? [p("jeu-tables", "MySQL répond :"), programme(r.dit)] : []), ...(r.passes ? [tableau({ titre: e.ensuite.titre, colonnes: ["ce qui est tenté", "le registre répond"], lignes: e.ensuite.ordres.map((o, i) => [o.nom, r.passes[i] ? "accepté" : "⛔ refusé"]) })] : []), ...(n ? [tableau({ titre, colonnes: r.colonnes, lignes: r.lignes.slice(0, 15) })] : []));
         if (regarde && !r.erreur) return dire("", "👀 Regarder avant de toucher, c'est sage. " + (n ? "Rien n'a changé pour l'instant : à toi de le faire." : "Mais il n'y a aucune ligne à voir."));
       }
       const essaye = e.comme === "code" ? v : e.code && (e.type === "ordonner" ? v.length === e.morceaux.length && v.map(t => entiers(e).find(m => m.trim() === t)).join("\n") : e.montre ? e.choix[choix].t : e.choix[choix].oui && e.choix.map(c => c.t).join("\n"));
@@ -775,7 +837,7 @@ var Jeu = (function () {
     return s;
   }
 
-  const API = { SQLJS, DECORS, TROU, percer, entier, seJoue, equiper, attendue, juger, solution, sql, executer, poser };
+  const API = { SQLJS, DECORS, TROU, percer, entier, seJoue, equiper, attendue, juger, solution, sql, SERVEURS, servir, executer, poser };
   return API;
 })();
 if (typeof module !== "undefined") module.exports = Jeu;

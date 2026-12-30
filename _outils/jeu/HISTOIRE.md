@@ -24,6 +24,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Un dragon au brouillon | `cours-git` | le Moulin-à-Mots, moulin à papier où Rature écrit des dragons ; ce qu'elle écrit existe | `atelier-1`, `-2`, `-3`, `-nuit`, `-vide`, `-deux`, `moulin-matin`, `-geant`, `-vol`, `-net`, `-fin` |
 | Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare`, `valise`, `maison-12`, `maison-rangee`, `registre-ferme`, `registre-p`, `quai-reflet`, `deux-passeurs`, `bac-inspecteurs` |
 | La Tour des choses perdues | `cours-api` | une tour sans porte au bout d'une jetée, où l'on écrit quand on a perdu quelque chose | `tour-N` (N lettres en vol) et `tour-N-nuit`, `fente`, `fente-oeil`, `fente-muree`, `tuyau`, `nappe`, `maison-0`, `-3`, `-6`, `bureau`, `plan-tour`, `souvenir`, `cachet-minuit`, `tour-ouverte`, `aube-lettre` |
+| Personne au numéro 47 | `cours-mysql` | la Veilleuse, train de nuit tiré par une dragonne ; vingt et un arrêts, de Bout-du-Quai (minuit) à Aube-Haute (l'aube) | `veilleuse-…` : `quai`, `plaine`, `lanternes`, `viaduc`, `tunnel`, `neige`, `aube`, `couloir`, `fourgon`, `nid`, `bar`, `couchette`, `jumelles`, `tete`, `mallette`, `oeuf`, `eclosion` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -395,6 +396,24 @@ Et pour la première fois depuis cent ans, une lettre arrive que personne n'a de
 
 **Maître Cachet** : gant violet, moustache cirée, « on lit le bas ». **Le vieux facteur**, cinquante ans de lettres. **Le commis**, zélé, qui ne connaît que PUT. Dans ses réponses, Repartie n'a de
 liberté que dans l'en-tête `Server`, où l'on peut mettre ce qu'on veut entre parenthèses.
+
+## Le secret de Personne au numéro 47
+
+Une nuit, un train, quarante-sept passagers, et le dernier billet porte le numéro 48. Il manque le 47. **Le 47, c'est un œuf de dragon**, caché dans une valise rouge et chaude,
+au fourgon (wagon 6), et noté là par Flâne avec `idPassager = 47`. Sa mère est **Vesprée**, la dragonne qui tire le train : elle a pondu il y a vingt et une nuits, et un œuf de dragon
+éclot à la vingt et unième aube, dans le souffle de sa mère. Elle ne peut pas le garder devant : il y a le vent, et le Gobeur.
+
+- **Agrafe** (InnoDB : elle vérifie, elle tient les liens, elle sait revenir en arrière) savait tout. À l'épisode 3, elle a pris le registre « une seconde, écrit, barré, rendu » : elle a ouvert
+  une transaction, inscrit l'œuf, et tout annulé. Le nom a disparu, le numéro est resté pris : il attend l'enfant. Elle a peur, et elle ne te fait pas confiance, parce que tu racontes tout à Oncle Praline.
+- **Flâne**, sa jumelle (MyISAM : elle note tout, ne vérifie rien, ne revient jamais en arrière). Elle a laissé passer la valise sans rien demander, et c'est ce qui a sauvé l'œuf. Elle a aussi
+  laissé monter le Gobeur. Les deux ne se parlent plus depuis une erreur ancienne : Flâne avait effacé une liste entière, Agrafe n'avait pas pu la défaire.
+- **Oncle Praline**, le gros monsieur adorable qui t'aide à chercher, offre des bonbons à tout le monde et porte sa glacière lui-même (« mes pralines fondent »), est **le Gobeur** : il collectionne les
+  œufs de dragon et les garde au froid, pour qu'ils n'éclosent jamais. Il en a douze dans la glacière. Tison l'adore.
+- **Madame Tiède**, la dame qui court avec une boîte contre elle, les mains toujours chaudes, soupçonnée de tout : elle est **sage-femme pour dragons**, appelée par Agrafe. La boîte est vide et chauffée.
+- **Tison** a trouvé l'œuf avant tout le monde (épisode 11) et le couve, sur un coussin d'où il ne veut plus se lever. Il ne l'a pas dit, parce que tu dis tout à Oncle Praline. Il l'avoue à l'épisode 17.
+- À la fin, tout le train couve les douze œufs du Gobeur, un par passager (20). À l'aube, le 47 éclot. On écrit son numéro à la main, pour la seule fois du livre : `INSERT INTO PASSAGER (idPassager, nom) VALUES (47, 'Aubade')`.
+
+Indices déjà semés : « écrit, barre, te le rend » (3) ; la glacière (3) ; la boîte, les mains chaudes ; un numéro refusé est perdu quand même (2) ; les pièces du train où il fait trop chaud.
 
 ## Ce que chaque épisode a promis
 
