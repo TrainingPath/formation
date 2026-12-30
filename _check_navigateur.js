@@ -43,7 +43,7 @@ async function jouer(cours, n) {
     else {
       if (e.type === "ordonner") {
         tous(".reponse .etiquette").forEach(b => b.click());
-        if (juste !== null) (juste ? e.morceaux : e.morceaux.slice().reverse()).forEach(m => tous(".etiquettes:not(.reponse) .etiquette").find(b => b.textContent === m.trim()).click());
+        if (juste !== null) (juste ? e.morceaux : e.morceaux.slice().reverse()).forEach(m => tous(".etiquettes:not(.reponse) .etiquette").find(b => b.value === m.trim()).click());
       } else $(".jeu-champ").value = juste === null ? " " : juste ? Jeu.solution(e) : e.faux[0].t;
       cliquer(".jeu-valider");
     }
