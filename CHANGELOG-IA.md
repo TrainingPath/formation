@@ -9472,3 +9472,32 @@ Comme-Il-Faut, ville très convenable : NI ÉCAILLES, NI AILES, NI FEU. Tison se
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 842 écrans, dans les deux thèmes.
 - Sept pannes provoquées une par une, dans le banc et les épisodes : sept vues. L'une d'elles donne un mauvais mot de passe à SQL Server : c'est donc bien lui qui répond.
+
+## Les jeux du projet C# pro : « Contre vents et petites marées », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+La Grande Régate de la Mer Ronde. *Au vainqueur : la mer. La vraie.* À bord de la *Coquille*, on loue des vents en bouteille ; une vieille capitaine est montée par erreur ; une petite fille, en haut du mât, voit des choses que personne n'écoute. Et quelque chose, la nuit, boit la mer.
+
+- **Le vrai MySQL, le vrai Docker, les vrais outils.** Les programmes d'EF Core parlent à MySQL 8.4 par Pomelo, avec un vrai `FOR UPDATE` ; les images sont construites et lancées ; `act` lit les workflows ; `gitleaks` fouille un vrai dépôt ; `docker compose pull` tire une image d'un vrai registre. FluentAssertions et Moq sont les vrais. 273 programmes.
+- **Un défaut de la vérification, trouvé et réparé.** De temps en temps, un test de Spring (projet Java pro, épisode 16) échouait sur GitHub sans raison visible. Spring Boot retient l'application par le nom de son paquet : un test pouvait recevoir celle d'un programme d'avant, déjà fermée. Le banc la lui fait maintenant oublier. Et `gitleaks` laissait passer un faux mot de passe sur quinze, quand on le tirait au hasard : il est inventé une fois pour toutes. Les jeux, eux, n'avaient rien.
+- **Trois défauts d'affichage, trouvés en regardant les écrans, et réparés pour tous les livres.** Dans « range les morceaux », une balise s'écrivait en toutes lettres (sept morceaux, dans les deux projets C#) ; « Voir la solution » faisait de même (cinquante-trois étapes, dans quinze cours) ; et un choix de code sur deux lignes les collait en une seule, au point que deux choix se ressemblaient (dix-huit morceaux, dans huit cours).
+- **Vu ailleurs, pas corrigé** : `cours-php`, leçon 28, un test de l'entraînement attend « 7 sur 60 » caractères communs entre deux empreintes. Une fois sur soixante-quatre, le hasard en donne 8, et la vérification du site échoue sans raison.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 2, `Pomelo.EntityFrameworkCore.MySql` s'arrête à la version 9 : avec EF Core 10, l'application tombe au démarrage (`MissingMethodException`). Il faut les paquets EF Core 9, qui marchent sous .NET 10 ;
+  - leçons 4 et 9, `OnModelCreating` n'appelle pas `base.OnModelCreating(b)` : dès qu'Identity arrive, plus rien ne démarre ;
+  - leçon 4, `docker compose exec app dotnet ef database update` : l'image de production n'a pas `dotnet ef` ;
+  - leçon 8, `[Required] long CategorieId` ne refuse pas une catégorie absente : elle vaut 0, et la réponse est 201. Il faut `long?` ;
+  - leçon 9, douze signes ne suffisent pas : par défaut, Identity veut encore un chiffre et une majuscule ;
+  - leçon 12, `/p:Threshold=80` ne fait rien avec `--collect:"XPlat Code Coverage"` : vert à 12,5 % de couverture. Il faut le paquet `coverlet.msbuild` et `/p:CollectCoverage=true` ;
+  - leçon 14, l'ordre des couches : une variable d'environnement passe *devant* `user-secrets`, et non derrière ;
+  - leçon 16, avec les cookies d'Identity, un client sur `/Gestion` est renvoyé vers une page de connexion (302), pas refusé (403) : le test de la leçon est rouge ;
+  - leçon 17, le Dockerfile ne copie que le projet du site : avec la solution et ses tests, `dotnet restore` échoue. Et `dotnet new sln` crée maintenant un `.slnx`, que `COPY *.sln .` ne trouve pas ;
+  - leçon 19, `AddDbContextCheck` demande un paquet que la leçon ne nomme pas (`Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore`).
+
+### Contrôles
+
+- 84 étapes ; 125 bonnes réponses acceptées, 286 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 858 écrans, dans les deux thèmes.
+- Les épisodes de tous les livres rejoués sur un écran de téléphone, à la recherche de balises en toutes lettres et de choix jumeaux : 649 épisodes, 5 330 états, six signalements regardés un par un, aucun défaut.
+- Neuf pannes provoquées une par une, dans le banc et les épisodes : neuf vues. L'une d'elles donne un mauvais nom à MySQL : c'est donc bien lui qui répond.

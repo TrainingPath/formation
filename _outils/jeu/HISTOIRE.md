@@ -37,6 +37,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Ne vous levez pas | `cours-projet-java` | la cordonnerie de Mme Volontiers, une maison sur quatre bottes (PONG) qui va là où plus personne n'a envie de rien ; ici, une envie, ça se chausse, et ça se loue sept jours ; du 4 au 24 décembre 2026 | `bottes-…` : `pluie`, `fauteuil`, `travers`, `champs`, `douillet`, `castor`, `blizzard`, `pouce`, `mille`, `paire-une`, `lac`, `hibou`, `guichet`, `assez`, `tampon`, `seules`, `ecart`, `porte`, `huis`, `moutons`, `galoche`, `contrat`, `lampe`, `danse`, `assise`, `debout`, `givre`, `luges`, `rouleau`, `roi`, `trois-portes`, `poele`, `paille`, `carte`, `bulle`, `pop`, `carnet`, `galop`, `bocal`, `grand-place`, `traineau`, `traces` |
 | Dragons à louer | `cours-projet-java-pro` | le Relais, un vieux relais de dragons sur une colline ; en bas, Qu'en-Dira-t-On, un village où le plus beau mot est « pas mal » ; du 1er au 21 avril 2027 | `relais-…` : `colline`, `valise`, `reveil`, `duel`, `oie`, `lanterne`, `registre`, `metre`, `moyen`, `mirabelle`, `lunettes`, `regles`, `village`, `vitrine`, `voiture`, `pommade`, `file`, `capuche`, `griffe`, `courbes`, `orage`, `pont`, `figurines`, `achat`, `avis`, `lueur`, `pots`, `eulalie`, `cordes`, `fissure`, `carte`, `plannings`, `rafale`, `bascule`, `balance`, `affiche`, `repetition`, `tresor`, `etang`, `termes`, `defile`, `centimetre` |
 | L'habit fait le dragon | `cours-projet-csharp` | Comme-Il-Faut, ville très convenable, NI ÉCAILLES, NI AILES, NI FEU ; la Maison Popeline, costumes à louer ; du lundi 1er au dimanche 21 février 2027 | `habit-…` : `landau`, `penderie`, `melon`, `bassets`, `grand-mere`, `chapeau`, `lampe`, `housse`, `pirate`, `pave`, `mariee`, `neige`, `cactus`, `parapluie`, `juge`, `marrons`, `mouton`, `badge`, `gendarme`, `rognures`, `theiere`, `carnet`, `cheval`, `moitie`, `fantome`, `manteau`, `rideau`, `etiquette`, `poule`, `tasses`, `champignon`, `ecarlate`, `dragon`, `miroir`, `gateau`, `nappe`, `facteur`, `banc`, `cadeau`, `avis`, `bal`, `ciel` |
+| Contre vents et petites marées | `cours-projet-csharp-pro` | la Mer Ronde, vingt escales, la Chaîne au milieu ; la *Coquille*, trois-mâts, et son Comptoir des Vents ; du samedi 1er au vendredi 21 mai 2027 | `marees-…` : `passerelle`, `souffle`, `ile-blanche`, `arche`, `ile-rose`, `mains`, `foret`, `journal`, `tour`, `risee`, `radeau`, `braise`, `puits`, `hirondelle`, `averse`, `chaine`, `lunes`, `moustaches`, `plaine`, `encre`, `patte`, `toc`, `bouchons`, `mistral`, `miroir`, `poutres`, `perle`, `carte`, `brume`, `souffle-court`, `port`, `greve`, `fond`, `gravure`, `boules`, `tourbillon`, `atelier`, `signature`, `large`, `demi-tour`, `arrivee`, `couchant` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -667,6 +668,23 @@ Troisième lecture de *louer* : chez Madame Popeline, on loue des **costumes**, 
 - L'étage de chacun : Tison au comptoir (contrôleur), **Ourlet** le hérisson porte-épingles décide (service), **Faufil** le furet va chercher (`DbContext`), et **la Penderie**, une armoire grande comme une gare, grince (SQL Server).
 
 Les nombres : 626 dimanches au 5 février, 628 au 16 ; costume n° 312 ; huit mille costumes, quarante mille tickets ; quarante-deux habits d'humain. L'épisode *n* se passe le *n* février.
+
+## Le secret de Contre vents et petites marées
+
+**La Mer Ronde est une bassine de zinc**, dans l'atelier de **Mme Échelle**, armatrice et magicienne (« Rien ne quitte mon quai sans preuve »). La *Coquille* a rapetissé sur la passerelle : « de loin, on dirait un jouet », et « à chaque pas, elle grandit », l'équipage croit marcher vers un grand bateau. C'est la répétition, le *staging* ; la vraie mer ne vient qu'aux épisodes 20 et 21. « C'était pour rire ? — Non. C'était pour de vrai. C'était petit, c'est tout. »
+
+- **Les escales sont des objets.** On ne les nomme jamais avant l'épisode 19, et la liste entière sort de la base à l'épisode 21, par `OrderBy` : une règle, une tasse, un savon, une brosse, un dé à coudre, des allumettes, un bouton, un biscuit, un chat, une feuille d'essai, sa patte, des bouchons, un miroir, une épingle, du thé, un peigne, une bassine, sa bonde, une main.
+- **Vigie**, sept ans, en haut du mât, les a toutes reconnues. Elle dit vrai à *chaque* épisode, et on lui répond « Mange ta soupe ». La capitaine l'écoute à partir du 13 (« Qu'est-ce que tu vois *d'autre* ? »), garde le secret à partir du 14, en rit au 17. « JE L'AVAIS DIT ! » (19). « Je n'écoutais pas » (21).
+- ***Fffff*** : chaque soir à neuf heures, un souffle passe et la nuit tombe d'un coup ; ça sent la bougie, et le soleil sent l'huile. Mme Échelle souffle sa lampe (elle gonfle les joues, fin du 19). **Dernière ligne du livre** : sur la vraie mer, le soleil se couche « comme un vrai. Et puis, très haut, très loin : *fffff.* »
+- **La Chaîne** est celle de la bonde : « Qui tire la Chaîne emporte la mer » (4, 8, 16). « 25 LITRES », gravé au fond (17). Pavois la tire (18).
+- **Les deux lunes vertes** (9), la patte (11), la mer qui baisse chaque nuit (« ce n'est pas la mer à boire ») : c'est **Kraken**, le chat.
+- **Maître Radoub**, échassier, un drapeau rouge, un drapeau vert : la CI. Il est déjà sur chaque île quand on arrive, il est *raide*, il fait *toc* (11), il a une tache d'encre à la patte (10) : un oiseau de bois, que Mme Échelle pose la nuit sur l'île d'après. « Ça ne m'intéresse pas »… jusqu'à « Ça, ça m'intéresse » (21).
+- **La capitaine Bernique** : « Bernique ! » veut dire non. *L'Hirondelle*, son dernier bateau, est partie sans avoir été essayée (7). Elle ne voulait ni descendre ni rester (2) ; elle signe au 19 : « Celui-là, on l'a essayé. » Dernier mot du 21 : « On rentre ? — Bernique. » Elle regarde les mains de Vigie : toujours propres (3, 4) ; noires de goudron, enfin, sur la vraie mer (20).
+- **Le commodore Pavois**, *L'Insubmersible* : « On ne répète pas, on réussit. » Il ajoute un étage la nuit d'avant, sans essai (20), et la *Coquille*, qui fait demi-tour pour lui, arrive onzième sur douze. Au 21, il demande s'il peut *répéter*, avec nous.
+- **Louer, acheter** : un vent loué te pousse jusqu'à l'île suivante et rentre seul dans sa bouteille ; acheté, il ne rentre plus, et il s'essouffle. Mistral, vendu au 12, est retrouvé gris au 15. **Risée**, la plus petite, que personne ne loue (« toc, toc », 1 ; le registre vide, 5), le remet debout, et c'est elle qui pousse la *Coquille* jusqu'au naufrage, sans rien renverser (20). Dernier code du livre : `public bool EstAchetable => false;`.
+- **Tison**, feu de position : rouge à gauche, vert à droite, et il ne sait pas nager.
+
+Les nombres : douze bateaux ; vingt escales ; vingt ans de quai ; Mistral à 1250,50 écus. L'épisode *n* se passe le *n* mai, et la feuille d'essai a une croix de plus chaque jour (« Dix signes. Et on est le dix »).
 
 ## Ce que chaque épisode a promis
 
@@ -1300,8 +1318,29 @@ Les nombres : 626 dimanches au 5 février, 628 au 16 ; costume n° 312 ; huit mi
 | Projet C# 19 | *Achat du costume 312* | leçon 20 : une page très vieille, à moitié brûlée |
 | Projet C# 20 | quarante-deux habits d'humain, colonne *Validé* vide ; l'avis ; le premier bouton | leçon 21 : Tison n'a rien trouvé qui lui aille : il y va comme ça |
 | Projet C# 21 | « Moi aussi », quarante et une fois ; les chiens s'asseyent devant leur maître ; la loi tombe ; « Merci, Écarlate » | rien : le livre est fini |
+| Projet C# pro 1 | « La mer. La vraie. — Il y en a une autre ? » ; le quai numéroté jusqu'à trente ; un tout petit *toc, toc* | leçon 2 : un oiseau raide, déjà là, et pas de bateau |
+| Projet C# pro 2 | l'arche ; les cercles bruns ; « Bernique ! » | leçon 3 : une île rose, chaque jour plus petite |
+| Projet C# pro 3 | « Ça ne m'intéresse pas » ; les mains propres de Vigie | leçon 4 : une forêt qui penche, sans vent |
+| Projet C# pro 4 | « Qui tire la Chaîne emporte la mer » ; Pavois veut le Mistral | leçon 5 : mille niches, et pas un oiseau |
+| Projet C# pro 5 | Risée, loué par : rien ; l'eau a baissé d'une niche | leçon 6 : des têtes rouges : pas un éternuement |
+| Projet C# pro 6 | la capitaine rit ; le soleil ne bouge pas, et sent l'huile | leçon 7 : quatre puits, un câble |
+| Projet C# pro 7 | *L'Hirondelle*, jamais essayée | leçon 8 : il pleut des rochers |
+| Projet C# pro 8 | la Chaîne, au milieu : « On n'y touche pas » | leçon 9 : deux lunes vertes qui *regardent* |
+| Projet C# pro 9 | trois doigts de moins ; les lunes à moustaches | leçon 10 : neuf signes noirs, et l'on est le dix |
+| Projet C# pro 10 | « Il y a écrit… — Bernique ! À table » | leçon 11 : ce qui descend du ciel, rond et doux |
+| Projet C# pro 11 | Radoub a fait *toc* | leçon 12 : des îles qui dansent |
+| Projet C# pro 12 | TEAU ; Mistral suit Pavois ; « On marche un moment avec lui » | leçon 13 : Vigie, très pâle, devant le reflet du ciel |
+| Projet C# pro 13 | des poutres ; « Qu'est-ce que tu vois *d'autre* ? » | leçon 14 : un mât sans bateau, la carte volée |
+| Projet C# pro 14 | la carte ronde, dans la poche de la capitaine | leçon 15 : le brouillard au citron ; quelqu'un tousse |
+| Projet C# pro 15 | Mistral retrouvé ; Risée sort de sa bouteille | leçon 16 : cent places, un câble blanc |
+| Projet C# pro 16 | la capitaine a loué Risée ; Pavois réfléchit | leçon 17 : la *Coquille* touche le fond |
+| Projet C# pro 17 | 25 LITRES | leçon 18 : Pavois, parti avec une très grosse corde |
+| Projet C# pro 18 | l'étiquette est partie ; Pavois a tiré | leçon 19 : « *Kraken !* Descends de là ! » |
+| Projet C# pro 19 | la capitaine a signé ; Mme Échelle gonfle les joues | leçon 20 : Pavois ajoute un étage, en cachette |
+| Projet C# pro 20 | le demi-tour ; Risée ; onzième sur douze | leçon 21 : la banderole ; « Merci » |
+| Projet C# pro 21 | le carnet de Vigie ; plus aucun vent n'est à vendre ; « Bernique » ; *fffff* | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer » et « L'habit fait le dragon » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon » et « Contre vents et petites marées » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

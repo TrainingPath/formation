@@ -279,8 +279,9 @@ joué une fois le serveur ouvert, et dispose de `Visiter("GET /api/x", "POST /ap
 `Frapper(…)` (sans rien écrire), `Porter(Jeton("7", "Nom", "role"))`, `Service<T>()`, `Sql(requête)`, `Essais.Jouer(typeof(X))` et `Essais.Couleur(typeof(X))`. Les `using` habituels sont déjà là. EF Core, les
 jetons et l'usine de tests viennent de NuGet, une fois, dans un dossier à part ; `DOTNET_PAQUETS` peut en désigner un tout prêt. Dans un template Razor, le trou est un `@` seul. Dans le terminal, `dotnet ef`
 est le vrai outil de migrations, et `dotnet new` crée le vrai projet. `UseSqlServer("Server=…;Database=X")` ouvre une base SQLite nommée X ;
-avec une ligne `// sqlserver` en tête, c'est le vrai SQL Server sur GitHub (partie « sqlserver »), dans une base créée pour ce programme et effacée après lui, et toujours SQLite ici. Identity et les doublures de Moq sont là aussi. `Ecouter()`, à la suite d'un
-`UseSqlite` ou d'un `UseSqlServer`, range dans `Ordres` le SQL que la base reçoit, abrégé comme dans les leçons.
+avec une ligne `// sqlserver` en tête, c'est le vrai SQL Server sur GitHub (partie « sqlserver »), dans une base créée pour ce programme et effacée après lui, et toujours SQLite ici. De même, `UseMySql("Server=…;Database=X", null)` et une ligne `// mysql` : le vrai MySQL, par Pomelo, là où
+`MYSQL_MDP` donne son mot de passe (parties « projets »), et SQLite ici, qui se passe de `FOR UPDATE`. Identity, les doublures de Moq, `Should()` de FluentAssertions et les vues MVC (`// Views/Vents/Index.cshtml`) sont là aussi. `Ecouter()`, à la suite d'un
+`UseSqlite`, d'un `UseSqlServer` ou d'un `UseMySql`, range dans `Ordres` le SQL que la base reçoit, abrégé comme dans les leçons.
 
 **Laravel et Eloquent** (`"laravel"`, et `"blade"` quand la réponse est un morceau de vue) ne tournent pas dans la page : elle compare, comme pour PHP. La preuve est jouée par `_outils/jeu/banc-laravel.php`, dans un vrai projet
 Laravel, neuf à chaque programme, avec une vraie base SQLite. Une ligne `// routes/web.php`, `{{-- resources/views/x.blade.php --}}` ou `# .env` ouvre un fichier du projet ; `// console` referme, et la suite est jouée une fois
