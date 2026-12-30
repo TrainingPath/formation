@@ -32,7 +32,7 @@ var JEU = {
       type: "ecrire", comme: "sortie",
       recit: "On remonte le fil, puis on le redescend : du fantôme à son capitaine, du capitaine à tous ses passagers. Pas une seule ligne de SQL. Le poulpe a lâché la barre pour regarder.",
       demande: "Qu'est-ce qui s'affiche ?",
-      montre: ["// passagers :   nom           capitaine_id", "//               la géante     1", "//               le fantôme    1", "//               le facteur    2", "$capitaine = Passager::where('nom', 'le fantôme')->first()->capitaine;", "echo $capitaine->passagers->count();"],
+      montre: ["// passagers", "//  nom         capitaine_id", "//  la géante   1", "//  le fantôme  1", "//  le facteur  2", "", "$capitaine = Passager::where('nom', 'le fantôme')->first()->capitaine;", "echo $capitaine->passagers->count();"],
       reponses: ["2"],
       faux: [
         { t: "1", non: "Le fantôme n'était pas seul, avec ce capitaine-là." },

@@ -265,7 +265,7 @@ Carnet.pret(function () {
 
   /* L'épisode de jeu, si catalogue.js dit que la leçon en a un. Ailleurs, rien de plus n'est chargé. */
   const lireJeu = gagne => (CATALOGUE[cours][4] || []).includes(n) ? Carnet.charger("jeu.js", cours + "/jeu" + String(n).padStart(2, "0") + ".js")
-    .then(() => Carnet.charger(...["pseudo", "python", "web", "http", "mysql", "sqlserver"].filter(l => JEU.moteur === l || l === "mysql" && JEU.moteur === "sqlserver" || JEU.etapes.some(e => (e.preuve || {}).lang === l || l === "web" && (e.preuve || {}).page)).map(l => l + ".js")))
+    .then(() => Carnet.charger(...["pseudo", "python", "web", "http", "mysql", "sqlserver"].filter(l => JEU.moteur === l || l === "mysql" && JEU.moteur === "sqlserver" || JEU.etapes.some(e => (e.preuve || {}).lang === l || l === "web" && (e.preuve || {}).page)).map(l => l + ".js"), ...Jeu.DECORS[JEU.decor] ? [] : [cours + "/decors.js"]))
     .then(() => [Jeu.poser(JEU, cours, n, gagne)]).catch(e => { console.error("Le jeu ne s'ouvre pas :", e); return []; }) : Promise.resolve([]);
 
   function demarrer() {

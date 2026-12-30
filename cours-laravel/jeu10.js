@@ -13,7 +13,7 @@ var JEU = {
       type: "ecrire", comme: "sortie",
       recit: "On commence doucement, avec trois lignes. Deux conditions à la suite : il faut remplir l'une <em>et</em> l'autre. « Arrivé », dit la dernière colonne. Donc, ils arrivent. Quelque part.",
       demande: "Qu'est-ce qui s'affiche ?",
-      montre: ["// passagers :   nom           age   arrive", "//               la géante     212   1", "//               le fantôme    340   1", "//               Bigorneau       9   0", "echo Passager::where('arrive', true)", "    ->where('age', '>', 300)", "    ->count();"],
+      montre: ["// passagers", "//  nom         age  arrive", "//  la géante   212  1", "//  le fantôme  340  1", "//  Bigorneau   9    0", "", "echo Passager::where('arrive', true)", "    ->where('age', '>', 300)", "    ->count();"],
       reponses: ["1"],
       faux: [
         { t: "2", non: "Deux sont arrivés, oui. Mais il faut <em>aussi</em> avoir plus de trois cents ans." },

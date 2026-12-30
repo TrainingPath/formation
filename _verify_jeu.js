@@ -428,6 +428,7 @@ function secret(e, carnet) {
 }
 
 /* ---------- chaque épisode ---------- */
+fs.readdirSync(__dirname).filter(c => fs.existsSync(path.join(__dirname, c, "decors.js"))).forEach(c => require("./" + c + "/decors.js"));
 const titres = new Map(), preuves = [];
 function episode(nom, source) {
   ou = nom;
@@ -448,6 +449,8 @@ function episode(nom, source) {
     champs(e, [ETAPE[0], SORTES[e.type][0], ...(i < N - 1 ? ["trouve"] : [])].join(" "), ETAPE[1] + " " + SORTES[e.type][1]);
     if (problemes.length > avant) return;
     if (e.indices.length !== 3 || new Set(e.indices.map(serre)).size !== 3 || !e.indices.every(x => serre(x).trim())) ko("il faut 3 indices, tous différents");
+    const large = [].concat(e.montre || []).filter(l => /^\s*(\/\/|#|--|;).*\S {2,}\S/.test(l) && l.length > 33);
+    if (large.length > 1) ko("une petite table de plus de 33 signes se casse sur un téléphone : « " + large[0] + " »");
     if (i === N - 1 && !/requete|ecrire/.test(e.type)) ko("la dernière étape demande d'écrire le geste de la leçon : requete ou ecrire");
     const base = [jeu.base, e.base].join("\n");                        // la même que dans la page
     JUGES[e.type](e, base);

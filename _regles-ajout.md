@@ -149,7 +149,7 @@ Où en est le chantier : `node _outils/jeu/inventaire.js`.
 | Champ | Ce que c'est |
 |---|---|
 | `livre`, `titre` | l'histoire du cours, puis le nom de l'épisode, unique dans tout le site |
-| `decor` | le nom d'un dessin de `DECORS`, dans `jeu.js` ; `decorFin`, facultatif, le remplace à la fin. Un décor de plus, c'est une entrée dans `DECORS`, et dans `commun.css` un fond et une couleur `--nuit` : le titre se lit dessus |
+| `decor` | le nom d'un dessin ; `decorFin`, facultatif, le remplace à la fin. Les dessins d'un livre sont dans `cours-X/decors.js`, bâti sur la trousse que donne `Jeu.dessiner` (les plus anciens sont restés dans `jeu.js`). Un décor de plus demande aussi, dans `commun.css`, un fond et une couleur `--nuit` : le titre se lit dessus |
 | `avant` | une phrase de rappel ; obligatoire sauf pour la première leçon |
 | `debut`, `but` | la situation, puis ce qu'il faut réussir |
 | `base` | SQL seulement : les tables, en `CREATE` et `INSERT` que SQLite comprend |
@@ -202,6 +202,8 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `page: true` | pour un framework : après la réussite, dessiner la page HTML que donne `sortie`, comme dans un navigateur |
 | `corrige` | « touche la ligne fautive » : la ligne à mettre à la place du bon choix. Le programme montré doit rater, et le même, une fois corrigé, doit donner `sortie` |
 | `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
+
+**Une petite table en commentaire** (`// joueurs`, puis une ligne par ligne) tient en 33 signes de large : au-delà, un téléphone la casse, et la vérification la refuse.
 
 **Le trou.** `@`, dans `montre` ou dans `dans`, marque la place de la réponse. La page y met un ✏️. `@Override` et `@"…"`
 restent ce qu'ils sont.

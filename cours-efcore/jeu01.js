@@ -12,7 +12,7 @@ var JEU = {
       type: "toucher", code: true,
       recit: "Barbotine a de l'argile jusqu'aux coudes. Elle tient le registre : trois cent douze invités, recopiés d'une langue dans l'autre. « En bas, on parle en lignes. En haut, on parle en objets. Au milieu, il y a moi. »",
       demande: "Quel objet dit exactement la même chose que la ligne 3 ?",
-      montre: ["// table Invites :   Id | Nom       | Age", "//                    3 | Colombine |   7", "var invite = @;"],
+      montre: ["// table Invites", "//  Id | Nom       | Age", "//   3 | Colombine |   7", "", "var invite = @;"],
       choix: [
         { t: "new Invite { Id = 7, Nom = \"Colombine\", Age = 3 }", non: "Trois ans ? Sous la table, quelqu'un te tire la langue. Chaque colonne a sa propriété : relis les noms." },
         { t: "new Invite { Id = 3, Nom = \"Colombine\", Age = 7 }", oui: true },
