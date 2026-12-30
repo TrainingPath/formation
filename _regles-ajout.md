@@ -278,7 +278,8 @@ projet (`.cs`, `.json`, `.cshtml`), `// env NOM=valeur` pose une variable d'envi
 joué une fois le serveur ouvert, et dispose de `Visiter("GET /api/x", "POST /api/x {…}")` (le code et la réponse), `Lire(…)` (la réponse seule, sans balises), `Texte(…)` (la même, rendue au programme),
 `Frapper(…)` (sans rien écrire), `Porter(Jeton("7", "Nom", "role"))`, `Service<T>()`, `Sql(requête)`, `Essais.Jouer(typeof(X))` et `Essais.Couleur(typeof(X))`. Les `using` habituels sont déjà là. EF Core, les
 jetons et l'usine de tests viennent de NuGet, une fois, dans un dossier à part ; `DOTNET_PAQUETS` peut en désigner un tout prêt. Dans un template Razor, le trou est un `@` seul. Dans le terminal, `dotnet ef`
-est le vrai outil de migrations, et `dotnet new` crée le vrai projet. SQL Server n'est pas là : `UseSqlServer("Server=…;Database=X")` ouvre une base SQLite nommée X. `Ecouter()`, à la suite d'un
+est le vrai outil de migrations, et `dotnet new` crée le vrai projet. `UseSqlServer("Server=…;Database=X")` ouvre une base SQLite nommée X ;
+avec une ligne `// sqlserver` en tête, c'est le vrai SQL Server sur GitHub (partie « sqlserver »), dans une base créée pour ce programme et effacée après lui, et toujours SQLite ici. Identity et les doublures de Moq sont là aussi. `Ecouter()`, à la suite d'un
 `UseSqlite` ou d'un `UseSqlServer`, range dans `Ordres` le SQL que la base reçoit, abrégé comme dans les leçons.
 
 **Laravel et Eloquent** (`"laravel"`, et `"blade"` quand la réponse est un morceau de vue) ne tournent pas dans la page : elle compare, comme pour PHP. La preuve est jouée par `_outils/jeu/banc-laravel.php`, dans un vrai projet

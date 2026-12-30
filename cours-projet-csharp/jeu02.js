@@ -2,7 +2,7 @@
    Le format est décrit dans _regles-ajout.md, section « Ajouter un jeu à une leçon ». */
 var JEU = {
   livre: "L'habit fait le dragon",
-  titre: "Qui est là ?",
+  titre: "Toc, toc",
   decor: "habit-melon",
   decorFin: "habit-bassets",
   avant: "À Comme-Il-Faut, les dragons sont interdits. Tison se cache donc, déguisé, chez Madame Popeline, qui loue des costumes.",

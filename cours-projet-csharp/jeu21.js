@@ -30,7 +30,7 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "« Une seule ! » triomphe le comte. Silence. Alors M. Galon ôte sa casquette, et tire sur un fil. « Moi aussi. » Mlle Percale : « Moi aussi. » Puis M. Nankin. Puis la mère Cretonne… On compte. Quarante et un.",
+      recit: "« Une seule ! » triomphe le comte. Silence. Alors M. Galon ôte sa casquette, et tire sur un fil. « Moi aussi. » Mlle Percale : « Moi aussi. » Puis M. Nankin. Puis Mme Cretonne… On compte. Quarante et un.",
       demande: "La page en disait quarante-deux. Quelle condition trouve celui qui manque ?",
       montre: ["var manque = page.Where(v => @).ToList();", "Console.WriteLine(string.Join(\", \", manque.Select(v => v.Habit)));"],
       choix: [

@@ -11,7 +11,7 @@ var JEU = {
   etapes: [
     {
       type: "toucher", code: true,
-      recit: "Il faut quelqu'une pour frapper à la porte de la fausse maison. Pas une vraie passante : elle sortirait dans la rue, et ne trouverait rien. La <em>fabrique</em> sait en fournir une, déjà branchée.",
+      recit: "Il faut une passante, pour frapper à la porte de la fausse maison. Pas une vraie : elle sortirait dans la rue, et ne trouverait rien. La <em>fabrique</em> sait en fournir une, déjà branchée.",
       demande: "D'où vient celle qui frappe ?",
       montre: ["public class Repetition : IClassFixture<WebApplicationFactory<Program>>", "{", "    private readonly HttpClient _client;", "    public Repetition(WebApplicationFactory<Program> factory)", "        => _client = @;"],
       choix: [

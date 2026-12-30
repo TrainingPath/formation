@@ -15,7 +15,7 @@ var JEU = {
       demande: "Quelle écriture ne laisse passer aucune faute de frappe ?",
       montre: ["// dans la classe Roles :", "// public const string Vendeur = \"Vendeur\";", "await userManager.AddToRoleAsync(ourlet, @);"],
       choix: [
-        { t: "\"Vendeure\"", non: "Une lettre de trop, et rien ne le dit. On ne s'en aperçoit que devant la porte fermée." },
+        { t: "\"Vendeure\"", non: "Une lettre de trop. Le programme se construit sans un mot, et ne tombe qu'à la porte." },
         { t: "Roles.Vendeur", oui: true },
         { t: "Vendeur", non: "Le mot est rangé dans une boîte. Dis laquelle." }
       ],

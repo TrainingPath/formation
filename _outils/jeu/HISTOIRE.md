@@ -36,6 +36,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Séance tenante | `cours-hibernate` | Revenez-Y, vieille maison à treize pièces que Tison a achetée pour une seule ; douze fantômes, un majordome qui bâille, un agent immobilier sur le paillasson ; du 1er au 21 novembre 2026 | `manoir-…` : `allee`, `plaque`, `the`, `brume`, `chignon`, `douze`, `paillasson`, `veste`, `salon`, `registre`, `humeurs`, `souffle`, `quatre`, `guet`, `carnet`, `petits-pas`, `miroir`, `reflets`, `fils`, `chaines`, `portraits`, `feu`, `vis`, `lueur`, `pendules`, `cle`, `table`, `cadeau`, `robot`, `ramasse`, `contrat`, `loupe`, `cave`, `non`, `marches`, `dessous`, `allumette`, `roule`, `transparent`, `inspire`, `noir`, `gateau` |
 | Ne vous levez pas | `cours-projet-java` | la cordonnerie de Mme Volontiers, une maison sur quatre bottes (PONG) qui va là où plus personne n'a envie de rien ; ici, une envie, ça se chausse, et ça se loue sept jours ; du 4 au 24 décembre 2026 | `bottes-…` : `pluie`, `fauteuil`, `travers`, `champs`, `douillet`, `castor`, `blizzard`, `pouce`, `mille`, `paire-une`, `lac`, `hibou`, `guichet`, `assez`, `tampon`, `seules`, `ecart`, `porte`, `huis`, `moutons`, `galoche`, `contrat`, `lampe`, `danse`, `assise`, `debout`, `givre`, `luges`, `rouleau`, `roi`, `trois-portes`, `poele`, `paille`, `carte`, `bulle`, `pop`, `carnet`, `galop`, `bocal`, `grand-place`, `traineau`, `traces` |
 | Dragons à louer | `cours-projet-java-pro` | le Relais, un vieux relais de dragons sur une colline ; en bas, Qu'en-Dira-t-On, un village où le plus beau mot est « pas mal » ; du 1er au 21 avril 2027 | `relais-…` : `colline`, `valise`, `reveil`, `duel`, `oie`, `lanterne`, `registre`, `metre`, `moyen`, `mirabelle`, `lunettes`, `regles`, `village`, `vitrine`, `voiture`, `pommade`, `file`, `capuche`, `griffe`, `courbes`, `orage`, `pont`, `figurines`, `achat`, `avis`, `lueur`, `pots`, `eulalie`, `cordes`, `fissure`, `carte`, `plannings`, `rafale`, `bascule`, `balance`, `affiche`, `repetition`, `tresor`, `etang`, `termes`, `defile`, `centimetre` |
+| L'habit fait le dragon | `cours-projet-csharp` | Comme-Il-Faut, ville très convenable, NI ÉCAILLES, NI AILES, NI FEU ; la Maison Popeline, costumes à louer ; du lundi 1er au dimanche 21 février 2027 | `habit-…` : `landau`, `penderie`, `melon`, `bassets`, `grand-mere`, `chapeau`, `lampe`, `housse`, `pirate`, `pave`, `mariee`, `neige`, `cactus`, `parapluie`, `juge`, `marrons`, `mouton`, `badge`, `gendarme`, `rognures`, `theiere`, `carnet`, `cheval`, `moitie`, `fantome`, `manteau`, `rideau`, `etiquette`, `poule`, `tasses`, `champignon`, `ecarlate`, `dragon`, `miroir`, `gateau`, `nappe`, `facteur`, `banc`, `cadeau`, `avis`, `bal`, `ciel` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -649,6 +650,24 @@ Le projet Java pro reconstruit la même boutique « en professionnels », et lou
 
 Les nombres : vingt et un dragons, dont vingt soignés ; +3 m après le docteur, −2 m après la 42 ; quarante tonnes d'or. L'épisode *n* se passe le *n* avril.
 
+## Le secret de L'habit fait le dragon
+
+Troisième lecture de *louer* : chez Madame Popeline, on loue des **costumes**, et pour tout le monde, on *est* ce qu'on porte. Sept jours ; au septième minuit, les coutures lâchent. Louer, c'est revenir à soi. Un costume *acheté* ne lâche jamais. Et un costume ne trompe que ceux qui ne savent pas (16).
+
+- **« Quelqu'un ».** Dans chaque épisode, au détour d'une phrase, *quelqu'un* fait une gentillesse : tient la porte, rapporte un chapeau, déneige le trottoir jusqu'au pavé, qui fume encore. C'est toujours la même personne, et **« Quelqu'un » est le nom d'un costume** : n° 312, housse grise, taille unique, un écu (14, 15).
+  Une dragonne immense et rouge, **Écarlate**, le loue tous les dimanches depuis douze ans. *Dans ce livre, le mot « quelqu'un » ne sert à rien d'autre : pas une seule phrase où ce serait un autre.* Dans les dessins, une silhouette grise au parapluie, et son ombre a des ailes.
+- **Le comte de Revers**, Grand Veneur, gris, sans un pli, boutonné jusqu'au menton, a toujours froid et ne s'approche jamais d'un feu. Il cherche « un dragon, un vrai » : pas Tison, qu'il a reconnu dès le premier jour (11). Il essaie toutes les portes de l'application, une par leçon : la fiche (7), la panne bavarde (8), le badge (9), le jeton gratté (10), l'adresse `?client=` (11), la page oubliée (16), le stock (19).
+- **Pince et Monseigneur**, ses bassets : « Quand ils trouvent un dragon, ils s'asseyent. — Ils sont mal dressés, ils s'asseyent partout. » *Ils ne se sont jamais trompés* : devant Tison, devant quelqu'un, devant l'institutrice (6), le facteur (7), l'allumeur de réverbères (9), la marchande de marrons (12)… et devant leur maître (21).
+- **La nuit de la loi**, il y a trente ans : quarante-deux dragons ont acheté un *habit d'humain*, la même nuit, chacun se croyant seul. Le registre a brûlé : un client a éternué dessus. C'était le comte. Il croit qu'il ne volera plus jamais, « à quoi bon les autres ? ». Mais la colonne *Validé* est vide (20) : sans COMMIT, rien n'a eu lieu (12), et ces habits ne tiennent que par l'habitude. Il suffit de tirer un fil.
+- Indices : M. **Nankin** allume ses réverbères « du bout du doigt » et ne dit pas comment il y grimpe ; Mme **Cretonne** fait griller ses marrons sans feu ; il fait bon près de M. **Galon** ; quelqu'un réchauffe les mains de Mlle **Percale** et les chiens s'asseyent devant elles *deux* ; « Moi, j'ai *acheté* le mien. C'est du solide » (13).
+- **Le plan** : cinq cents dragons de carton, et Écarlate au milieu, sans costume ; à onze heures, elle reloue « Quelqu'un ». Vendeur d'honneur par décret (16), le comte met le 312 en vente et l'achète (19). Elle y va quand même, « comme je suis » (20).
+- **La fin** (21) : minuit, une seule dragonne reste, rouge, sur le parquet. « Une seule ! » Puis « Moi aussi », quarante et une fois. « Impossible ! Vous aviez tous *acheté* ! — Et comment le savez-vous ? » La loi s'efface avec le grand badge, et ne tombe qu'à la dernière signature. Quarante-quatre dragons s'envolent ; le comte vole de travers, et il a chaud.
+  Toute la ville savait pour Tison « depuis le landau ». Dernière ligne : quelqu'un te tient la porte. Elle est rouge, elle a des ailes, et elle prend toute la rue.
+- **Tison** se déguise chaque jour, et sa queue dépasse : bébé, monsieur au melon, grand-mère, lampe, pirate, mariée, cactus, juge, mouton, gendarme, théière, arrière d'un cheval, fantôme, rideau, poule, champignon, dragon de carton (« pas très ressemblant »), gâteau, facteur, cadeau, et lui-même (septième au concours).
+- L'étage de chacun : Tison au comptoir (contrôleur), **Ourlet** le hérisson porte-épingles décide (service), **Faufil** le furet va chercher (`DbContext`), et **la Penderie**, une armoire grande comme une gare, grince (SQL Server).
+
+Les nombres : 626 dimanches au 5 février, 628 au 16 ; costume n° 312 ; huit mille costumes, quarante mille tickets ; quarante-deux habits d'humain. L'épisode *n* se passe le *n* février.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1260,8 +1279,29 @@ Les nombres : vingt et un dragons, dont vingt soignés ; +3 m après le docteur,
 | Projet Java pro 19 | Maître Barème signe sans relire | leçon 20 : le Trésor est vide, et quelqu'un fait ding |
 | Projet Java pro 20 | 127.0.0.1 ; quarante registres ; « Louer : dire du bien » | leçon 21 : il faudrait tous ceux qui les ont connus |
 | Projet Java pro 21 | Moyen barre la route ; l'or pleut ; un centimètre ; « on le lui a dit » ; vingt et une lignes sur toi | rien : le livre est fini |
+| Projet C# 1 | la règle NI ÉCAILLES ; quelqu'un tient la porte ; le registre brûlé, le bal du 21 | leçon 2 : « Qui est là ? — Quelqu'un. » Et rien derrière |
+| Projet C# 2 | deux tasses de thé brûlantes, et personne ; « La loi » | leçon 3 : le comte de Revers, et un vrai dragon « client chez vous » |
+| Projet C# 3 | les bassets s'asseyent devant Tison ; une housse grise arrivée toute seule | leçon 4 : dans une doublure, une écaille rouge, grande comme la main |
+| Projet C# 4 | la dernière housse, grise et vide : « Quelqu'un », lit Ourlet sur l'étiquette | leçon 5 : « Qui loue toujours, sans jamais oublier ? » |
+| Projet C# 5 | 626 locations, tous les dimanches, maison fermée ; un pavé qui fume | leçon 6 : les épingles d'Ourlet se dressent |
+| Projet C# 6 | « au septième minuit, les coutures lâchent » ; les chiens devant elles *deux* | leçon 7 : le comte veut une porte dans le mur |
+| Projet C# 7 | la fiche ne dit pas le client ; à la petite porte, la housse grise | leçon 8 : moins douze : il attend que la machine tombe |
+| Projet C# 8 | « requête non aboutie » ; des marrons chauds sur le rebord d'une fenêtre gelée | leçon 9 : un compte, et « Administrateur » souligné deux fois |
+| Projet C# 9 | « Votre nom ? — Oh… ce que vous voudrez » | leçon 10 : le jeton rapporté un peu gratté |
+| Projet C# 10 | les rognures qui tombent en cendre | leçon 11 : `?client=revers` : un nom, ça s'efface |
+| Projet C# 11 | « Un même costume. Tous les dimanches. Depuis douze ans. » ; « Vous n'êtes là que depuis lundi » | leçon 12 : le thème du bal : on entend « écailles » |
+| Projet C# 12 | « Sans la dernière signature, rien n'a eu lieu. Même si l'on est parti avec » | leçon 13 : « Et si je veux le garder *pour toujours* ? » |
+| Projet C# 13 | « C'était en une seule nuit » ; « Moi, j'ai *acheté* le mien » | leçon 14 : Tison regarde les rideaux |
+| Projet C# 14 | « Bonne nuit, petit » ; *Quelqu'un. Taille unique. Un écu.* | leçon 15 : « Et si c'était le nom du *costume* ? » |
+| Projet C# 15 | n° 312 ; trois tasses de thé ; on frappe | leçon 16 : la porte n'est pas assez grande |
+| Projet C# 16 | Écarlate ; « Moi aussi » ; le comte vendeur d'honneur ; il a lu *n° 312* | leçon 17 : à minuit, *tout le monde* verra ; planter une forêt |
+| Projet C# 17 | le plan : reloue à onze heures ; « Mais qui donc voudrait être *quelqu'un* ? » | leçon 18 : « Et toutes ensemble ? » |
+| Projet C# 18 | la répétition marche ; quatre oreilles et deux gants sous la nappe | leçon 19 : « Je voudrais *acheter* un costume » |
+| Projet C# 19 | *Achat du costume 312* | leçon 20 : une page très vieille, à moitié brûlée |
+| Projet C# 20 | quarante-deux habits d'humain, colonne *Validé* vide ; l'avis ; le premier bouton | leçon 21 : Tison n'a rien trouvé qui lui aille : il y va comme ça |
+| Projet C# 21 | « Moi aussi », quarante et une fois ; les chiens s'asseyent devant leur maître ; la loi tombe ; « Merci, Écarlate » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas » et « Dragons à louer » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer » et « L'habit fait le dragon » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

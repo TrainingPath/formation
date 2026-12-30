@@ -25,7 +25,7 @@ var JEU = {
         "L'une a une étiquette. L'autre a été ajoutée hier, en courant.",
         "Une étiquette ne protège que la page sur laquelle elle est collée."
       ],
-      reussite: "Il n'a le temps d'en lire qu'un, mais c'est le bon. <em>N° 312. Tous les dimanches.</em> Il referme la page tout doucement, comme on referme un piège.",
+      reussite: "Il n'a le temps d'en lire qu'un, mais c'est le bon. <em>N° 312. Tous les dimanches.</em> Il s'éloigne sur la pointe des pieds, comme on s'éloigne d'un piège qu'on vient de poser.",
       trouve: "Protéger les pages une par une, c'est en oublier une."
     },
     {
