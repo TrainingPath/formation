@@ -9275,3 +9275,22 @@ Tison a écrit à sa grand-mère qu'il avait un château. Elle arrive ce soir. I
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 862 écrans, dans les deux thèmes.
 - Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de Django ORM : « La Langue fourchue », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Deux peuples de part et d'autre d'une table de pierre, un seul interprète, et un traité à signer dans vingt et un jours. L'interprète traduit bien. Peut-être un peu trop bien.
+
+- **Le vrai Django prouve tout**, avec le banc du livre précédent : chaque réponse, juste ou fausse, est jouée dans un projet neuf. Un mot de plus, `dire(qs)`, écrit le SQL que Django enverrait,
+  abrégé comme dans les leçons : on apprend à lire ce que l'ORM traduit.
+- **Parfois, on le dit soi-même** : deux étapes se jouent en SQL, dans la page, sur une vraie base SQLite.
+- **Une panne réparée** : la vérification de Django a échoué une fois sur GitHub, sans que rien soit faux. Le banc écrivait ses résultats pendant que ses ouvriers se remplaçaient ; l'un d'eux, né au
+  mauvais instant, les écrivait une seconde fois (11 fois sur 150 quand on ralentit la machine exprès). Ils s'écrivent maintenant une fois les ouvriers partis : 0 fois sur 150.
+- Le terminal des épreuves a droit à vingt secondes par réponse au lieu de cinq : créer un projet, le migrer deux fois et l'interroger, c'est huit programmes Python à la suite.
+- Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 112 bonnes réponses acceptées, 275 vides ou fausses refusées avec un message utile, 251 programmes lancés, 8 requêtes jouées.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.

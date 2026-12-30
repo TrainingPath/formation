@@ -255,7 +255,7 @@ juste est acceptée.
 
 **Django** (`"django"`, et `"django-html"` quand la réponse est un template) ne tourne pas dans la page : elle compare. La preuve, elle, est jouée par `_outils/jeu/banc-django.py`, avec le vrai
 Django et une base SQLite en mémoire. Une ligne `# port/models.py` ouvre un fichier du projet (ou y revient), `# console` le referme ; ce qui n'est dans aucun fichier est joué à la fin, et dispose de
-trois mots : `essayer("le vrai")` joue les tests ; `visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER")` affiche ce que reçoit un vrai navigateur, qui garde ses cookies et renvoie le jeton
+quatre mots : `dire(qs)` écrit le SQL d'un QuerySet, abrégé comme dans les leçons ; `essayer("le vrai")` joue les tests ; `visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER")` affiche ce que reçoit un vrai navigateur, qui garde ses cookies et renvoie le jeton
 du dernier formulaire (« → /salon/ » pour une redirection, le code s'il n'est pas 200) ; `lire(…)` n'en garde que le texte. En Python, le décalage des lignes compte, pas le nombre d'espaces ; dans un
 template, non. Dans le terminal (`"bash"`), `django-admin` et `python manage.py …` sont les vrais ; `runserver` s'ouvre, écrit le titre de sa page, et se referme.
 

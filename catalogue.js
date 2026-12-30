@@ -23,7 +23,7 @@ var CATALOGUE = {
 "cours-cpp-moderne": ["✨","C++ moderne","cppm21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-csharp": ["🎯","C#","cs21-l",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]],
 "cours-django": ["🎸","Django","django21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
-"cours-django-orm": ["🌿","L'ORM de Django — la persistance de la Ludothèque","djangoorm21-l",21],
+"cours-django-orm": ["🌿","L'ORM de Django — la persistance de la Ludothèque","djangoorm21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-docker": ["🐳","Conteneurs — La Ludothèque en conteneurs (Docker)","docker21-l",21],
 "cours-dotnet": ["🟣","ASP.NET Core","dotnet21-l",21],
 "cours-efcore": ["🧿","EF Core — la persistance de la Ludothèque","efcore21-l",21],

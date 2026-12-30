@@ -34,7 +34,7 @@ async function juger([texte, entree, options], i) {
   fs.mkdirSync(maison, { recursive: true }); fs.mkdirSync(ici);
   fs.writeFileSync(path.join(maison, ".gitconfig"), "[init]\n\tdefaultBranch = master\n[advice]\n\tstatusHints = false\n\tdetachedHead = false\n[core]\n\tquotePath = false\n");
   const env = { PATH: process.env.PATH, HOME: maison, LC_ALL: "C.UTF-8", TZ: "Europe/Brussels", GIT_AUTHOR_DATE: DATE, GIT_COMMITTER_DATE: DATE, GIT_CONFIG_NOSYSTEM: "1", GIT_DEFAULT_HASH: "sha1", GIT_EDITOR: "true", GIT_PAGER: "cat", GIT_TERMINAL_PROMPT: "0" };
-  const r = await lancer("bash", ["-e", "-c", MOTS + ((options || {}).tout ? "exec 2>&1\n" : "") + texte], ici, entree, 5000, env);
+  const r = await lancer("bash", ["-e", "-c", MOTS + ((options || {}).tout ? "exec 2>&1\n" : "") + texte], ici, entree, 20000, env);
   return { sortie: r.sortie.replace(/\t/g, "        "), arret: r.sansFin ? "sans fin" : r.code ? r.bruit.trim() || "code " + r.code : "" };
 }
 servir(juger);

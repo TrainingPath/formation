@@ -26,6 +26,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Tour des choses perdues | `cours-api` | une tour sans porte au bout d'une jetée, où l'on écrit quand on a perdu quelque chose | `tour-N` (N lettres en vol) et `tour-N-nuit`, `fente`, `fente-oeil`, `fente-muree`, `tuyau`, `nappe`, `maison-0`, `-3`, `-6`, `bureau`, `plan-tour`, `souvenir`, `cachet-minuit`, `tour-ouverte`, `aube-lettre` |
 | Personne au numéro 47 | `cours-mysql` | la Veilleuse, train de nuit tiré par une dragonne ; vingt et un arrêts, de Bout-du-Quai (minuit) à Aube-Haute (l'aube) | `veilleuse-…` : `quai`, `plaine`, `lanternes`, `viaduc`, `tunnel`, `neige`, `aube`, `couloir`, `fourgon`, `nid`, `bar`, `couchette`, `jumelles`, `tete`, `mallette`, `oeuf`, `eclosion` |
 | Un château avant ce soir | `cours-django` | Bientôt, château de carton livré en un après-midi, en haut d'une colline de chardons ; à la fin, il s'appelle Voilà | `bientot-…` : `colline`, `ombre`, `vide`, `chambre`, `fissure`, `valise`, `galerie`, `ancetres`, `salon`, `blanc`, `cuisine`, `carrosse`, `envers`, `terre`, `cave`, `tantot`, `lettres`, `couloir-7`, `couloir-4`, `levier`, `fils`, `grille`, `souffle`, `fenetre`, `rideau`, `transparent`, `ferme`, `paille`, `armures`, `garde`, `porte`, `liste`, `accolades`, `torches`, `siege`, `eteignoir`, `manteaux`, `petite`, `voila` |
+| La Langue fourchue | `cours-django-orm` | Cent pas de pierre : une table, moitié au soleil (les dragons), moitié dans le noir (les Alignés) ; entre les deux, un mur qui monte, puis qui descend | `table-…` : `vide`, `face`, `truchement`, `mots`, `fiches`, `burin`, `muree`, `breche`, `drap`, `jouet`, `eteinte`, `sommeil`, `nuit`, `coffre`, `messages`, `soleil`, `briques`, `sceaux`, `brulure`, `registre`, `case-vide`, `galerie`, `seule`, `clou`, `chiffres`, `facture`, `proces`, `enfant`, `echange`, `ombre`, `foule`, `tisane`, `lettres`, `soeurs`, `trouvee`, `mur-1` à `mur-4` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -435,6 +436,26 @@ vérité, le template habille, la vue choisit. Et **tout le monde enrobe, dans c
   se fend ; **Tantôt**, tortue cellérière aux tiroirs dans la carapace (l'ORM, paresseuse) ; deux armures, **Qui-Va-Là** (qui es-tu ?) et **De-Quel-Droit** (as-tu le droit ?).
 - Les trente-neuf malles arrivent le lendemain de la fin. Elles sont vides : c'est pour les prochaines lettres.
 
+## Le secret de La Langue fourchue
+
+Une table de pierre, cent pas de long, une moitié au soleil et l'autre dans le noir. D'un côté les dragons. De l'autre les **Alignés**, qui vivent en rangs, portent des numéros, et parlent leur langue, le
+SQL, EN CAPITALES. Les deux peuples ne se sont pas parlé depuis cent ans ; un traité doit être signé le vingt et unième jour. Entre eux, un seul interprète. Le thème du livre : **un ORM traduit, et il faut
+savoir ce qu'il a dit.**
+
+- **Truchement**, la vieille salamandre à la langue fendue (une pointe rouge, une pointe bleue), c'est l'ORM. Il adoucit tout ce qu'il traduit, dans les deux sens, pour qu'on ne se batte pas (2).
+  Sa faute : le premier jour, à douze ans, il a traduit `NULL` par « Rien » (12, 16). Il refait la même traduction chaque année depuis cent ans, et il en pleure la nuit (7).
+- **La reine Cinabre** a quatre mètres et une devise que personne ne connaît. Elle avait huit ans, sa sœur **Vermeille** six. On jouait à cache-cache dans les galeries des Alignés, le 3 mars de l'an 1 :
+  « C'est moi qui comptais. » Vermeille n'est pas ressortie. Le registre de la porte disait `SORTIE : NULL`. Chaque année, le 3 mars, la reine écrit : « Où est ma sœur ? » Chaque année, on lui répond `NULL`.
+- `NULL` ne veut pas dire « rien » : **on ne sait pas encore**. Les Alignés répondaient la vérité : Vermeille n'est jamais ressortie, elle est toujours chez eux.
+- **Madame Un**, toute petite, toute grise, la première du rang : c'est elle. On l'a trouvée devant la porte, elle ne parlait pas la langue, on lui a donné un numéro et l'on s'est mis en rang derrière elle
+  pour qu'elle n'ait pas peur (13). Elle ne s'en souvient pas. Elle parle EN CAPITALES jusqu'à l'épisode 19 ; sa première phrase sans capitales est « Où est… ma sœur. »
+- **Maître Grabuge**, maçon des deux camps, vend des briques à tout le monde. Son grand-père a pris la commande le lendemain de la disparition (15) et se trouvait dans la salle (16). L'ordre d'éteindre les
+  lampes (6), le papier cloué (13), la tisane (18), le petit papier (19) : c'est lui. Il finit muré dans son propre mur (20).
+- **Monsieur Deux** aime les registres. Il ne quitte les capitales que lorsqu'il est ému (12, 13). **Suie** conseille la reine. **Tison** porte une cravate et compte les phrases sur une ardoise.
+- À la fin, c'est toi qui traduis `NULL`. La reine finit de compter : « …quatre-vingt-dix-neuf. Cent. Trouvée. » Elles se disputent jusqu'au soir, sans interprète. L'ardoise dit : 0 phrase.
+
+Indices semés : le dragon de bois, un V sous le ventre (5) ; la seule date de naissance « on ne sait pas » (3) ; le pouce qui brûle en trois pointes, comme la flamme de Cinabre (11) ; l'ombre avec deux ailes (17).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -836,8 +857,29 @@ vérité, le template habille, la vue choisit. Et **tout le monde enrobe, dans c
 | Django 19 | seize pages de vingt ; le capitaine Éteignoir, et son invitation, signée Tison | leçon 20 : il a le droit d'entrer |
 | Django 20 | sur chaque liste, une ligne : « dire la vérité à… » ; les sept manteaux tombent | leçon 21 : le tas éternue |
 | Django 21 | elle est petite ; le capitaine repart ; le château s'appelle Voilà | rien : le livre est fini |
+| Django ORM 1 | une insulte ; en face, on a l'air touché | leçon 2 : il existe un moyen de savoir ce qu'il a dit |
+| Django ORM 2 | Truchement adoucit tout, dans les deux sens, depuis cent ans | leçon 3 : « vous leur direz tout. Même le pire » |
+| Django ORM 3 | Madame Un : le numéro 1, et des cases vides ; « elle était là la première » | leçon 4 : un homme très bien habillé, un marteau à la main |
+| Django ORM 4 | Grabuge pose une brique, « un petit cadeau » | leçon 5 : chaque camp apportera un présent |
+| Django ORM 5 | un dragon de bois, « à rendre » ; la reine quitte la table et oublie sa couronne | leçon 6 : « Éteignez la lampe trois », et il fait noir partout |
+| Django ORM 6 | un ordre sans filtre ; un rang de briques entier | leçon 7 : Truchement s'endort au milieu d'un verbe |
+| Django ORM 7 | « Rien. NULL. Rien. NULL. » | leçon 8 : une clé sous le coussin, un coffre sous la table |
+| Django ORM 8 | cent réponses, `NULL` ; dans la marge, « Rien » | leçon 9 : « vous n'avez pas lu la question » |
+| Django ORM 9 | cent lettres : « Où est ma sœur ? » | leçon 10 : « c'est moi qui comptais » |
+| Django ORM 10 | Grabuge touche des deux côtés ; le mur a trois rangs | leçon 11 : Madame Un cache son pouce |
+| Django ORM 11 | trois pointes, brûlées dans le papier | leçon 12 : il y a un registre, à la porte |
+| Django ORM 12 | `NULL` veut dire « on ne sait pas encore » | leçon 13 : « toujours ici. Mais ici où ? » |
+| Django ORM 13 | on s'est mis en rang derrière elle, pour qu'elle n'ait pas peur | leçon 14 : ne rien dire aujourd'hui, et un papier cloué sur la porte |
+| Django ORM 14 | une phrase mal ponctuée, une dispute ; le mur a cinq rangs | leçon 15 : un homme comme lui garde ses factures |
+| Django ORM 15 | la première vente, le lendemain de la disparition | leçon 16 : le procès-verbal, que personne n'a relu |
+| Django ORM 16 | « Rien », premier mot de Truchement, douze ans, une cravate | leçon 17 : un échange, en même temps |
+| Django ORM 17 | une lampe contre du charbon ; une ombre avec deux ailes | leçon 18 : dernière séance, deux cents messages |
+| Django ORM 18 | quatre cent une phrases, puis une ; la tisane | leçon 19 : il n'y a plus d'interprète |
+| Django ORM 19 | les lettres s'envolent ; Madame Un en lit une, sans capitales | leçon 20 : la dernière brique |
+| Django ORM 20 | une brique par signature ; Grabuge s'est muré dedans | leçon 21 : deux signatures manquent, et Truchement te tend sa cravate |
+| Django ORM 21 | « Cent. Trouvée. » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 » et « Un château avant ce soir » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir » et « La Langue fourchue » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
