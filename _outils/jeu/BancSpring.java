@@ -5,8 +5,8 @@
    Sans dossier, le paquet est « bureau ». Les import et la ligne package sont mis tout seuls ; sans classe principale, il y en a une toute faite.
    « // pom : web, h2 » dit les briques ; un vrai <artifactId> dans « // pom.xml » aussi. Sans rien : web. « // terminal » donne la ligne qui lance l'application, variables d'environnement comprises.
    « // console » referme : la suite est jouée quand l'application tourne. Elle dispose de visiter("GET /bleus", "POST /plaintes {\"objet\":\"…\"}"), qui affiche ce que reçoit un vrai client, le code d'abord s'il n'est
-   pas 200 ; codes(…), qui n'affiche que les codes ; comme("nom", "mot"), qui entre sous ce nom ; bean(X.class), champ(o, "nom"), porte(), et tables(), les tables et leurs colonnes.
-   essayer(XTest.class) joue les tests sans lancer l'application, et dit « nom : vert ». Un démarrage raté rend l'explication de Spring. */
+   pas 200 ; codes(…), qui n'affiche que les codes ; lire(…), le texte sans les balises ; comme("nom", "mot"), qui entre sous ce nom ; bean(X.class), champ(o, "nom"), porte(), et tables(), les tables et leurs colonnes.
+   essayer(XTest.class) joue les tests sans lancer l'application, et dit « nom : vert » ; couleur(XTest.class), « vert » ou « rouge » pour l'ensemble. Un démarrage raté rend l'explication de Spring. */
 import java.io.*;
 import java.lang.reflect.*;
 import java.net.*;
@@ -36,7 +36,7 @@ public class BancSpring {
         jakarta.validation.Valid jakarta.validation.constraints.{NotBlank,NotNull,NotEmpty,Size,Min,Max,Email,Positive,PositiveOrZero,Past,Future,Pattern}
         jakarta.persistence.{Entity,Table,Id,GeneratedValue,GenerationType,Column,ManyToOne,OneToMany,OneToOne,ManyToMany,JoinColumn,JoinTable,FetchType,CascadeType}""";
     static final String[] STATIQUES = { "org.junit.jupiter.api.Assertions", "org.mockito.Mockito", "org.springframework.test.web.servlet.request.MockMvcRequestBuilders", "org.springframework.test.web.servlet.result.MockMvcResultMatchers" };
-    static final String REGLAGES = "spring.main.banner-mode=off\nspring.main.register-shutdown-hook=false\nlogging.level.root=off\nlogging.level.org.springframework.boot.diagnostics=error\nlogging.pattern.console=%msg%n\nspring.datasource.hikari.maximum-pool-size=3\nspring.test.mockmvc.print=none\n";
+    static final String REGLAGES = "spring.main.banner-mode=off\nspring.main.register-shutdown-hook=false\nspring.main.log-startup-info=false\nlogging.level.root=off\nlogging.level.org.springframework.boot.diagnostics=error\nlogging.pattern.console=%msg%n\nspring.datasource.hikari.maximum-pool-size=3\nspring.test.mockmvc.print=none\n";
 
     /* Ce dont dispose « // console ». Compilé avec chaque programme, dans son paquet. */
     static final String OUTILS = """
@@ -69,6 +69,7 @@ public class BancSpring {
                 }
             }
             static void codes(String... demandes) throws Exception { for (String d : demandes) System.out.println(demander(d).statusCode()); }
+            static void lire(String... demandes) throws Exception { for (String d : demandes) System.out.println(demander(d).body().replaceAll("<[^>]*>", "").lines().map(String::strip).filter(l -> !l.isEmpty()).collect(Collectors.joining("\\n"))); }
             static void tables() throws Exception {
                 try (var c = bean(javax.sql.DataSource.class).getConnection(); var r = c.createStatement().executeQuery("SELECT table_name, column_name FROM information_schema.columns WHERE table_schema = 'PUBLIC' ORDER BY table_name, ordinal_position")) {
                     var t = new LinkedHashMap<String, List<String>>();
@@ -79,7 +80,9 @@ public class BancSpring {
             /*TESTS*/
             public static void jouer() throws Exception {""";
     static final String TESTS = """
-            static void essayer(Class<?>... classes) {
+            static void essayer(Class<?>... classes) { jouer(classes).forEach((n, r) -> System.out.println(n + " : " + r)); }
+            static void couleur(Class<?>... classes) { System.out.println(jouer(classes).values().stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
+            static Map<String, String> jouer(Class<?>... classes) {
                 var demande = org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request().selectors(Arrays.stream(classes).map(org.junit.platform.engine.discovery.DiscoverySelectors::selectClass).toList()).build();
                 var vus = new TreeMap<String, String>();
                 org.junit.platform.launcher.core.LauncherFactory.create().execute(demande, new org.junit.platform.launcher.TestExecutionListener() {
@@ -88,7 +91,7 @@ public class BancSpring {
                         if (t.isTest() || !vert) vus.put(t.getDisplayName().replace("()", ""), vert ? "vert" : "rouge, " + r.getThrowable().map(e -> { while (e.getCause() != null) e = e.getCause(); return String.valueOf(e.getMessage()).lines().findFirst().orElse(""); }).orElse(""));
                     }
                 });
-                vus.forEach((n, r) -> System.out.println(n + " : " + r));
+                return vus;
             }""";
 
     static final Base64.Encoder COUDRE = Base64.getEncoder();
@@ -123,6 +126,11 @@ public class BancSpring {
         StandardJavaFileManager classeur = javac.getStandardFileManager(null, null, StandardCharsets.UTF_8);
         classeur.setLocationFromPaths(StandardLocation.CLASS_PATH, l);
         Bibliotheque b = new Bibliotheque(new URLClassLoader(u.toArray(URL[]::new), ClassLoader.getPlatformClassLoader()), classeur);
+        Path muet = Files.createTempFile("muet", ".xml");                                      // avant que Spring Boot ne règle le journal, il se tait
+        Files.writeString(muet, "<configuration><root level=\"OFF\"/></configuration>");
+        System.setProperty("logback.configurationFile", muet.toString());
+        try { b.chargeur.loadClass("org.slf4j.LoggerFactory").getMethod("getILoggerFactory").invoke(null); } catch (ReflectiveOperationException e) { }
+        System.clearProperty("logback.configurationFile"); Files.delete(muet);
         try { b.chargeur.loadClass("org.apache.catalina.webresources.TomcatURLStreamHandlerFactory").getMethod("disable").invoke(null); } catch (ReflectiveOperationException e) { }      // Java n'en accepte qu'une, et chaque jeu de briques a son Tomcat
         BIBLIOTHEQUES.put(noms, b);
         return b;
@@ -201,8 +209,7 @@ public class BancSpring {
                 if (nom.endsWith("Test.java")) for (String s : STATIQUES) if (bibli.getResource(s.replace('.', '/') + ".class") != null) tete.append("import static ").append(s).append(".*; ");
                 sources.add(new Source(nom, t.startsWith("package ") ? t.replaceFirst(";", ";" + Matcher.quoteReplacement(tete.substring(tete.indexOf(";") + 1))) : tete + t));
             }
-            boolean tests = console.texte.toString().contains("essayer(");
-            if (tests) Files.writeString(dossier.resolve("logback-test.xml"), "<configuration><root level=\"OFF\"/></configuration>");
+            boolean tests = Pattern.compile("\\b(essayer|couleur)\\(").matcher(console.texte).find();
             if (spring) { Files.createDirectories(dossier.resolve("META-INF")); Files.writeString(dossier.resolve("META-INF/spring.factories"), "org.springframework.context.ApplicationListener=bureau.Console__$Oreille\n"); }
 
             DiagnosticCollector<JavaFileObject> avis = new DiagnosticCollector<>();
@@ -245,9 +252,9 @@ public class BancSpring {
             catch (Throwable e) { fin[0] = String.valueOf(e); }
         });
         t.setContextClassLoader(chargeur); t.setDaemon(true); t.start(); t.join(40_000);
+        String dit = ecran.toString(StandardCharsets.UTF_8);                                    // avant la fermeture, qui parle aussi
         if (spring) { Object c = outils.getField("contexte").get(null); if (c != null) try { ((AutoCloseable) c).close(); } catch (Exception e) { } }
         System.setOut(avant);
-        String dit = ecran.toString(StandardCharsets.UTF_8);
         Matcher rate = Pattern.compile("\\n\\*+\\nAPPLICATION FAILED TO START\\n\\*+\\n\\nDescription:\\n\\n(.*?)\\n+Action:.*", Pattern.DOTALL).matcher(dit);
         if (rate.find()) { fin[0] = rate.group(1).strip().replaceAll("\\s*\\n\\s*", " "); dit = dit.substring(0, rate.start()); }
         return "0 ? " + ecrire(dit) + "? " + ecrire(fin[0]) + "?";
