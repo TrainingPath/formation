@@ -38,6 +38,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Dragons à louer | `cours-projet-java-pro` | le Relais, un vieux relais de dragons sur une colline ; en bas, Qu'en-Dira-t-On, un village où le plus beau mot est « pas mal » ; du 1er au 21 avril 2027 | `relais-…` : `colline`, `valise`, `reveil`, `duel`, `oie`, `lanterne`, `registre`, `metre`, `moyen`, `mirabelle`, `lunettes`, `regles`, `village`, `vitrine`, `voiture`, `pommade`, `file`, `capuche`, `griffe`, `courbes`, `orage`, `pont`, `figurines`, `achat`, `avis`, `lueur`, `pots`, `eulalie`, `cordes`, `fissure`, `carte`, `plannings`, `rafale`, `bascule`, `balance`, `affiche`, `repetition`, `tresor`, `etang`, `termes`, `defile`, `centimetre` |
 | L'habit fait le dragon | `cours-projet-csharp` | Comme-Il-Faut, ville très convenable, NI ÉCAILLES, NI AILES, NI FEU ; la Maison Popeline, costumes à louer ; du lundi 1er au dimanche 21 février 2027 | `habit-…` : `landau`, `penderie`, `melon`, `bassets`, `grand-mere`, `chapeau`, `lampe`, `housse`, `pirate`, `pave`, `mariee`, `neige`, `cactus`, `parapluie`, `juge`, `marrons`, `mouton`, `badge`, `gendarme`, `rognures`, `theiere`, `carnet`, `cheval`, `moitie`, `fantome`, `manteau`, `rideau`, `etiquette`, `poule`, `tasses`, `champignon`, `ecarlate`, `dragon`, `miroir`, `gateau`, `nappe`, `facteur`, `banc`, `cadeau`, `avis`, `bal`, `ciel` |
 | Contre vents et petites marées | `cours-projet-csharp-pro` | la Mer Ronde, vingt escales, la Chaîne au milieu ; la *Coquille*, trois-mâts, et son Comptoir des Vents ; du samedi 1er au vendredi 21 mai 2027 | `marees-…` : `passerelle`, `souffle`, `ile-blanche`, `arche`, `ile-rose`, `mains`, `foret`, `journal`, `tour`, `risee`, `radeau`, `braise`, `puits`, `hirondelle`, `averse`, `chaine`, `lunes`, `moustaches`, `plaine`, `encre`, `patte`, `toc`, `bouchons`, `mistral`, `miroir`, `poutres`, `perle`, `carte`, `brume`, `souffle-court`, `port`, `greve`, `fond`, `gravure`, `boules`, `tourbillon`, `atelier`, `signature`, `large`, `demi-tour`, `arrivee`, `couchant` |
+| Chut, elle dort | `cours-projet-php` | Chut, ville en feutre où personne ne fait de bruit, au pied d'une colline qui dort sous trois mille carrés d'édredon ; le comptoir « Au Silence d'or » ; du jeudi 1er au mercredi 21 juillet 2027 | `chut-…` : `porte`, `colline`, `coq`, `perrons`, `cave`, `puits`, `orchestre`, `mains`, `berceau`, `escalier`, `puits-bas`, `suspects`, `lettre`, `volets`, `atchoum`, `formulaire`, `badges`, `toux`, `guichet`, `voiles`, `vitrine`, `registre`, `orage`, `bouillotte`, `maestro`, `poche`, `affiche`, `eclairs`, `registres`, `etagere`, `fauteuil`, `accoudoir`, `maquette`, `oreillers`, `trompette`, `dehors`, `chemises`, `oeil`, `confidence`, `horizon`, `fanfare`, `nuit` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -685,6 +686,28 @@ Les nombres : 626 dimanches au 5 février, 628 au 16 ; costume n° 312 ; huit mi
 - **Tison**, feu de position : rouge à gauche, vert à droite, et il ne sait pas nager.
 
 Les nombres : douze bateaux ; vingt escales ; vingt ans de quai ; Mistral à 1250,50 écus. L'épisode *n* se passe le *n* mai, et la feuille d'essai a une croix de plus chaque jour (« Dix signes. Et on est le dix »).
+
+## Le secret de Chut, elle dort
+
+**Elle ne dort pas.** Depuis trois cents ans, elle fait semblant, comme un enfant dans une voiture, pour qu'on le porte jusqu'à son lit. **Baliverne**, dragonne très bavarde, a parlé quarante jours de suite ; plus personne ne dormait ; on lui a demandé,
+gentiment, si elle n'avait pas un peu sommeil. Elle a fermé les yeux pour être polie. Et là, pour la première fois, quelqu'un lui a raconté une histoire, *à elle* (20). « Au début, c'était pour être polie. Après, c'était pour les histoires. »
+
+- **Le titre ment**, et le livre finit par lui donner raison : le soir du 21, la ville crie « Bonne nuit, Madame ! », elle répond « Bonne nuit, tout le monde » (c'est la route `/bonsoir`, écrite au 2, réécrite au 21), et elle s'endort pour de vrai.
+  Dernière ligne : *Elle avait raison. Elle ne ronfle pas.*
+- **« Je ne ronfle PAS ! »** : ses premiers mots en public (21). Trois cents trompettes n'y ont rien fait ; l'insulte, si. « Une dame ne ronfle pas, elle *respire* », dit la mairesse depuis le 1. Elle fait semblant de ronfler pour *rassurer* la ville : d'où le
+  ronflement qui revient, aussitôt et plus fort, après chaque bruit (1, 8, 12), et le raisonnement du 19 : « Quand on dort, on n'est pas si pressé. »
+- **L'histoire drôle de Tison** est coupée par un « Chut » à chaque épisode, un mot plus loin. C'est un dragon qui ronfle si fort qu'il se réveille lui-même ; il va voir une magicienne ; elle réfléchit ; « C'est très simple… *Dormez dans la pièce d'à côté.* » (21,
+  jamais avant). En trois cents ans, on ne lui a lu que des histoires tristes (15 : « drôle », zéro résultat) : elle meurt d'envie de savoir la fin.
+- **Le puits** (3), entre deux rochers rouges et tièdes, donne du silence. `fournisseur_id` : vide. C'est le sien : tout ce qu'elle ne dit pas. « C'est quelqu'un qui se retient » (19). Il baisse depuis que Tison raconte. Marches mouillées, le matin : 6 : 17 ;
+  12 : 11 ; 16 : 7 ; 17 : 4 (trois d'un coup, le soir de la lecture) ; 18 : 3 ; 21 : 0.
+- **Qui a insisté ?** (1) « Vos lettres étaient plus bavardes » (7). Tout le monde : trois mille lettres, une par habitant, toutes pareilles : « Venez faire du bruit chez nous. Ne dites pas que c'est moi. » (21)
+- **Mme Pincelèvres** se retient de rire. La dame voilée (10), c'est elle : elle achète des silences « pour rire » (11), au pied de la lettre. Yeux brillants (8), épaules qui tremblent (14), larmes (18). Son rire de cheval éclate au 21.
+- **QUI L'ÉVEILLE N'EN VERRA PAS LA FIN** (2) : de ses histoires (20).
+- **Les points d'exclamation sont interdits à Chut** : le douanier les confisque au 1. Aucun « ! » dans les épisodes 1 à 20, sauf dans les bruits eux-mêmes (ATCHOUM au 8, HOURRA au 18). Ils sortent tous au 21.
+- **Trois bruits, et c'est la porte** : ATCHOUM (8), un BOUM de trois mètres sur la mairie (14 : écrit, ça compte), HOURRA (18). Tison dehors, elle ne ronfle plus.
+- **Tic** s'appelait Tic-Tac ; on lui a retiré le tac. « Tac », dit-il au 21. **Maître Molleton** chuchote ses formules : la magie n'arrive qu'à mi-mollet (17). **Maestro Tacet** n'a jamais entendu son orchestre ; il achète un *Adieu*, et ne l'ouvre pas (13, 21).
+
+Les nombres : 3 000 habitants, 3 000 carrés d'édredon, 109 500 histoires, 300 trompettes. L'épisode *n* se passe le *n* juillet 2027 ; un silence loué revient au bout de sept jours (Clairon : du 5 au 12 ; l'orage : « je vous le rapporte lundi »).
 
 ## Ce que chaque épisode a promis
 
@@ -1339,8 +1362,29 @@ Les nombres : douze bateaux ; vingt escales ; vingt ans de quai ; Mistral à 125
 | Projet C# pro 19 | la capitaine a signé ; Mme Échelle gonfle les joues | leçon 20 : Pavois ajoute un étage, en cachette |
 | Projet C# pro 20 | le demi-tour ; Risée ; onzième sur douze | leçon 21 : la banderole ; « Merci » |
 | Projet C# pro 21 | le carnet de Vigie ; plus aucun vent n'est à vendre ; « Bernique » ; *fffff* | rien : le livre est fini |
+| Projet PHP 1 | le douanier garde les points d'exclamation ; « C'est un dragon qui ronfle… — Chut » | leçon 2 : *puisque vous insistez* : qui a insisté ? |
+| Projet PHP 2 | « … *pong* », tout en bas ; elle a sauté un temps | leçon 3 : la cave ; le 16, ton tour de lui lire une histoire |
+| Projet PHP 3 | le Grand Silence n'a pas de fournisseur ; l'édredon remonté jusqu'au menton | leçon 4 : un orchestre que personne n'a jamais entendu |
+| Projet PHP 4 | « il ronfle *si fort*… » ; elle respire en mesure | leçon 5 : Clairon prend une très grande inspiration |
+| Projet PHP 5 | quand Tison raconte, même la colline se tait | leçon 6 : le puits a baissé : dix-sept marches |
+| Projet PHP 6 | « quelqu'un qui retient son souffle » ; la liste des suspects | leçon 7 : combien en reste-t-il, *au juste* ? |
+| Projet PHP 7 | « Vos lettres étaient plus bavardes » ; un soupir tiède, sans vent | leçon 8 : Tison a le nez qui chatouille |
+| Projet PHP 8 | ATCHOUM : un ; Mme Pincelèvres sort très vite | leçon 9 : trois badges, et *404* |
+| Projet PHP 9 | une toux polie, quand on saute une page | leçon 10 : à Chut, on entend *tout* |
+| Projet PHP 10 | la dame voilée, pliée en deux au milieu de la place | leçon 11 : le registre se lit depuis la rue |
+| Projet PHP 11 | *Client 412. Motif : pour rire.* | leçon 12 : quelque chose de violet, qui écrit |
+| Projet PHP 12 | l'orage loue le dernier Grand Silence ; la colline ronfle *aussitôt* | leçon 13 : le Maestro vient acheter |
+| Projet PHP 13 | il n'ouvre pas son bocal | leçon 14 : et si l'orage ouvrait mal le sien ? |
+| Projet PHP 14 | BOUM : deux ; les éclairs sans un son | leçon 15 : votre tour de lire, et pas d'histoire |
+| Projet PHP 15 | en trois cents ans, pas une histoire drôle | leçon 16 : le fauteuil, tout contre elle |
+| Projet PHP 16 | Tison raconte dans les plis de l'édredon ; elle se penche | leçon 17 : trois marches d'un coup |
+| Projet PHP 17 | une ville en papier ; « on dirait qu'on écoute » | leçon 18 : une vraie trompette, une seule |
+| Projet PHP 18 | HOURRA : trois ; « *c'est très simple…* », à travers la porte | leçon 19 : la colline ne ronfle plus |
+| Projet PHP 19 | le carnet du veilleur ; un œil d'or, tellement gêné | leçon 20 : « Chut », fait-elle |
+| Projet PHP 20 | Baliverne ; pourquoi elle fait semblant ; « ils arrêteraient » | leçon 21 : trois cents quelque chose à l'horizon |
+| Projet PHP 21 | « Je ne ronfle PAS ! » ; trois mille lettres ; la pièce d'à côté ; bonne nuit | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon » et « Contre vents et petites marées » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées » et « Chut, elle dort » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

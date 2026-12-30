@@ -11,8 +11,8 @@ use Illuminate\Contracts\Http\Kernel as Http;
 use Illuminate\Http\Request;
 use Illuminate\Support\Env;
 
-const HABITUELS = ['Closure', 'Exception', 'Carbon\Carbon', 'Symfony\Component\HttpFoundation\Response', 'Tests\TestCase', 'App\Models\User', 'App\Http\Controllers\Controller',
-    'Illuminate\Http\{Request,JsonResponse,RedirectResponse}', 'Illuminate\Support\{Collection,Str}', 'Illuminate\Database\Seeder', 'Illuminate\Database\Schema\Blueprint', 'Illuminate\Database\Migrations\Migration',
+const HABITUELS = ['Closure', 'Exception', 'Carbon\Carbon', 'Symfony\Component\HttpFoundation\Response', 'Symfony\Component\HttpKernel\Exception\HttpException', 'Tests\TestCase', 'App\Models\User', 'App\Http\Controllers\Controller',
+    'Illuminate\Http\{Request,JsonResponse,RedirectResponse,Resources\Json\JsonResource}', 'Illuminate\Foundation\Http\FormRequest', 'Illuminate\Support\{Collection,ServiceProvider,Str}', 'Illuminate\Database\Seeder', 'Illuminate\Database\Schema\Blueprint', 'Illuminate\Database\Migrations\Migration',
     'Illuminate\Support\Facades\{Artisan,Auth,Cache,Config,DB,Gate,Hash,Log,Route,Schema,Session,Validator}', 'Illuminate\Foundation\Testing\RefreshDatabase',
     'Illuminate\Database\Eloquent\{Builder,Model,ModelNotFoundException,SoftDeletes,Casts\Attribute,Factories\Factory,Factories\HasFactory,Relations\BelongsTo,Relations\BelongsToMany,Relations\HasMany,Relations\HasOne,Relations\Pivot}'];
 const CLASSES = ['App\\' => 'app', 'Database\\Factories\\' => 'database/factories', 'Database\\Seeders\\' => 'database/seeders', 'Tests\\' => 'tests'];
@@ -39,7 +39,7 @@ function vetir(string $f, string $texte, array $siens): string
 {
     if (!str_ends_with($f, '.php') || str_ends_with($f, '.blade.php') || str_starts_with($texte, '<?php')) return $texte;
     if (str_starts_with($f, 'database/migrations/') && !str_contains($texte, 'extends Migration')) $texte = "return new class extends Migration {\n" . (str_contains($texte, 'function up') ? $texte : "public function up(): void {\n$texte}") . "\n};";
-    foreach (['app/Http/Controllers/' => ' extends Controller', 'app/Models/' => ' extends Model', 'app/Http/Middleware/' => '', 'tests/Feature/' => ' extends TestCase'] as $d => $herite)        // des méthodes toutes seules : voici leur classe
+    foreach (['app/Http/Controllers/' => ' extends Controller', 'app/Models/' => ' extends Model', 'app/Http/Middleware/' => '', 'app/Http/Requests/' => ' extends FormRequest', 'app/Http/Resources/' => ' extends JsonResource', 'app/Policies/' => '', 'app/Services/' => '', 'tests/Feature/' => ' extends TestCase'] as $d => $herite)        // des méthodes toutes seules : voici leur classe
         if (str_starts_with($f, $d) && !preg_match('~^\s*class ~m', $texte)) $texte = 'class ' . basename($f, '.php') . "$herite\n{\n$texte}\n";
     $espace = preg_match('~^(app|database/(factories|seeders)|tests)/~', $f) && !preg_match('~^namespace ~m', $texte) ? strtr(ucwords(dirname($f), '/'), '/', '\\') : '';
     preg_match_all('~^\s*use\s+[\w\\\\]+?(\w+)\s*;|\bas (\w+);|^\s*(?:final |abstract )*(?:class|interface|trait|enum)\s+(\w+)~m', $texte, $pris);
@@ -47,16 +47,25 @@ function vetir(string $f, string $texte, array $siens): string
     foreach ([...HABITUELS, ...$siens] as $u)
         foreach (preg_match('~(.*)\{(.*)\}~', $u, $m) ? array_map(fn ($x) => $m[1] . $x, explode(',', $m[2])) : [$u] as $classe)
             if (!in_array($nom = class_basename($classe), array_merge(...$pris)) && ($espace || str_contains($classe, '\\')) && $classe !== "$espace\\$nom") { $uses .= " use $classe;"; $pris[0][] = $nom; }
+    if (str_contains($texte, 'extends Authenticatable') && !str_contains($texte, 'as Authenticatable;')) $uses .= ' use Illuminate\Foundation\Auth\User as Authenticatable;';        // le nom que Laravel lui donne
     return '<?php ' . ($espace ? "namespace $espace;" : '') . $uses . "\n" . $texte;
 }
 
 function poser(string $f, string $texte): void { if (!is_dir(dirname($f))) mkdir(dirname($f), 0777, true); file_put_contents($f, $texte); }
 
+/* Où ce projet-ci range les classes que composer va chercher, les yeux fermés, dans le projet partagé (User, AppServiceProvider…). */
+function siennes(string $ici): array
+{
+    global $chargeur; $l = [];
+    foreach (array_keys($chargeur->getClassMap()) as $c) foreach (CLASSES as $e => $d) if (str_starts_with($c, $e)) $l[$c] = "$ici/$d/" . strtr(substr($c, strlen($e)), '\\', '/') . '.php';
+    return $l;
+}
+
 /* Le dossier vendor est partagé, mais il charge les classes de ce projet-ci. */
 function meubler(string $ici): void
 {
     global $projet;
-    poser("$ici/vendor/autoload.php", '<?php $c = require ' . var_export("$projet/vendor/autoload.php", true) . '; foreach (' . var_export(CLASSES, true) . ' as $e => $d) $c->setPsr4($e, dirname(__DIR__) . "/$d"); $_ENV["APP_BASE_PATH"] ??= dirname(__DIR__); return $c;');
+    poser("$ici/vendor/autoload.php", '<?php $c = require ' . var_export("$projet/vendor/autoload.php", true) . '; foreach (' . var_export(CLASSES, true) . ' as $e => $d) $c->setPsr4($e, dirname(__DIR__) . "/$d"); $c->addClassMap(array_filter(' . var_export(siennes($ici), true) . ', "is_file")); $_ENV["APP_BASE_PATH"] ??= dirname(__DIR__); return $c;');
     foreach (['bin', 'composer', 'laravel'] as $d) symlink("$projet/vendor/$d", "$ici/vendor/$d");
     touch("$ici/database/database.sqlite");
 }
@@ -84,6 +93,7 @@ function monter(string $ici, array $fichiers): void
     if (!isset($fichiers['.env'])) poser("$ici/.env", REGLAGES);
     poser("$ici/jeu.php", vetir('jeu.php', $fichiers[''], $siens));
     foreach (CLASSES as $e => $d) $chargeur->setPsr4($e, "$ici/$d");
+    $chargeur->addClassMap(array_filter(siennes($ici), 'is_file'));
 }
 
 /* Un projet qui vient de s'ouvrir, comme à chaque requête : rien ne reste de la précédente, sauf ce qui est écrit sur le disque. */
@@ -149,12 +159,12 @@ function essayer(string $nom): void
 
 function jouer(array $travail, string $ici): void
 {
-    $arret = '';
-    register_shutdown_function(function () use (&$arret, $ici) {                 // même après un exit, un dd(), ou une erreur que rien n'attrape
+    global $fin; $arret = '';
+    $fin = function () use (&$arret, $ici) {                 // même après un exit, un dd(), ou une erreur que rien n'attrape
         $e = error_get_last(); while (ob_get_level() > 1) ob_end_flush();
         if (!$arret && $e && $e['type'] & (E_ERROR | E_PARSE | E_COMPILE_ERROR | E_CORE_ERROR)) $arret = strtok($e['message'], "\n");
         file_put_contents("$ici.json", json_encode(['sortie' => ob_get_clean(), 'arret' => $arret], JSON_INVALID_UTF8_SUBSTITUTE));
-    });
+    };
     pcntl_async_signals(true); pcntl_signal(SIGALRM, fn () => throw new Error('sans fin')); pcntl_alarm(5);
     ob_start();
     try {
@@ -169,9 +179,11 @@ function jouer(array $travail, string $ici): void
 }
 
 $tout = sys_get_temp_dir() . '/banc-laravel-' . getmypid(); mkdir($tout);
-/* Un premier projet, pour rien : les classes de Laravel se chargent une seule fois, et les autres en profitent. */
+/* Posé avant tout le monde : Laravel, à la fermeture, écrirait lui aussi l'erreur, au milieu de notre réponse. */
+$fin = null; register_shutdown_function(function () { global $fin; if ($fin) { $fin(); exit; } });
+/* Un premier projet, pour rien : les classes de Laravel se chargent une seule fois, et les autres en profitent. Mais ni User, ni AppServiceProvider : un épisode peut écrire les siens. */
 mkdir("$tout/_"); chdir("$tout/_");
-monter("$tout/_", ['routes/web.php' => "Route::get('/', fn () => view('a', ['x' => User::count()]));", 'resources/views/a.blade.php' => '@if ($x) oui @endif {{ $x }}', '' => '']);
+monter("$tout/_", ['bootstrap/providers.php' => '<?php return [];', 'routes/web.php' => "Route::get('/', fn () => view('a', ['x' => (new class extends \Illuminate\Foundation\Auth\User { protected \$table = 'users'; })->count()]));", 'resources/views/a.blade.php' => '@if ($x) oui @endif {{ $x }}', '' => '']);
 ob_start(); ouvrir("$tout/_", true)->make(Console::class)->call('migrate', ['--force' => true]); visiter('GET /', 'POST /'); ob_end_clean();
 app('db')->purge(); Visiteur::$moi = ['cookies' => [], 'jeton' => null, 'derniere' => null, 'qui' => null]; restore_error_handler(); restore_exception_handler();
 

@@ -9501,3 +9501,29 @@ La Grande Régate de la Mer Ronde. *Au vainqueur : la mer. La vraie.* À bord de
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 858 écrans, dans les deux thèmes.
 - Les épisodes de tous les livres rejoués sur un écran de téléphone, à la recherche de balises en toutes lettres et de choix jumeaux : 649 épisodes, 5 330 états, six signalements regardés un par un, aucun défaut.
 - Neuf pannes provoquées une par une, dans le banc et les épisodes : neuf vues. L'une d'elles donne un mauvais nom à MySQL : c'est donc bien lui qui répond.
+
+## Les jeux du projet PHP : « Chut, elle dort », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Une ville qui s'appelle Chut, et où, depuis trois cents ans, personne ne fait de bruit : une dragonne dort sous la colline. On y loue des silences en bocal. Le 21, le roi arrive avec trois cents trompettes. Et Tison connaît une histoire drôle.
+
+- **Un vrai projet Laravel à chaque programme** (Laravel 13, PHP 8.3, SQLite) : routes, contrôleurs, services, Form Requests, Resources, Gates, Policies, vues Blade, tests PHPUnit, et les vraies commandes d'Artisan. 272 programmes.
+- **Le banc Laravel sait trois choses de plus.** Un épisode peut écrire son propre modèle `User` et son propre `AppServiceProvider` (jusqu'ici, ceux du projet partagé passaient devant, sans le dire) ; une Form Request, une Resource, une Policy ou un service
+  peuvent se réduire à leurs méthodes ; et une erreur fatale ne déborde plus dans la réponse du banc. Les 42 épisodes de Laravel et d'Eloquent ont été rejoués : rien n'a changé.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec le vrai Laravel :
+  - leçon 4, le modèle `Jeu` cherche la table `jeus`, et non `jeux` : Laravel fait ses pluriels en anglais. Il manque `protected $table = 'jeux';` ;
+  - leçon 7, `Route::apiResource('jeux', …)` fabrique `/jeux/{jeux}`, pas `{jeu}` : `show(Jeu $jeu)` reçoit un modèle vide, et répond 200 avec `"id": null`, même pour un jeu qui n'existe pas. Il faut `->parameters(['jeux' => 'jeu'])` ;
+  - leçon 7, `routes/api.php` n'existe plus d'office depuis Laravel 11 : `php artisan install:api` ;
+  - leçon 8, `app/Exceptions/Handler.php` n'existe plus depuis Laravel 11 : c'est `withExceptions`, dans `bootstrap/app.php` ;
+  - leçon 9, `User::create` sans `name` est refusé par la base, et `role`, absent de la liste blanche, est ignoré sans un mot : un vendeur resterait client ;
+  - leçons 11 et 16, `$this->authorize(…)` n'existe plus dans un contrôleur depuis Laravel 11 : `Gate::authorize(…)`, ou le trait `AuthorizesRequests` ;
+  - leçon 5, `with('categorie')` charge tout « en une seule requête » : deux, comme le dit bien la leçon 19 ;
+  - leçon 17, `Jeu::factory()` demande `use HasFactory;` dans le modèle, et une fabrique ; et `louer(1, …)` échoue si `client_id` est une vraie clé étrangère, car le client 1 n'existe pas ;
+  - leçon 18, `$this->post('/louer/1')` sans `actingAs` est renvoyé vers la page de connexion : aucune location n'est créée.
+
+### Contrôles
+
+- 84 étapes ; 130 bonnes réponses acceptées, 281 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 844 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Onze pannes provoquées une par une, dans le banc et les épisodes : onze vues.

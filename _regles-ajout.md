@@ -287,7 +287,8 @@ avec une ligne `// sqlserver` en tête, c'est le vrai SQL Server sur GitHub (par
 Laravel, neuf à chaque programme, avec une vraie base SQLite. Une ligne `// routes/web.php`, `{{-- resources/views/x.blade.php --}}` ou `# .env` ouvre un fichier du projet ; `// console` referme, et la suite est jouée une fois
 les tables créées. L'espace de noms et les `use` habituels sont mis tout seuls ; une migration peut se réduire à ses `Schema::create`, un contrôleur, un modèle, un middleware ou un test à ses méthodes. On dispose de
 `visiter("GET /x", "POST /x a=1&b=2", "ACTUALISER")` (un navigateur qui garde ses cookies, son jeton, et suit une redirection quand on actualise), `lire(…)` (le texte seul), `page("GET /x")` (la page, sans l'écrire),
-`comme($user)`, `dire($requete)` (son SQL), `ordres(fn () => …)` (la liste des requêtes envoyées) et `essayer("le vrai")` (les tests, « vert » ou « rouge »). Un corps qui s'ouvre par `{` est envoyé en JSON. Dans une vue, le trou est
+`comme($user)`, `dire($requete)` (son SQL), `ordres(fn () => …)` (la liste des requêtes envoyées) et `essayer("le vrai")` (les tests, « vert » ou « rouge »). Un corps qui s'ouvre par `{` est envoyé en JSON. Un épisode peut écrire son propre `app/Models/User.php` et son `app/Providers/AppServiceProvider.php` ;
+une Form Request, une Resource, une Policy ou un service peuvent se réduire à leurs méthodes. Dans une vue, le trou est
 un `@` seul. Dans le terminal, `php artisan` est le vrai, et `composer create-project laravel/laravel x` copie un projet déjà téléchargé. La vérification installe Laravel une fois, avec composer ; `LARAVEL` peut désigner un projet tout prêt.
 
 **Spring** (`"spring"`, et `"thymeleaf"` quand la réponse est un morceau de page) ne tourne pas dans la page : elle compare. La preuve est jouée par `_outils/jeu/BancSpring.java` : chaque programme devient une vraie application Spring Boot, avec son conteneur,
