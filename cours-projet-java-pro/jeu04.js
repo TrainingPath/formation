@@ -53,13 +53,13 @@ var JEU = {
         { t: "UNIQUE (nom)", non: "Interdit, alors, d'avoir deux Flammèche. On en a deux. Elles sont vexées." },
         { t: "INDEX nom", non: "Une table des matières… de quoi ? Il manque la colonne, entre parenthèses." }
       ],
-      preuve: { lang: "spring", dans: ["// pom : web, flyway, mysql(relais)", "# application.properties", "spring.datasource.url=jdbc:mysql://localhost:3306/relais", "spring.datasource.username=${DB_USER}", "spring.datasource.password=${DB_PASSWORD}", "-- V1__init.sql", "@", "-- V2__dragons.sql", "INSERT INTO dragon (nom) WITH RECURSIVE n AS (SELECT 1 x UNION ALL SELECT x + 1 FROM n WHERE x < 900) SELECT CONCAT('dragon ', x) FROM n;", "INSERT INTO dragon (nom) VALUES ('Flammèche'), ('Flammèche'), ('Moyen');", "// console", "sql(\"ANALYZE TABLE dragon\"); System.out.println(\"---\");", "try (var c = bean(javax.sql.DataSource.class).getConnection(); var r = c.createStatement().executeQuery(\"EXPLAIN SELECT * FROM dragon WHERE nom = 'Moyen'\")) { r.next(); System.out.println(r.getInt(\"rows\") < 5 ? \"une fiche lue\" : \"toutes les fiches relues\"); }"], sortie: "une fiche lue" },
+      preuve: { lang: "spring", dans: ["// pom : web, flyway, mysql(relais)", "# application.properties", "spring.datasource.url=jdbc:mysql://localhost:3306/relais", "spring.datasource.username=${DB_USER}", "spring.datasource.password=${DB_PASSWORD}", "-- V1__init.sql", "@", "-- V2__dragons.sql", "INSERT INTO dragon (nom) WITH RECURSIVE n AS (SELECT 1 x UNION ALL SELECT x + 1 FROM n WHERE x < 900) SELECT CONCAT('dragon ', x) FROM n;", "INSERT INTO dragon (nom) VALUES ('Flammèche'), ('Flammèche'), ('Moyen');", "// console", "try (var c = bean(javax.sql.DataSource.class).getConnection()) { c.createStatement().execute(\"ANALYZE TABLE dragon\"); var r = c.createStatement().executeQuery(\"EXPLAIN SELECT * FROM dragon WHERE nom = 'Moyen'\"); r.next(); System.out.println(r.getInt(\"rows\") < 5 ? \"une fiche lue\" : \"toutes les fiches relues\"); }"], sortie: "une fiche lue" },
       indices: [
         "Trois morceaux : le mot, le nom que tu lui donnes, la colonne.",
         "Le mot est le même en français et en anglais. C'est aussi un doigt.",
         "<code>IND… idx_dragon_nom (…)</code>"
       ],
-      reussite: "Une fiche lue, au lieu de neuf cents. On trouve Moyen tout de suite. Il avait préparé une phrase. Il l'a oubliée.",
+      reussite: "Une fiche lue, une seule. On trouve Moyen tout de suite. Il avait préparé une phrase, pour ce jour-là. Il l'a oubliée.",
       trouve: "Un index, c'est une table des matières : la base ne relit plus tout."
     },
     {

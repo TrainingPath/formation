@@ -74,7 +74,7 @@ var JEU = {
       montre: ["spring:", "  datasource:", "    password: @"],
       reponses: ["${SPRING_DATASOURCE_PASSWORD}"],
       faux: [
-        { t: "SPRING_DATASOURCE_PASSWORD", non: "Tel quel, c'est <em>ça</em>, le mot de passe. Vingt-six lettres, et la base refuse." },
+        { t: "SPRING_DATASOURCE_PASSWORD", non: "Tel quel, c'est <em>ça</em>, le mot de passe. Vingt-six signes, et la base refuse." },
         { t: "$SPRING_DATASOURCE_PASSWORD", non: "Presque. Pour Spring, il manque les accolades." },
         { t: "quatrieme-pot", non: "Et c'est reparti pour quarante ans." }
       ],
