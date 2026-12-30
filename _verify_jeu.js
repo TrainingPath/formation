@@ -263,6 +263,7 @@ const BANCS = {
   c: () => ["node", [path.join(OUTILS, "banc-c.js"), "c"]],
   cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
   bash: () => ["node", [path.join(OUTILS, "banc-bash.js")]],
+  gitignore: () => BANCS.bash(),
   ...Object.fromEntries(["compose", "actions", "dockerfile", "atelier"].map(l => [l, () => docker() ? BANCS.bash() : ["node", ["-e", "process.exit(3)"]]])),      // le vrai Docker, qui ne tourne que sur GitHub
   dotnet: () => bancWeb() || ["node", ["-e", "process.exit(3)"]],
   razor: () => BANCS.dotnet(),
@@ -346,7 +347,7 @@ static class Essais
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou || ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
-  if (/^(python|php|typescript|c|cpp|bash|compose|actions|dockerfile|atelier|django(-html)?|laravel|blade|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp|bash|gitignore|compose|actions|dockerfile|atelier|django(-html)?|laravel|blade|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
       env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }, lang === "bash" && programmes.some(p => /\bdotnet ef\b/.test(p.texte)) ? { BANC_WEB: JSON.stringify((bancWeb() || [])[1] || []) } : {},

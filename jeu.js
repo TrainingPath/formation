@@ -111,6 +111,8 @@ var Jeu = (function () {
     /* Dans un Dockerfile, le premier mot s'écrit en grand ou en petit ; entre crochets, il faut de vrais guillemets, et les espaces ne comptent pas. */
     dockerfile: s => droit(s).split("\n").map(l => l.trim()).filter(l => l && l[0] !== "#").map(l => l.replace(/^\S+/, m => m.toUpperCase()).replace(/^(\S+)\s+(\[.*\])$/, (x, mot, l) => mot + " " + l.replace(/\s*([[\],])\s*/g, "$1")).replace(/\s+/g, "␣")).join("⏎"),
     compose: s => PAREIL.yaml(s), actions: s => PAREIL.yaml(s), atelier: s => PAREIL.bash(s),
+    /* .gitignore, .dockerignore : une note a sa ligne à elle ; au bout d'un nom, elle en fait partie. L'ordre ne compte pas, tant qu'aucune ligne ne commence par « ! ». */
+    gitignore(s) { const l = droit(s).split("\n").map(x => x.trim()).filter(x => x && x[0] !== "#"); return (l.some(x => x[0] === "!") ? l : l.sort()).join("⏎"); },
     "django-html": s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{#.*?#\}/g),
     laravel: s => PAREIL.php(s),
     blade: s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{\{--[^]*?--\}\}/g),

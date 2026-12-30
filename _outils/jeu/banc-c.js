@@ -5,7 +5,7 @@
    Plusieurs fichiers se séparent par une ligne « // --- tarif.h --- » ; tous les .c sont compilés, ou seulement ceux que nomme une ligne
    « gcc main.c tarif.c -o app ». Un programme sans « #include » reçoit ceux de tous les jours.
    « #include "base.h" » : le vrai MySQL, par sa bibliothèque pour le C, dans une base à soi que « // --- base.sql --- » remplit ; ouvrir() rend la connexion.
-   MYSQL_MDP : le mot de passe de root, sur cette machine ; ou MYSQL_PRISE, le chemin de sa prise. Sans eux, le programme est ignoré. */
+   MYSQL_MDP : le mot de passe de root, sur cette machine ; ou MYSQL_PRISE, le chemin de sa prise. Sans eux, le programme est ignoré. « #include <sodium.h> » : la vraie libsodium, si elle est installée. */
 "use strict";
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process"), { lancer, servir } = require("./banc-commun.js");
 
@@ -40,6 +40,7 @@ __attribute__((unused)) static MYSQL *ouvrir(void) {
 const sql = ordres => lancer("mysql", ["-uroot", ...(prise ? ["--socket=" + prise] : ["-h127.0.0.1"]), "--default-character-set=utf8mb4"], ICI, ordres, 60000, { ...env, MYSQL_PWD: mdp || "" });
 
 async function juger([texte, entree, options], i) {
+  if (texte.includes("<sodium.h>") && !fs.existsSync("/usr/include/sodium.h")) return null;
   if (!texte.includes('#include "base.h"')) return compiler(texte, entree, options, i, env);
   if (!prise && mdp === undefined || !fs.existsSync("/usr/include/mysql/mysql.h")) return null;
   const nom = "jeu_c_" + process.pid + "_" + i, [, ordres] = texte.match(/^\/\/ --- base\.sql ---\n([^]*?)(?=^\/\/ --- |(?![^]))/m) || [];
@@ -53,7 +54,7 @@ async function compiler(texte, entree, options, i, env) {
   fs.mkdirSync(dossier);
   for (const [nom, lignes] of fichiers) fs.writeFileSync(path.join(dossier, nom), lignes.join("\n") + "\n");
   if (env.DB_NAME) fs.writeFileSync(path.join(dossier, "base.h"), BASE_H);
-  const c = await lancer(gcc, [...reglages, ...(texte.includes("#include") ? [] : ["-include", path.join(ICI, "outils.h")]), ...(ordre ? ordre[0].match(/\S+\.(?:cpp|[ch])\b/g) || [] : fichiers.map(f => f[0]).filter(n => /\.c(pp)?$/.test(n))), path.join(ICI, "depart.o"), "-o", "programme", "-lm", ...(env.DB_NAME ? ["-lmysqlclient"] : [])], dossier, "", 60000, env);
+  const c = await lancer(gcc, [...reglages, ...(texte.includes("#include") ? [] : ["-include", path.join(ICI, "outils.h")]), ...(ordre ? ordre[0].match(/\S+\.(?:cpp|[ch])\b/g) || [] : fichiers.map(f => f[0]).filter(n => /\.c(pp)?$/.test(n))), path.join(ICI, "depart.o"), "-o", "programme", "-lm", ...(env.DB_NAME ? ["-lmysqlclient"] : []), ...(texte.includes("<sodium.h>") ? ["-lsodium"] : [])], dossier, "", 60000, env);
   const dites = [...c.bruit.matchAll(/^([^\s:]+):(\d+):\d+: (fatal error|error|warning): (.*)$/gm)].filter(m => m[3] !== "warning" || (options || {}).averti).map(([, nom, l, , quoi]) => { const f = fichiers.find(x => x[0] === nom); return [f ? f[2] + +l : 0, quoi]; });
   const la = [...new Set(dites.map(d => d[0]).filter(Boolean))];                       // zéro : la remarque vise une bibliothèque
   if (dites.length || c.code) return { ligne: la[0] || 0, erreur: dites.length ? dites[0][1] : c.bruit.trim().split("\n").slice(-2)[0], aussi: la.slice(1) };
