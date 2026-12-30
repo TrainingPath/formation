@@ -30,6 +30,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le méchant ne salue pas | `cours-dotnet` | le Théâtre de la Belle-Mort, qui ne joue qu'une pièce depuis cinquante ans : au cinquième acte, un dragon meurt ; vingt et un soirs, le dernier devant le roi | `scene-…` : `rideau`, `papier`, `magasin`, `bougie`, `lustre`, `liste`, `guichet`, `places`, `dame`, `relache`, `rond`, `toque`, `vide`, `cave`, `manteau`, `arbre`, `nuit`, `registres`, `filigrane`, `billets`, `ps`, `fiche`, `corde`, `trappe`, `filet`, `machines`, `craie`, `doublure`, `chut`, `cire`, `ticket`, `trousseau`, `siphon`, `livre`, `crayon`, `boite`, `ordre`, `gala`, `gong`, `silence`, `salut` |
 | Encore mardi | `cours-efcore` | Laveille, village de potiers, la veille d'un mariage : chaque nuit, la journée éclate avant d'être cuite, et c'est de nouveau mardi ; à la fin, il pleut, et on est mercredi | `mardi-…` : `place`, `boum`, `coq`, `four`, `tour`, `moule`, `plans`, `agenda`, `braise`, `rebord`, `chouette`, `sept`, `chaises`, `rate`, `banquet`, `chaise-vide`, `casier`, `pont`, `tableau`, `clic`, `tison`, `carnet`, `poste`, `lettres`, `pilier`, `souffle`, `comptes`, `gilet`, `chiens`, `porte`, `entrepot`, `bocal`, `promesses`, `minuit`, `panier`, `cheminee`, `coussin`, `dehors`, `plateau`, `parapet`, `deux`, `mercredi` |
 | Cap sur nulle part | `cours-laravel` | *L'Éloquente*, un navire en pleine mer, dont on ne voit du dehors que les voiles peintes ; vingt et un jours, et une île au bout | `cap-…` : `hamac`, `voile`, `poulpe`, `affiche`, `rabot`, `chapeau`, `squelette`, `portrait`, `cageot`, `prince`, `exacte`, `compas`, `cabine`, `journal`, `cale`, `trappe`, `registre`, `colonne`, `fond`, `bastingage`, `fil`, `sans-nom`, `craque`, `mouette`, `mot`, `gant`, `enveloppe`, `aiguille`, `geraniums`, `repetition`, `coupee`, `rien`, `ile`, `brume`, `automate`, `gomme`, `boite`, `mouette-poste`, `couture`, `bleu`, `midi`, `gant-bleu` |
+| Où tombe la fièvre | `cours-sqlserver` | l'infirmerie des Six-Points, seule dans une plaine de neige, avec un chemin d'herbe verte tout autour, et pas de cheminée ; vingt et une nuits, du 9 au 29 janvier 2027 | `fievre-…` : `plaine`, `tasse`, `porte`, `plaque`, `file`, `brisquard`, `marmite`, `bol`, `margotin`, `carnets`, `dortoir`, `chemise`, `gateau`, `part`, `grenier`, `ardoise`, `plan`, `debout`, `couloir`, `mains`, `cahier`, `dos-a-dos`, `charrette`, `tour`, `formule`, `goutte`, `rouleau`, `assiettes`, `tableau`, `deux`, `idee`, `fete`, `chevet`, `flamme`, `mecanique`, `tison`, `lettres`, `lueurs`, `foule`, `seuil`, `question`, `verte` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -522,6 +523,27 @@ la lettre. « On va où ? — Nulle part. » C'est une île, et elle s'appelle *
 Indices semés : hamac, oreiller, trace de pas à ta taille (1) ; « Toujours un plaisir, cap… » (2) ; le chapeau (3) ; le portrait sans visage (4) ; « Merci pour rien » (5) ; la clé cousue avec tes propres points (6) ; « Celui
 qui demande ne voit que la dernière flèche » (7) ; « Interdit ? Ce serait avouer qu'il y a quelque chose là-bas » (2, dans une réponse fausse).
 
+## Le secret d'Où tombe la fièvre
+
+Une infirmerie pour dragons, où plus personne ne guérit. En tête du registre, une ligne sans nom porte 32 767 degrés de trop, et « on ne la compte pas ». Tison demande : « Quand la fièvre tombe, elle tombe où ? » Le livre répond :
+sur quelqu'un. Son thème : **on demande « ça va ? », et l'on n'attend pas la réponse.**
+
+- **Bouillotte**, le petit vieux en manches de chemise qui fait le thé, les lits, tout, est cette ligne. C'est **Lychnos** (Λύχνος, « la lampe »), le fondateur. Il y a cent ans, il a posé un déclencheur sur la table des patients : tout degré
+  enlevé à un malade est ajouté au sien. La nuit, il tourne pieds nus dans la neige, pour ne brûler personne en dormant : le chemin vert, c'est lui. Il est le seul à demander « Ça va ? » *en attendant la réponse*. Quand on lui
+  retourne la question, il dit « Moi ? Oh, moi, ça va ».
+- **Pourquoi plus personne ne guérit** (13, 14). Sa case est un `SMALLINT` : à 32 767, elle est pleine. Le déclencheur échoue, donc le soin est annulé ; et la formule attrape l'erreur pour souhaiter bonne nuit. Il a écrit ce `CATCH` lui-même.
+- **Trois fois la même histoire de tissu**, un type trop petit : `VARCHAR` a perdu son nom (2, 18) ; `SMALLINT` l'a rempli (14) ; `INT` cache la moitié de degré (21).
+- **La fausse bonne idée** (16) : agrandir la case. Tout le monde guérit en une nuit, on danse, et ses chaussons fument. Ce soir-là, il n'attend pas la réponse. C'est **Pépite**, la petite, qui voit les deux nombres et refuse : « Rends-la-moi » (17).
+- **La Doyenne Camphre** ne pose jamais de question, de tout le livre : la plaque dit ON NE DEMANDE RIEN. *Vérifier qu'aucune de ses phrases ne finit par « ? » avant l'épisode 21.* Elle se retient (4, 7, 17), puis elle s'assoit dans la neige et
+  demande : « Et vous, Bouillotte… Comment ça va ? » Il répond : « Pas très bien. » La plaque voulait dire que c'était gratuit : ce sont les derniers mots du livre. À partir de l'épisode 16, elle est violette.
+- **Brisquard**, le gros dragon aux quarante et une maladies et à zéro degré, n'a jamais été malade : il a entendu Bouillotte, une nuit, il y a quarante et un ans, et il lui fallait une raison de rester (11).
+- **La fin** (18 à 21) : on endort la mécanique (la fièvre tombe sur le plus proche, Tison, puis dans un bocal de miel) ; on écrit à tous ceux qu'il a guéris ; il faut deux personnes par degré, 65 600 pour 32 800, et la dernière, c'est toi. Bouillotte
+  pose un verrou, `THROW 50010, N'Moi ? Oh, ça va.'` : on n'aide pas quelqu'un de force. Un demi-degré chacun, un seul éternuement, et la neige s'envole. Le dernier ordre lui rend son nom ; la mécanique cherche la ligne sans nom, et ne la trouve plus.
+- **Les nombres.** Les soins de cent ans font 32 767 (8). Les quatorze autres malades ont 25 degrés à eux tous, donc 32 792 après la fête (16) ; Pépite passe de 4 (1) à 8 (17), en prête deux (18). 32 792 + 6 + 1 (Tison) + 1 (le bocal) = 32 800.
+
+Indices semés : l'herbe verte en plein hiver (1) ; la neige déjà fondue devant son balai, « c'est bien, six lettres » (2) ; « *Et toi ?* », dit Brisquard (3) ; la marmite qui bout parce qu'il est adossé contre, la neige dans un bol, le bol vide (4) ;
+Margotin, le marchand de bois, à qui l'on n'a jamais rien acheté (5) ; la chemise qui fume (6) ; le gâteau cuit sans four, la part mangée (7) ; aucune tasse pour le lit 0 (9).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1007,8 +1029,29 @@ qui demande ne voit que la dernière flèche » (7) ; « Interdit ? Ce serait av
 | Laravel 19 | il n'a lu que la première page | leçon 20 : après-demain, à midi, la brume se lèvera |
 | Laravel 20 | la mer, le ciel, et rien d'autre : le chef-d'œuvre de Badigeon | leçon 21 : la peinture n'est pas sèche |
 | Laravel 21 | du bleu sur le gant ; « Ici, rien » ; « De nulle part » | rien : le livre est fini |
+| SQL Server 1 | une infirmerie où plus personne ne guérit ; une ligne sans nom, 32 767 degrés ; « elle tombe où ? » | leçon 2 : une page neuve, et bien choisir le tissu |
+| SQL Server 2 | la plaque aux six points est le nom de quelqu'un, en six lettres ; « personne ne porte tout » | leçon 3 : des bracelets, et quelqu'un éternue |
+| SQL Server 3 | Brisquard, zéro degré, refuse de partir : « Pas maintenant » ; « Et toi ? » | leçon 4 : seize étiquettes pour quinze lits |
+| SQL Server 4 | de la neige dans un bol ; le bol de personne est vide, essuyé avec du pain | leçon 5 : lire la ligne |
+| SQL Server 5 | la ligne sans nom est la première inscrite, et ne s'est jamais plainte ; Margotin n'a jamais vendu une bûche | leçon 6 : la ronde, et la dernière page |
+| SQL Server 6 | quelqu'un borde tout le monde ; une chemise trempée, brûlante, pend au bout de la salle | leçon 7 : un anniversaire |
+| SQL Server 7 | elle est là depuis cent ans, jour pour jour ; aucun soin n'est écrit depuis dix jours | leçon 8 : et si on additionnait ? |
+| SQL Server 8 | toutes les fièvres tombées en cent ans font 32 767 : c'est une addition | leçon 9 : où est le lit 0 ? |
+| SQL Server 9 | le lit 0, c'est « debout » ; dans cette maison, il n'y a pas de feu | leçon 10 : « Ça va ? », et pas de réponse |
+| SQL Server 10 | la chaleur suit Bouillotte ; deux mains brûlées dans le bois | leçon 11 : qui d'autre le savait ? |
+| SQL Server 11 | Brisquard veille sur lui depuis quarante et un ans, en faisant semblant d'être malade | leçon 12 : mets des bottes |
+| SQL Server 12 | il tourne pieds nus autour de la maison, toute la nuit ; l'herbe, c'est lui | leçon 13 : la formule de la Doyenne |
+| SQL Server 13 | la formule répond « Bonne nuit », et ne soigne personne | leçon 14 : une trappe où tombent les erreurs |
+| SQL Server 14 | il est plein ; la Doyenne se brûle, et ne lâche pas la pile | leçon 15 : un tour de garde |
+| SQL Server 15 | quelqu'un marche à côté de lui ; il rit | leçon 16 : une idée simple, méfie-toi |
+| SQL Server 16 | on agrandit la case, tout le monde guérit ; il n'attend plus la réponse | leçon 17 : Pépite veut regarder |
+| SQL Server 17 | « C'est à lui que je la donne ? Rends-la-moi. » | leçon 18 : une mécanique cachée, et signée |
+| SQL Server 18 | Bouillotte est Lychnos, le fondateur ; la fièvre tombe sur Tison, puis dans un bocal | leçon 19 : la porter à plusieurs |
+| SQL Server 19 | on écrit à tous ceux qu'il a guéris ; Margotin en est ; des lumières sur la plaine | leçon 20 : il demande pour qui sont les tasses |
+| SQL Server 20 | il manque une personne, et c'est toi ; « Msg 50010 : Moi ? Oh, ça va » | leçon 21 : lui poser la question |
+| SQL Server 21 | « Pas très bien » ; un demi-degré chacun ; son nom rendu ; « ça voulait dire que c'était gratuit » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi » et « Cap sur nulle part » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part » et « Où tombe la fièvre » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

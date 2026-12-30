@@ -9347,3 +9347,13 @@ Tu te réveilles dans un hamac, sur un navire qui parle, sans aucun souvenir d'y
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 854 écrans, dans les deux thèmes.
 - Six pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de SQL Server : « Où tombe la fièvre », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+- Les 21 leçons de `cours-sqlserver` ont leur épisode : 84 étapes, 42 dessins. Une infirmerie pour dragons, seule dans la neige, où plus personne ne guérit.
+- **Un petit SQL Server dans la page.** `sqlserver.js` (sans réseau, bâti sur `mysql.js`) lit le T-SQL des leçons et répond comme le vrai : mêmes lignes, mêmes messages, mêmes numéros d'erreur, même ligne fautive. Chaque refus fréquent est
+  expliqué en français sous la phrase anglaise.
+- **Le vrai SQL Server prouve tout**, sur GitHub seulement : une quatrième machine le lance dans sa boîte Docker (licence acceptée pour cette vérification, avec l'accord de la propriétaire du site) et rejoue chaque ordre des jeux, juste ou faux, plus
+  570 essais écrits pour l'occasion. Les réglages ont corrigé environ 170 différences. Rien ne s'installe sur l'ordinateur.
+- `jeu.js` : les explications des erreurs de MySQL ont rejoint `mysql.js` ; une réponse refusée ne s'affiche plus deux fois ; « 32 767 » ne se coupe plus en fin de ligne ; « @@ » n'est plus pris pour la place d'une réponse, ce qui répare
+  l'affichage de `git diff` dans les épisodes 4 et 5 de Git (un crayon s'y glissait).

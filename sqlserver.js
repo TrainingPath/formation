@@ -262,7 +262,7 @@
       return { e, nom: alias !== null ? alias : e.t === "col" ? e.n : "" };
     }
     cadre() {                                                      // un mot seul, ici, serait le nom d'une fenêtre : il n'y en a jamais
-      const l = this.J[this.i - 1].ligne, apres = this.J[this.i + 1]; if (this.libre() && !this.est("ROWS", "RANGE") && !(this.est("PARTITION") && apres.u === "BY")) { if (/^(ORDER|\))$/.test(apres.u)) refus(5362, this.nom()); this.i += 2; this.faute(); }
+      const l = this.J[this.i - 1].ligne, apres = this.J[this.i + 1]; if (this.libre() && !this.est("ROWS", "RANGE") && !(this.est("PARTITION") && apres.u === "BY")) { if (apres.u === "ORDER") refus(5362, this.nom()); this.i += apres.u === ")" ? 1 : 2; this.faute(); }
       return { ...super.cadre(), l };
     }
     jointures() {

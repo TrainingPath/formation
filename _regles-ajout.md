@@ -286,6 +286,11 @@ avec `--voir`), et le code des autres étapes a pour preuve `{ lang: "mysql" }`,
 à 9 heures. À chaque vérification, `_outils/jeu/banc-mysql.js` rejoue tous les ordres, justes et faux, sur un vrai serveur, et compare lignes, noms de colonnes, comptes et refus. Ce que
 `mysql.js` ne connaît pas (`EXPLAIN`, les curseurs, les droits…), il le dit ; ces leçons-là se jouent autrement.
 
+**SQL Server** : la même chose, avec `moteur: "sqlserver"` et `{ lang: "sqlserver" }`. `sqlserver.js` est bâti sur `mysql.js` : les nombres exacts, les jointures et les fenêtres viennent de là ; la langue (T-SQL, `GO`, variables,
+procédures, déclencheurs, `TRY … CATCH`, `MERGE`), les types, les contraintes et les refus sont à lui. `PRINT` compte dans la sortie d'un programme. Le vrai SQL Server ne tourne que sur GitHub, dans sa boîte Docker (partie « sqlserver » de la
+vérification) : `_outils/jeu/banc-sqlserver.js` y rejoue tous les ordres des jeux, plus les 570 essais de `essais-sqlserver.sql`, et compare tout, jusqu'aux numéros de ligne des refus. Un défaut trouvé : ajoute-le aux essais, puis corrige.
+Il refuse, en le disant, ce que les leçons n'emploient pas (`APPLY`, tables temporaires, `RAISERROR`, colonnes calculées, `IF UPDATE(…)`…). Dans `montre`, « @variable » et « @@ROWCOUNT » ne sont pas des trous : seul un « @ » isolé en est un.
+
 **YAML** (`"yaml"`) : la page compare, le décalage compte. `sortie` est ce que la machine y lit, en JSON, clés rangées.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
