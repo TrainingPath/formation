@@ -25,7 +25,7 @@
     121: [15, 1, "The select list for the INSERT statement contains more items than the insert list. The number of SELECT values must match the number of INSERT columns.", "avant"],
     134: [15, 1, "The variable name '%s' has already been declared. Variable names must be unique within a query batch or stored procedure.", "avant"], 137: [15, 2, "Must declare the scalar variable \"%s\".", "avant"],
     141: [15, 1, "A SELECT statement that assigns a value to a variable must not be combined with data-retrieval operations.", "avant"], 144: [15, 1, "Cannot use an aggregate or a subquery in an expression used for the group by list of a GROUP BY clause.", "avant"],
-    145: [15, 1, "ORDER BY items must appear in the select list if SELECT DISTINCT is specified.", "avant"], 147: [15, 1, "An aggregate " + PRESENT, "avant"], 157: [15, 1, "An aggregate may not appear in the set list of an UPDATE statement.", "avant"], 155: [15, 1, "'%s' is not a recognized %s option.", "avant"], 156: [15, 1, "Incorrect syntax near the keyword '%s'.", "avant"],
+    145: [15, 1, "ORDER BY items must appear in the select list if SELECT DISTINCT is specified.", "avant"], 147: [15, 1, "An aggregate " + PRESENT, "avant"], 157: [15, 1, "An aggregate may not appear in the set list of an UPDATE statement.", "avant"], 153: [15, 2, "Invalid usage of the option %s in the %s statement.", "avant"], 155: [15, 1, "'%s' is not a recognized %s option.", "avant"], 156: [15, 1, "Incorrect syntax near the keyword '%s'.", "avant"],
     164: [15, 1, "Each GROUP BY expression must contain at least one column that is not an outer reference.", "avant"], 174: [15, 1, "The %s function requires %s argument(s).", "avant"], 189: [15, 1, "The %s function requires %s to %s arguments.", "avant"],
     195: [15, 10, "'%s' is not a recognized built-in function name.", "avant"], 201: [16, 4, "Procedure or function '%s' expects parameter '%s', which was not supplied."], 205: [16, 1, "All queries combined using a UNION, INTERSECT or EXCEPT operator must have an equal number of expressions in their target lists.", "avant"],
     206: [16, 2, "Operand type clash: %s is incompatible with %s", "avant"], 207: [16, 1, "Invalid column name '%s'.", "avant"], 208: [16, 1, "Invalid object name '%s'.", "avant"], 209: [16, 1, "Ambiguous column name '%s'.", "avant"],
@@ -34,7 +34,7 @@
     245: [16, 1, "Conversion failed when converting the %s value '%s' to data type %s.", "lot"], 263: [16, 1, "Must specify table to select from.", "avant"],
     264: [16, 1, "The column name '%s' is specified more than once in the SET clause or column list of an INSERT. A column cannot be assigned more than one value in the same clause. Modify the clause to make sure that a column is updated only once. If this statement updates or inserts columns into a view, column aliasing can conceal the duplication in your code.", "avant"],
     266: [16, 2, "Transaction count after EXECUTE indicates a mismatching number of BEGIN and COMMIT statements. Previous count = %s, current count = %s."],
-    319: [15, 1, "Incorrect syntax near the keyword 'with'. If this statement is a common table expression, an xmlnamespaces clause or a change tracking context clause, the previous statement must be terminated with a semicolon.", "avant"],
+    313: [16, 2, "An insufficient number of arguments were supplied for the procedure or function %s.", "avant"], 319: [15, 1, "Incorrect syntax near the keyword 'with'. If this statement is a common table expression, an xmlnamespaces clause or a change tracking context clause, the previous statement must be terminated with a semicolon.", "avant"],
     334: [16, 1, "The target table '%s' of the DML statement cannot have any enabled triggers if the statement contains an OUTPUT clause without INTO clause.", "avant"], 443: [16, 15, "Invalid use of a side-effecting operator '%s' within a function.", "avant"], 455: [16, 2, "The last statement included within a function must be a return statement.", "avant"],
     512: [16, 1, "Subquery returned more than 1 value. This is not permitted when the subquery follows =, !=, <, <= , >, >= or when the subquery is used as an expression."], 515: [16, 2, "Cannot insert the value NULL into column '%s', table '%s'; column does not allow nulls. %s fails."],
     530: [16, 1, "The statement terminated. The maximum recursion %s has been exhausted before statement completion."], 544: [16, 1, "Cannot insert explicit value for identity column in table '%s' when IDENTITY_INSERT is set to OFF."],
@@ -45,12 +45,12 @@
     1767: [16, 0, "Foreign key '%s' references invalid table '%s'."], 1769: [16, 1, "Foreign key '%s' references invalid column '%s' in referencing table '%s'."], 1770: [16, 0, "Foreign key '%s' references invalid column '%s' in referenced table '%s'."],
     1773: [16, 0, "Foreign key '%s' has implicit reference to object '%s' which does not have a primary key defined on it."], 1776: [16, 0, "There are no primary or candidate keys in the referenced table '%s' that match the referencing column list in the foreign key '%s'."], 1778: [16, 0, "Column '%s' is not the same data type as referencing column '%s' in foreign key '%s'."],
     1785: [16, 0, "Introducing FOREIGN KEY constraint '%s' on table '%s' may cause cycles or multiple cascade paths. Specify ON DELETE NO ACTION or ON UPDATE NO ACTION, or modify other FOREIGN KEY constraints."], 1801: [16, 3, "Database '%s' already exists. Choose a different database name."],
-    1902: [16, 3, "Cannot create more than one clustered index on table '%s'. Drop the existing clustered index '%s' before creating another."], 1911: [16, 1, "Column name '%s' does not exist in the target table or view."], 1913: [16, 1, "The operation failed because an index or statistics with name '%s' already exists on table '%s'."],
+    1902: [16, 3, "Cannot create more than one clustered index on table '%s'. Drop the existing clustered index '%s' before creating another."], 1911: [16, 1, "Column name '%s' does not exist in the target table or view."], 1913: [16, 1, "The operation failed because an index or statistics with name '%s' already exists on table '%s'.", "fin"],
     2601: [14, 1, "Cannot insert duplicate key row in object '%s' with unique index '%s'. The duplicate key value is (%s)."], 2627: [14, 1, "Violation of %s constraint '%s'. Cannot insert duplicate key in object '%s'. The duplicate key value is (%s)."],
-    2628: [16, 1, "String or binary data would be truncated in table '%s', column '%s'. Truncated value: '%s'."], 2705: [16, 3, "Column names in each table must be unique. Column name '%s' in table '%s' is specified more than once."], 2714: [16, 6, "There is already an object named '%s' in the database."],
+    2628: [16, 1, "String or binary data would be truncated in table '%s', column '%s'. Truncated value: '%s'."], 2705: [16, 3, "Column names in each table must be unique. Column name '%s' in table '%s' is specified more than once."], 2714: [16, 6, "There is already an object named '%s' in the database.", "fin"],
     2715: [16, 6, "Column, parameter, or variable #%s: Cannot find data type %s.", "avant"], 2744: [16, 2, "Multiple identity columns specified for table '%s'. Only one identity column per table is allowed."], 2812: [16, 62, "Could not find stored procedure '%s'."],
     3609: [16, 1, "The transaction ended in the trigger. The batch has been aborted.", "lot"], 3701: [11, 5, "Cannot drop the %s '%s', because it does not exist or you do not have permission."], 3726: [16, 1, "Could not drop object '%s' because it is referenced by a FOREIGN KEY constraint."],
-    3728: [16, 1, "'%s' is not a constraint."], 3727: [16, 0, "Could not drop constraint. See previous errors."], 3902: [16, 1, "The COMMIT TRANSACTION request has no corresponding BEGIN TRANSACTION."], 3903: [16, 1, "The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION."],
+    3728: [16, 1, "'%s' is not a constraint."], 8197: [16, 4, "The object '%s' does not exist or is invalid for this operation.", "avant"], 3727: [16, 0, "Could not drop constraint. See previous errors."], 3902: [16, 1, "The COMMIT TRANSACTION request has no corresponding BEGIN TRANSACTION."], 3903: [16, 1, "The ROLLBACK TRANSACTION request has no corresponding BEGIN TRANSACTION."],
     3930: [16, 1, "The current transaction cannot be committed and cannot support operations that write to the log file. Roll back the transaction.", "lot"], 3998: [16, 1, "Uncommittable transaction is detected at the end of the batch. The transaction is rolled back.", "lot"],
     4104: [16, 1, "The multi-part identifier \"%s\" could not be bound.", "avant"], 4108: [15, 1, "Windowed functions can only appear in the SELECT or ORDER BY clauses.", "avant"], 4112: [15, 1, "The function '%s' must have an OVER clause with ORDER BY.", "avant"],
     4121: [16, 1, "Cannot find either column \"%s\" or the user-defined function or aggregate \"%s\", or the name is ambiguous.", "avant"], 4145: [15, 1, "An expression of non-boolean type specified in a context where a condition is expected, near '%s'.", "avant"],
@@ -63,12 +63,13 @@
     8134: [16, 1, "Divide by zero error encountered."], 8144: [16, 2, "Procedure or function %s has too many arguments specified."], 8145: [16, 1, "%s is not a parameter for procedure %s."], 8146: [16, 2, "Procedure %s has no parameters and arguments were supplied."],
     8155: [16, 2, "No column name was specified for column %s of '%s'.", "avant"], 8156: [16, 1, "The column '%s' was specified multiple times for '%s'.", "avant"], 8162: [16, 2, "The formal parameter \"%s\" was not declared as an OUTPUT parameter, but the actual parameter passed in requested output."],
     8672: [16, 1, "The MERGE statement attempted to UPDATE or DELETE the same row more than once. This happens when a target row matches more than one source row. A MERGE statement cannot UPDATE/DELETE the same row of the target table multiple times. Refine the ON clause to ensure a target row matches at most one source row, or use the GROUP BY clause to group the source rows."],
-    10704: [15, 1, "To rethrow an error, a THROW statement must be used inside a CATCH block. Insert the THROW statement inside a CATCH block, or add error parameters to the THROW statement.", "avant"], 10709: [16, 1, "The number of columns for each row in a table value constructor must be the same.", "avant"],
-    10713: [15, 1, "A MERGE statement must be terminated by a semi-colon (;).", "avant"], 10741: [15, 2, "A TOP can not be used in the same query or sub-query as a OFFSET.", "avant"], 10753: [15, 1, "The function '%s' must have an OVER clause.", "avant"],
+    10710: [15, 1, "An action of type '%s' is not allowed in the '%s' clause of a MERGE statement.", "avant"], 10704: [15, 1, "To rethrow an error, a THROW statement must be used inside a CATCH block. Insert the THROW statement inside a CATCH block, or add error parameters to the THROW statement.", "avant"], 10709: [16, 1, "The number of columns for each row in a table value constructor must be the same.", "avant"],
+    10713: [15, 1, "A MERGE statement must be terminated by a semi-colon (;).", "avant"], 10741: [15, 2, "A TOP can not be used in the same query or sub-query as a OFFSET.", "avant"], 10753: [15, 3, "The function '%s' must have an OVER clause.", "avant"],
     35100: [16, 10, "Error number %s in the THROW statement is outside the valid range. Specify an error number in the valid range of 50000 to 2147483647.", "fin"]
   };
-  const refus = (n, ...a) => { const [g, e, phrase, arret = ""] = PHRASES[n], x = new Refus(phrase.replace(/%s/g, () => a.shift())); throw Object.assign(x, { n, g, e, arret }); };
+  const refus = (n, ...a) => { const [g, e, phrase, arret = ""] = PHRASES[n], x = new Refus(phrase.replace(/%s/g, () => a.shift())); throw Object.assign(x, { n: parseInt(n), g, e, arret }); };
   /* Le cœur commun parle par les numéros de MySQL : les voici dans ceux de SQL Server. */
+  PHRASES["195s"] = [15, 5, "'%s' is not a recognized SET option.", "avant"]; PHRASES["155c"] = [15, 2, "'%s' is not a recognized CURSOR option.", "avant"];
   const DU_COEUR = {
     1049: n => refus(911, n), 1052: n => refus(209, n), 1054: n => refus(n.includes(".") ? 4104 : 207, n), 1060: n => refus(8156, n, ""), 1064: () => refus(102, ""), 1066: n => refus(1013, n, n), 1111: () => refus(147), 1241: () => refus(116), 1242: () => refus(512),
     3593: () => refus(4108), 3636: () => refus(530, 100)
@@ -79,7 +80,8 @@
     refus: (code, a) => DU_COEUR[code] ? DU_COEUR[code](...a) : refus(102, "")
   });
   const { Refus, inconnu, Dec, exact, un, zero, bool, vrai, bas, comparer, cles, uniques, op, lit, FENETRES, AGREGATS, Lecteur, chercher, enfants, agrege, vide } = atelier;
-  const aLaLigne = (l, f) => { try { return f(); } catch (x) { if (x instanceof Refus && x.ligne === undefined) x.ligne = l; throw x; } };
+  const avec = (plus, f) => { try { return f(); } catch (x) { if (x instanceof Refus) for (const k in plus) if (x[k] === undefined || k === "e") x[k] = plus[k]; throw x; } };      // ce que l'on sait de plus sur un refus : sa ligne, sa procédure, son état
+  const aLaLigne = (ligne, f) => avec({ ligne }, f);
 
   /* ---------- 2. les types ---------- */
   const ENTIERS = { tinyint: [0n, 255n, 3], smallint: [-32768n, 32767n, 5], int: [-(2n ** 31n), 2n ** 31n - 1n, 10], bigint: [-(2n ** 63n), 2n ** 63n - 1n, 19] };
@@ -128,7 +130,7 @@
       case "dec": {
         if (date.test(de.k)) refus(206, de.nom, vers.nom);
         const x = de.k === "txt" ? exact(v) || refus(8114, de.nom, "numeric") : v instanceof Dec ? v : exact(v.toFixed(12)), r = x.a(vers.s), max = 10n ** BigInt(vers.p);
-        if (r.v >= max || r.v <= -max) refus(8115, de.k === "txt" || de.k === "int" ? de.nom : "numeric", "numeric");
+        if (r.v >= max || r.v <= -max) avec({ e: de.k === "dec" ? 8 : 2 }, () => refus(8115, de.k === "txt" || de.k === "int" ? de.nom : "numeric", "numeric"));
         return r;
       }
       case "dbl": if (date.test(de.k)) refus(206, de.nom, "float"); return de.k === "txt" && !/^\s*[-+]?(\d+\.?\d*|\.\d+)(e[-+]?\d+)?\s*$/i.test(v) ? refus(8114, de.nom, "float") : +v;
@@ -333,7 +335,8 @@
     bloc(mot) { const l = this.lot("END"); if (!l.length && mot !== "CATCH") this.faute(); this.veut("END"); if (mot) this.veut(mot); return l; }
     ordre() {
       const j = this.j; if (this.est("SELECT", "WITH")) return { ...this.requete(), l: j.ligne };
-      if (!Object.prototype.hasOwnProperty.call(ORDRES, j.u || "")) { if (/^(RAISERROR|GRANT|DENY|REVOKE|BACKUP|RESTORE|WAITFOR|GOTO|SAVE|DBCC|CHECKPOINT|KILL|OPEN|FETCH|CLOSE|DEALLOCATE|BULK)$/.test(j.u)) inconnu(j.u); if (this.i || !this.libre()) this.faute(); return { ...ORDRES.EXEC(this), l: j.ligne }; }      // un nom, tout au début du lot : la procédure qui s'appelle ainsi
+      if (j.u === "FETCH") aLaLigne(j.ligne, () => /^(NEXT|FIRST)$/.test(this.J[this.i + 1].u) ? refus(153, this.J[this.i + 1].v, "FETCH") : inconnu("FETCH"));
+      if (!Object.prototype.hasOwnProperty.call(ORDRES, j.u || "")) { if (/^(RAISERROR|GRANT|DENY|REVOKE|BACKUP|RESTORE|WAITFOR|GOTO|SAVE|DBCC|CHECKPOINT|KILL|OPEN|CLOSE|DEALLOCATE|BULK)$/.test(j.u)) inconnu(j.u); if (this.i || !this.libre()) this.faute(); return { ...ORDRES.EXEC(this), l: j.ligne }; }      // un nom, tout au début du lot : la procédure qui s'appelle ainsi
       this.i++; return { ...ORDRES[j.u](this, j), l: j.ligne };
     }
     poses() {
@@ -346,8 +349,10 @@
     params() { return this.liste(() => { const v = this.variable(); this.prend("AS"); return { nom: v.n, dit: v.dit, type: this.type(1), def: this.prend("=") ? this.expr() : undefined, sortie: !!this.prend("OUTPUT", "OUT") }; }); }
     /* Vues, procédures, fonctions, déclencheurs : toujours en tête de leur lot, et seuls dedans. */
     objet(g, sorte, premier) {
-      if (this.J[0] !== premier) aLaLigne(premier.ligne, () => refus(111, SEULS[g]));
-      const o = { t: "objet", g, sorte, ...this.cible() };
+      const o = { t: "objet", g, sorte, ...this.cible() }; if (this.J[0] !== premier) avec({ ligne: premier.ligne, ...(g === "PROCEDURE" ? { proc: o.nom } : { e: 9 }) }, () => refus(111, SEULS[g]));
+      return avec({ proc: o.nom }, () => this.suiteObjet(g, o));
+    }
+    suiteObjet(g, o) {
       if (g === "VIEW") { if (this.est("(")) o.cols = this.noms(); this.veut("AS"); o.q = this.interne(); }
       else if (g === "PROCEDURE") { const p = this.prend("("); o.params = this.j.k === "var" ? this.params() : []; if (p) this.veut(")"); if (this.est("WITH")) inconnu("WITH dans une procédure"); this.veut("AS"); o.corps = this.lot(); if (!o.corps.length) this.faute(); }
       else if (g === "FUNCTION") {
@@ -374,7 +379,7 @@
       p.prend("INTO"); const o = { t: "merge", ...p.cible(), cas: [] }; if (p.prend("AS") || p.libre()) o.alias = p.nom(); p.veut("USING"); o.src = p.table(); p.veut("ON"); o.on = p.cond();
       while (p.prend("WHEN")) {
         const non = !!p.prend("NOT"); p.veut("MATCHED"); const cote = non && p.prend("BY") ? p.prend("SOURCE", "TARGET") || p.faute() : "TARGET", c = { quand: !non ? "LES DEUX" : cote, si: p.prend("AND") ? p.cond() : null }; p.veut("THEN");
-        if (c.quand === "TARGET") { p.veut("INSERT"); if (p.est("(")) c.cols = p.noms(); p.veut("VALUES"); c.valeurs = p.entre(() => p.liste(() => p.valeur())); } else if (p.prend("UPDATE")) { p.veut("SET"); c.pose = p.poses(); } else p.veut("DELETE");
+        if (c.quand === "TARGET") { if (p.est("UPDATE", "DELETE")) aLaLigne(p.j.ligne, () => refus(10710, p.j.u, "WHEN NOT MATCHED")); p.veut("INSERT"); if (p.est("(")) c.cols = p.noms(); p.veut("VALUES"); c.valeurs = p.entre(() => p.liste(() => p.valeur())); } else if (p.prend("UPDATE")) { p.veut("SET"); c.pose = p.poses(); } else { if (p.est("INSERT")) aLaLigne(p.j.ligne, () => refus(10710, "INSERT", non ? "WHEN NOT MATCHED BY SOURCE" : "WHEN MATCHED")); p.veut("DELETE"); }
         o.cas.push(c);
       }
       if (!o.cas.length) p.faute(); o.rend = p.rendre(); return o;
@@ -404,11 +409,11 @@
     },
     ENABLE(p, j) { p.veut("TRIGGER"); const noms = p.prend("ALL") ? null : p.liste(() => p.cible().nom); p.veut("ON"); return { t: "eveiller", actif: j.u === "ENABLE", noms, sur: p.cible() }; },
     USE(p) { return { t: "use", base: p.nom() }; },
-    DECLARE(p) { return { t: "declare", vars: p.liste(() => { const v = p.variable(); p.prend("AS"); if (p.est("TABLE", "CURSOR")) inconnu("les variables de type " + p.j.u); const type = p.type(1); return { v, type, e: p.prend("=") ? p.expr() : null }; }) }; },
+    DECLARE(p) { const j = p.j, k = p.J[p.i + 1] || {}; if (p.libre() && k.k === "mot" && k.u !== "CURSOR") aLaLigne(j.ligne, () => refus("155c", k.v)); return { t: "declare", vars: p.liste(() => { const v = p.variable(); p.prend("AS"); if (p.est("TABLE", "CURSOR")) inconnu("les variables de type " + p.j.u); const type = p.type(1); return { v, type, e: p.prend("=") ? p.expr() : null }; }) }; },
     SET(p) {
       if (p.j.k === "var") { const v = p.variable(), o = p.prend("=", "+=", "-=", "*=", "/=") || p.faute(), e = p.expr(); return { t: "set", v, e: o === "=" ? e : op(o[0], v, e) }; }
       if (p.prend("IDENTITY_INSERT")) return { t: "forcer", ...p.cible(), oui: p.marche() };
-      const n = p.nom().toUpperCase(), oui = /^(NOCOUNT|XACT_ABORT|ANSI_NULLS|QUOTED_IDENTIFIER)$/.test(n) ? p.marche() : inconnu("SET " + n); if (/^[AQ]/.test(n) && !oui) inconnu("SET " + n + " OFF"); return { t: "option", n, oui };
+      const j = p.j, n = p.nom().toUpperCase(); if (p.est("=")) aLaLigne(j.ligne, () => refus("195s", j.v)); const oui = /^(NOCOUNT|XACT_ABORT|ANSI_NULLS|QUOTED_IDENTIFIER)$/.test(n) ? p.marche() : inconnu("SET " + n); if (/^[AQ]/.test(n) && !oui) inconnu("SET " + n + " OFF"); return { t: "option", n, oui };
     },
     PRINT(p) { return { t: "print", e: p.expr() }; },
     IF(p) { const c = p.cond(), alors = p.ordre(), d = p.i; while (p.prend(";")); if (!p.prend("ELSE")) { p.i = d; return { t: "si", c, alors }; } return { t: "si", c, alors, sinon: p.ordre() }; },
@@ -503,7 +508,7 @@
   const ressemble = (s, l, i = 0, j = 0) => { for (; j < l.length; i++, j++) { if (l[j] === "%") { for (let k = i; k <= s.length; k++) if (ressemble(s, l, k, j + 1)) return true; return false; } if (i >= s.length || !l[j](s[i])) return false; } return i === s.length; };
 
   class Serveur extends Base {
-    constructor(o) { super(o); Object.assign(this, { cadre: this.nouveau(), options: {}, dits: [], refuses: [], touchees: 0, essais: 0, niveau: 0, trans: null, erreur: null, identite: null, tirage: 0, forcee: null }); }
+    constructor(o) { super(o); Object.assign(this, { cadre: this.nouveau(), options: {}, dits: [], refuses: [], touchees: 0, essais: 0, niveau: 0, trans: null, erreur: null, identite: null, reveils: 0, tirage: 0, forcee: null }); }
     nouveau(plus) { return { vars: new Map(), identite: null, ...plus }; }
     creerBase(nom) { this.bases.set(nom, { objets: new Map() }); }
     base(nom = this.db) { return [...this.bases].filter(([n]) => bas(n) === bas(nom)).map(x => x[1])[0] || refus(911, nom); }
@@ -516,9 +521,9 @@
       return s ? { type: n.n === "@@identity" ? dec(38, 0) : INT, v: s() } : n.n.startsWith("@@") ? inconnu(n.dit) : this.cadre.vars.get(n.n) || aLaLigne(n.l, () => refus(137, n.dit));
     }
     def(n) {                                                       // une fonction du langage, ou de la base
-      if (n.perso) { const f = this.objet(n.perso[n.perso.length - 1]); return f && f.g === "FUNCTION" && f.type ? f : aLaLigne(n.l, () => refus(4121, n.perso[0], n.perso.join("."))); }
-      const f = Object.prototype.hasOwnProperty.call(FN, n.n) ? FN[n.n] : AILLEURS.has(n.n) ? inconnu(n.n) : aLaLigne(n.l, () => refus(195, n.ecrit)), [min, max] = arite(f[0]);
-      if (n.args.length < min || n.args.length > max) aLaLigne(n.l, () => min === max ? refus(174, n.dit, min) : refus(189, n.dit, min, max)); return f;
+      if (n.perso) { const f = this.objet(n.perso[n.perso.length - 1]); if (!f || f.g !== "FUNCTION" || !f.type) aLaLigne(n.l, () => refus(4121, n.perso[0], n.perso.join("."))); if (n.args.length < f.params.length) aLaLigne(n.l, () => refus(313, n.perso.join("."))); if (n.args.length > f.params.length) avec({ ligne: n.l, arret: "avant" }, () => refus(8144, n.perso.join("."))); return f; }
+      const f = Object.prototype.hasOwnProperty.call(FN, n.n) ? FN[n.n] : AILLEURS.has(n.n) ? inconnu(n.n) : aLaLigne(n.l, () => refus(195, n.ecrit)), [min, max] = arite(f[0]).map(k => k + (n.unite ? 1 : 0)), donnes = n.args.length + (n.unite ? 1 : 0);
+      if (donnes < min || donnes > max) aLaLigne(n.l, () => min === max ? refus(174, n.dit, min) : refus(189, n.dit, min, max)); return f;
     }
 
     /* Le type d'une valeur, connu avant de la calculer : 7 / 2 fait 3, parce que ce sont deux entiers. */
@@ -622,8 +627,12 @@
       const vars = new Map((o.params || []).map((p, i) => [p.nom, { type: p.type, v: f.args[i] && f.args[i].t !== "defaut" ? convertir(this.val(f.args[i], env), this.typer(f.args[i], env), p.type) : p.def ? this.val(p.def, null) : null }])), r = this.entrer({ vars }, () => this.requete(o.q, null));
       return { cols: r.cols.map((c, i) => ({ ...c, nom: o.cols ? o.cols[i] : c.nom })), lignes: r.lignes };
     }
+    requete(q, env) {
+      for (const c of q.ctes || []) if (!c.cols) this.nommees(c.q, c.nom); return super.requete(q, env);
+    }
+    nommees(q, nom) { let c = q.corps; while (c && c.t === "ens") c = c.a; const k = c && c.items ? c.items.findIndex(x => !x.etoile && !x.nom) : -1; if (k >= 0) refus(8155, k + 1, nom); const d = c && c.items ? c.items.find((x, i) => x.nom && c.items.findIndex(y => bas(y.nom || "") === bas(x.nom)) < i) : null; if (d) refus(8156, d.nom, nom); }
     source(f, env) {
-      if (f.g !== "FULL") return super.source(f, env); const g = super.source({ ...f, g: "LEFT" }, env), d = super.source({ ...f, g: "RIGHT" }, env), k = super.source(f.a, env).sc.length;
+      if (f.t === "derivee" && !f.cols) this.nommees(f.q, f.alias); if (f.g !== "FULL") return super.source(f, env); const g = super.source({ ...f, g: "LEFT" }, env), d = super.source({ ...f, g: "RIGHT" }, env), k = super.source(f.a, env).sc.length;
       return { ...g, lignes: [...g.lignes, ...d.lignes.filter(l => l.slice(0, k).every(x => x.every(v => v === null)))] };
     }
     ensemble(c, env) {
@@ -633,7 +642,7 @@
       return { cols, lignes: c.tout ? l : uniques(l, cles) };
     }
     coeur(q, haut, ordre = []) {
-      const S = q.de ? this.source(q.de, haut) : { sc: [], lignes: [[]] }, sc = S.sc, rien = { sc, l: vide(sc), haut }, fenetres = e => e ? chercher(e, n => n.t === "fn" && n.over) : [];
+      if (q.items.some(x => x.pose) && !q.items.every(x => x.pose)) refus(141); const S = q.de ? this.source(q.de, haut) : { sc: [], lignes: [[]] }, sc = S.sc, rien = { sc, l: vide(sc), haut }, fenetres = e => e ? chercher(e, n => n.t === "fn" && n.over) : [];
       const id = n => JSON.stringify(n, (k, v) => /^(l|dit|ecrit)$/.test(k) ? undefined : v && v.t === "col" ? (x => x.e === rien ? x.i + "." + x.k : "↑" + bas(v.n))(this.trouver(v, rien)) : v);      // j.titre et titre, c'est la même colonne
       if (q.ou) { if (chercher(q.ou, agrege).length) refus(147); if (fenetres(q.ou).length) refus(4108); this.controler(q.ou, rien); }
       const items = q.items.flatMap(x => {
@@ -650,7 +659,7 @@
       let envs = S.lignes.map(l => ({ sc, l, haut })); if (q.ou) envs = envs.filter(e => vrai(this.val(q.ou, e)));
       if (groupes || [...items.map(x => x.e), q.ayant, ...tri.map(o => o.e)].some(e => e && chercher(e, agrege).length)) {
         const G = (groupes || []).map(id), libre = n => G.includes(id(n)) || agrege(n) ? null : n.t === "col" ? this.trouver(n, rien).e === rien ? n : null : enfants(n).map(libre).find(Boolean) || null;
-        const exiger = (e, code) => { const n = libre(e); if (n) { const x = this.trouver(n, rien); aLaLigne(n.l || q.l, () => refus(code, sc[x.i].alias + "." + x.col.nom)); } };
+        const exiger = (e, code) => { const n = libre(e); if (n) { const x = this.trouver(n, rien); aLaLigne(n.l || q.l, () => refus(code, ((sc[x.i].r || {}).nom || sc[x.i].alias) + "." + x.col.nom)); } };
         items.forEach(x => exiger(x.e, 8120)); if (q.ayant) exiger(q.ayant, 8121); tri.forEach(o => exiger(o.e, 8127));
         const g = new Map(); if (groupes) for (const e of envs) { const k = cles(groupes.map(x => this.val(x, e))); if (!g.has(k)) g.set(k, []); g.get(k).push(e); } else g.set("", envs);
         envs = [...g.values()].map(l => ({ sc, l: l.length ? l[0].l : rien.l, haut, groupe: l }));
@@ -659,7 +668,7 @@
       const fen = [...items.map(x => x.e), ...tri.map(o => o.e)].flatMap(fenetres); if (fen.length) { envs.forEach(e => { e.fen = new Map(); }); new Set(fen).forEach(n => this.fenetrer(n, envs, {})); }
       const cols = items.map((x, i) => ({ nom: x.nom, type: types[i], nul: true })); if (this.sec) envs = [];
       if (items.some(x => x.pose)) {                               // SELECT @x = …, une fois par ligne
-        if (!items.every(x => x.pose)) refus(141); if (tri.length) envs = this.trier(envs, tri);
+        if (tri.length) envs = this.trier(envs, tri);
         envs.forEach(e => items.forEach((x, i) => { const v = this.variable(x.pose); v.v = convertir(this.val(x.e, e), types[i], v.type); })); return { cols: [], lignes: [], pose: true, n: envs.length };
       }
       let lignes = envs.map(e => ({ e, v: items.map(x => this.val(x.e, e)) })); if (q.distinct) lignes = uniques(lignes, x => cles(x.v));
@@ -684,7 +693,7 @@
       const x = { ...c, nul: c.auto ? false : c.nul !== false, dite: c.nul }; if (c.def) { x.def = { e: c.def.e, nom: c.def.nom || this.nommer("DF", t, c.nom) }; this.controler(c.def.e, null); } if (c.auto) t.suivant = c.auto[0]; t.cols.push(x); return x;
     }
     poserRegle(t, r, verbe) {
-      if (r.nom && this.pris(r.nom)) this.avec1750(() => refus(2714, r.nom)); const k = n => this.place(t, n);
+      if (r.nom && this.pris(r.nom)) this.avec1750(() => avec({ e: 5 }, () => refus(2714, r.nom))); const k = n => this.place(t, n);
       if (r.g === "pk" || r.g === "uni") {
         const pk = r.g === "pk"; if (pk && t.cles.some(c => c.pk)) refus(8110, t.nom); const cols = r.cols.map(n => this.place(t, n, x => this.avec1750(() => refus(1911, x))));
         if (pk) cols.forEach(i => { if (t.cols[i].dite === true || (verbe === "ALTER TABLE" && t.cols[i].nul)) this.avec1750(() => refus(8111, t.nom)); t.cols[i].nul = false; });
@@ -703,7 +712,7 @@
     }
     poserCle(t, c) {
       const deja = t.cles.find(x => x.groupe); if (c.groupe && deja) refus(1902, t.nom, deja.nom); const vus = new Set();
-      if (c.unique) for (const l of t.lignes) { const v = cles(c.cols.map(k => l[k])); if (vus.has(v)) try { refus(1505, "dbo." + t.nom, c.nom, this.direCle(c, l)); } catch (x) { x.termine = !c.regle; throw x; } vus.add(v); } t.cles.push(c); this.ranger(t);
+      if (c.unique) for (const l of t.lignes) { const v = cles(c.cols.map(k => l[k])); if (vus.has(v)) try { refus(1505, "dbo." + t.nom, c.nom, this.direCle(c, l)); } catch (x) { x.termine = true; throw x; } vus.add(v); } t.cles.push(c); this.ranger(t);
     }
     direCle(c, l) { return c.cols.map(k => l[k] === null ? "<NULL>" : String(l[k])).join(", "); }
     ranger(t) { const c = t.cles.find(x => x.groupe); if (c) t.lignes = this.trier(t.lignes, c.cols.map(k => ({ k })), (o, l) => l[o.k]); }
@@ -724,8 +733,8 @@
         } else {
           const k = this.place(t, x.nom, n => refus(4924, x.a === "change" ? "ALTER" : "DROP", n, t.nom)), c = t.cols[k], verbe = x.a === "change" ? "ALTER" : "DROP";
           const gene = [...(x.a === "sansCol" && c.def ? [["object", c.def.nom]] : []), ...t.checks.filter(y => y.cols.includes(c.nom)).map(y => ["object", y.nom]), ...t.fks.filter(f => f.cols.includes(k)).map(y => ["object", y.nom]), ...t.cles.filter(y => y.cols.includes(k)).map(y => [y.regle ? "object" : "index", y.nom])];
-          if (gene.length && !(x.a === "change" && c.type.k === "txt" && x.type.nom === c.type.nom && x.type.n >= c.type.n && !t.cles.some(y => y.pk && y.cols.includes(k)))) { const l = gene.length > 1 ? inconnu("retirer une colonne dont plusieurs objets dépendent") : gene[0]; try { refus(5074, l[0], l[1], c.nom); } catch (y) { y.suite = [4922, "ALTER TABLE " + verbe + " COLUMN " + c.nom + " failed because one or more objects access this column."]; throw y; } }
-          if (x.a === "change") { const neuve = { ...c, type: x.type, nul: x.nul }; t.lignes = t.lignes.map(l => l.map((v, i) => i === k ? this.entrerDans(t, neuve, v, c.type, "ALTER TABLE") : v)); t.cols[k] = neuve; }
+          if (gene.length && !(x.a === "change" && x.type.nom === c.type.nom && !(t.cles.some(y => y.cols.includes(k)) && (c.type.k !== "txt" || x.type.n < c.type.n || t.cles.some(y => y.pk && y.cols.includes(k)))))) { const l = gene.length > 1 ? inconnu("retirer une colonne dont plusieurs objets dépendent") : gene[0]; try { refus(5074, l[0], l[1], c.nom); } catch (y) { y.suite = [4922, "ALTER TABLE " + verbe + " COLUMN " + c.nom + " failed because one or more objects access this column."]; throw y; } }
+          if (x.a === "change") { const neuve = { ...c, type: x.type, nul: x.nul }; try { t.lignes = t.lignes.map(l => l.map((v, i) => i === k ? this.entrerDans(t, neuve, v, c.type, "UPDATE") : v)); } catch (y) { if (y instanceof Refus) { y.termine = true; if (y.n === 2628) y.message = y.message.replace(/'[^']*'\.$/, "''."); } throw y; } t.cols[k] = neuve; }
           else { if (t.cols.length === 1) inconnu("retirer la dernière colonne"); t.cols.splice(k, 1); t.lignes = t.lignes.map(l => l.filter((v, i) => i !== k)); const p = i => i > k ? i - 1 : i; t.cles.forEach(y => { y.cols = y.cols.map(p); }); t.fks.forEach(f => { f.cols = f.cols.map(p); }); this.tables().forEach(T => T.fks.forEach(f => { if (bas(f.ref) === bas(t.nom)) f.refs = f.refs.map(p); })); }
         }
       }
@@ -759,7 +768,7 @@
     /* Un ordre passe en entier, ou pas du tout. S'il réveille un déclencheur, celui-ci travaille dans la même transaction. */
     atomique(f) {
       if (this.trans && this.trans.perdue) refus(3930); const revenir = this.photo(), seul = !this.trans; if (seul) this.trans = { n: 1, revenir, seule: true };
-      try { const r = f(); if (seul) this.trans = null; return r; } catch (x) { if (x.annule && this.trans && !seul && !this.essais) this.annuler(); else if (this.trans) { revenir(); if (x.annule && !seul) this.trans.perdue = true; } if (seul) this.trans = null; if (x instanceof Refus && x.n !== 544 && x.n !== 8101 && !x.arret) x.termine = true; throw x; }
+      try { const r = f(); if (seul) this.trans = null; return r; } catch (x) { if (x.annule && this.trans && !seul && !this.essais) this.annuler(); else if (this.trans) { revenir(); if (x.annule && !seul) this.trans.perdue = true; } if (seul) this.trans = null; if (x instanceof Refus) { if (!/^(544|8101|8672)$/.test(x.n) && !x.arret && !this.options.XACT_ABORT) x.termine = true; if (this.essais && x.n) this.compte(0); } throw x; }
     }
     /* Ce qui change, d'un seul coup : des paires [avant, après] ; null, quand la ligne n'existait pas ou n'existe plus. */
     changer(t, paires, verbe) {
@@ -776,8 +785,8 @@
       }
     }
     declencher(t, quoi, paires) {
-      const d = quand => t.decls.filter(x => x.actif && x.quand === quand && x.quoi.includes(quoi)), pseudo = { inserted: { cols: t.cols, lignes: paires.map(p => p[1]).filter(Boolean) }, deleted: { cols: t.cols, lignes: paires.map(p => p[0]).filter(Boolean) } };
-      return { remplace: d("INSTEAD").length > 0 && !(this.cadre.pseudo && this.cadre.sur === t && this.cadre.quand === "INSTEAD"), jouer: quand => { for (const x of d(quand)) { const n = this.touchees; try { this.entrer({ proc: x.nom, pseudo, sur: t, quand }, () => this.suite(x.corps)); } catch (e) { if (e instanceof Refus) { e.annule = true; if (!this.essais) e.arret = "lot"; } throw e; } this.touchees = n; if (!this.trans) refus(3609); } } };
+      const d = quand => t.decls.filter(x => x.actif && x.quand === quand && x.quoi.includes(quoi) && this.cadre.soi !== x), pseudo = { inserted: { cols: t.cols, lignes: paires.map(p => p[1]).filter(Boolean) }, deleted: { cols: t.cols, lignes: paires.map(p => p[0]).filter(Boolean) } };
+      return { remplace: d("INSTEAD").length > 0 && !(this.cadre.pseudo && this.cadre.sur === t && this.cadre.quand === "INSTEAD"), jouer: quand => { for (const x of d(quand)) { const n = this.touchees; try { this.reveils++; this.entrer({ proc: x.nom, pseudo, sur: t, quand, soi: x }, () => { this.lier(x.corps); return this.suite(x.corps); }); } catch (e) { if (e instanceof Refus) { e.annule = true; if (!this.essais) e.arret = "lot"; } throw e; } finally { this.reveils--; } this.touchees = n; if (!this.trans) refus(3609); } } };
     }
     sortie(t, o, l) {                                              // OUTPUT : une petite requête sur les lignes d'avant et d'après
       const nul = t.cols.map(() => null), sc = [{ alias: "inserted", cols: t.cols }, { alias: "deleted", cols: t.cols }, { alias: "$", cols: [{ nom: "$action", type: txt(10, true) }] }], rien = { sc, l: [nul, nul, [null]] };
@@ -855,7 +864,7 @@
     suite(l) {
       for (const o of l) {
         let r; try { r = this.executer(o); if (!/^(print|si|bloc|tantque|essayer|declare|retour)$/.test(o.t)) this.dernier = 0; }
-        catch (x) { if (!(x instanceof Refus) || x.n === undefined) throw x; if (x.ligne === undefined) x.ligne = o.l; if (x.proc === undefined) x.proc = this.cadre.proc || null; if (this.essais || x.arret || this.options.XACT_ABORT) throw x; this.noter(x); }
+        catch (x) { if (!(x instanceof Refus) || x.n === undefined) throw x; if (x.ligne === undefined) x.ligne = o.l; if (x.proc === undefined) x.proc = this.cadre.proc || null; if (this.essais || this.reveils || x.arret || this.options.XACT_ABORT) throw x; this.noter(x); }      // dans un déclencheur, tout refus arrête tout
         if (r) return r;
       }
     }
@@ -864,7 +873,7 @@
       const essai = (o, f) => { try { this.aSec(f); } catch (x) { if (!(x instanceof Refus) || x.n === undefined || (x.arret === "avant" && x.n !== 208)) { if (x.ligne === undefined) x.ligne = o.l; if (x.proc === undefined) x.proc = this.cadre.proc || null; throw x; } } };
       for (const o of l) {
         if (o.t === "declare") for (const { v, type, e } of o.vars) { if (this.cadre.vars.has(v.n)) aLaLigne(v.l, () => refus(134, v.dit)); if (e) essai(o, () => this.controler(e, null)); this.cadre.vars.set(v.n, { type, v: null }); }
-        else if (/^(requete|insert|update|delete|merge)$/.test(o.t)) essai(o, () => o.t === "requete" ? this.requete(o, null) : this[o.t](o)); else if (o.t === "set") essai(o, () => { this.variable(o.v); this.controler(o.e, null); this.typer(o.e, null); });
+        else if (/^(requete|insert|update|delete|merge)$/.test(o.t)) essai(o, () => o.t === "requete" ? this.requete(o, null) : this[o.t](o)); else if (o.t === "set") essai(o, () => { avec({ e: 1 }, () => this.variable(o.v)); this.controler(o.e, null); this.typer(o.e, null); });
         else if (o.t === "print") essai(o, () => { if (chercher(o.e, x => x.t === "sous").length) refus(1046); this.controler(o.e, null); }); else if (o.t === "retour" && o.e) essai(o, () => this.controler(o.e, null)); else if (o.t === "throw" && o.a) o.a.forEach(e => essai(o, () => this.controler(e, null)));
         else if (o.t === "exec") o.args.forEach(a => essai(o, () => { if (a.e.t !== "defaut") this.controler(a.e, null); })); else if (o.t === "si") { essai(o, () => this.controler(o.c, null)); this.lier([o.alors, ...(o.sinon ? [o.sinon] : [])]); } else if (o.t === "tantque") { essai(o, () => this.controler(o.c, null)); this.lier([o.corps]); }
         else if (o.t === "bloc") this.lier(o.corps); else if (o.t === "essayer") { this.lier(o.corps); this.lier(o.secours); }
@@ -873,7 +882,7 @@
     executer(o) {
       const v = e => this.val(e, null), T = e => this.typer(e, null);
       switch (o.t) {
-        case "requete": { const r = this.requete(o, null); if (r.pose) { this.touchees = r.n; return; } this.montrer(r); this.touchees = r.lignes.length; return; }
+        case "requete": { let r; try { r = this.requete(o, null); } catch (x) { if (this.essais && x instanceof Refus && x.n && x.arret !== "avant") this.montrer({ ...this.aSec(() => this.requete(o, null)), lignes: [] }); throw x; } if (r.pose) { this.touchees = r.n; return; } this.montrer(r); this.touchees = r.lignes.length; return; }
         case "insert": case "update": case "delete": case "merge": this[o.t](o); return;
         case "creerTable": case "alter": case "drop": case "index": this[o.t](o); return;
         case "creerBase": if ([...this.bases.keys()].some(n => bas(n) === bas(o.base))) refus(1801, o.base); this.creerBase(o.base); return;
@@ -896,7 +905,7 @@
         case "commit": if (!this.trans || this.trans.seule) refus(3902); if (this.trans.perdue) refus(3930); if (!--this.trans.n) this.trans = null; return;
         case "rollback": if (!this.trans) refus(3903); this.annuler(); return;
         case "throw": {
-          if (!o.a) throw this.erreur; const [n, m, e] = o.a.map(v); if (+n < 50000) refus(35100, n);
+          if (!o.a) throw Object.assign(this.erreur, { termine: false }); const [n, m, e] = o.a.map(v); if (+n < 50000) refus(35100, n);
           throw Object.assign(new Refus(enTexte(m, T(o.a[1]))), { n: +n, g: 16, e: +e, arret: "fin", ligne: o.l });
         }
         case "essayer": {
@@ -910,11 +919,11 @@
       }
     }
     creerObjet(o) {
-      const objets = this.base().objets, deja = objets.get(bas(o.nom)); if (o.sorte === "ALTER" ? !deja : deja && o.sorte !== "OU") o.sorte === "ALTER" ? refus(208, o.dit) : refus(2714, o.nom);
+      const objets = this.base().objets, deja = objets.get(bas(o.nom)); if (o.sorte === "ALTER" ? !deja : deja && o.sorte !== "OU") avec({ proc: o.nom, e: o.sorte === "ALTER" ? 6 : 3 }, () => o.sorte === "ALTER" ? refus(208, o.dit) : refus(2714, o.nom));
       const x = { ...o, actif: true, params: o.params || [] }, cadre = { vars: new Map(x.params.map(p => [p.nom, { type: p.type, v: null }])), proc: o.nom };
-      if (o.g === "TRIGGER") { const t = this.table(o.sur.nom, undefined, o.l); Object.assign(cadre, { pseudo: { inserted: { cols: t.cols, lignes: [] }, deleted: { cols: t.cols, lignes: [] } } }); this.entrer(cadre, () => this.lier(o.corps)); t.decls = [...t.decls.filter(d => d !== deja), x]; }
-      else if (o.q) { const r = this.entrer(cadre, () => { try { return this.aSec(() => this.requete(o.q, null)); } catch (y) { if (y instanceof Refus && y.proc === undefined) y.proc = o.nom; throw y; } }), k = r.cols.findIndex((c, i) => !(o.cols ? o.cols[i] : c.nom)); if (k >= 0) aLaLigne(o.l, () => { try { refus(4511, k + 1); } catch (y) { y.proc = o.nom; throw y; } }); }
-      else { if (o.g === "FUNCTION") { const mal = l => l.forEach(y => { if (/^(insert|update|delete|merge)$/.test(y.t)) aLaLigne(y.l, () => { try { refus(443, y.t.toUpperCase()); } catch (z) { z.proc = o.nom; throw z; } }); mal([].concat(y.corps || [], y.alors || [], y.sinon || [])); }); mal(o.corps); } this.entrer(cadre, () => this.lier(o.corps)); }
+      if (o.g === "TRIGGER") { const t = this.objet(o.sur.nom); if (!t || t.g !== "TABLE") avec({ proc: o.nom }, () => refus(8197, o.sur.dit)); Object.assign(cadre, { pseudo: { inserted: { cols: t.cols, lignes: [] }, deleted: { cols: t.cols, lignes: [] } } }); this.entrer(cadre, () => this.lier(o.corps)); t.decls = [...t.decls.filter(d => d !== deja), x]; }
+      else if (o.q) { const r = avec({ proc: o.nom }, () => this.entrer(cadre, () => this.aSec(() => this.requete(o.q, null)))), k = r.cols.findIndex((c, i) => !(o.cols ? o.cols[i] : c.nom)); if (k >= 0) avec({ ligne: o.l, proc: o.nom }, () => refus(4511, k + 1)); }
+      else { if (o.g === "FUNCTION") { const mal = l => l.forEach(y => { if (/^(insert|update|delete|merge|print)$/.test(y.t)) avec({ ligne: y.l, proc: o.nom, e: y.t === "print" ? 14 : 15 }, () => refus(443, y.t.toUpperCase())); mal([].concat(y.corps || [], y.alors || [], y.sinon || [])); }); mal(o.corps); } this.entrer(cadre, () => this.lier(o.corps)); }
       objets.set(bas(o.nom), x);
     }
     invoquer(f, l) {                                               // une fonction de la base
@@ -924,16 +933,17 @@
     exec(o) {
       const p = this.objet(o.nom, o.db); if (!p || p.g !== "PROCEDURE") /^(sp|xp)_/i.test(o.nom) ? inconnu(o.nom) : refus(2812, o.dit); const donnes = new Map(), n0 = this.trans ? this.trans.n : 0, refuser = (...a) => { try { refus(...a); } catch (x) { throw Object.assign(x, { proc: p.nom, ligne: 0 }); } };
       if (!p.params.length && o.args.length) refuser(8146, p.nom); if (o.args.length > p.params.length) refuser(8144, p.nom);
+      const oubli = p.params.find((q, i) => q.def === undefined && !o.args.some((a, k) => a.v ? a.v.n === q.nom : k === i)); if (oubli) refuser(201, p.nom, oubli.dit);
       o.args.forEach((a, i) => { const q = a.v ? p.params.find(x => x.nom === a.v.n) : p.params[i]; if (!q) refuser(8145, a.v.dit, p.nom); if (a.sortie && !q.sortie) refus(8162, q.dit); donnes.set(q.nom, a); });
       const vars = new Map(p.params.map(q => { const a = donnes.get(q.nom); if (!a || a.e.t === "defaut") { if (q.def === undefined) refuser(201, p.nom, q.dit); return [q.nom, { type: q.type, v: convertir(this.val(q.def, null), this.typer(q.def, null), q.type) }]; } const de = this.typer(a.e, null), v = this.val(a.e, null); try { return [q.nom, { type: q.type, v: convertir(v, de, q.type) }]; } catch (x) { return x.n === 245 || x.n === 241 ? refuser(8114, de.nom, q.type.nom) : (() => { throw x; })(); } }));
       let r; try { r = this.entrer({ vars, proc: p.nom }, () => { this.lier(p.corps); return this.suite(p.corps); }); } catch (x) { if (x instanceof Refus && x.arret === "avant") { x.dehors = true; if (!this.essais) x.arret = ""; } throw x; }
       for (const [nom, a] of donnes) if (a.sortie) { const x = this.variable(a.e), y = vars.get(nom); x.v = convertir(y.v, y.type, x.type); } if (o.r) { const x = this.variable(o.r); x.v = convertir(r && r.retour ? r.retour[0] : zero, INT, x.type); }
-      const n1 = this.trans ? this.trans.n : 0; if (n1 !== n0) refus(266, n0, n1);
+      const n1 = this.trans ? this.trans.n : 0; if (n1 !== n0) refuser(266, n0, n1);
     }
 
     /* ---------- 10. le client ---------- */
     lot(texte) {
-      this.cadre = this.nouveau(); Object.assign(this, { essais: 0, niveau: 0, erreur: null });
+      this.cadre = this.nouveau({ identite: this.cadre.identite }); Object.assign(this, { essais: 0, reveils: 0, niveau: 0, erreur: null });
       try { const l = new LecteurT(texte).lot(); this.lier(l); this.suite(l); if (this.trans && this.trans.perdue) { this.annuler(); refus(3998); } }
       catch (x) { if (!(x instanceof Refus) || x.n === undefined) throw x; if (this.trans && (x.arret === "lot" || x.annule || this.trans.perdue || this.options.XACT_ABORT) && x.arret !== "avant") this.annuler(); this.noter(x); }
     }

@@ -752,12 +752,27 @@ CREATE INDEX IX_Titre ON JEU(titre);
 CREATE UNIQUE INDEX IX_Cat ON CATEGORIE(libelle);
 INSERT INTO CATEGORIE VALUES (9, N'famille');
 CREATE INDEX IX_Titre ON JEU(titre);
+PRINT 'suite';
+-- ====
 CREATE UNIQUE INDEX IX_Prix ON JEU(prix);
+PRINT 'suite';
+-- ====
 CREATE CLUSTERED INDEX IX_C ON JEU(titre);
+PRINT 'suite';
+-- ====
 CREATE INDEX IX_X ON JEU(absente);
+PRINT 'suite';
+-- ====
 CREATE INDEX IX_Y ON ABSENTE(a);
+PRINT 'suite';
+-- ====
+CREATE INDEX IX_Titre ON JEU(titre);
 DROP INDEX IX_Titre ON JEU;
 DROP INDEX IX_Titre ON JEU;
+PRINT 'suite';
+-- ====
+CREATE NONCLUSTERED INDEX IX_Deux ON JEU(idCategorie, prix DESC) INCLUDE (titre);
+SELECT titre FROM JEU WHERE idCategorie = 1 ORDER BY titre;
 -- ====
 BEGIN TRANSACTION;
 UPDATE JEU SET stock = 100;
@@ -1040,3 +1055,405 @@ SELECT 1 AS a
 GO
 GO
 SELECT 2 AS b
+-- ====
+CREATE TABLE PATIENT (idPatient INT IDENTITY(1,1) PRIMARY KEY, nom NVARCHAR(30) NULL, fievre SMALLINT NOT NULL);
+INSERT INTO PATIENT VALUES (N'Pépite', 41), (NULL, 32767);
+GO
+CREATE TRIGGER trg_Prendre ON PATIENT AFTER UPDATE AS
+BEGIN
+  SET NOCOUNT ON;
+  UPDATE PATIENT SET fievre = fievre + (SELECT SUM(d.fievre - i.fievre) FROM deleted d INNER JOIN inserted i ON i.idPatient = d.idPatient) WHERE nom IS NULL;
+END;
+GO
+UPDATE PATIENT SET fievre = 37 WHERE nom = N'Pépite';
+PRINT 'suite';
+GO
+SELECT nom, fievre FROM PATIENT ORDER BY idPatient;
+GO
+BEGIN TRY
+  UPDATE PATIENT SET fievre = 37 WHERE nom = N'Pépite';
+END TRY
+BEGIN CATCH
+  PRINT ERROR_NUMBER();
+  PRINT ERROR_MESSAGE();
+  PRINT ERROR_LINE();
+  PRINT @@TRANCOUNT;
+END CATCH;
+GO
+SELECT nom, fievre FROM PATIENT ORDER BY idPatient;
+ALTER TABLE PATIENT ALTER COLUMN fievre INT NOT NULL;
+GO
+UPDATE PATIENT SET fievre = 37 WHERE nom = N'Pépite';
+SELECT nom, fievre FROM PATIENT ORDER BY idPatient;
+-- ====
+CREATE TABLE T (a SMALLINT CONSTRAINT CK_a CHECK (a > 0), b SMALLINT CONSTRAINT DF_b DEFAULT 1, c SMALLINT);
+GO
+ALTER TABLE T ALTER COLUMN c INT;
+ALTER TABLE T ALTER COLUMN a INT;
+PRINT 'suite';
+GO
+ALTER TABLE T ALTER COLUMN b INT;
+-- ====
+CREATE TABLE T (a SMALLINT);
+INSERT INTO T VALUES (32767);
+INSERT INTO T VALUES (32768);
+UPDATE T SET a = a + 1;
+SELECT a, a + 1 AS plus FROM T;
+-- ====
+CREATE TABLE T (a VARCHAR(10), b NVARCHAR(10), c VARCHAR);
+INSERT INTO T (a, b) VALUES (N'Ιατρός', N'Ιατρός');
+SELECT a, b, LEN(a) AS n FROM T;
+SELECT COUNT(*) AS n FROM T WHERE a = '??????';
+INSERT INTO T (c) VALUES ('ab');
+-- ====
+SELECT 33000 / 66000 AS a, 33000 / 66000.0 AS b, 33000 * 1.0 / 66000 AS c, CAST(33000 AS DECIMAL(9,2)) / 66000 AS d, CAST(33000 / 66000.0 AS DECIMAL(4,2)) AS e, SUM(stock) / COUNT(*) AS f, SUM(stock) * 1.0 / COUNT(*) AS g, CAST(SUM(stock) AS DECIMAL(9,2)) / COUNT(*) AS h FROM JEU;
+-- ====
+SELECT (SELECT SUM(stock) FROM JEU) / (SELECT COUNT(*) FROM LOUER) AS a, (SELECT SUM(stock) FROM JEU) * 1.0 / (SELECT COUNT(*) FROM LOUER) AS b;
+-- ====
+DECLARE @x = 5;
+-- ====
+DECLARE nb INT;
+-- ====
+DECLARE @nb INT; SET nb = 3;
+-- ====
+DECLARE @nb INT; SET @nb 3;
+-- ====
+DECLARE @nb INT = 3 PRINT @nb;
+-- ====
+DECLARE @i INT = 1; WHILE @i <= 3 DO PRINT @i;
+-- ====
+DECLARE @i INT = 1; WHILE @i <= 2 BEGIN PRINT @i; SET @i += 1; END WHILE;
+-- ====
+IF 1 = 1 PRINT 'a'; END IF;
+-- ====
+IF 1 = 2 PRINT 'a'; ELSE IF 1 = 1 PRINT 'b'; ELSE PRINT 'c';
+-- ====
+CREATE PROCEDURE P @a INT BEGIN PRINT @a; END;
+-- ====
+CREATE PROCEDURE P (@a INT, @b INT = 2) AS BEGIN PRINT @a + @b; END;
+GO
+EXEC P (1);
+GO
+EXEC P(1);
+GO
+EXEC P 1;
+GO
+CALL P(1);
+GO
+P 5
+GO
+EXEC P @a = 1, @c = 3;
+GO
+EXEC P @a = 1, 3;
+GO
+EXEC P 1, @b = 3;
+GO
+EXEC P a;
+GO
+EXEC P -3;
+GO
+EXEC P NULL;
+-- ====
+CREATE PROCEDURE P @a INT AS BEGIN IF @a < 0 BEGIN PRINT 'non'; RETURN; END; PRINT 'oui'; END;
+GO
+EXEC P -1; EXEC P 1;
+DECLARE @r INT; EXEC @r = P 1; PRINT @r;
+-- ====
+CREATE PROCEDURE A AS BEGIN PRINT 'a'; EXEC B; PRINT 'fin a'; END;
+GO
+CREATE PROCEDURE B AS BEGIN PRINT 'b'; SELECT 1 / 0 AS x; PRINT 'fin b'; END;
+GO
+EXEC A;
+-- ====
+CREATE PROCEDURE B AS BEGIN PRINT 'b'; INSERT INTO LOUER (idJeu, debut) VALUES (999, '2027-01-01'); PRINT 'fin b'; END;
+GO
+CREATE PROCEDURE A AS BEGIN BEGIN TRY EXEC B; PRINT 'jamais'; END TRY BEGIN CATCH PRINT CONCAT('attrapé ligne ', ERROR_LINE()); END CATCH; PRINT 'fin a'; END;
+GO
+EXEC A;
+-- ====
+CREATE PROCEDURE B AS BEGIN THROW 50007, N'non', 1; END;
+GO
+EXEC B;
+PRINT 'jamais';
+-- ====
+CREATE PROCEDURE B AS BEGIN SELECT * FROM ABSENTE; PRINT 'jamais'; END;
+GO
+BEGIN TRY EXEC B; END TRY BEGIN CATCH PRINT 'attrapé'; END CATCH;
+-- ====
+CREATE PROCEDURE B AS BEGIN ROLLBACK; END;
+GO
+BEGIN TRAN;
+EXEC B;
+PRINT @@TRANCOUNT;
+-- ====
+CREATE FUNCTION Total () RETURNS INT AS BEGIN DECLARE @t INT; SELECT @t = SUM(stock) FROM JEU; RETURN @t; END;
+GO
+SELECT dbo.Total() AS t;
+IF dbo.Total() > 10 PRINT 'plus de dix';
+GO
+SELECT dbo.Total(1);
+-- ====
+CREATE FUNCTION F (@x INT) RETURNS INT AS BEGIN RETURN 10 / @x; END;
+GO
+SELECT dbo.F(2) AS a, dbo.F(3) AS b;
+SELECT dbo.F(0);
+SELECT dbo.F();
+-- ====
+CREATE FUNCTION F (@x INT) RETURNS INT AS BEGIN PRINT 'a'; RETURN 1; END;
+-- ====
+PRINT 'a';
+CREATE FUNCTION F (@x INT) RETURNS INT AS BEGIN RETURN 1; END;
+-- ====
+PRINT 'a';
+CREATE TRIGGER trg ON JEU AFTER INSERT AS PRINT 'a';
+-- ====
+CREATE FUNCTION F (@x INT) RETURNS TABLE AS RETURN (SELECT titre FROM JEU ORDER BY titre);
+-- ====
+CREATE FUNCTION F (@x INT) AS BEGIN RETURN 1; END;
+-- ====
+CREATE TRIGGER trg AFTER INSERT ON JEU FOR EACH ROW BEGIN PRINT 'a'; END;
+-- ====
+CREATE TRIGGER trg ON JEU AFTER INSERT BEGIN PRINT 'a'; END;
+-- ====
+CREATE TRIGGER trg ON JEU AFTER INSERT AS SELECT nom FROM inserted;
+-- ====
+CREATE TRIGGER trg ON JEU BEFORE INSERT AS PRINT 'a';
+-- ====
+CREATE TRIGGER trg ON JEU AFTER INSERT, UPDATE, DELETE AS
+BEGIN
+  SET NOCOUNT ON;
+  DECLARE @i INT = (SELECT COUNT(*) FROM inserted), @d INT = (SELECT COUNT(*) FROM deleted);
+  PRINT CONCAT(@i, ' ', @d);
+END;
+GO
+INSERT INTO JEU (titre, prix, idCategorie) VALUES (N'x', 1, 1), (N'y', 1, 1);
+UPDATE JEU SET stock = 1 WHERE prix = 1;
+DELETE FROM JEU WHERE prix = 1;
+UPDATE JEU SET stock = 1 WHERE prix = 999;
+-- ====
+SELECT * FROM inserted;
+-- ====
+START TRANSACTION;
+-- ====
+BEGIN;
+UPDATE JEU SET stock = 1;
+COMMIT;
+-- ====
+BEGIN TRANSACTION
+UPDATE JEU SET stock = 1 WHERE idJeu = 1
+COMMIT TRANSACTION
+-- ====
+BEGIN TRAN;
+DELETE FROM LOUER;
+IF @@ROWCOUNT > 2 ROLLBACK ELSE COMMIT;
+SELECT COUNT(*) AS n FROM LOUER;
+-- ====
+BEGIN TRAN;
+DELETE FROM LOUER;
+GO
+ROLLBACK;
+GO
+SELECT COUNT(*) AS n FROM LOUER;
+-- ====
+BEGIN TRY
+  BEGIN TRAN;
+  DELETE FROM LOUER;
+  THROW 50001, N'Demi-tour', 1;
+  COMMIT;
+END TRY
+BEGIN CATCH
+  ROLLBACK;
+  PRINT ERROR_MESSAGE();
+END CATCH;
+SELECT COUNT(*) AS n, @@TRANCOUNT AS t FROM LOUER;
+-- ====
+SET XACT_ABORT ON;
+BEGIN TRY
+  BEGIN TRAN;
+  INSERT INTO LOUER (idJeu, debut) VALUES (999, GETDATE());
+  COMMIT;
+END TRY
+BEGIN CATCH
+  PRINT XACT_STATE();
+  ROLLBACK;
+END CATCH;
+-- ====
+MERGE INTO CATEGORIE AS c USING (SELECT 1 AS id) AS s ON c.idCategorie = s.id WHEN NOT MATCHED THEN UPDATE SET libelle = N'x';
+-- ====
+MERGE INTO CATEGORIE AS c USING (SELECT 1 AS id) AS s ON c.idCategorie = s.id WHEN MATCHED THEN INSERT VALUES (9, N'x');
+-- ====
+MERGE INTO CATEGORIE AS c USING (SELECT 1 AS id) AS s ON c.idCategorie = s.id WHEN MATCHED UPDATE SET libelle = N'x';
+-- ====
+MERGE INTO CATEGORIE AS c USING (SELECT 1 AS id, N'Un' AS l UNION SELECT 8, N'Huit') AS s ON c.idCategorie = s.id
+WHEN MATCHED AND c.libelle = N'rien' THEN DELETE
+WHEN MATCHED THEN UPDATE SET libelle = s.l
+WHEN NOT MATCHED BY TARGET THEN INSERT (idCategorie, libelle) VALUES (s.id, s.l);
+SELECT * FROM CATEGORIE ORDER BY idCategorie;
+-- ====
+IF EXISTS (SELECT 1 FROM CATEGORIE WHERE idCategorie = 8)
+  UPDATE CATEGORIE SET libelle = N'Huit' WHERE idCategorie = 8;
+ELSE
+  INSERT INTO CATEGORIE VALUES (8, N'Huit');
+SELECT libelle FROM CATEGORIE WHERE idCategorie = 8;
+-- ====
+ALTER TABLE JEU ADD a INT, b NVARCHAR(5) NULL;
+GO
+SELECT a, b FROM JEU WHERE idJeu = 1;
+ALTER TABLE JEU DROP COLUMN a, b;
+-- ====
+ALTER TABLE JEU ADD CONSTRAINT FK_X FOREIGN KEY (stock) REFERENCES CATEGORIE(idCategorie);
+-- ====
+ALTER TABLE CATEGORIE ADD CONSTRAINT PK_Deux PRIMARY KEY (libelle);
+-- ====
+ALTER TABLE CATEGORIE ADD CONSTRAINT UQ_L UNIQUE (libelle);
+ALTER TABLE CATEGORIE DROP CONSTRAINT UQ_L;
+INSERT INTO CATEGORIE VALUES (9, N'Vide');
+-- ====
+CREATE TABLE T (a INT NULL PRIMARY KEY);
+-- ====
+CREATE TABLE T (a INT, b INT, CONSTRAINT PK_T PRIMARY KEY (a, b), CONSTRAINT CK_T CHECK (a < b));
+INSERT INTO T VALUES (1, 2), (1, 3);
+INSERT INTO T VALUES (1, 2);
+INSERT INTO T VALUES (3, 2);
+INSERT INTO T VALUES (NULL, 2);
+-- ====
+CREATE TABLE T (a INT IDENTITY(10,5) PRIMARY KEY, b INT);
+INSERT INTO T (b) VALUES (1), (2);
+INSERT INTO T DEFAULT VALUES;
+SELECT * FROM T;
+-- ====
+CREATE TABLE T (a INT IDENTITY PRIMARY KEY, b NVARCHAR(10) DEFAULT N'rien', c DATETIME2(0) DEFAULT GETDATE(), d BIT DEFAULT 0);
+INSERT INTO T (b) VALUES (N'un');
+INSERT INTO T (d) VALUES (1);
+SELECT * FROM T;
+-- ====
+CREATE TABLE T (nom NVARCHAR(10) UNIQUE NOT NULL, age INT CHECK (age BETWEEN 0 AND 150));
+INSERT INTO T VALUES (N'a', 200);
+INSERT INTO T VALUES (N'a', NULL);
+INSERT INTO T VALUES (N'A ', 1);
+-- ====
+CREATE TABLE T (a INT REFERENCES JEU);
+INSERT INTO T VALUES (999);
+-- ====
+CREATE TABLE T (id INT PRIMARY KEY, chef INT NULL CONSTRAINT FK_Chef REFERENCES T(id));
+INSERT INTO T VALUES (1, NULL), (2, 1);
+INSERT INTO T VALUES (3, 9);
+DELETE FROM T WHERE id = 1;
+SELECT e.id, c.id AS chef FROM T e LEFT JOIN T c ON c.id = e.chef ORDER BY e.id;
+-- ====
+SELECT titre, stock FROM JEU WHERE stock = (SELECT MAX(stock) FROM JEU);
+SELECT idCategorie, MAX(prix) - MIN(prix) AS ecart FROM JEU GROUP BY idCategorie ORDER BY ecart DESC;
+SELECT COUNT(*) AS n, SUM(CASE WHEN stock = 0 THEN 1 ELSE 0 END) AS vides FROM JEU;
+-- ====
+SELECT SUM(prix) AS s, AVG(stock) AS m, MAX(titre) AS t, COUNT(*) AS n FROM JEU WHERE prix > 999;
+-- ====
+SELECT titre, prix, SUM(prix) OVER (ORDER BY idJeu) AS cumul, COUNT(*) OVER () AS total, MAX(prix) OVER (PARTITION BY idCategorie) AS haut FROM JEU ORDER BY idJeu;
+-- ====
+SELECT titre, SUM(prix) OVER (ORDER BY idJeu ROWS BETWEEN 1 PRECEDING AND CURRENT ROW) AS deux, FIRST_VALUE(titre) OVER (ORDER BY prix) AS premier FROM JEU ORDER BY idJeu;
+-- ====
+SELECT idCategorie, SUM(stock) AS s, SUM(SUM(stock)) OVER () AS tout FROM JEU GROUP BY idCategorie ORDER BY idCategorie;
+-- ====
+SELECT debut, DATEDIFF(day, debut, '2027-01-15') AS depuis, CASE WHEN DATEADD(day, jours, debut) < GETDATE() THEN N'en retard' ELSE N'à temps' END AS etat, CONVERT(NVARCHAR(10), DATEADD(day, jours, debut), 103) AS retour FROM LOUER ORDER BY debut;
+-- ====
+SELECT titre + ' ' + CAST(stock AS NVARCHAR(10)) + ' ' + CONVERT(NVARCHAR(10), GETDATE(), 103) AS etiquette FROM JEU WHERE idJeu = 1;
+-- ====
+SELECT DATEDIFF(debut, GETDATE()) FROM LOUER;
+-- ====
+SELECT DATEDIFF(day, debut) FROM LOUER;
+-- ====
+SELECT DATEADD(7, day, debut) FROM LOUER;
+-- ====
+SELECT NOW();
+-- ====
+SELECT GETDATE;
+-- ====
+SELECT TOP 2 * FROM JEU ORDER BY prix;
+SELECT TOP 0 titre FROM JEU;
+SELECT TOP titre FROM JEU;
+-- ====
+SELECT DISTINCT TOP 2 idCategorie, prix FROM JEU ORDER BY prix DESC;
+-- ====
+SELECT titre TOP 2 FROM JEU;
+-- ====
+SELECT titre FROM JEU FETCH NEXT 2 ROWS ONLY;
+-- ====
+SELECT titre FROM JEU ORDER BY titre FETCH NEXT 2 ROWS ONLY;
+-- ====
+SELECT titre FROM JEU ORDER BY titre OFFSET 2 FETCH NEXT 2 ROWS ONLY;
+-- ====
+SELECT titre FROM JEU ORDER BY titre OFFSET 1 ROW FETCH FIRST 1 ROW ONLY;
+-- ====
+SELECT libelle FROM CATEGORIE c WHERE NOT EXISTS (SELECT 1 FROM JEU j WHERE j.idCategorie = c.idCategorie);
+SELECT libelle FROM CATEGORIE WHERE idCategorie NOT IN (SELECT idCategorie FROM JEU);
+SELECT titre FROM JEU WHERE maker NOT IN (SELECT maker FROM JEU WHERE idJeu < 3);
+-- ====
+SELECT c.libelle, x.n FROM CATEGORIE c INNER JOIN (SELECT idCategorie, COUNT(*) AS n FROM JEU GROUP BY idCategorie) AS x ON x.idCategorie = c.idCategorie ORDER BY x.n;
+-- ====
+SELECT c.libelle, x.n FROM CATEGORIE c INNER JOIN (SELECT idCategorie, COUNT(*) FROM JEU GROUP BY idCategorie) AS x ON x.idCategorie = c.idCategorie;
+-- ====
+WITH x AS (SELECT titre, titre FROM JEU) SELECT * FROM x;
+-- ====
+WITH x (a, b) AS (SELECT titre, prix FROM JEU) SELECT a FROM x WHERE b > 4;
+-- ====
+WITH x AS (SELECT titre FROM JEU);
+-- ====
+INSERT INTO LOUER (idJeu, debut) SELECT TOP 1 idJeu, GETDATE() FROM JEU ORDER BY prix DESC;
+SELECT idJeu, debut FROM LOUER WHERE idLoc = 4;
+-- ====
+INSERT INTO LOUER (idJeu, debut) VALUES (1, 2027-01-15);
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) VALUES (N'Virgule', 3,5, 1);
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) VALUES (N'Aujourd''hui', 3.5, 1), (N'Hier', 2, 1);
+SELECT titre FROM JEU WHERE idJeu > 5 ORDER BY idJeu;
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) (N'Oubli', 3, 1);
+-- ====
+INSERT JEU SET titre = N'x';
+-- ====
+UPDATE JEU SET stock = stock + 1, stock = 2;
+-- ====
+UPDATE JEU WHERE idJeu = 1 SET stock = 1;
+-- ====
+UPDATE JEU SET stock = 1 AND prix = 2;
+-- ====
+UPDATE ABSENTE SET a = 1;
+-- ====
+UPDATE JEU SET absente = 1;
+-- ====
+UPDATE JEU SET prix = (SELECT AVG(prix) FROM JEU) WHERE prix < 3;
+SELECT titre, prix FROM JEU ORDER BY titre;
+-- ====
+UPDATE JEU SET stock = CASE WHEN stock = 0 THEN 10 ELSE stock - 1 END;
+SELECT titre, stock FROM JEU ORDER BY titre;
+-- ====
+DELETE FROM LOUER l WHERE l.idLoc = 1;
+-- ====
+DELETE FROM LOUER WHERE idJeu IN (SELECT idJeu FROM JEU WHERE titre = N'Catan');
+SELECT COUNT(*) AS n FROM LOUER;
+-- ====
+DROP TABLE JEU, LOUER;
+-- ====
+DROP DATABASE absente;
+-- ====
+USE;
+-- ====
+SELECT @@VERSION AS v WHERE 1 = 2;
+-- ====
+PRINT N'Étape ' + 1;
+-- ====
+PRINT CONCAT(N'Étape ', 1, NULL, N'.'); PRINT 1 + 1; PRINT 5 / 2; PRINT 5 / 2.0; PRINT 1.10 * 2;
+-- ====
+PRINT (SELECT COUNT(*) FROM JEU);
+-- ====
+DECLARE @a DECIMAL(5,1) = 2.25, @b DECIMAL(5,2) = 7, @c FLOAT = 2.5, @d BIT = 1, @e NVARCHAR(3) = N'abcdef', @f INT = 2.9;
+SELECT @a AS a, @b AS b, @c AS c, @d AS d, @e AS e, @f AS f;
+PRINT @c;
+-- ====
+DECLARE @a INT, @b INT; SELECT @a = 1, @b = @a + 1; PRINT @b; SELECT @a = stock FROM JEU WHERE idJeu = 999; PRINT @a; SET @a = (SELECT stock FROM JEU WHERE idJeu = 999); PRINT ISNULL(@a, -1);
+-- ====
+DECLARE @a SMALLINT = 32767; SET @a = @a + 1; PRINT @a;
+-- ====
+DECLARE @t NVARCHAR(20) = N'x'; IF @t PRINT 'a';
+-- ====
+DECLARE @b BIT = 1; IF @b = 1 PRINT 'oui'; IF @b = 'true' PRINT 'encore';

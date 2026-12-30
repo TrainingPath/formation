@@ -5,7 +5,7 @@
    Chaque ordre a sa base vide. Trois choses ne se comparent pas : les noms que le serveur tire au hasard (PK__JEU__3213E83F…), l'ordre
    des lignes quand rien ne le demande, et, dans un lot refusé d'avance, les refus qui suivent le premier. */
 "use strict";
-let tedious; try { tedious = require("tedious"); } catch (x) { process.exit(3); }
+let tedious, jetons; try { tedious = require("tedious"); jetons = require("tedious/lib/token/handler").RequestTokenHandler.prototype; } catch (x) { process.exit(3); }
 const fs = require("fs"), path = require("path"), SqlServer = require("../../sqlserver.js"), { Connection, Request } = tedious, NOM = "valbraise", OUVRIERS = 6, MDP = process.env.SQLSERVER_MDP || "Valbraise-2027";
 const INSTANT = "CAST('2027-01-15T09:00:00' AS DATETIME)";              // dans les jeux, il est toujours neuf heures, le 15 janvier 2027
 
@@ -15,22 +15,28 @@ async function connecter() { for (let k = 0; ; k++) try { return await joindre()
 
 const moment = (v, m) => { const s = v.toISOString(), t = m.type.name; return t === "Date" ? s.slice(0, 10) : s.slice(0, 19).replace("T", " ") + (t.startsWith("DateTime2") ? m.scale ? "." + (s.slice(20, 23) + "0000").slice(0, m.scale) : "" : s.slice(19, 23)); };
 const valeur = ({ value: v, metadata: m }) => v === null ? null : typeof v === "boolean" ? String(+v) : v instanceof Date ? moment(v, m) : /^(Decimal|Numeric)/.test(m.type.name) ? v.toFixed(m.scale) : String(v);
+/* Le nombre de lignes touchées ne se dit que pour INSERT, DELETE, UPDATE et MERGE : le serveur le rend aussi pour SET @x = 1, et l'outil de Microsoft le tait. */
+const ECRITURES = new Set([195, 196, 197, 279]);
+for (const m of ["onDone", "onDoneInProc", "onDoneProc"]) { const avant = jetons[m]; jetons[m] = function (j) { if (this.connection.noter) this.connection.noter(j.rowCount, j.curCmd); return avant.call(this, j); }; }
 /* Un lot, joué par le vrai : ce qu'il montre et ce qu'il dit, dans l'ordre. */
 const lancer = (c, texte) => new Promise((ok, non) => {
-  const l = [], message = x => { if (x.number === 0) l.push({ message: x.message }); else if (x.number === 3621) l.push({ termine: true }); }, erreur = x => l.push({ refus: true, message: "Msg " + x.number + ", Level " + x.class + ", State " + x.state + (x.procName ? ", Procedure " + x.procName : "") + ", Line " + x.lineNumber + "\n" + x.message });
-  const compte = n => { if (n !== undefined) l.push({ message: "(" + n + " row" + (n === 1 ? "" : "s") + " affected)", compte: true }); };
+  let noter; const l = [], message = x => { if (x.number === 0) l.push({ message: x.message }); else if (x.number === 3621) l.push({ termine: true }); }, erreur = x => l.push({ refus: true, message: "Msg " + x.number + ", Level " + x.class + ", State " + x.state + (x.procName ? ", Procedure " + x.procName : "") + ", Line " + x.lineNumber + "\n" + x.message });
+  noter = (n, ordre) => { if (n !== undefined && ECRITURES.has(ordre)) l.push({ message: "(" + n + " row" + (n === 1 ? "" : "s") + " affected)", compte: true }); };
   const r = new Request(texte, x => { c.off("infoMessage", message); c.off("errorMessage", erreur); x && !l.some(y => y.refus) ? non(x) : ok(l); });
   r.on("columnMetadata", m => l.push({ colonnes: m.map(x => x.colName || "(No column name)"), lignes: [] })); r.on("row", x => l[l.length - 1].lignes.push(x.map(valeur)));
-  r.on("done", compte); r.on("doneInProc", compte); r.on("doneProc", compte); c.on("infoMessage", message); c.on("errorMessage", erreur); c.execSqlBatch(r);
+  c.noter = noter; c.on("infoMessage", message); c.on("errorMessage", erreur); c.execSqlBatch(r);
 });
 
-/* Pour comparer : « The statement has been terminated. » suit son refus, un compte derrière un tableau ne se montre pas, et les noms tirés au hasard s'effacent. */
+/* Pour comparer : « The statement has been terminated. » suit son refus, un compte derrière un tableau ne se montre pas, les noms tirés au hasard
+   s'effacent, et l'en-tête vide qu'un SELECT laisse avant d'échouer ne compte pas. */
+const hasard = m => m.replace(/\b(PK|UQ|CK|FK|DF)(__\w+?)__[0-9A-F]{8}([0-9A-F]{8})?\b/g, "$1$2__…").replace(/[ \t]+$/gm, "");
 function dire(l, ordonne) {
   const r = [];
   for (const x of l) {
     const d = r[r.length - 1]; if (x.termine) { if (d) d.m += "\nThe statement has been terminated."; continue; }
     if (x.compte && (/^Commands/.test(x.message) || (d && d.lignes))) continue; if (x.colonnes && !x.colonnes.length) continue;
-    r.push(x.lignes ? { colonnes: x.colonnes, lignes: ordonne ? x.lignes : x.lignes.slice().sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1) } : { m: x.message.replace(/\b(PK|UQ|CK|FK|DF)(__\w+?)__[0-9A-F]{8}([0-9A-F]{8})?\b/g, "$1$2__…").replace(/[ \t]+$/gm, ""), ...(x.refus ? { refus: true } : {}) });
+    if (x.refus) { if (d && d.lignes && !d.lignes.length) r.pop(); for (const m of x.message.split(/\n(?=Msg \d+, Level)/).slice(0, -1)) { r.push({ m: hasard(m), refus: true }); } }
+    r.push(x.lignes ? { colonnes: x.colonnes, lignes: ordonne ? x.lignes : x.lignes.slice().sort((a, b) => JSON.stringify(a) < JSON.stringify(b) ? -1 : 1) } : { m: hasard(x.refus ? x.message.split(/\n(?=Msg \d+, Level)/).pop() : x.message), ...(x.refus ? { refus: true } : {}) });
   }
   return r;
 }
@@ -56,7 +62,7 @@ EXEC sp_executesql @s;`;
       for (const [n, partie] of [base || "", ...parties].entries()) {
         for (const lot of SqlServer.decouper(partie)) {
           if (!lot.trim() || fini) continue; const A = b.jouer(lot); refuse = refuse || !!A.erreur; if (A.erreur && !A.erreur.startsWith("Msg")) { fini = true; continue; }       // « ce petit SQL Server ne connaît pas… » : il l'a dit, il n'invente rien
-          const V = (await lancer(c, la(lot))).map(y => y.message ? { ...y, message: ici(y.message) } : y), trie = /\border\s+by\b/i.test(lot.replace(/\([^()]*\)/g, "").replace(/\([^()]*\)/g, ""));
+          const V = (await lancer(c, la(lot))).map(y => y.message ? { ...y, message: ici(y.message) } : y.lignes ? { ...y, lignes: y.lignes.map(x => x.map(v => v && ici(v))) } : y), trie = /\border\s+by\b/i.test(lot.replace(/\([^()]*\)/g, "").replace(/\([^()]*\)/g, ""));
           const avant = A.resultats.findIndex(y => y.avant), a = dire(A.resultats, trie); let v = dire(V, trie); if (avant >= 0) { const i = v.findIndex(y => y.refus); if (i >= 0) v = v.slice(0, i + 1); }
           if (JSON.stringify(a) !== JSON.stringify(v)) { ecart(lot, a, v); fini = true; }
         }
