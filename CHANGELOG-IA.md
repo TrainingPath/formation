@@ -9582,3 +9582,27 @@ Cuit-sur-Place, quarante et un degrés, pas un nuage. Une boutique y loue des om
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 864 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Seize pannes provoquées une par une, dans le banc et les épisodes : seize vues.
+
+## Les jeux du projet Python pro : « Frapper avant d'entrer », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Vent-Coulis, une rue qui monte, trois cents portes de couleur, et la pluie. Une boutique y loue des portes : on en pose une contre un mur, on tourne la clenche, et l'on est ailleurs. Un soir, à 22 h 14, on frappe. On ouvre. Derrière, il n'y a qu'un mur.
+
+- **De vrais outils, jusqu'au bout** : Django 6.1 et ses tests, Docker et Docker Compose, un vrai runner de GitHub Actions rejoué sur place, gitleaks, ruff, coverage, GPG, le vrai MySQL. 266 programmes, dont 37 qui demandent Docker ou GitHub Actions, et ne se jouent donc que sur GitHub.
+- Le vrai Docker en avait refusé trois, à la première passe : un conteneur ne peut pas s'appeler `a` (deux caractères au moins), une étape de GitHub Actions qui n'a pas fait `actions/checkout` n'a aucun fichier, et gitleaks ne dit rien de ce qu'il trouve sans `-v`. Corrigés, et rejoués.
+- `cours-projet-python-pro/exo-ecriture.js` : trois lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python, comme dans les cours Tests, API et Projet Python. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 3, **la première vérification automatique ne peut pas être verte** : `python manage.py check` n'a que `DJANGO_SECRET_KEY`, et les réglages de la leçon 2 réclament `DB_PASSWORD` (`KeyError`) ; avec lui, Django 6.1 cherche encore la base, qui n'existe pas dans ce travail-là. Et `ruff check .` est rouge sur une application toute neuve : quatre imports inutiles, écrits par `startapp` ;
+  - leçon 17, **l'image ne se construit pas** : `collectstatic` s'arrête sur `KeyError: 'DJANGO_SECRET_KEY'`, puis sur `STATIC_ROOT`, qui n'est écrit nulle part ; et l'essai de l'image s'arrête pour la même raison que la leçon 3 ;
+  - leçon 13, django-csp 4.0 refuse `CSP_DEFAULT_SRC` et `CSP_SCRIPT_SRC` : il veut `CONTENT_SECURITY_POLICY`. L'exercice a la bonne forme ;
+  - leçon 20, `logger.info(…)` n'écrit rien par défaut (seulement à partir de WARNING), et la leçon ne donne pas de réglage `LOGGING` ; et `user.delete()` est refusé (`ProtectedError`) tant que ses locations tiennent à lui ;
+  - leçon 5, `objects = JeuQuerySet.as_manager()` est écrit au-dessus de `class JeuQuerySet` : dans cet ordre-là, `NameError` ;
+  - leçon 8, « en base (contraintes) » : aucune contrainte n'est écrite, et −5 y entre ;
+  - leçons 5 et 7, `manage.py test` avec l'utilisateur de `MYSQL_USER` : erreur 1044, il n'a pas le droit de créer `test_ludotheque` (vérifié avec les mêmes droits, pas avec l'image elle-même) ;
+  - lu, pas essayé : leçon 16, `promouvoir` dit « POST » et ne le vérifie pas, un simple lien suffit ; leçon 17, `rm -rf /wheels` n'allège pas l'image, la couche d'avant reste ; leçons 2 et 7, `mysqladmin ping -h localhost` passe pendant que MySQL se prépare encore ; leçons 18 et 19, `${GITHUB_REF_NAME#v}` entre apostrophes, comme dans les trois autres projets pro ; `mysqlclient`, `argon2-cffi` et `django-csp` ne sont dans aucun requirements.txt.
+
+### Contrôles
+
+- 84 étapes ; 132 bonnes réponses acceptées, 311 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 870 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une, dans le banc et les épisodes : dix-sept vues. L'une d'elles a montré qu'une preuve était trop lâche (une vue de santé qui n'interrogeait pas la base passait) : elle compte maintenant les questions posées.

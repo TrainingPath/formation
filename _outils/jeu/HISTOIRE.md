@@ -41,6 +41,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Chut, elle dort | `cours-projet-php` | Chut, ville en feutre où personne ne fait de bruit, au pied d'une colline qui dort sous trois mille carrés d'édredon ; le comptoir « Au Silence d'or » ; du jeudi 1er au mercredi 21 juillet 2027 | `chut-…` : `porte`, `colline`, `coq`, `perrons`, `cave`, `puits`, `orchestre`, `mains`, `berceau`, `escalier`, `puits-bas`, `suspects`, `lettre`, `volets`, `atchoum`, `formulaire`, `badges`, `toux`, `guichet`, `voiles`, `vitrine`, `registre`, `orage`, `bouillotte`, `maestro`, `poche`, `affiche`, `eclairs`, `registres`, `etagere`, `fauteuil`, `accoudoir`, `maquette`, `oreillers`, `trompette`, `dehors`, `chemises`, `oeil`, `confidence`, `horizon`, `fanfare`, `nuit` |
 | Qui a mangé l'âge du capitaine ? | `cours-projet-php-pro` | Ridule-les-Bains, ville d'eaux au bord d'un lac à pédalos, et sa pâtisserie « À l'Âge d'Or », où un gâteau est un âge ; du dimanche 1er au samedi 21 août 2027 | `age-…` : `boutique`, `boite`, `docteur`, `tortue`, `palais`, `premier-mot`, `grands-ages`, `paillasson`, `gateaux`, `blague`, `billes`, `anatole`, `huissier`, `affiche`, `courrier`, `chanson`, `nuit`, `tableau`, `rue`, `boite-ouverte`, `demi`, `file`, `lait`, `jardin`, `danse`, `ponton`, `secret`, `cle`, `chateau`, `tableau-mots`, `portes`, `coupes`, `detecteur`, `phrase`, `registre`, `chale`, `lac`, `rire`, `aveu`, `fours`, `brume`, `arrivee` |
 | Pas l'ombre d'un dragon | `cours-projet-python` | Cuit-sur-Place, ville toute blanche, sans un nuage ni un morceau de bois, et sa boutique « Aux Ombres portées » ; du vendredi 3 au jeudi 23 septembre 2027 | `cagnard-…` : `porte`, `plafond`, `place`, `cadran`, `prune`, `plouf`, `messieurs`, `toit`, `route`, `rire`, `pluie`, `calendrier`, `machine`, `brouette`, `fiche`, `couvercle`, `file`, `silence`, `serrure`, `couture`, `retard`, `peuplier`, `vitrine`, `quatorze`, `armoire`, `trappe`, `affiches`, `reste`, `registre`, `ligne`, `cri`, `valise`, `manuel`, `seau`, `repetition`, `chaud`, `journal`, `compte`, `veille`, `pied`, `midi`, `doigt` |
+| Frapper avant d'entrer | `cours-projet-python-pro` | Vent-Coulis, une seule rue qui monte sous la pluie, trois cents portes de couleur, et tout en haut la boutique « À la Porte d'à côté » ; du lundi 11 au dimanche 31 octobre 2027 | `toc-…` : `boutique`, `verte`, `balais`, `verre`, `portier`, `vert`, `registre`, `croix`, `maree`, `soupe`, `quai`, `horloge`, `liste`, `calendrier`, `mouette`, `cadenas`, `serrurier`, `cave`, `cidre`, `chaises`, `dimanche`, `sifflet`, `huit`, `soixante`, `seize`, `briques`, `cles`, `papier`, `trottoir`, `crounch`, `titre`, `rendue`, `recette`, `cordes`, `neuve`, `cour`, `repetition`, `demandes`, `tempete`, `louche`, `murs`, `entrez` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -755,6 +756,27 @@ Un épisode, un jour : le *n* est le *n* août 2027 (le 1er est un dimanche). On
 - **Le linge mouillé** se pose sur le front de quiconque dit vrai. « Une chaleur sèche » (2, 9, 12), jusqu'à « J'ai chaud » (18). Le professeur Lointain est au bout de la route depuis le 4 : « La route reculait » (21). Le titre se dit au 3, et au 21.
 
 Un épisode, un jour : le *n* est le *n* + 2 septembre 2027 (le 3 est un vendredi, le 23 est l'équinoxe). Une ombre, c'est quatre écus les sept jours, cinquante centimes le jour de plus. Il fait 41 le premier jour, 52 le dernier, et vingt-deux sous la grande.
+
+## Le secret de Frapper avant d'entrer
+
+**Personne ne frappe à la porte : c'est la porte qui frappe.** La vieille Verte était l'entrée de la boutique. Dimanche 10, on l'a remplacée par une entrée automatique, et on l'a mise dehors, sous la gouttière, pour les encombrants du 31. Elle veut rentrer, et elle fait ce qui est écrit sur sa plaque : *Frapper avant d'entrer.* On a cherché vingt jours derrière elle. On a tout essayé, sauf la seule réponse : « Entrez. »
+
+- **« Qui est là ? — La porte ! »** crie Mme Chambranle, qui veut dire : fermez-la (1, 5, 8). Au 20, la louche en l'air, elle s'entend.
+- **« Vert. »**, dit le Portier, à 22 h 14 (3, 14, 18). « On sait qu'elle est verte. » Il disait : elle peut entrer. Tout est vert, et personne ne dit oui (21).
+- **« En attente : 1 »**, 2, 3… (2, 3, 12, 18). On croit que le compteur compte mal. Ce sont des demandes. Qui : Verte. Motif : entrer (19). On cherche une Mlle Verte.
+- **Toutes les portes ont été taillées d'après elle** (4 ; `FROM verte`, 17). Mise dehors, elle ne sait plus où elle est, et les autres oublient où elles mènent, les dernières taillées d'abord, quinze par nuit. On croit que quelque chose *monte la rue*.
+- **À la cave** (9 à 11), elle est dedans : elle se tait, et pas une porte ne se perd. On croit que c'est le cadenas. On la ressort : soixante d'un coup (12).
+- **Elle porte ce que les autres oublient** : à quatre pour la descendre (9), à huit pour la remonter (12), à seize on ne la bouge plus (13), à vingt et des cordes non plus (17).
+- **Elle avance toute seule vers l'entrée**, un peu chaque nuit : « Elle n'était pas plus à gauche, hier ? — Le vent » (8). Dans les dessins, la gouttière ne bouge pas, et elle, si : 1, 2, 3, 5, 8 ; puis, remise à sa place, 12, 13, 14, 17, 20.
+- **Le papier mâché** (14) : « Pas de clé. Pour qu'elle s'ouvre, il suffit de lui… » dire d'entrer. Paillasson a mangé la fin, et il regarde la porte, elle, depuis le premier soir (5).
+- **22 h 14** : l'heure où Mme Chambranle la poussait, le soir, en lui disant bonne nuit (21).
+- **« Entrez »** ne se dit que de l'intérieur, à quelqu'un qui est dehors. Mme Chambranle ne l'avait jamais dit : c'était toujours ouvert. Quand elle le dit, le mur s'ouvre, et les soixante et un absents rentrent. Clenche, qui n'a jamais frappé de sa vie, frappe.
+- **Mme Soupente, M. Imposte, Loquet**, et tous les soirs un peu plus de monde, attendaient quelqu'un, avec une chaise. Ils se sont trouvés les uns les autres.
+- **Louer**, dernière lecture : *louer une porte, c'est promettre de rentrer.* Jamais avant le 21.
+- **La dernière page** : tout le monde est à table, tu es dehors, tu frappes, et c'est elle qui répond.
+
+Un épisode, un jour : le *n* est le *n* + 10 octobre 2027 (le 11 est un lundi). Une porte, c'est cinq écus les sept jours, cinquante centimes le jour de plus.
+Après 22 h 14, portes perdues : quinze par nuit jusqu'au 8 (120), rien les 9, 10 et 11, 180 au 12, puis quinze par nuit (300 au 20). « En attente » : de 1 à 8 ; 8 trois fois ; de 9 à 17.
 
 ## Ce que chaque épisode a promis
 
@@ -1472,8 +1494,29 @@ Un épisode, un jour : le *n* est le *n* + 2 septembre 2027 (le 3 est un vendred
 | Projet Python 19 | la règle, puis 2327 : *je ne l'ai pas encore fait* | leçon 20 : elle n'est pas née : c'est un œuf |
 | Projet Python 20 | son pied, là où dort le chat ; un bouton d'ombre qui repousse | leçon 21 : *plouf* : quelqu'un, dans trois cents ans |
 | Projet Python 21 | c'est vert ; la même, en petit ; empruntée à ceux d'après ; « Au suivant ! » | rien : le livre est fini |
+| Projet Python pro 1 | « Qui est là ? — La porte ! » ; sa plaque ; un gabarit, « oh, un vieux » | leçon 2 : trois coups, et derrière la vieille porte, un mur |
+| Projet Python pro 2 | « En attente : 2 » ; le 300 donne sur un placard à balais | leçon 3 : M. Vasistas : « Il y a quelqu'un. Derrière » |
+| Projet Python pro 3 | « Vert », dit le Portier. « On sait qu'elle est verte » | leçon 4 : quinze portes de plus ; un plan |
+| Projet Python pro 4 | *d'après la première* ; il a planté une porte dans le vent, et la ville est venue après | leçon 5 : la flèche : « Ça monte » |
+| Projet Python pro 5 | Paillasson ne regarde pas le bol, il regarde la porte | leçon 6 : « C'est peut-être pour moi » ; un bol de potiron |
+| Projet Python pro 6 | un quai, une valise, et personne ; ce n'est pas un 3 | leçon 7 : Loquet va s'asseoir devant la vieille porte |
+| Projet Python pro 7 | quatorze nuits ; la nuit du 30, ce sera le numéro 1 | leçon 8 : on frappe, et l'on répond |
+| Projet Python pro 8 | « Elle n'était pas plus à gauche, hier ? — Le vent » | leçon 9 : un cadenas gros comme un melon |
+| Projet Python pro 9 | *c'était notre entrée* ; 299 clés, 300 portes ; à la cave, plus rien | leçon 10 : « On n'en a pas perdu une ! » |
+| Projet Python pro 10 | Paillasson n'avait pas si bien dormi depuis dix jours | leçon 11 : « Comment je saurai que c'est lui ? » |
+| Projet Python pro 11 | « J'ai pas frappé. C'était trop bien » | leçon 12 : elle prend la place de quatre lits |
+| Projet Python pro 12 | huit pour la remonter ; soixante d'un coup ; l'écran, 8 depuis trois jours, dit 9 | leçon 13 : le cadenas n'y était pour rien |
+| Projet Python pro 13 | à seize, pas d'un pouce ; Clenche n'a jamais frappé de sa vie | leçon 14 : des briques, derrière *Un jour de pluie* |
+| Projet Python pro 14 | « il suffit de lui… » ; « Vert », encore | leçon 15 : la fin du papier est dans le chien |
+| Projet Python pro 15 | deux cent dix portes sur les trottoirs ; une griffure | leçon 16 : Crounch, et il en prend une grise |
+| Projet Python pro 16 | « Quelqu'un y tient ? » : trois fois, puis il mange | leçon 17 : le 31, « la vieille verte aussi » ; un carnet taché |
+| Projet Python pro 17 | `FROM verte` ; qu'une porte n'ait jamais plus de pouvoir qu'une porte | leçon 18 : deux cent quarante portes sur les épaules ; en tailler une neuve |
+| Projet Python pro 18 | « De laquelle il parle ? » ; « En attente : 15 » | leçon 19 : dans la cour, d'abord |
+| Projet Python pro 19 | quinze demandes : Verte, entrer, 22 h 14 | leçon 20 : le troisième coup ne vient pas |
+| Projet Python pro 20 | la neuve s'ouvre sur tout à la fois ; « C'est… la porte » | leçon 21 : les fenêtres deviennent des murs |
+| Projet Python pro 21 | tout est vert, et quelqu'un dit oui ; « Entrez » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? » et « Pas l'ombre d'un dragon » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon » et « Frapper avant d'entrer » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

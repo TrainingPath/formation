@@ -54,10 +54,10 @@ var JEU = {
       demande: "Range les trois classes.",
       morceaux: [
         "class PorteQuerySet(models.QuerySet):\n    def louables(self):\n        return self.filter(stock_location__gt=0)",
-        "class Porte(models.Model):\n    nom = models.CharField(max_length=200)\n    stock_location = models.PositiveIntegerField(default=0)\n    objects = PorteQuerySet.as_manager()",
+        "class Porte(models.Model):\n    stock_location = models.PositiveIntegerField(default=0)\n    objects = PorteQuerySet.as_manager()",
         "class Location(models.Model):\n    porte = models.ForeignKey(Porte, on_delete=models.PROTECT)"
       ],
-      preuve: { lang: "django", dans: ["# portes/models.py", "from django.db import models", "@", "# console", "from portes.models import *", "Porte.objects.create(nom=\"Plage\", stock_location=3); Porte.objects.create(nom=\"Grenier\")", "print(\"louables :\", *Porte.objects.louables().values_list(\"nom\", flat=True))"], sortie: "louables : Plage" },
+      preuve: { lang: "django", dans: ["# portes/models.py", "from django.db import models", "@", "# console", "from portes.models import *", "Porte.objects.create(stock_location=3); Porte.objects.create()", "print(\"deux portes, et louables :\", Porte.objects.louables().count())"], sortie: "deux portes, et louables : 1" },
       indices: [
         "Qui se sert de qui ?",
         "La porte emploie le vocabulaire. Il doit donc être écrit avant elle.",
