@@ -56,7 +56,7 @@ var CATALOGUE = {
 "cours-projet-c-pro": ["🏆","Projet outillé — La Ludothèque pro (C · conteneurisé · CI/CD · sécurisé)","projcpro21-l",21],
 "cours-projet-cpp": ["🧩","Projet full-stack — La Ludothèque (C++ · SQL · MySQL)","projcpp21-l",21],
 "cours-projet-cpp-pro": ["🏆","Projet outillé — La Ludothèque pro (C++ · conteneurisé · CI/CD · sécurisé)","projcpppro21-l",21],
-"cours-projet-csharp": ["🧩","Projet full-stack — La Ludothèque (C# · ASP.NET Core · SQL Server)","projcsharp21-l",21],
+"cours-projet-csharp": ["🧩","Projet full-stack — La Ludothèque (C# · ASP.NET Core · SQL Server)","projcsharp21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-projet-csharp-pro": ["🏆","Projet outillé — La Ludothèque pro (C# · ASP.NET Core, conteneurisé · CI/CD · sécurisé)","proj6cs21-l",21],
 "cours-projet-java": ["🧩","Projet full-stack — La Ludothèque (Java · Spring · MySQL)","projjava21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-projet-java-pro": ["🏆","Projet outillé — La Ludothèque pro (Java · Spring Boot, conteneurisé · CI/CD · sécurisé)","proj6java21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],

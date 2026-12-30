@@ -6,7 +6,8 @@
    une fois le serveur ouvert, et dispose de Visiter("GET /api/x", "POST /api/x {…}"), qui écrit le code et la réponse, Lire(…), la réponse seule, en
    clair, Texte(…), qui la rend sans l'écrire, Frapper(…), rien du tout, Porter(jeton), Jeton(…), Service<T>(), Sql(requête), Essais.Jouer(typeof(X)) et Essais.Couleur(typeof(X)), « vert » ou « rouge ». Si le projet n'a rien à servir, « // console » est tout simplement le programme.
 
-   Sans serveur non plus, EF Core dispose de deux choses : UseSqlServer("Server=…;Database=X"), qui ouvre une base SQLite nommée X (SQL Server n'est pas ici), et
+   Sans serveur non plus, EF Core dispose de deux choses : UseSqlServer("Server=…;Database=X"), qui ouvre une base SQLite nommée X (SQL Server n'est pas ici ; avec une ligne
+   « // sqlserver », c'est lui, le vrai, là où SQLSERVER_MDP donne son mot de passe : la base est créée pour ce programme, et effacée après lui), et
    Ecouter(), à la suite d'un UseSqlite ou d'un UseSqlServer : les ordres que reçoit la base, abrégés comme dans les leçons, se rangent dans Ordres. */
 using System;
 using System.Collections.Generic;
@@ -63,6 +64,11 @@ namespace Xunit
             try { geste(); } catch (T e) { return e; }
             Rater("Throws() Failure: No exception was thrown"); return null;
         }
+        public static async Task<T> ThrowsAsync<T>(Func<Task> geste) where T : Exception
+        {
+            try { await geste(); } catch (Exception e) when (e.GetType() == typeof(T)) { return (T)e; } catch (Exception e) { Rater("Throws() Failure: Exception type was not an exact match: " + e.GetType().Name); }
+            Rater("Throws() Failure: No exception was thrown"); return null;
+        }
     }
 }
 
@@ -91,7 +97,7 @@ public static class Mots
     {
         static string b64(byte[] o) => Convert.ToBase64String(o).TrimEnd('=').Replace('+', '-').Replace('/', '_');
         cle ??= Hote?.Services.GetService<Microsoft.Extensions.Configuration.IConfiguration>()?["Jwt:Cle"] ?? "une-cle-de-theatre-de-trente-deux-signes";
-        var charge = new Dictionary<string, object> { ["sub"] = id, ["name"] = nom, ["exp"] = DateTimeOffset.UtcNow.AddMinutes(minutes).ToUnixTimeSeconds() };
+        var charge = new Dictionary<string, object> { ["sub"] = id, ["name"] = nom, ["unique_name"] = nom, ["exp"] = DateTimeOffset.UtcNow.AddMinutes(minutes).ToUnixTimeSeconds() };
         if (role != null) charge["role"] = role;
         string corps = b64(Encoding.UTF8.GetBytes("{\"alg\":\"HS256\",\"typ\":\"JWT\"}")) + "." + b64(JsonSerializer.SerializeToUtf8Bytes(charge));
         return corps + "." + b64(System.Security.Cryptography.HMACSHA256.HashData(Encoding.UTF8.GetBytes(cle), Encoding.UTF8.GetBytes(corps)));
@@ -112,10 +118,21 @@ public static class Mots
         return s.Contains(" JOIN ") ? s : Regex.Replace(Regex.Replace(s, @"\b[a-z]\d*\.(?=[A-Z])", ""), @"(FROM \w+) AS [a-z]\d*\b", "$1");
     }
 
+    internal static bool Vrai;                                                                                    // « // sqlserver »
+    static readonly HashSet<string> bases = new();
+    static DbContextOptionsBuilder Serveur(DbContextOptionsBuilder o, string nom)
+    {
+        string chaine = $"Server=localhost,1433;Database={nom}_{Environment.ProcessId};User Id=sa;Password={Environment.GetEnvironmentVariable("SQLSERVER_MDP")};TrustServerCertificate=True";
+        lock (bases) bases.Add(nom);
+        return (DbContextOptionsBuilder)Type.GetType("Microsoft.EntityFrameworkCore.SqlServerDbContextOptionsExtensions, Microsoft.EntityFrameworkCore.SqlServer", true).GetMethods()
+            .First(m => m.Name == "UseSqlServer" && !m.IsGenericMethod && m.GetParameters() is { Length: 3 } p && p[1].ParameterType == typeof(string)).Invoke(null, new object[] { o, chaine, null });
+    }
+    internal static void Effacer() { foreach (string b in bases.ToArray()) using (var d = new DbContext(Serveur(new DbContextOptionsBuilder(), b).Options)) d.Database.EnsureDeleted(); bases.Clear(); Vrai = false; }
+    public static DbContextOptionsBuilder<T> UseSqlServer<T>(this DbContextOptionsBuilder<T> o, string chaine) where T : DbContext { UseSqlServer((DbContextOptionsBuilder)o, chaine); return o; }
     public static DbContextOptionsBuilder UseSqlServer(this DbContextOptionsBuilder o, string chaine)
     {
         var nom = Regex.Match(chaine ?? "", @"(?:Database|Initial Catalog)=(\w+)");
-        return nom.Success ? o.UseSqlite("Data Source=" + nom.Groups[1].Value + ".db") : throw new ArgumentException("Cannot open database");
+        return nom.Success ? Vrai ? Serveur(o, nom.Groups[1].Value) : o.UseSqlite("Data Source=" + nom.Groups[1].Value + ".db") : throw new ArgumentException("Cannot open database");
     }
 
     public static readonly List<string> Ordres = new();
@@ -181,11 +198,13 @@ public static class Mots
 
 public static class Essais
 {
-    /* « vert » ou « rouge », sans un mot de plus. */
+    /* « vert » ou « rouge », sans un mot de plus ; Raisons les garde pour qui écrit l'étape. */
+    internal static string Raisons = "";
     public static string Couleur(Type c)
     {
         var ecran = Console.Out; var dit = new StringWriter();
         Console.SetOut(dit); try { Jouer(c); } finally { Console.SetOut(ecran); }
+        Raisons += string.Concat(dit.ToString().Split('\n').Where(l => l.StartsWith("rouge : ")).Select(l => l[8..] + " ; "));
         return dit.ToString().Contains("rouge : ") ? "rouge" : dit.ToString().StartsWith("0 ") ? "aucun test" : "vert";
     }
     public static void Jouer(Type c)
@@ -245,6 +264,7 @@ static class BancWeb
     const string USINGS = "System;System.Collections.Generic;System.IO;System.Linq;System.Net;System.Net.Http;System.Net.Http.Json;System.Threading;System.Threading.Tasks;System.Security.Claims;System.Text;System.Text.Json;System.ComponentModel.DataAnnotations;System.ComponentModel.DataAnnotations.Schema;"
         + "Microsoft.AspNetCore.Authentication.JwtBearer;Microsoft.AspNetCore.Authorization;Microsoft.AspNetCore.Builder;Microsoft.AspNetCore.Diagnostics;Microsoft.AspNetCore.Hosting;Microsoft.AspNetCore.Http;Microsoft.AspNetCore.Mvc;Microsoft.AspNetCore.Mvc.RazorPages;Microsoft.AspNetCore.Mvc.Testing;Microsoft.AspNetCore.Routing;"
         + "Microsoft.EntityFrameworkCore;Microsoft.EntityFrameworkCore.Metadata.Builders;Microsoft.Extensions.Configuration;Microsoft.Extensions.DependencyInjection;Microsoft.Extensions.Hosting;Microsoft.Extensions.Logging;Microsoft.Extensions.Options;Microsoft.IdentityModel.Tokens;Xunit";
+    static readonly (string, string)[] AU_BESOIN = { ("Mock", "Moq"), ("JwtSecurityToken|JwtSecurityTokenHandler", "System.IdentityModel.Tokens.Jwt"), ("RemoveAll", "Microsoft.Extensions.DependencyInjection.Extensions"), ("IdentityUser|IdentityRole|UserManager|RoleManager|PasswordHasher", "Microsoft.AspNetCore.Identity;Microsoft.AspNetCore.Identity.EntityFrameworkCore") };
     const string SIMPLE = "var builder = WebApplication.CreateBuilder(args);\nbuilder.Services.AddControllers();\n§services\nvar app = builder.Build();\n§app\napp.MapControllers();\napp.Run();\n";
     static MetadataReference[] liens;
     static ISourceGenerator razor;
@@ -255,6 +275,7 @@ static class BancWeb
         string ou = "Program.cs";
         foreach (string ligne in texte.Split('\n'))
         {
+            if (ligne == "// sqlserver") { Mots.Vrai = Environment.GetEnvironmentVariable("SQLSERVER_MDP") != null; continue; }
             var m = Regex.Match(ligne, @"^// (?:env (\w+=.*)|(console|services|app)|([\w./-]+\.\w+))$");
             if (m.Groups[1].Success) { env.Add(m.Groups[1].Value); continue; }
             if (m.Success) ou = m.Groups[2].Success ? m.Groups[2].Value : m.Groups[3].Value;
@@ -274,7 +295,7 @@ static class BancWeb
     static (Assembly, string) Compiler(Dictionary<string, string> fichiers, string nom)
     {
         var options = new CSharpParseOptions(LanguageVersion.Preview);
-        string sources = string.Concat(USINGS.Split(';').Select(u => "global using " + u + ";\n")) + "global using static Mots;\n";
+        string tout = string.Concat(fichiers.Values), sources = string.Concat(USINGS.Split(';').Concat(AU_BESOIN.Where(x => Regex.IsMatch(tout, @"\b(" + x.Item1 + @")\b")).SelectMany(x => x.Item2.Split(';'))).Select(u => "global using " + u + ";\n")) + "global using static Mots;\n";
         if (fichiers.Keys.Any(k => k.EndsWith(".cshtml"))) sources += "[assembly: Microsoft.AspNetCore.Mvc.ApplicationParts.ProvideApplicationPartFactory(\"Microsoft.AspNetCore.Mvc.ApplicationParts.ConsolidatedAssemblyApplicationPartFactory, Microsoft.AspNetCore.Mvc.Razor\")]\n";
         if (fichiers.TryGetValue("console", out string console))
         {
@@ -353,7 +374,7 @@ static class BancWeb
                 fini.Set();
             }) { IsBackground = true };
             celui.Start();
-            int premier = WaitHandle.WaitAny(new[] { ouvert.WaitHandle, fini.WaitHandle }, 10_000);
+            int patience = Mots.Vrai ? 60_000 : 10_000, premier = WaitHandle.WaitAny(new[] { ouvert.WaitHandle, fini.WaitHandle }, patience);
             if (premier == WaitHandle.WaitTimeout) arret = "sans fin";
             else if (premier == 0)
             {
@@ -361,7 +382,7 @@ static class BancWeb
                 if (suite != null)
                 {
                     var jeu = Task.Run(() => { Mots.Ouvrir(hote); ((Task)suite.GetMethod("Jouer").Invoke(null, null)).GetAwaiter().GetResult(); });
-                    try { if (!jeu.Wait(10_000)) arret = "sans fin"; } catch (Exception e) { arret = Dire(e); }
+                    try { if (!jeu.Wait(patience)) arret = "sans fin"; } catch (Exception e) { arret = Dire(e); }
                 }
                 hote.Services.GetService<IHostApplicationLifetime>()?.StopApplication();
                 fini.Wait(5_000);
@@ -370,7 +391,7 @@ static class BancWeb
         finally
         {
             ecoute?.Dispose();
-            Mots.Fermer();
+            Mots.Fermer(); Mots.Effacer();
             Console.SetOut(avant); Console.SetIn(touches);
             foreach (var v in variables) Environment.SetEnvironmentVariable(v[0], null);
             Environment.CurrentDirectory = "/";
@@ -446,7 +467,7 @@ static class BancWeb
         }
         Preparer(args[..^1]);
         TextWriter sortie = Console.Out;
-        var mien = travaux.Select((t, i) => (t, i)).Where(x => x.i % part[1] == part[0]).Select(x => { var r = Jouer(x.t[0].GetString(), x.t[1].GetString() ?? "", x.i); return new { sortie = r[0], arret = r[1] }; }).ToArray();
+        var mien = travaux.Select((t, i) => (t, i)).Where(x => x.i % part[1] == part[0]).Select(x => { var r = Jouer(x.t[0].GetString(), x.t[1].GetString() ?? "", x.i); string rouge = Essais.Raisons; Essais.Raisons = ""; return new { sortie = r[0], arret = r[1], rouge }; }).ToArray();
         sortie.Write(JsonSerializer.Serialize(mien)); sortie.Flush();
         Environment.Exit(0);                                                                                       // même si un programme tourne encore
         return 0;

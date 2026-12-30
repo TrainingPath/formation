@@ -189,11 +189,11 @@ function bancWeb() {
   web = null;
   const commande = require("./_csharp.js")();
   if (!commande) return web;
-  const VERSION = "10.0.1", paquets = process.env.DOTNET_PAQUETS || path.join(os.tmpdir(), "formation-paquets-" + VERSION), pret = path.join(paquets, "pret");
+  const VERSION = "10.0.1", serveur = process.env.SQLSERVER_MDP, paquets = process.env.DOTNET_PAQUETS || path.join(os.tmpdir(), "formation-paquets-" + VERSION + (serveur ? "-sqlserver" : "")), pret = path.join(paquets, "pret");
   if (!process.env.DOTNET_PAQUETS && !fs.existsSync(pret)) {
     const projet = fs.mkdtempSync(path.join(os.tmpdir(), "paquets-"));
     fs.writeFileSync(path.join(projet, "Paquets.csproj"), '<Project Sdk="Microsoft.NET.Sdk.Web"><PropertyGroup><TargetFramework>net10.0</TargetFramework><OutputType>Library</OutputType></PropertyGroup><ItemGroup>'
-      + [["Microsoft.EntityFrameworkCore.Sqlite", VERSION], ["Microsoft.EntityFrameworkCore.Design", VERSION], ["Microsoft.AspNetCore.Authentication.JwtBearer", VERSION], ["Microsoft.AspNetCore.Mvc.Testing", VERSION], ["BCrypt.Net-Next", "4.0.3"]]
+      + [["Microsoft.EntityFrameworkCore.Sqlite", VERSION], ["Microsoft.EntityFrameworkCore.Design", VERSION], ["Microsoft.AspNetCore.Authentication.JwtBearer", VERSION], ["Microsoft.AspNetCore.Mvc.Testing", VERSION], ["Microsoft.AspNetCore.Identity.EntityFrameworkCore", VERSION], ["BCrypt.Net-Next", "4.0.3"], ["Moq", "4.20.72"], ...(serveur ? [["Microsoft.EntityFrameworkCore.SqlServer", VERSION]] : [])]
         .map(([n, v]) => '<PackageReference Include="' + n + '" Version="' + v + '"><IncludeAssets>all</IncludeAssets><PrivateAssets>none</PrivateAssets></PackageReference>').join("") + "</ItemGroup></Project>");
     const r = spawnSync("dotnet", ["publish", "-r", process.platform === "win32" ? "win-x64" : "linux-x64", "--self-contained", "false", "-v", "q", "-o", paquets], { cwd: projet, encoding: "utf8", env: Object.assign({}, process.env, { DOTNET_CLI_TELEMETRY_OPTOUT: "1", DOTNET_NOLOGO: "1" }) });
     fs.rmSync(projet, { recursive: true, force: true, maxRetries: 5 });
