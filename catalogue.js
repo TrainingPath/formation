@@ -34,7 +34,7 @@ var CATALOGUE = {
 "cours-espagnol-b2": ["🇪🇸","Espagnol B2","esb2-j",30],
 "cours-excel": ["📈","Excel","excel31-j",31],
 "cours-excel-pro": ["📈","Excel avancé & pro","excelpro31-j",31],
-"cours-git": ["🌱","Git — les bases","git10-l",10],
+"cours-git": ["🌱","Git — les bases","git10-l",10,[1,2,3,4,5,6,7,8,9,10]],
 "cours-git-avance": ["🔧","Git avancé — le couteau suisse, lame par lame","gitadv31-j",31],
 "cours-github-avance": ["🚀","GitHub — intermédiaire à avancé","ghadv31-j",31],
 "cours-github-debutant": ["🐙","GitHub — débutant à intermédiaire","ghdeb31-j",31],

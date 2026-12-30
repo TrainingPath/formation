@@ -9178,3 +9178,27 @@ Huitième cours de programmation, et le dernier des langages. **Rien n'est en li
 ### Remarqué, pas corrigé
 
 - Leçon 20 : `main` se sert de `rbx` et de `r12` sans les rendre, alors que la leçon 11 apprend à le faire. Le programme marche ; l'épisode 20 les rend.
+
+---
+
+## « Un dragon au brouillon » : l'étape « Jeu » de tout le cours de Git
+
+Neuvième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Dix épisodes**, 41 étapes, du premier « pourquoi » à `git clone` quand tout a brûlé.
+- La page compare, elle ne fait pas semblant d'exécuter. La vérification joue chaque commande avec le vrai Git, dans un dossier vide : `_outils/jeu/banc-bash.js`.
+- **Les écrans montrés sont ceux de Git.** `git status`, `git log`, `git show` : la vérification relance les commandes et compare, ligne par ligne. La date et l'auteur
+  sont fixés, les numéros des commits aussi.
+- Dans un terminal, une espace compte : `git add.` est refusé, `git  add  .` accepté.
+- Onze décors, dont un moulin.
+
+### La vérification automatique, en trois parties
+
+Elle durait 9 min 24 avec 303 épisodes, et la limite est de 15. Elle se fait maintenant sur trois machines à la fois : les textes et les solutions, les jeux, les pages.
+
+### Contrôles
+
+- 69 bonnes réponses acceptées, 129 vides ou fausses refusées avec un message utile, 138 programmes lancés.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  1 392 gestes, rien de caché ; contraste le plus bas, 4,96, dans les deux thèmes.
+- Quatre pannes de plus provoquées une par une : chacune a été vue.

@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"sql"` (avec `voir` et `attendu`), ou un langage de `_verify.js`, comme `"bash"` |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -197,6 +197,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `requetes` | avec `"php"` : `["GET ?plat=soupe", "POST nom=Persil"]` ; la page est servie, une demande après l'autre, au même visiteur |
 | `options` | avec `"typescript"` : des options de `tsconfig.json`, par-dessus `strict` : `{ noUncheckedIndexedAccess: true }` ; `{ noCheck: true }` pour du JavaScript, que personne ne contrôle. Avec `"c"` ou `"cpp"` : `{ averti: true }`, un avertissement de `gcc -Wall -Wextra` compte alors comme un refus. Avec `"asm"` : `{ code: true }` écrit le code de sortie même s'il vaut 0 ; `{ prog: [lignes] }` donne le `prog.asm` sur lequel jouer des commandes de terminal. Avec `"c-asm"` : `{ niveau: "-O2" }` |
 | `refuse: true` | le programme est refusé, à la ligne du bon choix ; `refuse: 2` quand l'outil ne le dit qu'à la ligne d'après (le point-virgule oublié) |
+| `ecran`, `avant` | avec `"bash"` : quand `montre` est un écran et non du code, les commandes qui l'affichent vraiment, et celles qui préparent le terrain. `dans`, s'il y est aussi, prouve la réponse |
 | `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
 | `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
 
@@ -238,6 +239,11 @@ dirait le terminal (`exception: "Segmentation fault"`, `"Floating point exceptio
 programme qui écrit à la fin `rax` (ou `x0`) en chiffres ; dans `dans`, `jmp montrer` y va tout de suite. `"c-asm"` rend l'assembleur que `gcc -S` fait d'une fonction, sans
 ses lignes de service. La page ne compte ni les notes, ni les majuscules, ni l'ordre de deux `mov` de suite qui ne se touchent pas ; `xor rax, rax` y vaut `mov rax, 0`, et
 `add rax, 1`, `inc rax`. Une instruction par ligne.
+
+**Le terminal** (`"bash"`) est joué par `_outils/jeu/banc-bash.js` : chaque programme dans un dossier vide et une maison vide, avec le vrai Git. La première commande qui échoue
+arrête tout, et sa plainte est l'`exception`. La date et l'auteur sont fixés : les commits portent toujours les mêmes numéros, qu'on peut donc montrer. Pour préparer un dépôt sans
+le montrer, trois mots : `carnet` (un dépôt neuf), `page dragon.txt "ailes : 2" "queue : 1"` (écrire un fichier, une ligne par texte), `photo "message"` (tout ajouter,
+puis commit). La page ne compte ni les notes, ni le guillemet choisi, ni `;` ou `&&` au lieu d'un retour à la ligne ; une espace, elle, compte : `git add.` n'est pas `git add .`.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
 juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).

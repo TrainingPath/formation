@@ -21,6 +21,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La Dragonne aux vingt et un fils | `cours-cpp-moderne` | Tiens-Bon, village accroché à une falaise, où l'on met des pierres dans ses poches pour sortir | `fils-21` à `fils-0` (`-nuit`, `-orage`, `-delest`, `-amarre`), `soierie` |
 | Escarbille et Escarbille | `cours-cpp-bas` | la Forge-Basse, sous la dernière cave, où tout se fait à la main ; et la boutique « Au Double Exact » | `forge`, `forge-double`, `forge-coeur`, `forge-soeurs`, `double-exact` |
 | Pendant qu'Enclume tombe | `cours-asm` | l'intérieur d'une tête de dragonne, pendant les vingt et une secondes d'une chute au-dessus de Plancher-des-Vaches | `cabine-N` (`-ombre`), `rayons-N`, `pile-N`, `porte-N`, `chute-N`, `plongeon-N` (N : les secondes qui restent, de 21 à 1), `oeil-8`, `oeil-8-ouvert`, `ras-toits` |
+| Un dragon au brouillon | `cours-git` | le Moulin-à-Mots, moulin à papier où Rature écrit des dragons ; ce qu'elle écrit existe | `atelier-1`, `-2`, `-3`, `-nuit`, `-vide`, `-deux`, `moulin-matin`, `-geant`, `-vol`, `-net`, `-fin` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -340,6 +341,19 @@ Enclume** : la façon qu'elle a d'obéir, vue de l'intérieur. Elle a tout exéc
 
 *Le chapeau du monsieur du troisième banc* monte d'un doigt par épisode ; il retombe sur sa tête au dernier.
 
+## Le secret d'Un dragon au brouillon
+
+**Rature** écrit des dragons de papier et n'en finit aucun : quarante-sept dorment en boule. Le quarante-huitième, **Brouillon**, est réveillé. Il se corrige en parlant :
+« Barre ça. » Dix jours, dix épisodes : **Maître Net** viendra brûler tout ce qui n'est pas fini.
+
+La personne qui corrige la page la nuit (4), c'est Brouillon (5) : « Les vrais dragons ont du courage. Je suis un brouillon, c'est même mon nom. » Il se cache sous le nom de
+`moi.tmp`, que le carnet ignore (6). Quand il refuse l'étiquette `v1.0`, parce qu'elle ne bougerait plus (8), il a compris : un brouillon, c'est ce qui peut encore changer.
+
+**Maître Net** est le seul personnage que Rature ait jamais fini. Mis au propre, et tout le reste brûlé : il ne peut plus changer, et ne sait pas pourquoi. Indices : elle reconnaît
+l'écriture (1), « on peut donc garder les ratures, si j'avais su » (2, 7), la lettre sent comme Brouillon (8), « Bonjour, Net », sans « Maître » (9), sous le gant, des lignes
+d'encre (10). Le mot qui désécrit (`eniluag`, à l'envers) avait été photographié par erreur, et jamais changé (6) : c'est avec lui qu'il brûle le carnet. Mais l'histoire
+entière était montée dans la Nuée (10) : `git clone`. Rature lui offre un carnet neuf ; il écrit `git init`, un peu de travers.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -647,8 +661,18 @@ Enclume** : la façon qu'elle a d'obéir, vue de l'intérieur. Elle a tout exéc
 | Assembleur 19 | quarante lignes, puis douze ; il manque la longueur d'une main | leçon 20 : tout sur une seule feuille |
 | Assembleur 20 | quarante de poussée pour quarante pas de retard ; deux feuilles, pas un mot de pareil, rien de différent | leçon 21 : trois ordres au même instant |
 | Assembleur 21 | Puce ouvre ses ailes ; `exit 0`, « Je confirme » ; Illico, c'était Enclume : « Ça tombait bien » | rien : le livre est fini |
+| Git 1 | quarante-sept dragons en boule ; le quarante-huitième ouvre un œil, une aile et le dessin d'une autre ; la lettre de Maître Net : dix jours | leçon 2 : un carnet qui n'oublie rien |
+| Git 2 | la couverture cachée, `.git` ; « on peut donc garder les ratures, si j'avais su » | leçon 3 : ce qui n'est pas sur la photo n'est pas dans l'histoire |
+| Git 3 | la queue n'était pas sur la photo ; il vole, trois centimètres | leçon 4 : quelque chose a changé pendant la nuit |
+| Git 4 | courage : beaucoup, vrai : oui ; une trace de patte, trop petite pour Tison | leçon 5 : le carnet dit aussi qui, et quand |
+| Git 5 | visite de la nuit : c'est Brouillon qui se corrige | leçon 6 : sa page a disparu, et le carnet dit que tout va bien |
+| Git 6 | plié en seize sous le nom de `moi.tmp` ; le mot secret reste dans les vieilles photos, « on le changera demain » | leçon 7 : il ajoute deux zéros à sa taille |
+| Git 7 | trois cents pommes, le toit s'en va ; on garde la faute et sa réparation | leçon 8 : il ouvre les ailes et attend le vent |
+| Git 8 | premier vol, `v1.0` ; « Brouillon, c'est très bien » | leçon 9 : une seconde lettre, qui sent comme lui |
+| Git 9 | le feu orange sur une autre page, le feu bleu ramené ; « Bonjour, Net » | leçon 10 : une allumette, et un mot qu'on avait oublié de changer |
+| Git 10 | tout brûle, `git clone` ; sous le gant, des lignes d'encre | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille » et « Pendant qu'Enclume tombe » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe » et « Un dragon au brouillon » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
