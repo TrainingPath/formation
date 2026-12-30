@@ -2038,7 +2038,6 @@ SELECT 1 AS a;
 -- ====
 USE master;
 USE tempdb;
-USE model;
 -- ====
 MERGE INTO CATEGORIE AS c
 USING (SELECT 1 AS id, N'a' AS l) AS s
@@ -2071,3 +2070,7 @@ WHEN NOT MATCHED THEN
 -- ====
 CREATE TABLE E (n INT); INSERT INTO E VALUES (0.5), (1.9), (-1.9); SELECT n FROM E;
 SELECT CAST(0.5 AS INT) AS a, CAST(-0.9 AS INT) AS b;
+-- ====
+SELECT titre, RANK() OVER (f) AS r FROM JEU;
+-- ====
+SELECT titre, SUM(prix) OVER (ORDER BY idJeu ROWS UNBOUNDED PRECEDING) AS r FROM JEU ORDER BY idJeu;

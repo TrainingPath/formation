@@ -45,7 +45,7 @@
     1505: [16, 1, "The CREATE UNIQUE INDEX statement terminated because a duplicate key was found for the object name '%s' and the index name '%s'. The duplicate key value is (%s).", "fin"], 1750: [16, 1, "Could not create constraint or index. See previous errors."],
     1767: [16, 0, "Foreign key '%s' references invalid table '%s'."], 1769: [16, 1, "Foreign key '%s' references invalid column '%s' in referencing table '%s'."], 1770: [16, 0, "Foreign key '%s' references invalid column '%s' in referenced table '%s'."],
     1773: [16, 0, "Foreign key '%s' has implicit reference to object '%s' which does not have a primary key defined on it."], 1779: [16, 0, "Table '%s' already has a primary key defined on it."], 1776: [16, 0, "There are no primary or candidate keys in the referenced table '%s' that match the referencing column list in the foreign key '%s'."], 1778: [16, 0, "Column '%s' is not the same data type as referencing column '%s' in foreign key '%s'."],
-    1785: [16, 0, "Introducing FOREIGN KEY constraint '%s' on table '%s' may cause cycles or multiple cascade paths. Specify ON DELETE NO ACTION or ON UPDATE NO ACTION, or modify other FOREIGN KEY constraints."], 1801: [16, 3, "Database '%s' already exists. Choose a different database name.", "fin"],
+    1785: [16, 0, "Introducing FOREIGN KEY constraint '%s' on table '%s' may cause cycles or multiple cascade paths. Specify ON DELETE NO ACTION or ON UPDATE NO ACTION, or modify other FOREIGN KEY constraints."], 1801: [16, 3, "Database '%s' already exists. Choose a different database name."],
     1902: [16, 3, "Cannot create more than one clustered index on table '%s'. Drop the existing clustered index '%s' before creating another.", "fin"], 1911: [16, 1, "Column name '%s' does not exist in the target table, index or view.", "fin"], 1913: [16, 1, "The operation failed because an index or statistics with name '%s' already exists on table '%s'.", "fin"],
     2601: [14, 1, "Cannot insert duplicate key row in object '%s' with unique index '%s'. The duplicate key value is (%s)."], 2627: [14, 1, "Violation of %s constraint '%s'. Cannot insert duplicate key in object '%s'. The duplicate key value is (%s)."],
     2628: [16, 1, "String or binary data would be truncated in table '%s', column '%s'. Truncated value: '%s'."], 2705: [16, 3, "Column names in each table must be unique. Column name '%s' in table '%s' is specified more than once."], 2714: [16, 6, "There is already an object named '%s' in the database.", "fin"],
@@ -58,7 +58,7 @@
     4506: [16, 1, "Column names in each view or function must be unique. Column name '%s' in view or function '%s' is specified more than once.", "avant"], 4511: [16, 1, "Create View or Function failed because no column name was specified for column %s.", "avant"], 4712: [16, 1, "Cannot truncate table '%s' because it is being referenced by a FOREIGN KEY constraint.", "fin"],
     4701: [16, 1, ABSENT, "fin"], 4901: [16, 1, "ALTER TABLE only allows columns to be added that can contain nulls, or have a DEFAULT definition specified, or the column being added is an identity or timestamp column, or alternatively if none of the previous conditions are satisfied the table must be empty to allow addition of this column. Column '%s' cannot be added to non-empty table '%s' because it does not satisfy these conditions."],
     4902: [16, 1, ABSENT], 4922: [16, 9, "ALTER TABLE %s COLUMN %s failed because one or more objects access this column."], 4924: [16, 1, "ALTER TABLE %s COLUMN failed because column '%s' does not exist in table '%s'."],
-    5074: [16, 1, "The %s '%s' is dependent on column '%s'."], 8101: [16, 1, "An explicit value for the identity column in table '%s' can only be specified when a column list is used and IDENTITY_INSERT is ON."], 8102: [16, 1, "Cannot update identity column '%s'.", "avant"],
+    5362: [15, 5, "Window '%s' is undefined.", "avant"], 5074: [16, 1, "The %s '%s' is dependent on column '%s'."], 8101: [16, 1, "An explicit value for the identity column in table '%s' can only be specified when a column list is used and IDENTITY_INSERT is ON."], 8102: [16, 1, "Cannot update identity column '%s'.", "avant"],
     8110: [16, 0, "Cannot add multiple PRIMARY KEY constraints to table '%s'."], 8111: [16, 1, "Cannot define PRIMARY KEY constraint on nullable column in table '%s'."], 8114: [16, 5, "Error converting data type %s to %s.", "lot"], 8115: [16, 2, "Arithmetic overflow error converting %s to data type %s."],
     8117: [16, 1, "Operand data type %s is invalid for %s operator.", "avant"], 8120: [16, 1, "Column '%s' is invalid in the select list " + NI, "avant"], 8121: [16, 1, "Column '%s' is invalid in the HAVING clause " + NI, "avant"], 8127: [16, 1, "Column \"%s\" is invalid in the ORDER BY clause " + NI, "avant"],
     8134: [16, 1, "Divide by zero error encountered."], 8144: [16, 2, "Procedure or function %s has too many arguments specified."], 8145: [16, 1, "%s is not a parameter for procedure %s."], 8146: [16, 2, "Procedure %s has no parameters and arguments were supplied."],
@@ -261,7 +261,10 @@
       const e = this.expr(), texte = () => this.j.k === "txt" ? this.chaine() : this.nom(), alias = this.prend("AS") || this.libre() || this.j.k === "txt" ? texte() : null;
       return { e, nom: alias !== null ? alias : e.t === "col" ? e.n : "" };
     }
-    cadre() { if (this.est("PARTITION") && this.J[this.i + 1].u !== "BY") { this.i += 2; this.faute(); } return super.cadre(); }
+    cadre() {                                                      // un mot seul, ici, serait le nom d'une fenêtre : il n'y en a jamais
+      const l = this.J[this.i - 1].ligne, apres = this.J[this.i + 1]; if (this.libre() && !this.est("ROWS", "RANGE") && !(this.est("PARTITION") && apres.u === "BY")) { if (/^(ORDER|\))$/.test(apres.u)) refus(5362, this.nom()); this.i += 2; this.faute(); }
+      return { ...super.cadre(), l };
+    }
     jointures() {
       let a = this.table();
       for (; ;) {
@@ -332,7 +335,7 @@
         while (this.prend(";")) ferme = true;
         if (this.j.k === "fin" || this.est(...fins)) return l;
         if (!ferme && this.est("WITH")) aLaLigne(this.j.ligne, () => refus(319)); if (!ferme && this.est("THROW")) this.faute();
-        l.push(this.ordre()); ferme = false; if (l[l.length - 1].t === "merge" && !this.est(";")) aLaLigne(this.j.ligne, () => refus(10713));
+        l.push(this.ordre()); ferme = false; if (l[l.length - 1].t === "merge" && !this.est(";")) aLaLigne(this.J[this.i - (this.j.k === "fin" ? 1 : 0)].ligne, () => refus(10713));
       }
     }
     bloc(mot) { const l = this.lot("END"); if (!l.length && mot !== "CATCH") { if (mot) this.prend("END"); this.faute(); } this.veut("END"); if (mot) this.veut(mot); return l; }
@@ -648,7 +651,7 @@
     coeur(q, haut, ordre = []) {
       if (q.items.some(x => x.pose) && !q.items.every(x => x.pose)) refus(141); const S = q.de ? this.source(q.de, haut) : { sc: [], lignes: [[]] }, sc = S.sc, rien = { sc, l: vide(sc), haut }, fenetres = e => e ? chercher(e, n => n.t === "fn" && n.over) : [];
       const id = n => JSON.stringify(n, (k, v) => /^(l|dit|ecrit)$/.test(k) ? undefined : v && v.t === "col" ? (x => x.e === rien ? x.i + "." + x.k : "↑" + bas(v.n))(this.trouver(v, rien)) : v);      // j.titre et titre, c'est la même colonne
-      if (q.ou) { for (const [l, n] of [[chercher(q.ou, agrege), 147], [fenetres(q.ou), 4108]]) if (l.length) aLaLigne(l[0].l, () => refus(n)); this.controler(q.ou, rien); }
+      if (q.ou) { for (const [l, n] of [[chercher(q.ou, agrege), 147], [fenetres(q.ou).map(f => f.over), 4108]]) if (l.length) aLaLigne(l[0].l, () => refus(n)); this.controler(q.ou, rien); }
       const items = q.items.flatMap(x => {
         if (!x.etoile) return [x]; if (!q.de) refus(263); const vus = sc.filter(s => !x.q || bas(s.alias) === bas(x.q)); if (!vus.length) aLaLigne(x.l, () => refus(107, x.q));
         return vus.flatMap(s => s.cols.map(c => ({ e: { t: "col", q: s.alias, n: c.nom }, nom: c.nom })));
@@ -823,7 +826,7 @@
       const S = this.source(o.de, null); let i = S.sc.findIndex(s => bas(s.alias) === bas(o.nom)); if (i < 0) { const t = this.table(o.nom, o.db, o.l), l = S.sc.map((s, k) => s.r && s.r.nom === t.nom ? k : -1).filter(k => k >= 0); if (l.length !== 1) inconnu("un FROM qui ne nomme pas la table à changer"); i = l[0]; }
       const nom = S.sc[i].r && S.sc[i].r.nom; if (!nom || S.sc[i].r.g !== "TABLE") refus(208, o.dit); return [this.table(nom), i, S];
     }
-    viser(o) { const [t, i, S] = this.visee(o), rien = { sc: S.sc, l: vide(S.sc) }; if (o.ou) { const a = chercher(o.ou, agrege); if (a.length) aLaLigne(a[0].l, () => refus(147)); this.controler(o.ou, rien); } const vus = new Map(); if (!this.sec) for (const l of S.lignes) if (!vus.has(l[i]) && l[i].length && t.lignes.includes(l[i]) && (!o.ou || vrai(this.val(o.ou, { sc: S.sc, l })))) vus.set(l[i], { sc: S.sc, l }); return [t, rien, vus]; }
+    viser(o) { const [t, i, S] = this.visee(o), rien = { sc: S.sc, l: vide(S.sc) }; if (o.ou) { if (chercher(o.ou, agrege).length) refus(147); this.controler(o.ou, rien); } const vus = new Map(); if (!this.sec) for (const l of S.lignes) if (!vus.has(l[i]) && l[i].length && t.lignes.includes(l[i]) && (!o.ou || vrai(this.val(o.ou, { sc: S.sc, l })))) vus.set(l[i], { sc: S.sc, l }); return [t, rien, vus]; }
     poserDans(t, poses, rien) { return poses.map(({ c, e }) => { const k = aLaLigne(c.l, () => this.place(t, c.n)); if (t.cols[k].auto) refus(8102, t.cols[k].nom); if (e.t !== "defaut") { this.controler(e, rien); this.typer(e, rien); if (chercher(e, agrege).length) refus(157); } return [k, e]; }); }
     refaire(t, l, poses, env) { const n = l.slice(); poses.forEach(([k, e]) => { const c = t.cols[k], [v, de] = e.t !== "defaut" ? [this.val(e, env), this.typer(e, env)] : c.def ? [this.val(c.def.e, null), this.typer(c.def.e, null)] : [null, RIEN]; n[k] = this.entrerDans(t, c, v, de, "UPDATE"); }); return n; }
     update(o) {

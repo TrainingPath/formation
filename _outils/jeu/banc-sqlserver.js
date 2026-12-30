@@ -3,7 +3,7 @@
    Il tourne sur les machines de GitHub, dans sa boîte Docker, avec le client « tedious » (NODE_PATH y mène) ; SQLSERVER_MDP est son mot de passe.
    Avec --essais, il ne lit rien : il joue essais-sqlserver.sql, et montre les écarts.
    Chaque ordre a sa base vide. Trois choses ne se comparent pas : les noms que le serveur tire au hasard (PK__JEU__3213E83F…), l'ordre
-   des lignes quand rien ne le demande, et, dans un lot refusé d'avance, les refus qui suivent le premier. */
+   des lignes quand rien ne le demande, et les refus qui suivent le premier, dans un lot refusé d'avance ou après un CREATE DATABASE. */
 "use strict";
 let tedious, jetons; try { tedious = require("tedious"); jetons = require("tedious/lib/token/handler").RequestTokenHandler.prototype; } catch (x) { process.exit(3); }
 const fs = require("fs"), path = require("path"), SqlServer = require("../../sqlserver.js"), { Connection, Request } = tedious, NOM = "valbraise", OUVRIERS = 6, MDP = process.env.SQLSERVER_MDP || "Valbraise-2027";
@@ -63,7 +63,7 @@ EXEC sp_executesql @s;`;
         for (const lot of SqlServer.decouper(partie)) {
           if (!lot.trim() || fini) continue; const A = b.jouer(lot); refuse = refuse || !!A.erreur; if (A.erreur && !A.erreur.startsWith("Msg")) { fini = true; continue; }       // « ce petit SQL Server ne connaît pas… » : il l'a dit, il n'invente rien
           const V = (await lancer(c, la(lot))).map(y => y.message ? { ...y, message: ici(y.message) } : y.lignes ? { ...y, lignes: y.lignes.map(x => x.map(v => v && ici(v))) } : y), trie = /\border\s+by\b/i.test(lot.replace(/\([^()]*\)/g, "").replace(/\([^()]*\)/g, ""));
-          const avant = A.resultats.findIndex(y => y.avant), a = dire(A.resultats, trie); let v = dire(V, trie); if (avant >= 0) { const i = v.findIndex(y => y.refus); if (i >= 0) v = v.slice(0, i + 1); }
+          const avant = A.resultats.findIndex(y => y.avant), coupe = avant >= 0 || /\bcreate\s+database\b/i.test(lot) ? l => { const i = l.findIndex(y => y.refus); return i < 0 ? l : l.slice(0, i + 1); } : l => l, a = coupe(dire(A.resultats, trie)), v = coupe(dire(V, trie));
           if (JSON.stringify(a) !== JSON.stringify(v)) { ecart(lot, a, v); fini = true; }
         }
         if (refuse) { if (!n) ecarts.push([ou, "la base de départ est refusée"]); break; }                                    // l'ordre est refusé : la suite ne se joue pas
