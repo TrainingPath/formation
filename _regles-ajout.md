@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"spring"`, `"thymeleaf"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -276,6 +276,12 @@ les tables créées. L'espace de noms et les `use` habituels sont mis tout seuls
 `visiter("GET /x", "POST /x a=1&b=2", "ACTUALISER")` (un navigateur qui garde ses cookies, son jeton, et suit une redirection quand on actualise), `lire(…)` (le texte seul), `page("GET /x")` (la page, sans l'écrire),
 `comme($user)`, `dire($requete)` (son SQL), `ordres(fn () => …)` (la liste des requêtes envoyées) et `essayer("le vrai")` (les tests, « vert » ou « rouge »). Un corps qui s'ouvre par `{` est envoyé en JSON. Dans une vue, le trou est
 un `@` seul. Dans le terminal, `php artisan` est le vrai, et `composer create-project laravel/laravel x` copie un projet déjà téléchargé. La vérification installe Laravel une fois, avec composer ; `LARAVEL` peut désigner un projet tout prêt.
+
+**Spring** (`"spring"`, et `"thymeleaf"` quand la réponse est un morceau de page) ne tourne pas dans la page : elle compare. La preuve est jouée par `_outils/jeu/BancSpring.java` : chaque programme devient une vraie application Spring Boot, avec son conteneur,
+son Tomcat et sa base H2. `// pom : web, data-jpa, h2` dit ses briques (`web` si rien n'est dit ; aussi `validation`, `security`, `thymeleaf`, `actuator`, `test`, ou un vrai `<artifactId>` dans `// pom.xml`). Une ligne `// Guichet.java`, `# application.properties`
+ou `<!-- page.html -->` ouvre un fichier du projet, dans le paquet `bureau`, sauf dossier (`// dehors/Galanthe.java`) ; les `import` se mettent tout seuls. `// terminal` donne la ligne qui lance l'application, options et variables d'environnement comprises.
+`// console` referme : la suite est jouée quand l'application tourne, avec `visiter("GET /x", "POST /x {…}")`, `codes(…)`, `lire(…)`, `comme("nom", "mot")`, `bean(X.class)`, `champ(o, "nom")`, `porte()`, `tables()`, `essayer(XTest.class)` et `couleur(XTest.class)`.
+Un démarrage raté rend l'explication de Spring. Les bibliothèques viennent de Maven, une fois ; `SPRING` peut désigner un dossier tout prêt. Sans Maven, les programmes sont comptés « ignorés » : sur GitHub, une machine les joue tous.
 
 **Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de

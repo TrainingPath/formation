@@ -32,6 +32,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Cap sur nulle part | `cours-laravel` | *L'Éloquente*, un navire en pleine mer, dont on ne voit du dehors que les voiles peintes ; vingt et un jours, et une île au bout | `cap-…` : `hamac`, `voile`, `poulpe`, `affiche`, `rabot`, `chapeau`, `squelette`, `portrait`, `cageot`, `prince`, `exacte`, `compas`, `cabine`, `journal`, `cale`, `trappe`, `registre`, `colonne`, `fond`, `bastingage`, `fil`, `sans-nom`, `craque`, `mouette`, `mot`, `gant`, `enveloppe`, `aiguille`, `geraniums`, `repetition`, `coupee`, `rien`, `ile`, `brume`, `automate`, `gomme`, `boite`, `mouette-poste`, `couture`, `bleu`, `midi`, `gant-bleu` |
 | Où tombe la fièvre | `cours-sqlserver` | l'infirmerie des Six-Points, seule dans une plaine de neige, avec un chemin d'herbe verte tout autour, et pas de cheminée ; vingt et une nuits, du 9 au 29 janvier 2027 | `fievre-…` : `plaine`, `tasse`, `porte`, `plaque`, `file`, `brisquard`, `marmite`, `bol`, `margotin`, `carnets`, `dortoir`, `chemise`, `gateau`, `part`, `grenier`, `ardoise`, `plan`, `debout`, `couloir`, `mains`, `cahier`, `dos-a-dos`, `charrette`, `tour`, `formule`, `goutte`, `rouleau`, `assiettes`, `tableau`, `deux`, `idee`, `fete`, `chevet`, `flamme`, `mecanique`, `tison`, `lettres`, `lueurs`, `foule`, `seuil`, `question`, `verte` |
 | Compte jusqu'à un milliard | `cours-eloquent` | Compte-là-Dessus, un village au pied d'une muraille d'ardoise, « la Base », où tout s'écrit à la craie ; derrière, une voix compte depuis 317 ans ; du 1er au 21 juin 2027 | `compte-…` : `mur`, `craie`, `pouce`, `regle`, `cailloux`, `trappe`, `rouleaux`, `griffe`, `geraniums`, `retenue`, `lits`, `gouter`, `brume`, `sourire`, `foire`, `puits`, `kiosque`, `carnets`, `tiroir`, `rire`, `volets`, `chambre`, `listes`, `nuit`, `suspects`, `ombre`, `vote`, `baguette`, `portes`, `plume`, `registres`, `cinq`, `silence`, `pardon`, `lampe`, `patte`, `suie`, `immense`, `empreinte`, `toc`, `pieds`, `yeux` |
+| Le Bureau du printemps | `cours-spring` | sous une colline, un bureau sans fenêtre, ou presque, dont les 312 employés, tout blancs, préparent le printemps ; du 1er au 21 mars 2027 | `bureau-…` : `porte`, `reveil`, `regle`, `arrosoir`, `pots`, `vitre`, `guichets`, `boue`, `bruine`, `catalogue`, `formulaire`, `cartons`, `etages`, `bocal`, `registre`, `dortoir`, `pot7`, `trou`, `dessins`, `double`, `couloir`, `courant`, `visiteuse`, `nom`, `tubes`, `billets`, `levier`, `caverne`, `boule`, `carton`, `escalier`, `direction`, `lettre`, `capucine`, `etiquette`, `semer`, `journal`, `vote`, `semis`, `feux`, `aube`, `couleurs` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -570,6 +571,28 @@ Indices semés, tous de Tison : il dit « elle » (1) ; il refuse le gâteau au 
 vertige (7) ; « une tête très courante » (8) ; « ou très gêné » (11) ; un `orWhere` sans parenthèses met son nom sur la liste des suspects, et tout le monde rit (13) ; il compte les pardons des autres (15) ; il se couche sur le premier registre, et sait que la
 foire ouvrait à cinq heures (16).
 
+## Le secret du Bureau du printemps
+
+Un bureau sous une colline, une vallée où il « manque quelque chose » au printemps, et trois cent douze employés qui se dépêchent. Le livre prend les mots de Spring au pied de la lettre : *spring*, le printemps ; *boot*, la botte ; *bean*, le
+haricot, ou la graine ; *Tomcat*, le matou ; *Thymeleaf*, la feuille de thym. Son thème : **on ne protège pas une graine en l'empêchant de pousser.**
+
+- **Le mot qui manque est « fleur ».** *Il n'est écrit nulle part avant la dernière étape de l'épisode 21, ni dans un texte, ni dans un indice, ni dans un dessin* ; « graine » et « semer » attendent la fin de l'épisode 18. Tison, lui, connaît le mot : chaque
+  fois qu'il va le dire, il éternue. C'est le rhume des foins, à côté d'employés qui portent tous un nom de fleur : Véronique, Narcisse, Marguerite (« Oui. Non. Oui. Non… »), Capucine, Hyacinthe, Églantine, M. Ponceau (le coquelicot) et Galanthe (le
+  perce-neige, « la première »).
+- **Les employés sont des graines**, une seule de chaque : des *singletons*. En 1912, la Gelée est restée jusqu'en juin ; **Maître Serfouette** a ramassé les dernières et les a mises dans un bocal, au chaud, « juste une nuit ». Il n'a jamais osé les semer.
+  Le Bureau est un jeu qu'il a inventé pour qu'elles ne s'ennuient pas. Il est la Direction, qui répond « Pas aujourd'hui ».
+- **L'étiquette du bocal** : « À *terminer* avant le 20 mars ». C'est un modèle Thymeleaf qu'on n'avait jamais affiché, et « terminer » est le mot d'exemple. Le vrai est « semer » (18).
+- **On n'a jamais été qu'en répétition** : le profil actif est `dev`, et tout ce qu'on fabrique part dans une caverne (14). La boule de cristal qui dit « Il gèle » est un `mock` (15).
+- **Galanthe** est sortie toute seule, par le fond de son pot. Le premier scan le dit déjà : elle est rangée dans le paquet `dehors` (3).
+- **Gélivure**, la Gelée, dessine sur la vitre ce qu'elle a tué : elle dit « elles », et vient voir si elles vont bien (12). Elle peut monter jusqu'à zéro, tout juste. *Le danger est vrai* : la dernière nuit, on allume un petit feu par graine, et elle retient son
+  souffle jusqu'au matin (20).
+- **La fin** (21) : « N'appelez pas. On vous appellera. » On ne fait pas venir le printemps, c'est lui qui appelle : l'inversion de contrôle. La page 7 du catalogue, que Serfouette avait découpée, est recollée : « les fleurs ». Et la porte disait tout depuis
+  le premier dessin : **POUSSEZ.**
+- **Les nombres.** 312 pots, 311 présents ; 1912, et cent quatorze printemps de 1913 à 2026 ; l'équinoxe est le 20 mars 2027 à 21 h 25. L'épisode n se passe le n mars.
+
+Indices semés : ils se réveillent dans des pots (1) ; ils sont blancs, comme ce qui pousse dans le noir (2) ; ils se balancent quand le vent est tiède (2) ; « bean » (2) ; Capucine et la boue (4) ; un coin de papier rouge (5) ; « ça ne servait à rien, c'est pour
+cela qu'on l'aimait » (5) ; un registre où l'on note « arrosé le » (8) ; ils dorment debout, les pieds dans la terre (8) ; « exposé à quoi ? » (13) ; la colonne SEMIS, vide depuis 1912 (13) ; le mot de passe est POUSSEZ (14). Le chat savait tout. Personne ne le lui a demandé.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1097,8 +1120,29 @@ foire ouvrait à cinq heures (16).
 | Eloquent 19 | le géant de craie porte la même couronne : « Je vous l'avais dit » | leçon 20 : il se sauve, de l'autre côté |
 | Eloquent 20 | retrouvé dans sa propre empreinte, il se sauve du bon côté ; la règle 5 se lit | leçon 21 : demain, huit heures |
 | Eloquent 21 | « J'ai compté très lentement. Pour vous laisser le temps de revenir » ; « Un, deux… vingt ! » | rien : le livre est fini |
+| Spring 1 | un coup de botte, et 312 employés blancs sortent de leurs pots ; « À terminer avant le 20 mars », avec un mot plus pâle | leçon 2 : demander, sans rien fabriquer |
+| Spring 2 | on demande, et le bocal fournit ; ils sont des *beans* | leçon 3 : des haricots |
+| Spring 3 | Galanthe manque, rangée dans `dehors` ; la seule fenêtre est couverte de dessins de givre | leçon 4 : les visiteurs arrivent |
+| Spring 4 | Mme Bruine cherche « l'autre chose » ; Tison éternue | leçon 5 : le Grand Catalogue |
+| Spring 5 | la page 7 est découpée, il en reste un coin rouge ; M. Ponceau ne sait pas pour quoi il fait du rouge | leçon 6 : le formulaire 12 |
+| Spring 6 | cent quatorze cartons, tous pareils : il manque quelque chose, depuis 1913 | leçon 7 : descendre, sans sauter d'étage |
+| Spring 7 | le bocal vu d'en bas ; une chaise encore chaude | leçon 8 : le registre du personnel |
+| Spring 8 | ils dorment debout, les pieds dans la terre, et on les arrose | leçon 9 : le chat sort la nuit |
+| Spring 9 | Galanthe est absente de la base ; le pot 7 n'a pas de fond | leçon 10 : un tunnel, vers le froid |
+| Spring 10 | 312 dessins, 312 employés, les mêmes noms | leçon 11 : Capucine est descendue dans le tunnel |
+| Spring 11 | les chaussures de Galanthe, tournées vers la sortie ; des pattes de chat | leçon 12 : quelque chose d'immense et de blanc |
+| Spring 12 | la visiteuse se nomme : Gélivure | leçon 13 : « N'ouvrez jamais » |
+| Spring 13 | « Pas aujourd'hui », et des milliers de petits traits | leçon 14 : la Grande Répétition |
+| Spring 14 | tout sort dans une caverne ; rien n'est jamais parti | leçon 15 : « dehors, c'est qui, qui le fait ? » |
+| Spring 15 | la boule de cristal est un faux ; des milliers de papiers écrits d'avance | leçon 16 : la Direction, derrière Églantine |
+| Spring 16 | un vieux magicien devant une fenêtre : « Elles prennent froid » | leçon 17 : la page découpée est sur sa table |
+| Spring 17 | Galanthe est vivante : « Venez. C'est écrit sur la porte » | leçon 18 : quelque chose de blanc, en forme de larme |
+| Spring 18 | « À *semer* avant le 20 mars » ; ce n'est pas un uniforme | leçon 19 : des graines de quoi ? |
+| Spring 19 | une seule de chaque ; « Il faisait doux. Je n'ai pas osé » ; on vote, et Marguerite dit oui | leçon 20 : le 20 mars, 21 h 25 |
+| Spring 20 | 311 petits feux ; la Gelée retient son souffle | leçon 21 : quelque chose se met à pousser |
+| Spring 21 | « Page 7 : les fleurs » ; POUSSEZ | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre » et « Compte jusqu'à un milliard » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard » et « Le Bureau du printemps » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

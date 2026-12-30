@@ -366,6 +366,7 @@ const { TROU, percer, entier: enPlace } = Jeu;
 function programmes(e, base) {
   const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
+  if (e.type === "toucher" && !e.code && p.sortie !== undefined && e.choix.some(c => !c.oui && texte(c.t).trim() === String(p.sortie).trim())) ko("la sortie prouvée est celle d'un mauvais choix : « " + p.sortie + " »");
   if (p.moteur in BANCS) return [{ lang: p.moteur, dit: e.reponses[0], texte: e.reponses[0], preuve: { lang: p.moteur, base, voir: p.voir }, juste: true, attendu: p.attendu.lignes.map(l => l.join(" | ")).join("\n") }];
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }

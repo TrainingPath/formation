@@ -9373,3 +9373,19 @@ Un village au pied d'une muraille d'ardoise. Derrière, une voix énorme compte,
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
 - Six pannes provoquées une par une, dans les épisodes et les dessins : chacune a été vue.
+
+## Les jeux de Spring : « Le Bureau du printemps », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Sous une colline, un bureau sans fenêtre. Trois cent douze employés tout blancs, avec deux petites feuilles sur la tête, ont vingt jours pour préparer le printemps. Et dans la vallée, tout le monde se plaint de la même chose.
+
+- **Le vrai Spring prouve tout**, sur GitHub seulement : une cinquième machine prend Spring Boot 4.2.1 avec Maven, et monte une vraie application pour chaque réponse, juste ou fausse, avec son conteneur, son Tomcat, sa base H2, ses règles de sécurité et ses tests.
+  Environ 280 applications en deux minutes. Rien ne s'installe sur l'ordinateur ; dans la page, le jeu compare, et le dit.
+- Rien de plus dans le site : deux langages de plus dans `jeu.js`, deux lignes dans `commun.css`. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé** : leçon 8, l'erreur « No default constructor » n'arrive pas au démarrage, mais à la première lecture ; leçon 18, `th:href="@{/livres/${id}}"` écrit `${id}` tel quel dans l'adresse (il faut `@{/livres/{id}(id=${livre.id})}`).
+
+### Contrôles
+
+- 86 étapes ; 98 bonnes réponses acceptées, 250 vides ou fausses refusées avec un message utile, 273 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 920 gestes, rien de caché ; contraste le plus bas, 4,98, sur 880 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans le banc et dans les épisodes. Sept ont été vues tout de suite ; la huitième, un verdict de test posé sur le mauvais choix, passait. `_verify_jeu.js` la refuse maintenant, dans tous les livres (aucun autre cas).
