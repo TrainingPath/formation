@@ -815,7 +815,7 @@ BEGIN TRY
   COMMIT;
 END TRY
 BEGIN CATCH
-  PRINT XACT_STATE();
+  PRINT @@TRANCOUNT;
   IF @@TRANCOUNT > 0 ROLLBACK;
   THROW;
 END CATCH;
@@ -1681,8 +1681,6 @@ CREATE FUNCTION F (@id INT) RETURNS TABLE AS RETURN SELECT titre FROM JEU WHERE 
 GO
 SELECT * FROM F(2) ORDER BY titre;
 GO
-SELECT * FROM dbo.F() ORDER BY titre;
-GO
 SELECT * FROM dbo.F;
 -- ====
 CREATE VIEW v (a, b) AS SELECT titre, prix * 2 FROM JEU;
@@ -1871,3 +1869,92 @@ SELECT titre AS t, prix FROM JEU ORDER BY t;
 SELECT TOP 1 titre FROM JEU ORDER BY stock DESC, prix;
 -- ====
 SELECT LEN(N'Λύχνος') AS a, UPPER(N'λύχνος') AS b, REPLACE('??????', '?', '*') AS c, LEN('??????') AS d, REPLICATE(N'?', LEN(N'Λύχνος')) AS e;
+-- ====
+PRINT XACT_STATE();
+SELECT XACT_STATE() AS x;
+IF XACT_STATE() = 0 PRINT 'rien';
+BEGIN TRAN; PRINT XACT_STATE(); COMMIT;
+BEGIN TRY SELECT 1 / 0 AS x; END TRY BEGIN CATCH PRINT XACT_STATE(); END CATCH;
+-- ====
+SELECT dbo.ABSENTE(1);
+-- ====
+CREATE FUNCTION F (@x INT, @y INT = 3) RETURNS INT AS BEGIN RETURN @x + @y; END;
+GO
+SELECT dbo.F(1, DEFAULT) AS a;
+SELECT dbo.F(1) AS a;
+GO
+SELECT dbo.F(1, 2, 3) AS a;
+GO
+SELECT dbo.F('x', 1) AS a;
+-- ====
+CREATE FUNCTION Part (@total INT, @combien INT) RETURNS DECIMAL(6,2) AS BEGIN RETURN @total / @combien; END;
+GO
+SELECT dbo.Part(33000, 66000) AS a, dbo.Part(10, 4) AS b;
+GO
+ALTER FUNCTION Part (@total INT, @combien INT) RETURNS DECIMAL(6,2) AS BEGIN RETURN @total * 1.0 / @combien; END;
+GO
+SELECT dbo.Part(33000, 66000) AS a, dbo.Part(10, 4) AS b;
+DROP FUNCTION Part;
+-- ====
+CREATE PROCEDURE P AS
+BEGIN
+  SET NOCOUNT ON;
+  UPDATE JEU SET stock = 1;
+END;
+GO
+EXEC P;
+UPDATE JEU SET stock = 2 WHERE idJeu = 1;
+SET NOCOUNT ON;
+UPDATE JEU SET stock = 3 WHERE idJeu = 1;
+PRINT @@ROWCOUNT;
+GO
+UPDATE JEU SET stock = 4 WHERE idJeu = 1;
+SET NOCOUNT OFF;
+UPDATE JEU SET stock = 5 WHERE idJeu = 1;
+-- ====
+CREATE PROCEDURE P @x INT AS
+BEGIN
+  IF NOT EXISTS (SELECT 1 FROM JEU WHERE idJeu = @x)
+  BEGIN
+    DECLARE @m NVARCHAR(100) = CONCAT(N'Jeu ', @x, N' : inconnu');
+    THROW 50003, @m, 1;
+  END;
+  SELECT titre FROM JEU WHERE idJeu = @x;
+END;
+GO
+EXEC P 1;
+EXEC P 77;
+EXEC P 2;
+-- ====
+DECLARE @i INT = 0;
+WHILE (SELECT SUM(stock) FROM JEU) > 10
+BEGIN
+  UPDATE JEU SET stock = stock - 1 WHERE stock > 0;
+  SET @i = @i + 1;
+END;
+PRINT CONCAT(@i, N' tours');
+-- ====
+DECLARE @id INT, @t NVARCHAR(50);
+SELECT TOP 1 @id = idJeu, @t = titre FROM JEU ORDER BY prix DESC;
+PRINT CONCAT(@id, ' ', @t);
+SELECT @t = titre FROM JEU ORDER BY prix;
+PRINT @t;
+-- ====
+WITH x AS (SELECT idJeu, COUNT(*) AS n FROM LOUER GROUP BY idJeu), y AS (SELECT MAX(n) AS m FROM x)
+SELECT j.titre, x.n FROM x INNER JOIN JEU j ON j.idJeu = x.idJeu WHERE x.n = (SELECT m FROM y);
+-- ====
+SELECT titre FROM JEU WHERE idJeu IN (SELECT idJeu FROM LOUER) EXCEPT SELECT titre FROM JEU WHERE stock > 3;
+SELECT 1 AS a UNION SELECT 1 UNION ALL SELECT 1;
+SELECT N'a' AS x, 1 AS n UNION ALL SELECT N'b', 2 ORDER BY n DESC;
+-- ====
+SELECT idCategorie FROM JEU UNION SELECT idCategorie, libelle FROM CATEGORIE;
+-- ====
+DELETE FROM CATEGORIE WHERE idCategorie = 3; DELETE FROM CATEGORIE WHERE idCategorie = 3;
+-- ====
+UPDATE JEU SET prix = prix + 0.005;
+SELECT titre, prix FROM JEU ORDER BY idJeu;
+-- ====
+UPDATE JEU SET stock = 'beaucoup';
+-- ====
+UPDATE JEU SET stock = 2.9, prix = '3.456' WHERE idJeu = 1;
+SELECT stock, prix FROM JEU WHERE idJeu = 1;
