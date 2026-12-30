@@ -14,6 +14,7 @@ USER app
 EXPOSE 8080
 ENTRYPOINT ["dotnet","Ludotheque.dll"]
 # terminal
+printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 dotnet new sln -n Ludotheque --format sln > /dev/null
 command dotnet new web -n Ludotheque -o src/Ludotheque > /dev/null
 command dotnet new xunit -n Ludotheque.Tests -o tests/Ludotheque.Tests > /dev/null
@@ -38,6 +39,7 @@ ENTRYPOINT ["dotnet","Coquille.dll"]
 bin/
 obj/
 # terminal
+printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 dotnet new web -n Coquille -o . > /dev/null
 docker build -q -t $COMPOSE_PROJECT_NAME . > /dev/null
 docker run --rm --entrypoint whoami $COMPOSE_PROJECT_NAME
@@ -48,6 +50,7 @@ docker run -d --name $COMPOSE_PROJECT_NAME-c -P $COMPOSE_PROJECT_NAME > /dev/nul
 ===
 leçon 3 : l'ordre restore, build, test, et le format
 # terminal
+printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new xunit -n Coquille.Tests -o . > /dev/null
 rm -rf obj bin
 echo "--- build --no-restore d'abord"; dotnet build --no-restore -c Release 2>&1 | grep -m1 error || true
@@ -57,6 +60,7 @@ cat *.csproj
 ===
 leçon 12 : le seuil, avec le collecteur, puis avec coverlet.msbuild
 # terminal
+printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new classlib -n Vents -o Vents > /dev/null
 echo 'public class Vent { public int Stock; public bool Louable() => Stock > 0; public string Jamais() { var s = "a"; s += "b"; s += "c"; return s; } }' > Vents/Class1.cs
 command dotnet new xunit -n Vents.Tests -o Vents.Tests > /dev/null
@@ -69,6 +73,7 @@ echo "--- msbuild"; dotnet test /p:CollectCoverage=true /p:Threshold=80 /p:Thres
 ===
 leçon 2 : Pomelo avec .NET 10
 # terminal
+printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new web -n Coquille -o . > /dev/null
 dotnet add package Pomelo.EntityFrameworkCore.MySql 2>&1 | tail -2
 dotnet add package Microsoft.EntityFrameworkCore.Design 2>&1 | tail -4 || true
@@ -77,6 +82,7 @@ dotnet build 2>&1 | grep -m2 "error\|warn\|Warn" || true
 ===
 leçon 19 : AddDbContextCheck, sans rien ajouter
 # terminal
+printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new web -n Coquille -o . > /dev/null
 dotnet add package Microsoft.EntityFrameworkCore.Sqlite > /dev/null
 echo 'using Microsoft.EntityFrameworkCore; var b = WebApplication.CreateBuilder(args); b.Services.AddDbContext<C>(o => o.UseSqlite("Data Source=x.db")); b.Services.AddHealthChecks().AddDbContextCheck<C>(); var app = b.Build(); app.MapHealthChecks("/health"); app.Run(); class C(DbContextOptions<C> o) : DbContext(o) { }' > Program.cs

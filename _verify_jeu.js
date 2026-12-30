@@ -207,7 +207,7 @@ function bancWeb() {
   siens.forEach(d => fs.copyFileSync(path.join(roslyn, d), path.join(ici, d)));
   fs.writeFileSync(path.join(ici, "BancWeb.runtimeconfig.json"), JSON.stringify({ runtimeOptions: { framework: { name: "Microsoft.AspNetCore.App", version: "10.0.0" } } }));
   const r = spawnSync("dotnet", ["exec", commande[2], "-nologo", "-langversion:preview", "-nowarn:CS1701,CS1702", "-out:BancWeb.dll", ...liens.map(l => "-r:" + l), ...siens.map(d => "-r:" + d),
-    ...["", ".Abstractions", ".Relational", ".Sqlite", ".Design"].map(x => "-r:" + path.join(paquets, "Microsoft.EntityFrameworkCore" + x + ".dll")), "-r:" + path.join(paquets, "Microsoft.Data.Sqlite.dll"), ...(mysql ? ["-define:MYSQL", "-r:" + path.join(paquets, "Pomelo.EntityFrameworkCore.MySql.dll")] : []), path.join(OUTILS, "BancWeb.cs")], { cwd: ici, encoding: "utf8" });
+    ...["", ".Abstractions", ".Relational", ".Sqlite", ".Design"].map(x => "-r:" + path.join(paquets, "Microsoft.EntityFrameworkCore" + x + ".dll")), "-r:" + path.join(paquets, "Microsoft.Data.Sqlite.dll"), ...(mysql ? ["-define:MYSQL", ...["Pomelo.EntityFrameworkCore.MySql", "MySqlConnector"].map(x => "-r:" + path.join(paquets, x + ".dll"))] : []), path.join(OUTILS, "BancWeb.cs")], { cwd: ici, encoding: "utf8" });
   if (r.status !== 0) throw new Error("BancWeb.cs ne compile pas : " + (r.error || r.stdout));
   return web = ["dotnet", ["exec", path.join(ici, "BancWeb.dll"), paquets, path.join(sdk, "Sdks", "Microsoft.NET.Sdk.Razor", "source-generators", "Microsoft.CodeAnalysis.Razor.Compiler.dll"), ...liens, "0/0"]];
 }
