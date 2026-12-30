@@ -380,8 +380,9 @@ static class BancWeb
     /* args : le dossier des paquets, le générateur de Razor, les fichiers de références, puis « i/n » pour un des ouvriers, ou « ef » et sa commande. */
     static int Main(string[] args)
     {
-        string paquets = args[0];
-        AssemblyLoadContext.Default.Resolving += (c, n) => new[] { paquets, Path.GetDirectoryName(args[1]) }.Select(d => Path.Combine(d, n.Name + ".dll")).Where(File.Exists).Select(c.LoadFromAssemblyPath).FirstOrDefault();
+        string paquets = args[0], generateurs = Path.GetDirectoryName(args[1]);
+        string format = Path.GetFullPath(Path.Combine(generateurs, "..", "..", "..", "DotnetTools", "dotnet-format"));   // l'atelier de Roslyn, à la version du compilateur : celui qui vient de NuGet avec EF Core est plus vieux
+        AssemblyLoadContext.Default.Resolving += (c, n) => new[] { format, paquets, generateurs }.Select(d => Path.Combine(d, n.Name + ".dll")).Where(File.Exists).Select(c.LoadFromAssemblyPath).FirstOrDefault();
         return Commencer(args, paquets);
     }
     static int Commencer(string[] args, string paquets)
