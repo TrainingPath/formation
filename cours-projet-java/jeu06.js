@@ -4,7 +4,7 @@ var JEU = {
   livre: "Ne vous levez pas",
   titre: "Au milieu du lac",
   decor: "bottes-lac",
-  decorFin: "bottes-crac",
+  decorFin: "bottes-hibou",
   avant: "Une paire se loue sept jours. Cette année, 312 sont parties, 4 sont rentrées. On regarde Mille de travers.",
   debut: "Mercredi. Un lac gelé barre la route. Dame Alinéa consulte ses règles, page <em>lacs</em>. « Une traversée, c'est comme un compte : entière, ou pas du tout. » PONG. La glace chante. « Et si elle craque au milieu ? » demande Tison. Personne ne répond. PONG.",
   but: "Passer le lac. Et comprendre pourquoi les paires ne rentrent pas.",

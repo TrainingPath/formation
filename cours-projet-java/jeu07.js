@@ -3,7 +3,7 @@
 var JEU = {
   livre: "Ne vous levez pas",
   titre: "Un admirateur",
-  decor: "bottes-hiboux",
+  decor: "bottes-guichet",
   decorFin: "bottes-assez",
   avant: "Un admirateur veut voir tout ce que nous avons en cave. Il demande qu'on ne se lève pas.",
   debut: "Jeudi. Pour répondre de loin, la maison ouvre un guichet : des adresses, des verbes, des hiboux. Tison a déjà écrit à l'admirateur. « J'ai <em>tout</em> envoyé ! Les fiches entières ! Il a dit merci ! » Dame Alinéa lit le double. Elle enlève ses lunettes.",
