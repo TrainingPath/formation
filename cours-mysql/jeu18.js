@@ -38,9 +38,9 @@ var JEU = {
       montre: ["@", "CREATE PROCEDURE compter()", "BEGIN", "  SELECT COUNT(*) FROM PORTE;", "END$$", "DELIMITER ;", "CALL compter();"],
       choix: [
         { t: "DELIMITER ;", non: "C'est déjà ce qu'il croit. La phrase s'arrêterait toujours au milieu." },
-        { t: "BEGIN $$", non: "<code>BEGIN</code> ouvre le corps de la procédure. Il ne change pas le signe de fin." },
+        { t: "BEGIN", non: "Il est déjà là, deux lignes plus bas : il ouvre le corps de la procédure. Il ne change pas le signe de fin." },
         { t: "DELIMITER $$", oui: true },
-        { t: "CALL $$", non: "On n'appelle pas ce qui n'est pas encore écrit." }
+        { t: "CALL compter();", non: "On n'appelle pas ce qui n'est pas encore écrit." }
       ],
       preuve: { lang: "mysql" },
       indices: [
