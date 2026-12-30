@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -244,6 +244,16 @@ ses lignes de service. La page ne compte ni les notes, ni les majuscules, ni l'o
 arrête tout, et sa plainte est l'`exception`. La date et l'auteur sont fixés : les commits portent toujours les mêmes numéros, qu'on peut donc montrer. Pour préparer un dépôt sans
 le montrer, trois mots : `carnet` (un dépôt neuf), `page dragon.txt "ailes : 2" "queue : 1"` (écrire un fichier, une ligne par texte), `photo "message"` (tout ajouter,
 puis commit). La page ne compte ni les notes, ni le guillemet choisi, ni `;` ou `&&` au lieu d'un retour à la ligne ; une espace, elle, compte : `git add.` n'est pas `git add .`.
+
+**Les tests en Python** se jouent dans la page, avec un petit pytest écrit dans `python.js` (`raises`, `fixture`, `parametrize`, `approx`, `monkeypatch`, `tmp_path`, et
+`@patch`). `_outils/jeu/essai_pytest.py` passe par lui et par le vrai pytest à chaque vérification : les deux doivent dire la même chose. Dans `dans`, quatre mots :
+`essayer("la règle", prix=vrai)` remplace `prix`, joue les tests et affiche « la règle : vert » ou « : rouge » ; `lancer()` affiche le compte rendu ; `module("tour", "ligne 1",
+"ligne 2")` crée un fichier qu'on peut importer. On demande donc une fiche, et l'on vérifie qu'elle est verte pour la règle et rouge pour celui qui se trompe : toute fiche
+juste est acceptée.
+
+**Django** (`"django"`) ne tourne pas dans la page : elle compare. La preuve, elle, est jouée par `_outils/jeu/banc-django.py`, avec le vrai Django et une base SQLite en mémoire.
+Une ligne `# port/models.py` ouvre un fichier du projet, `# console` le referme ; ce qui n'est dans aucun fichier est joué à la fin, et dispose de `essayer("le vrai")`. Pour
+la page, le décalage des lignes compte, pas le nombre d'espaces ; les notes et le guillemet choisi ne comptent pas.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
 juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).

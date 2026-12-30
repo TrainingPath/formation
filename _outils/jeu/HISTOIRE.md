@@ -22,7 +22,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Escarbille et Escarbille | `cours-cpp-bas` | la Forge-Basse, sous la dernière cave, où tout se fait à la main ; et la boutique « Au Double Exact » | `forge`, `forge-double`, `forge-coeur`, `forge-soeurs`, `double-exact` |
 | Pendant qu'Enclume tombe | `cours-asm` | l'intérieur d'une tête de dragonne, pendant les vingt et une secondes d'une chute au-dessus de Plancher-des-Vaches | `cabine-N` (`-ombre`), `rayons-N`, `pile-N`, `porte-N`, `chute-N`, `plongeon-N` (N : les secondes qui restent, de 21 à 1), `oeil-8`, `oeil-8-ouvert`, `ras-toits` |
 | Un dragon au brouillon | `cours-git` | le Moulin-à-Mots, moulin à papier où Rature écrit des dragons ; ce qu'elle écrit existe | `atelier-1`, `-2`, `-3`, `-nuit`, `-vide`, `-deux`, `moulin-matin`, `-geant`, `-vol`, `-net`, `-fin` |
-| Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare` |
+| Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare`, `valise`, `maison-12`, `maison-rangee`, `registre-ferme`, `registre-p`, `quai-reflet`, `deux-passeurs`, `bac-inspecteurs` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -367,11 +367,13 @@ pas « jette-le », il dit « répare-le » : on n'interroge plus après, on dem
 est le tout premier Presque, quarante ans : son phare tourne à l'envers, et tous les bateaux comptent dessus ; on le décrit, on ne le corrige pas (13). La couverture (14) montre
 une seule maison jamais éclairée : celle de Preuve.
 
-*Acte III (15 à 21)* : au registre du port (15), Preuve est partie il y a douze ans. C'est une Presque ; elle ne le sait pas ; sa lampe n'est jamais tournée vers elle. Au guichet (16), les
-vrais commencent à revenir, le dimanche. Le lui dire, comme dans une revue de code : sur le code, jamais sur la personne (18). Tout changer sans rien changer (19). L'inspection de la
-grande ville (21) : tout le port passe au vert, les vrais, les Presque, et personne ne sait plus qui est qui. « Une suite verte ne prouve pas qu'on est vrai, dit Preuve. Elle prouve qu'on
-a répondu juste à tout ce qu'on nous a demandé. C'est déjà beaucoup. » Qui est vrai, à Reste-Là ? Ceux qui restent.
+*Acte III (15 à 21)* : au registre du port (15), deux lignes à la lettre P : Preuve, partie le 14 octobre, il y a douze ans ; Preuve, arrivée le 15. C'est une Presque, elle ne le sait
+pas, et sa lampe n'a jamais été tournée vers elle. Au guichet (16), les vrais commencent à revenir, le dimanche. Au bout du quai rangé (17), son reflet manque : c'est elle, le reflet. Le
+lui dire comme dans une revue de code, avec des questions, sur le code, jamais sur la personne (18) : elle dit « Ah », et ne fond pas, puisqu'on répare. Tout changer sans rien changer :
+elle dort (19). L'inspection de la grande ville (20) : à l'avant du bac, un ciré jaune, des cheveux blancs. C'est la **vraie Preuve**, devenue inspectrice générale (21). Tout est vert. « Une
+lampe verte ne dit pas qu'on est vrai. Elle dit qu'on a bien répondu. — Alors, qui est vrai, ici ? — Ceux qui restent. » Au dernier soir, les fenêtres sont allumées dans l'eau, et au-dessus aussi.
 
+**Les deux Tison** : la nuit du piège (9), Étale a refait Tison, d'après sa fausse lettre. **L'autre Tison** est poli, range, dit merci ; il tient le rôle du formateur (17), et reste au guichet.
 **Rame**, le passeur (1). **Mie**, la boulangère (2, 12). **Tic et Tac Balancier**, les horlogers (5). **Fanal**, le gardien du phare (13).
 
 ## Ce que chaque épisode a promis
@@ -691,8 +693,29 @@ a répondu juste à tout ce qu'on nous a demandé. C'est déjà beaucoup. » Qui
 | Git 8 | premier vol, `v1.0` ; « Brouillon, c'est très bien » | leçon 9 : une seconde lettre, qui sent comme lui |
 | Git 9 | le feu orange sur une autre page, le feu bleu ramené ; « Bonjour, Net » | leçon 10 : une allumette, et un mot qu'on avait oublié de changer |
 | Git 10 | tout brûle, `git clone` ; sous le gant, des lignes d'encre | rien : le livre est fini |
+| Tests 1 | un passeur réclame 21 au lieu de 19 ; il coule, très poliment ; « c'est le onzième » | leçon 2 : une méthode, préparer, demander, comparer |
+| Tests 2 | Mie, la boulangère : « J'aimais bien le pain » ; une flaque qui sent la croûte | leçon 3 : trente suspects, la Lampe peut travailler seule |
+| Tests 3 | le remplaçant du passeur ne se trompe plus que d'un jour ; dans l'eau, toutes les fenêtres sont allumées | leçon 4 : ils n'habitent jamais au milieu |
+| Tests 4 | le poissonnier, pile à dix ; un Presque ne sait pas refuser | leçon 5 : deux jumeaux, la lampe change d'avis |
+| Tests 5 | Tic était un Presque, depuis un an, « devenu plus gentil » ; Preuve ne note rien | leçon 6 : une pièce propre à chaque question |
+| Tests 6 | chaque soir, une fenêtre de moins ; dans l'eau, il n'en manque aucune | leçon 7 : le marché, trente personnes, un tableau |
+| Tests 7 | vingt-trois flaques d'un coup ; sept personnes ; « On a gagné ! », et personne ne répond | leçon 8 : le four est encore tiède |
+| Tests 8 | la valise aux vingt-six lettres d'adieu, humides : personne n'a été enlevé | leçon 9 : il faudrait une doublure de Preuve |
+| Tests 9 | le ciré sur le portemanteau ; un second Tison, poli, frappe à la porte | leçon 10 : il se rappelle l'heure où il est né, minuit |
+| Tests 10 | on arrête minuit ; Étale : « Je vous les ai refaits. Est-ce que je les ai mal faits ? » | leçon 11 : et si l'on posait les questions avant ? |
+| Tests 11 | le nouveau passeur sait dire non ; la voix de Preuve tremble | leçon 12 : « on commence par le pain » |
+| Tests 12 | Mie réapprend, casse un croûton pour Tison : cela, aucune fiche ne le lui avait appris | leçon 13 : le phare tourne à l'envers, c'était le premier |
+| Tests 13 | Fanal, quarante ans, onze bateaux comptent dessus ; on ne corrige pas | leçon 14 : des endroits jamais éclairés |
+| Tests 14 | rue du Miroir, 12 : chez Preuve, douze ans de poussière, et ses pas sont mouillés | leçon 15 : le vrai registre |
+| Tests 15 | la lettre P : « partie le 14 », « arrivée le 15 » ; « Alors ? Vous avez trouvé ? » | leçon 16 : quelqu'un revient, avec une valise |
+| Tests 16 | le vrai Rame prend les dimanches ; deux passeurs, une barque | leçon 17 : « on devrait commencer par ranger » |
+| Tests 17 | le reflet de Preuve manque dans l'eau | leçon 18 : comment on dit ça à quelqu'un ? |
+| Tests 18 | elle tourne la lampe vers elle ; « Ah », et elle reste | leçon 19 : « On range ? » |
+| Tests 19 | elle dort trois heures ; « C'est moi, le reflet » | leçon 20 : trois inspecteurs, dimanche |
+| Tests 20 | à l'avant du bac, un ciré jaune et des cheveux blancs | leçon 21 : « Bonjour. Inspection. » |
+| Tests 21 | tout est vert ; « Ceux qui restent » ; les fenêtres, dans l'eau et au-dessus | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe » et « Un dragon au brouillon » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon » et « Les Presque » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

@@ -169,6 +169,7 @@ const BANCS = {
   c: () => ["node", [path.join(OUTILS, "banc-c.js"), "c"]],
   cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
   bash: () => ["node", [path.join(OUTILS, "banc-bash.js")]],
+  django: () => ["python3", [path.join(OUTILS, "banc-django.py")]],
   ...Object.fromEntries(["asm", "att", "arm64", "c-asm"].map(l => [l, () => ["node", [path.join(OUTILS, "banc-asm.js"), l]]])),
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
@@ -240,7 +241,7 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (/^(python|php|typescript|c|cpp|bash|asm|att|arm64|c-asm)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp|bash|django|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
@@ -325,6 +326,16 @@ function ailleurs(liste) {                                         // les autres
   });
 }
 
+/* Le petit pytest de la page (python.js) et le vrai : les mêmes tests, les mêmes verts, les mêmes rouges. */
+function memePytest() {
+  const essai = path.join(OUTILS, "essai_pytest.py"), vrai = spawnSync("python3", ["-m", "pytest", "-v", "--no-header", "-p", "no:cacheprovider", essai], { encoding: "utf8", env: Object.assign({}, process.env, { PYTHONDONTWRITEBYTECODE: "1" }) });
+  if (vrai.error || /No module named/.test(vrai.stderr)) { if (process.env.CI) throw new Error("pytest manque"); return compte.ignores++; }
+  const dits = (t, m) => [...t.matchAll(m)].map(x => x[1] + (x[2] === "PASSED" ? " : vert" : " : rouge")).sort(), siens = dits(vrai.stdout, /essai_pytest\.py::(\S+) (PASSED|FAILED|ERROR)/g);
+  const [r] = banc("python", [{ texte: fs.readFileSync(essai, "utf8") + "\nlancer()" }]), notres = dits(r.sortie || "", /^(\S+) (PASSED|FAILED)$/gm), autres = siens.filter(x => !notres.includes(x));
+  ou = "python.js"; compte.programmes++;
+  if (siens.length < 20 || siens.length !== notres.length || autres.length) ko("le petit pytest de la page ne dit pas comme le vrai (" + siens.length + " tests, ici " + notres.length + ") : " + (autres.join(", ") || r.dit));
+}
+
 /* ---------- D. secret ---------- */
 const serre = s => texte(s).replace(/\s+/g, " ");
 function secret(e, carnet) {
@@ -376,6 +387,7 @@ for (const f of fichiers) {
   else if (!["lecon", "jour"].some(l => fs.existsSync(path.join(__dirname, cours, l + nn + ".html")))) ko("aucune leçon ne porte le numéro " + n);
   if (n > 1 && jeu && !jeu.avant) ko("il manque « avant » : qui commence ici doit pouvoir suivre l'histoire");
   if (jeu && jeu.base && !lire(cours + "/exo-ecriture.js").includes('"' + Jeu.SQLJS + '"')) ko("jeu.js et exo-ecriture.js ne chargent pas le SQL à la même adresse");
+  if (jeu && jeu.etapes.some(e => e.comme === "code" && (e.preuve || {}).lang === "python") && !lire(cours + "/exo-ecriture.js").includes("window.ExoRuntime =")) ko("Python ne tournera pas dans ce jeu : à la fin d'exo-ecriture.js, il manque window.ExoRuntime");
 }
 if (!demandes.length) {
   const exemple = lire("_regles-ajout.md").match(/```js\r?\n(var JEU = [\s\S]*?)\r?\n```/);
@@ -383,6 +395,7 @@ if (!demandes.length) {
   else problemes.push("_regles-ajout.md : l'exemple de jeu a disparu");
 }
 if (preuves.length) lancer(preuves);
+if (!demandes.length || demandes.some(f => f.startsWith("cours-tests/"))) memePytest();
 
 console.log("Épisodes : " + compte.episodes + " | étapes : " + compte.etapes);
 console.log("Réponses justes acceptées : " + compte.justes + " | réponses fausses refusées : " + compte.fausses);
