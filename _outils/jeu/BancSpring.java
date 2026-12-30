@@ -132,8 +132,9 @@ public class BancSpring {
     }
     static void effacer(String base) throws Exception {
         List<String> restent = new ArrayList<>();
+        try (var s = cave.createStatement()) { s.execute("USE mysql"); }                       // sortir d'abord : on ferme la porte de tous ceux qui sont encore dedans
         try (var s = cave.createStatement(); var r = s.executeQuery("SHOW PROCESSLIST")) { while (r.next()) if (base.equals(r.getString("db"))) restent.add(r.getString("Id")); }
-        try (var s = cave.createStatement()) { s.execute("USE mysql"); for (String n : restent) try { s.execute("KILL " + n); } catch (java.sql.SQLException e) { } s.execute("DROP DATABASE " + base); }
+        try (var s = cave.createStatement()) { for (String n : restent) try { s.execute("KILL " + n); } catch (java.sql.SQLException e) { } s.execute("DROP DATABASE " + base); }
     }
     static final Pattern UNITE = Pattern.compile("persistence-unit\\s+name=\"((\\w+?)(?:PU)?)\"");
     static String persistance(String t, String base) {
