@@ -1960,3 +1960,114 @@ SELECT stock, prix FROM JEU WHERE idJeu = 1;
 CREATE FUNCTION F () RETURNS TABLE AS RETURN (SELECT 1 AS a);
 GO
 SELECT * FROM dbo.F();
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) OUTPUT idJeu, titre VALUES (N'Go', 1, 1);
+-- ====
+DELETE FROM JEU OUTPUT titre WHERE idJeu = 1;
+-- ====
+SELECT titre
+FROM JEU
+WHERE titre LIKE %a%;
+-- ====
+SELECT titre
+FROM JEU
+WHERE
+  prix
+  >
+  AVG(prix);
+-- ====
+SELECT titre
+FROM JEU
+WHERE prix > 1
+  AND ROW_NUMBER()
+  OVER (ORDER BY prix) = 1;
+-- ====
+UPDATE JEU
+SET prix = 1
+WHERE prix >
+  AVG(prix);
+-- ====
+SELECT titre, RANK() OVER (PARTITION idCategorie ORDER BY prix) AS r FROM JEU;
+-- ====
+SELECT titre, RANK() OVER (PARTITION ORDER BY prix) AS r FROM JEU;
+-- ====
+PRINT absente;
+-- ====
+PRINT CONCAT(N'a', j.titre);
+-- ====
+DECLARE @x INT = absente;
+-- ====
+DECLARE @x INT; SET @x = absente;
+-- ====
+DECLARE @x INT; SET @x = absente + 1;
+-- ====
+IF absente = 1 PRINT 'x';
+-- ====
+WHILE absente = 1 PRINT 'x';
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) VALUES (Dixit, 1, 1);
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) VALUES (N'Go', prix, 1);
+-- ====
+INSERT INTO JEU (titre, prix, idCategorie) VALUES (N'Go', 1, 1), (N'Uno', absente, 1);
+-- ====
+THROW 50001, absente, 1;
+-- ====
+CREATE FUNCTION F (@x INT) RETURNS INT AS BEGIN RETURN absente; END;
+-- ====
+ALTER TABLE JEU ADD prix INT NOT NULL;
+-- ====
+ALTER TABLE JEU ADD prix INT;
+-- ====
+ALTER TABLE JEU ALTER prix INT;
+-- ====
+ALTER TABLE JEU MODIFY prix INT;
+-- ====
+SELECT j.titre FROM JEU AS j LEFT CATEGORIE AS c ON c.idCategorie = j.idCategorie;
+-- ====
+SELECT j.titre FROM JEU j INNER CATEGORIE ON 1 = 1;
+-- ====
+SELECT j.titre FROM JEU j LEFT ON 1 = 1;
+-- ====
+THROW N'Non';
+-- ====
+CREATE DATABASE ludotheque;
+GO
+CREATE DATABASE ludotheque;
+SELECT 1 AS a;
+-- ====
+USE master;
+USE tempdb;
+USE model;
+-- ====
+MERGE INTO CATEGORIE AS c
+USING (SELECT 1 AS id, N'a' AS l) AS s
+ON c.idCategorie = s.id
+WHEN MATCHED THEN
+  UPDATE SET libelle = s.l
+WHEN NOT MATCHED THEN
+  INSERT (idCategorie, libelle) VALUES (s.id, s.l)
+-- ====
+MERGE INTO CATEGORIE AS c
+USING (SELECT 1 AS id, N'a' AS l) AS s
+ON c.idCategorie = s.id
+WHEN MATCHED THEN
+  UPDATE SET libelle = s.l
+
+SELECT 1 AS a;
+-- ====
+MERGE INTO CATEGORIE AS c
+USING (SELECT 1 AS id, N'a' AS l) AS s
+ON c.idCategorie = s.id
+WHEN
+  MATCHED THEN
+  INSERT (idCategorie, libelle) VALUES (s.id, s.l);
+-- ====
+MERGE INTO CATEGORIE AS c
+USING (SELECT 1 AS id, N'a' AS l) AS s
+ON c.idCategorie = s.id
+WHEN NOT MATCHED THEN
+  DELETE;
+-- ====
+CREATE TABLE E (n INT); INSERT INTO E VALUES (0.5), (1.9), (-1.9); SELECT n FROM E;
+SELECT CAST(0.5 AS INT) AS a, CAST(-0.9 AS INT) AS b;

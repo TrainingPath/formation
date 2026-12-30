@@ -35,7 +35,7 @@ var JEU = {
       type: "ecrire", comme: "code",
       recit: "« Regardons les autres années. Un classement par année, qui repart de un à chaque fois. » Elle hésite. « Sans les noms. Les noms, on verra ensuite. »",
       demande: "Complète, pour que chaque année ait son propre classement.",
-      montre: ["SELECT annee, nuits,", "  ROW_NUMBER() OVER (@ ORDER BY nuits DESC) AS rang", "FROM VEILLE", "WHERE annee IN (2024, 2026)", "ORDER BY annee, rang;"],
+      montre: ["SELECT annee, nuits,", "  ROW_NUMBER() OVER (@ ORDER BY nuits DESC) AS rang", "FROM VEILLE", "WHERE annee IN (2024, 2026)", "ORDER BY annee, nuits DESC;"],
       reponses: ["PARTITION BY annee"],
       faux: [
         { t: "GROUP BY annee", non: "Celui-là écrase les lignes, et il n'entre pas dans une fenêtre. On veut les garder toutes, et recompter à chaque année." },

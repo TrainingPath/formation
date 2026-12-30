@@ -142,15 +142,15 @@ function sqlite(base, ordres, { ensuite, voir }) {
 
 /* Un épisode qui dit « moteur » : mysql.js, ou sqlserver.js, répond tout de suite, comme dans la page. À la fin, le vrai serveur rejoue tout, et l'on compare. */
 const aComparer = {};
-const inscrire = (moteur, job) => { (aComparer[moteur] = aComparer[moteur] || []).push([ou, job]); };
+const inscrire = (moteur, job) => { const deja = aComparer[moteur] = aComparer[moteur] || new Map(), cle = JSON.stringify(job); if (!deja.has(cle)) deja.set(cle, [ou, job]); };
 function serveur(base, ordres, e) {
   compte.requetes += ordres.length;
   return ordres.map(ordre => { inscrire(e.moteur, { base, ordre, voir: e.voir, ensuite: e.ensuite && e.ensuite.ordres.map(o => o.t) }); const r = Jeu.servir(e.moteur, base, ordre, e); if (process.argv.includes("--voir")) console.log(ou.replace(/.*étape /, "étape ") + (ordre === e.solution ? " ✓ " : " ✗ ") + ordre.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur || JSON.stringify(r.lignes || r.dit))); return r; });
 }
 function memesServeurs() {
   for (const moteur in aComparer) {
-    const r = spawnSync("node", [path.join(OUTILS, "banc-" + moteur + ".js")], { input: JSON.stringify(aComparer[moteur]), encoding: "utf8", maxBuffer: 1 << 28 });
-    if (r.status === 3 && !process.env.CI) { compte.ignores += aComparer[moteur].length; continue; }     // pas de serveur sur ce poste
+    const r = spawnSync("node", [path.join(OUTILS, "banc-" + moteur + ".js")], { input: JSON.stringify([...aComparer[moteur].values()]), encoding: "utf8", maxBuffer: 1 << 28 });
+    if (r.status === 3 && !process.env.CI) { compte.ignores += aComparer[moteur].size; continue; }     // pas de serveur sur ce poste
     if (r.status !== 0) throw new Error("le vrai serveur, " + moteur + ", s'arrête : " + (r.stderr || "absent"));
     for (const [nom, ecart] of JSON.parse(r.stdout)) { ou = nom; ko(moteur + ".js ne répond pas comme le vrai serveur : " + ecart); }
   }
@@ -310,7 +310,7 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
+  if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou || ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
   if (/^(python|php|typescript|c|cpp|bash|django(-html)?|laravel|blade|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
