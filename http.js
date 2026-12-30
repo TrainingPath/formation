@@ -7,7 +7,7 @@
      hote       le nom du serveur (tour.valbraise.example)
      enveloppe  true                                      l'outil complète la lettre : HTTP/1.1, Host et, s'il y a un corps, Content-Type
      tables     { objets: [{ id: 5, … }] }                    une collection par nom ; l'élément est /objets/5
-     sous       { temoins: ["objets", "objet"] }              /objets/5/temoins : les témoins dont « objet » vaut 5
+     sous       { temoins: ["objets", "objet"] }              /objets/5/temoins : les témoins dont « objet » vaut 5 ; /temoins n'existe pas
      seul       { contrats: ["GET"], "objets/1": ["GET"] }    les seules méthodes permises sur une collection et ses éléments, ou sur un seul élément
      regles     { objets: { quoi: { requis: true } } }        requis, texte, nombre, booleen, de, a, parmi : sinon 422
      unique     { recherches: ["objet", "statut", "en_cours"] }  un second objet pareil, avec ce statut : 409
@@ -15,15 +15,18 @@
      entetes    { Server: "Repartie" }                        ajoutés à toutes les réponses
      erreurs    true                                          les erreurs portent { "erreur": { code, message, details } }
      page       20                                            la taille d'une page : les listes arrivent dans une enveloppe
+     fermee     true                                       410 à tout le monde
      versions   { v1: { renomme: { quoi: "nom" }, entetes: {}, fermee: true } }
      jetons     { "eyJ…": { sub: 12, role: "membre" } }       les jetons valides ; cles : pareil, pour X-API-Key
      acces      { "POST /objets": ["membre"] }                qui peut quoi ; "sien" : seulement si « personne » (ou l'id de la personne) est la sienne
-     comptes    { "a@b.example": ["mot de passe", { token: "…" }] }   pour POST /auth/login
+     comptes    { "a@b.example": ["mot de passe", { token: "…" }] }   pour POST /auth/login ; renouveler : { "le refresh": { access: "…" } }, pour POST /auth/refresh
      cache      300                                           Cache-Control et ETag sur les lectures ; 304 si rien n'a changé
      debit      3                                             plus de requêtes que cela : 429
-     origines   ["https://vitrine.example"]                   CORS ; navigateur: "https://…" : la requête part d'une page de cette origine
-     panne      [500, { … }]
-   Et preuve.voir : "codes" ne montre que les codes, "corps" que les corps, "nombre" combien d'objets porte la dernière réponse. */
+     origines   ["https://vitrine.example"]                   CORS ; navigateur: "https://…" : la requête part d'une page de cette origine. Dans le programme,
+                « CORS_ALLOWED_ORIGINS = ["…"] » les règle, et « ### depuis https://… » change de page
+     panne      [500, { … }]                                 à chaque requête ; un texte part tel quel
+   Et preuve.voir : "codes" ne montre que les codes, "corps" que les corps, "nombre" combien d'objets porte la dernière réponse, un nom d'en-tête ses valeurs.
+   "forme" est à part : le texte est du JSON, dont on ne garde que les noms et les sortes de valeurs (« texte », « nombre »…) ; un mot en capitales reste. */
 const Http = (() => {
   const MOTS = { 200: "OK", 201: "Created", 204: "No Content", 301: "Moved Permanently", 304: "Not Modified", 400: "Bad Request", 401: "Unauthorized", 403: "Forbidden", 404: "Not Found", 405: "Method Not Allowed", 409: "Conflict", 410: "Gone", 415: "Unsupported Media Type", 422: "Unprocessable Entity", 429: "Too Many Requests", 500: "Internal Server Error", 503: "Service Unavailable" };
   const METHODES = ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"];
@@ -86,7 +89,8 @@ const Http = (() => {
     const [chemin, question = ""] = q.cible.split("?"), h = q.entetes, lit = q.methode === "GET";
     const r = (() => {
       if (s.debit && ++s.recues > s.debit) return refus(429, "TROP_DE_REQUETES", "Trop de requêtes. Attends un peu.", { "Retry-After": "60" });
-      if (s.panne) return { code: s.panne[0], corps: s.panne[1] };
+      if (s.panne) return { code: s.panne[0], corps: s.panne[1], entetes: typeof s.panne[1] === "string" ? { "Content-Type": "text/plain" } : {} };
+      if (s.fermee) return refus(410, "DISPARU", "A existé, n'existe plus.");
       let bouts = chemin.split("/").slice(1).map(decodeURIComponent), v = {};
       if (s.versions) {
         v = s.versions[bouts.shift()];
@@ -100,15 +104,17 @@ const Http = (() => {
         try { const d = JSON.parse(q.corps); return d && typeof d === "object" && !Array.isArray(d) ? [null, d] : [refus(422, "VALIDATION", "On attend un objet JSON.")]; }
         catch (x) { return [refus(400, "ILLISIBLE", "Le corps n'est pas du JSON.")]; }
       };
-      if (s.comptes && bouts.join("/") === "auth/login") {
+      const porte = bouts.join("/");
+      if (s.comptes && porte === "auth/login" || s.renouveler && porte === "auth/refresh") {
         if (q.methode !== "POST") return refus(405, "METHODE", "Cette méthode n'est pas permise ici.", { Allow: "POST" });
         const [non, d] = contenu(); if (non) return non;
+        if (porte === "auth/refresh") return Object.hasOwn(s.renouveler, d.refresh) ? { code: 200, corps: s.renouveler[d.refresh] } : refus(401, "IDENTITE", "Ce jeton n'est pas valable.");
         const c = s.comptes[d.email];
         return c && c[0] === d.mot_de_passe ? { code: 200, corps: c[1] } : refus(401, "IDENTIFIANTS", "Adresse ou mot de passe incorrect.");
       }
       /* où mène ce chemin ? */
       const [coll, id, sous, id2] = bouts, T = s.tables, parent = sous !== undefined && (T[coll] || []).find(x => String(x.id) === id), lien = parent && (s.sous || {})[sous];
-      const nom = sous === undefined ? coll : lien && lien[0] === coll ? sous : "", table = Object.hasOwn(T, nom) && T[nom], num = sous === undefined ? id : id2;
+      const nom = sous === undefined ? (s.sous || {})[coll] ? "" : coll : lien && lien[0] === coll ? sous : "", table = Object.hasOwn(T, nom) && T[nom], num = sous === undefined ? id : id2;
       if (!table || bouts.length > 4 || bouts.includes("")) return refus(404, "INTROUVABLE", "Cette adresse ne mène à rien.");
       const permises = ((s.seul || {})[nom + "/" + num] || (s.seul || {})[nom] || METHODES).filter(m => (num === undefined ? ["GET", "POST"] : ["GET", "PUT", "PATCH", "DELETE"]).includes(m));
       /* qui demande, et en a-t-il le droit ? */
@@ -163,7 +169,7 @@ const Http = (() => {
       return rendre(200, el);
     })();
     r.entetes = { ...r.entetes };
-    if (r.corps !== undefined && r.corps !== null) r.texte = json(r.corps);
+    if (r.corps !== undefined && r.corps !== null) r.texte = typeof r.corps === "string" ? r.corps : json(r.corps);
     if (s.cache && lit && r.code === 200) {
       let x = 7; for (const c of r.texte) x = (x * 31 + c.codePointAt(0)) % 16777213;
       const e = '"' + x.toString(16).padStart(6, "0") + '"';
@@ -195,9 +201,17 @@ const Http = (() => {
     const r = repondre(s, q);
     return [...dits, r.entetes["Access-Control-Allow-Origin"] === d ? ecrire(r) : "⛔ Le navigateur a reçu la réponse, et la garde pour lui."].join("\n");
   }
+  const forme = v => Array.isArray(v) ? v.map(forme) : v && typeof v === "object" ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, forme(x)])) : typeof v === "string" ? /^[A-Z_]{3,}$/.test(v) ? v : v.trim() ? "texte" : "" : v === null ? null : { number: "nombre", boolean: "vrai ou faux" }[typeof v];
   function jouer(texte, entree, preuve) {
+    if (preuve.voir === "forme") {
+      try { return { sortie: json(forme(JSON.parse(texte))) + "\n", arret: "" }; } catch (x) { return { sortie: "", arret: "", dit: "Ce n'est pas du JSON : relis les guillemets, les virgules et les accolades.", extrait: texte.trim().split("\n")[0] }; }
+    }
     const s = neuf(preuve.serveur), dits = [];
-    for (const [i, bloc] of texte.split(/^###.*$/m).map(t => t.replace(/^(?:#|\/\/).*\n?/gm, "")).filter(t => t.trim()).entries()) {
+    for (const entier of texte.split(/^(?=###)/m)) {
+      const depuis = entier.match(/^### depuis (\S+)/), bloc = entier.replace(/^(?:#|\/\/).*\n?/gm, "").replace(/^\s*CORS_ALLOWED_ORIGINS\s*=\s*(\[[^\]]*\]).*\n?/m, (x, l) => { try { s.origines = JSON.parse(l.replace(/,\s*\]/, "]")); } catch (y) { s.origines = []; } return ""; });
+      if (depuis) s.navigateur = depuis[1];
+      if (!bloc.trim()) continue;
+      const i = dits.length;
       let q;
       try { q = lire(bloc, s); } catch (x) { if (!x.dit) throw x; return { sortie: dits.join("\n"), arret: "", ...x }; }
       if (q.entetes.host.replace(/:\d+$/, "") !== s.hote) return { sortie: dits.join("\n"), arret: "", dit: "Personne n'habite à « " + q.entetes.host + " ».", extrait: q.methode + " " + q.cible };
@@ -206,7 +220,8 @@ const Http = (() => {
       dits.push(typeof r === "string" ? r : q.tout ? ecrire(r) : r.texte === undefined ? "" : r.texte);
     }
     const tout = dits.join("\n") + "\n", corps = tout.split("\n").filter((l, i, L) => /^[[{ ]/.test(l) && !/^HTTP/.test(l)), codes = [...tout.matchAll(/^HTTP\/1\.1 (\d+)/gm)].map(m => m[1]);
-    return { sortie: preuve.voir === "codes" ? codes.join("\n") + "\n" : preuve.voir === "corps" ? corps.join("\n") + "\n" : preuve.voir === "nombre" ? (x => (x.results || x).length)(JSON.parse(corps.slice(corps.findLastIndex(l => /^[[{]/.test(l))).join("\n"))) + "\n" : tout, arret: "" };
+    return { sortie: preuve.voir === "codes" ? codes.join("\n") + "\n" : preuve.voir === "corps" ? corps.join("\n") + "\n" : preuve.voir === "nombre" ? (x => (x.results || x).length)(JSON.parse(corps.slice(corps.findLastIndex(l => /^[[{]/.test(l))).join("\n"))) + "\n"
+      : preuve.voir ? [...tout.matchAll(RegExp("^" + preuve.voir + ": (.*)$", "gm"))].map(m => m[1]).join("\n") + "\n" : tout, arret: "" };
   }
   /* Deux requêtes disent la même chose : l'ordre des en-têtes, leur casse et les espaces du JSON ne comptent pas. */
   function plat(texte) {

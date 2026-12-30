@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -254,6 +254,13 @@ juste est acceptée.
 **Django** (`"django"`) ne tourne pas dans la page : elle compare. La preuve, elle, est jouée par `_outils/jeu/banc-django.py`, avec le vrai Django et une base SQLite en mémoire.
 Une ligne `# port/models.py` ouvre un fichier du projet, `# console` le referme ; ce qui n'est dans aucun fichier est joué à la fin, et dispose de `essayer("le vrai")`. Pour
 la page, le décalage des lignes compte, pas le nombre d'espaces ; les notes et le guillemet choisi ne comptent pas.
+
+**Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
+règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de
+faire recopier `HTTP/1.1`, `Host` et `Content-Type`. Dans `dans`, une ligne `###` sépare deux requêtes. On n'écrit pas la réponse attendue : c'est celle que reçoit la solution, et l'on
+annonce ses codes, `codes: "201 200"`. À chaque vérification, `_outils/jeu/banc-http.js` renvoie les mêmes requêtes à un vrai serveur, avec un vrai client et le vrai curl, et compare.
+
+**YAML** (`"yaml"`) : la page compare, le décalage compte. `sortie` est ce que la machine y lit, en JSON, clés rangées.
 
 **Le pseudocode** est celui du cours d'algorithmique. La page joue la réponse, montre ce qu'elle fait, juste ou fausse, et
 juge cet affichage : la façon de l'écrire ne compte pas (`<-` ou `←`, avec ou sans majuscules et accents dans les mots-clés).

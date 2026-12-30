@@ -23,7 +23,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Pendant qu'Enclume tombe | `cours-asm` | l'intérieur d'une tête de dragonne, pendant les vingt et une secondes d'une chute au-dessus de Plancher-des-Vaches | `cabine-N` (`-ombre`), `rayons-N`, `pile-N`, `porte-N`, `chute-N`, `plongeon-N` (N : les secondes qui restent, de 21 à 1), `oeil-8`, `oeil-8-ouvert`, `ras-toits` |
 | Un dragon au brouillon | `cours-git` | le Moulin-à-Mots, moulin à papier où Rature écrit des dragons ; ce qu'elle écrit existe | `atelier-1`, `-2`, `-3`, `-nuit`, `-vide`, `-deux`, `moulin-matin`, `-geant`, `-vol`, `-net`, `-fin` |
 | Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare`, `valise`, `maison-12`, `maison-rangee`, `registre-ferme`, `registre-p`, `quai-reflet`, `deux-passeurs`, `bac-inspecteurs` |
-| La Tour des choses perdues | `cours-api` | une tour sans porte au bout d'une jetée, où l'on écrit quand on a perdu quelque chose | `tour-N` (N lettres en vol) et `tour-N-nuit`, `fente`, `fente-oeil`, `cave`, `nappe`, `maison-N`, `bureau`, `tour-ouverte`, `aube-lettre` |
+| La Tour des choses perdues | `cours-api` | une tour sans porte au bout d'une jetée, où l'on écrit quand on a perdu quelque chose | `tour-N` (N lettres en vol) et `tour-N-nuit`, `fente`, `fente-oeil`, `fente-muree`, `tuyau`, `nappe`, `maison-0`, `-3`, `-6`, `bureau`, `plan-tour`, `souvenir`, `cachet-minuit`, `tour-ouverte`, `aube-lettre` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -734,8 +734,29 @@ liberté que dans l'en-tête `Server`, où l'on peut mettre ce qu'on veut entre 
 | Tests 19 | elle dort trois heures ; « C'est moi, le reflet » | leçon 20 : trois inspecteurs, dimanche |
 | Tests 20 | à l'avant du bac, un ciré jaune et des cheveux blancs | leçon 21 : « Bonjour. Inspection. » |
 | Tests 21 | tout est vert ; « Ceux qui restent » ; les fenêtres, dans l'eau et au-dessus | rien : le livre est fini |
+| API 1 | la tour, la couverture de Tison, le parapluie du facteur ; le papier est tiède | leçon 2 : personne ne lit le haut des réponses |
+| API 2 | Maître Cachet, « on lit le bas » ; `Server: Repartie`, un prénom | leçon 3 : les guillemets simples de Tison |
+| API 3 | le tout premier objet perdu : « une petite dragonne », `perdu_par: null`, écrit exprès | leçon 4 : cinq verbes, dont un qui efface |
+| API 4 | le commis ne connaît que PUT ; il essaie d'effacer le numéro 1 : 405 | leçon 5 : ces nombres sont des mots |
+| API 5 | 503, elle demandait une minute ; 403 à Cachet, « je sais qui tu es » ; `Allow: GET` | leçon 6 : la règle a une adresse, elle se devine |
+| API 6 | `/contrats/1` : la tour s'ouvrira le jour où plus personne ne lui demandera rien ; signé d'une croix | leçon 7 : la fente est murée |
+| API 7 | le tuyau de cuivre ; `Repartie (un peu fatiguee)` | leçon 8 : bâtir une autre maison |
+| API 8 | la Maison des Choses Retrouvées, sur une nappe d'Aglaé | leçon 9 : quatre gestes, toute la journée |
+| API 9 | le premier jour, vingt-trois personnes ; le facteur compte « un » entre deux réponses | leçon 10 : des parapluies poussent la porte |
+| API 10 | quatre-vingt-sept parapluies ; elle a dormi quatre minutes | leçon 11 : une très vieille dame, un doigt sur la première fiche |
+| API 11 | Honorine, cent sept ans, a vu un petit garçon au gant violet entrer avec elle, et ressortir seul | leçon 12 : un 422 sans explication, et une lettre de plus à la tour |
+| API 12 | la trace du 500 dit le plan : la queue au premier, la tête au septième | leçon 13 : mille formulaires, plus rien ne peut changer |
+| API 13 | `Sunset` ; les affiches décollées avec soin, « Et si elle ne voulait pas ? » | leçon 14 : à quelle adresse le lui demander ? |
+| API 14 | son vœu, jamais demandé : « Voir la mer. De l'autre côté du mur. » | leçon 15 : quatre cents mensonges dans la nuit |
+| API 15 | le commis avait « mis de l'ordre » ; des badges pour tous | leçon 16 : un badge de chef passe sous la porte |
+| API 16 | le sceau ne tient plus ; Tison dort sur le coffre | leçon 17 : le badge numéro 2 est vrai, et le gant violet |
+| API 17 | Cachet ajoute son témoignage, plié en huit : « C'était moi. » Il avait six ans | leçon 18 : les vitrines s'éteignent |
+| API 18 | le génie des vitrines ; soixante lettres par jour | leçon 19 : une seule, à minuit, toujours la même |
+| API 19 | 304, trente-six mille cinq cents nuits ; Cachet devant la tour, une brique retirée | leçon 20 : tant que quelqu'un demande, elle ne sort pas |
+| API 20 | sa machine, neuf cents lettres les nuits de 503 ; il lit enfin le contrat | leçon 21 : « et si elle croit qu'on l'a oubliée ? » |
+| API 21 | on ne lui envoie rien ; 410 ; trois jours plus tard, une lettre que personne n'a demandée | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon » et « Les Presque » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque » et « La Tour des choses perdues » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

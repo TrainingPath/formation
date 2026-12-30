@@ -9221,3 +9221,21 @@ Un petit port, un lac trop lisse, et des gens justes presque tout le temps. On l
   3 048 gestes, rien de caché ; contraste le plus bas, 4,96, sur 896 écrans, dans les deux thèmes.
 - Une vraie panne trouvée en jouant dans le navigateur : Python ne se chargeait pas dans ce cours. Réparée, et la vérification automatique la voit maintenant.
 - Six pannes provoquées une par une : chacune a été vue.
+
+## Les jeux de l'API : « La Tour des choses perdues », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Au bout de la jetée, une tour sans porte. On y glisse une lettre, une réponse tombe. Personne n'a jamais lu le haut des réponses.
+
+- **On écrit de vraies requêtes, et un vrai petit serveur répond.** `http.js` (nouveau, à la racine) lit la requête, ou la commande curl, et répond dans la page : codes, en-têtes, filtres,
+  tri, pages, jetons, rôles, versions, cache et ETag, trop de requêtes, origines. L'épisode décrit les données et les règles dans son champ `serveur`. Aucun réseau.
+- **Ce petit serveur est comparé à un vrai** à chaque vérification : `_outils/jeu/banc-http.js` envoie les mêmes requêtes à un vrai serveur, par une vraie connexion ou avec le vrai curl.
+  Ce qui touche au navigateur (les origines, leçon 18) n'est pas comparé : seul un navigateur le fait, et la règle suivie est écrite dans `http.js`.
+- La leçon 14 se joue en YAML : la page compare le décalage des lignes, et la vérification relit chaque morceau avec un vrai lecteur de YAML.
+- `cours-api/exo-ecriture.js` : deux lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python (leçon 20). Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 89 étapes ; 98 bonnes réponses acceptées, 270 vides ou fausses refusées avec un message utile, 231 programmes et échanges lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  3 016 gestes, rien de caché ; contraste le plus bas, 4,96, sur 874 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le petit serveur et dans les épisodes : chacune a été vue.

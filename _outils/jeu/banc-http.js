@@ -45,7 +45,7 @@ vrai.listen(0, "127.0.0.1", async () => {
   const rendus = [], ecarts = [];
   for (const [texte, , preuve] of JSON.parse(fs.readFileSync(0, "utf8"))) {
     rendus.push(Http.jouer(texte, "", preuve));
-    if (!preuve.serveur.navigateur) ecarts.push(...await comparer(texte, preuve));
+    if (preuve.voir !== "forme" && !preuve.serveur.navigateur && !/^### depuis/m.test(texte)) ecarts.push(...await comparer(texte, preuve));
   }
   vrai.close(); vrai.closeAllConnections();
   if (ecarts.length) { console.error("http.js ne répond pas comme un vrai serveur :\n" + ecarts.slice(0, 5).join("\n\n")); process.exit(1); }
