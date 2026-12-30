@@ -98,7 +98,7 @@ function visiter(ou, racine, champ, valeur) {
     if (perdue) ko("BALISE", ou, perdue);
     lireProse(ou, valeur);
   } else if (valeur && typeof valeur === "object") {
-    for (const k in valeur) visiter(ou + "." + k, racine, Array.isArray(valeur) ? champ : k, valeur[k]);
+    for (const k in valeur) if (k !== "preuve") visiter(ou + "." + k, racine, Array.isArray(valeur) ? champ : k, valeur[k]);
   }
 }
 for (const dossier of ["", ...fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, "index.html")))]) {

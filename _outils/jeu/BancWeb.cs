@@ -4,7 +4,10 @@
    Une ligne « // Services/Magasin.cs » (ou .json, .cshtml…) ouvre un fichier du projet ; « // env NOM=valeur » pose une variable d'environnement.
    Sans Program.cs, on reçoit le plus simple : « // services » et « // app » y ajoutent leurs lignes. « // console » referme : ce qui suit est joué
    une fois le serveur ouvert, et dispose de Visiter("GET /api/x", "POST /api/x {…}"), qui écrit le code et la réponse, Lire(…), la réponse seule, en
-   clair, Texte(…), qui la rend sans l'écrire, Frapper(…), rien du tout, Porter(jeton), Jeton(…), Service<T>(), Sql(requête), Essais.Jouer(typeof(X)) et Essais.Couleur(typeof(X)), « vert » ou « rouge ». Si le projet n'a rien à servir, « // console » est tout simplement le programme. */
+   clair, Texte(…), qui la rend sans l'écrire, Frapper(…), rien du tout, Porter(jeton), Jeton(…), Service<T>(), Sql(requête), Essais.Jouer(typeof(X)) et Essais.Couleur(typeof(X)), « vert » ou « rouge ». Si le projet n'a rien à servir, « // console » est tout simplement le programme.
+
+   Sans serveur non plus, EF Core dispose de deux choses : UseSqlServer("Server=…;Database=X"), qui ouvre une base SQLite nommée X (SQL Server n'est pas ici), et
+   Ecouter(), à la suite d'un UseSqlite ou d'un UseSqlServer : les ordres que reçoit la base, abrégés comme dans les leçons, se rangent dans Ordres. */
 using System;
 using System.Collections.Generic;
 using System.Diagnostics;
@@ -29,6 +32,7 @@ using Microsoft.CodeAnalysis.CSharp;
 using Microsoft.CodeAnalysis.Diagnostics;
 using Microsoft.CodeAnalysis.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Microsoft.Extensions.Hosting;
@@ -77,7 +81,7 @@ public static class Mots
         Client = new HttpClient(new HttpClientHandler { AllowAutoRedirect = false, UseProxy = false, CookieContainer = new CookieContainer() })
             { BaseAddress = new Uri(hote.Services.GetRequiredService<IServer>().Features.Get<IServerAddressesFeature>().Addresses.First()) };
     }
-    internal static void Fermer() { portees.ForEach(p => p.Dispose()); portees.Clear(); Client?.Dispose(); Hote = null; Client = null; secret = derniere = null; }
+    internal static void Fermer() { portees.ForEach(p => p.Dispose()); portees.Clear(); Ordres.Clear(); Client?.Dispose(); Hote = null; Client = null; secret = derniere = null; }
 
     public static T Service<T>() { var p = Hote.Services.CreateScope(); portees.Add(p); return p.ServiceProvider.GetRequiredService<T>(); }
     public static void Porter(string jeton) => Client.DefaultRequestHeaders.Authorization = jeton == null ? null : new AuthenticationHeaderValue("Bearer", jeton);
@@ -98,11 +102,39 @@ public static class Mots
     {
         string s = requete.ToQueryString().Replace("\r", "");
         foreach (Match m in Regex.Matches(s, @"^\.param set (@\w+) (.*)$", RegexOptions.Multiline)) s = Regex.Replace(s, m.Groups[1].Value + @"\b", m.Groups[2].Value.Replace("$", "$$"));
-        s = Regex.Replace(s, @"^\.param set .*$", "", RegexOptions.Multiline).Replace("\"", "");
-        s = Regex.Replace(s, @"\s+", " ").Trim();
-        if (!s.Contains(" JOIN ")) s = Regex.Replace(Regex.Replace(s, @"\b[a-z]\d*\.(?=[A-Z])", ""), @"(FROM \w+) AS [a-z]\d*\b", "$1");
+        s = Court(Regex.Replace(s, @"^\.param set .*$", "", RegexOptions.Multiline));
         if (typeof(T).IsClass && typeof(T) != typeof(string) && !typeof(T).Name.Contains("Anonymous")) s = Regex.Replace(s, @"^SELECT [\w.]+(, [\w.]+)* FROM", "SELECT * FROM");
         Console.WriteLine(s);
+    }
+    static string Court(string s)
+    {
+        s = Regex.Replace(s.Replace("\"", ""), @"\s+", " ").Trim();
+        return s.Contains(" JOIN ") ? s : Regex.Replace(Regex.Replace(s, @"\b[a-z]\d*\.(?=[A-Z])", ""), @"(FROM \w+) AS [a-z]\d*\b", "$1");
+    }
+
+    public static DbContextOptionsBuilder UseSqlServer(this DbContextOptionsBuilder o, string chaine)
+    {
+        var nom = Regex.Match(chaine ?? "", @"(?:Database|Initial Catalog)=(\w+)");
+        return nom.Success ? o.UseSqlite("Data Source=" + nom.Groups[1].Value + ".db") : throw new ArgumentException("Cannot open database");
+    }
+
+    public static readonly List<string> Ordres = new();
+    public static DbContextOptionsBuilder Ecouter(this DbContextOptionsBuilder o) => o.AddInterceptors(new Ouie());
+    class Ouie : DbCommandInterceptor
+    {
+        static T Noter<T>(System.Data.Common.DbCommand c, T suite)
+        {
+            string s = Regex.Replace(c.CommandText, @"@\w+", m => c.Parameters.Cast<System.Data.Common.DbParameter>().FirstOrDefault(p => p.ParameterName.TrimStart('@') == m.Value[1..]) is { } p ? Valeur(p.Value) : m.Value);
+            s = Regex.Replace(Regex.Replace(Court(s), @"( RETURNING .*)?;?$", ""), @"^SELECT Id(, \w+)+ FROM", "SELECT * FROM");
+            if (Regex.IsMatch(s, "^(SELECT|INSERT|UPDATE|DELETE) ") && !s.Contains("sqlite_") && !s.Contains("__EF")) Ordres.Add(s);
+            return suite;
+        }
+        static string Valeur(object v) => v switch { null or DBNull => "NULL", bool b => b ? "1" : "0", string or DateTime => "'" + (v is DateTime d ? d.ToString("yyyy-MM-dd") : v) + "'", _ => Convert.ToString(v, System.Globalization.CultureInfo.InvariantCulture) };
+        public override InterceptionResult<System.Data.Common.DbDataReader> ReaderExecuting(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<System.Data.Common.DbDataReader> r) => Noter(c, r);
+        public override InterceptionResult<int> NonQueryExecuting(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<int> r) => Noter(c, r);
+        public override InterceptionResult<object> ScalarExecuting(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<object> r) => Noter(c, r);
+        public override ValueTask<InterceptionResult<System.Data.Common.DbDataReader>> ReaderExecutingAsync(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<System.Data.Common.DbDataReader> r, CancellationToken a = default) => Noter(c, ValueTask.FromResult(r));
+        public override ValueTask<InterceptionResult<int>> NonQueryExecutingAsync(System.Data.Common.DbCommand c, CommandEventData e, InterceptionResult<int> r, CancellationToken a = default) => Noter(c, ValueTask.FromResult(r));
     }
 
     public static void Visiter(params string[] demandes) { foreach (string d in demandes) Console.WriteLine(Demander(d, false)); }

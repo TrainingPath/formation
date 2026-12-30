@@ -28,6 +28,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Un château avant ce soir | `cours-django` | Bientôt, château de carton livré en un après-midi, en haut d'une colline de chardons ; à la fin, il s'appelle Voilà | `bientot-…` : `colline`, `ombre`, `vide`, `chambre`, `fissure`, `valise`, `galerie`, `ancetres`, `salon`, `blanc`, `cuisine`, `carrosse`, `envers`, `terre`, `cave`, `tantot`, `lettres`, `couloir-7`, `couloir-4`, `levier`, `fils`, `grille`, `souffle`, `fenetre`, `rideau`, `transparent`, `ferme`, `paille`, `armures`, `garde`, `porte`, `liste`, `accolades`, `torches`, `siege`, `eteignoir`, `manteaux`, `petite`, `voila` |
 | La Langue fourchue | `cours-django-orm` | Cent pas de pierre : une table, moitié au soleil (les dragons), moitié dans le noir (les Alignés) ; entre les deux, un mur qui monte, puis qui descend | `table-…` : `vide`, `face`, `truchement`, `mots`, `fiches`, `burin`, `muree`, `breche`, `drap`, `jouet`, `eteinte`, `sommeil`, `nuit`, `coffre`, `messages`, `soleil`, `briques`, `sceaux`, `brulure`, `registre`, `case-vide`, `galerie`, `seule`, `clou`, `chiffres`, `facture`, `proces`, `enfant`, `echange`, `ombre`, `foule`, `tisane`, `lettres`, `soeurs`, `trouvee`, `mur-1` à `mur-4` |
 | Le méchant ne salue pas | `cours-dotnet` | le Théâtre de la Belle-Mort, qui ne joue qu'une pièce depuis cinquante ans : au cinquième acte, un dragon meurt ; vingt et un soirs, le dernier devant le roi | `scene-…` : `rideau`, `papier`, `magasin`, `bougie`, `lustre`, `liste`, `guichet`, `places`, `dame`, `relache`, `rond`, `toque`, `vide`, `cave`, `manteau`, `arbre`, `nuit`, `registres`, `filigrane`, `billets`, `ps`, `fiche`, `corde`, `trappe`, `filet`, `machines`, `craie`, `doublure`, `chut`, `cire`, `ticket`, `trousseau`, `siphon`, `livre`, `crayon`, `boite`, `ordre`, `gala`, `gong`, `silence`, `salut` |
+| Encore mardi | `cours-efcore` | Laveille, village de potiers, la veille d'un mariage : chaque nuit, la journée éclate avant d'être cuite, et c'est de nouveau mardi ; à la fin, il pleut, et on est mercredi | `mardi-…` : `place`, `boum`, `coq`, `four`, `tour`, `moule`, `plans`, `agenda`, `braise`, `rebord`, `chouette`, `sept`, `chaises`, `rate`, `banquet`, `chaise-vide`, `casier`, `pont`, `tableau`, `clic`, `tison`, `carnet`, `poste`, `lettres`, `pilier`, `souffle`, `comptes`, `gilet`, `chiens`, `porte`, `entrepot`, `bocal`, `promesses`, `minuit`, `panier`, `cheminee`, `coussin`, `dehors`, `plateau`, `parapet`, `deux`, `mercredi` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -477,6 +478,27 @@ quand le rideau tombe.**
   souvent. **Tison** joue l'arbre numéro trois.
 - À la fin, tu poses le petit manteau bleu sur le fauteuil 8. Siphon le voit des coulisses, court, et l'épée se plante dans son seau. *Gong.* Églantine dit son prénom. On barre la règle. Firmin salue.
 
+## Le secret d'Encore mardi
+
+À Laveille, le registre du village est un `DbContext`, et le four est un dragon, **Grand-Feu** : c'est la base. Il ne dit que le SQL qu'il reçoit. À minuit, `SaveChanges` : on lui pousse la journée, il la cuit,
+et ce qui est cuit reste. Depuis onze ans, la journée éclate chaque nuit *avant* d'arriver au four, et le coq chante mardi. Le thème du livre : **il faut bien que quelqu'un commence, sans savoir** (`null`).
+
+- **Le calendrier.** Dernier jour cuit : lundi 15 juin 2015 (la base `LundiSoir`). Tu arrives le mardi 16 juin 2026 ; l'épisode *n* se passe le *n*-ième mardi ; à la fin, dehors, on est le mardi
+  7 juillet 2026. Nuits perdues : 4018 à ton arrivée, 4033 (16), 4035 (18), 4038 au total. Chaque soir depuis l'épisode 5, tu cuis un oiseau de Colombine à part : ils sont seize le vingtième soir.
+- **Pourquoi la journée éclate** (17). Deux promesses sont dans la même fournée. Au dos de celle de Céladon : « à cuire après celle de Faïence ». Au dos de l'autre : « à cuire après celle de Céladon ». EF Core
+  ne sait pas laquelle insérer d'abord : une vraie exception, *circular dependency*, et pas un ordre n'arrive en bas (2, 7). Le remède : la première part sans connaître la réponse, `null`, puis on la lui donne.
+- **Le premier soir**, il n'y avait pas de méchant (16). « Après vous. — Non, après vous. » Jusqu'à minuit. Le village avait tout préparé sans prévenir les amoureux (12) : tout le monde savait, sauf eux. Ils se
+  sont écrit quarante lettres chacun, et on leur disait « zéro », parce que personne ne les avait chargées (9, 12).
+- **Demain**, le monsieur en gris, si élégant, est l'organisateur du mariage. Il balaie les miettes de chaque journée, les met en bocal et les vend : « jamais servi ». Il en a profité, il a soufflé
+  « attendez donc que l'autre commence » (13), mais il n'a rien commencé. Et la chaise vide de la table 12 portait son nom. « Demain. Ah. On verra demain, alors » (8) : on l'avait lu de travers. Il était invité
+  depuis le premier jour.
+- **Se souvenir.** On recommence avec le registre quand on y est. Toi, tu n'y es pas : la chouette **Sténopé** (le suivi des changements, un seul œil, *clic*) ne cligne jamais pour toi. Tison s'y inscrit pour
+  avoir un rôle (10) ; le lendemain, il ne te connaît plus. Il a un carnet : « Suis la personne qui sait ton nom » (11). Tu lui redis son nom neuf matins de suite, et il redevient dehors ce qu'il était (19).
+- **L'invitation roussie** (1), que Tison jure ne pas avoir roussie, vient de Grand-Feu : il en souffle une par la cheminée, chaque nuit, depuis onze ans (18). Une seule est arrivée.
+- **Barbotine** tient le registre et le tour de potier : « C'est ma première grande fournée ! » **Colombine** a sept ans, et demain, elle en a huit ; à Laveille, on reçoit son surnom à huit ans. Le sien sera
+  « Enfin ». **Céladon**, magicien vert pâle, n'ose pas. **Faïence**, magicienne, casse une assiette quand elle est contente, deux quand elle est triste.
+- À la fin (21), Céladon parle le premier, sans savoir. `Commit`. Il pleut : on est mercredi. Pour la photo, la chouette regarde aussi dans ta direction : *clic*. Sur la route, ton agenda dit mardi.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -920,8 +942,29 @@ quand le rideau tombe.**
 | .NET 19 | la boîte noire : le premier soir, la panique, deux enfants | leçon 20 : « demain soir, je ferme » |
 | .NET 20 | devant le roi ; le manteau sur le fauteuil 8 ; *Gong* | leçon 21 : « Placide ? » |
 | .NET 21 | la règle est barrée ; Firmin salue ; « Tous les soirs, madame » | rien : le livre est fini |
+| EF Core 1 | trois cent douze invités, un gâteau à sept étages ; à minuit, BOUM, et tout recommence | leçon 2 : un monsieur passe le balai, et tout est propre |
+| EF Core 2 | Grand-Feu n'a rien reçu ; il pleure | leçon 3 : il balaie avant le coq ; dans son seau, des miettes qui brillent |
+| EF Core 3 | à huit ans, on reçoit un surnom ; deux promesses sous un chiffon, avec une date | leçon 4 : la liste des plans, qui ne passe pas par le four |
+| EF Core 4 | le 15 juin 2015 ; dehors, on est en 2026 | leçon 5 : l'oiseau-sifflet qui ne sera pas cuit cette nuit |
+| EF Core 5 | une toute petite fournée, à part : l'oiseau a passé la nuit | leçon 6 : un œil tout rond s'est ouvert |
+| EF Core 6 | la chouette compare le matin et le soir ; elle ne cligne pas pour toi | leçon 7 : et si une seule chose perdait tout le village ? |
+| EF Core 7 | une chaise, un derrière ; ce n'était pas le facteur | leçon 8 : cela arrive au moment de ranger, surtout « celles qui se tiennent par la main » |
+| EF Core 8 | une chaise vide : « Demain. Ah. On verra demain, alors » | leçon 9 : « Rien pour moi ? — Zéro » |
+| EF Core 9 | zéro lettre, parce que personne n'est allé les chercher ; un monsieur parle tout seul sous le pont | leçon 10 : Tison voudrait être quelqu'un, ici |
+| EF Core 10 | garçon d'honneur, au registre ; le lendemain : « Vous venez pour le mariage ? » | leçon 11 : il ne sait pas qui tu es |
+| EF Core 11 | un carnet : « Suis la personne qui sait ton nom » | leçon 12 : porter du courrier |
+| EF Core 12 | quarante et quarante ; « Quel mariage ? » | leçon 13 : ce soir, à huit heures, sur le pont |
+| EF Core 13 | la même voix, des deux côtés du pont : « Attendez donc que l'autre commence » | leçon 14 : il met les miettes en bocal |
+| EF Core 14 | « jamais servi » ; il se souvient d'hier, lui aussi | leçon 15 : un nom avec une apostrophe |
+| EF Core 15 | les chiens ne laissent passer que les vrais noms | leçon 16 : la clé de l'allée des mardis |
+| EF Core 16 | dans le bocal du premier soir : « Après vous. — Non, après vous » ; il n'était même pas là | leçon 17 : le dos des deux promesses |
+| EF Core 17 | chacune attend l'autre ; un mot suffit, il manque le courage | leçon 18 : « Il paraît qu'on est amis » |
+| EF Core 18 | onze ans de souvenirs en un seul voyage ; une pile d'invitations | leçon 19 : un seul appel est arrivé |
+| EF Core 19 | Tison sort du registre, et il se souvient | leçon 20 : le marché de Demain |
+| EF Core 20 | on ne retire pas les promesses ; seize oiseaux sur le parapet | leçon 21 : « J'aimerais bien avoir huit ans, s'il vous plaît » |
+| EF Core 21 | la première promesse part sans savoir ; minuit une, il pleut | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue » et « Le méchant ne salue pas » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas » et « Encore mardi » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

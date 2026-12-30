@@ -9313,3 +9313,20 @@ Un théâtre ne joue qu'une pièce depuis cinquante ans : tous les soirs, au cin
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 860 écrans, dans les deux thèmes.
 - Six pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux d'EF Core : « Encore mardi », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un village de potiers, la veille d'un mariage. À minuit, un four-dragon cuit la journée, et ce qui est cuit reste. Sauf que la journée éclate, le coq chante, et c'est de nouveau mardi.
+
+- **Le vrai EF Core prouve tout**, sur une vraie base. Le banc d'ASP.NET Core sait maintenant écouter : les étapes « quel ordre la base reçoit-elle ? » et « combien d'ordres ? » sont vérifiées
+  sur ce qu'EF Core a vraiment envoyé, pas sur ce qu'on croit. L'exception des deux enregistrements qui s'attendent, celle qui explique toute l'histoire, est la vraie.
+- **SQL Server est remplacé par SQLite** dans les preuves : Microsoft ne le laisse pas télécharger sans accepter sa licence. Les épisodes n'emploient que ce qui est vrai pour les deux.
+- Le contrôle d'affichage ne lit plus les preuves des épisodes, qui ne s'affichent jamais.
+- Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 123 bonnes réponses acceptées, 297 vides ou fausses refusées avec un message utile, 278 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.

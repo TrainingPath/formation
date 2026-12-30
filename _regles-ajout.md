@@ -265,7 +265,8 @@ projet (`.cs`, `.json`, `.cshtml`), `// env NOM=valeur` pose une variable d'envi
 joué une fois le serveur ouvert, et dispose de `Visiter("GET /api/x", "POST /api/x {…}")` (le code et la réponse), `Lire(…)` (la réponse seule, sans balises), `Texte(…)` (la même, rendue au programme),
 `Frapper(…)` (sans rien écrire), `Porter(Jeton("7", "Nom", "role"))`, `Service<T>()`, `Sql(requête)`, `Essais.Jouer(typeof(X))` et `Essais.Couleur(typeof(X))`. Les `using` habituels sont déjà là. EF Core, les
 jetons et l'usine de tests viennent de NuGet, une fois, dans un dossier à part ; `DOTNET_PAQUETS` peut en désigner un tout prêt. Dans un template Razor, le trou est un `@` seul. Dans le terminal, `dotnet ef`
-est le vrai outil de migrations, et `dotnet new` crée le vrai projet.
+est le vrai outil de migrations, et `dotnet new` crée le vrai projet. SQL Server n'est pas là : `UseSqlServer("Server=…;Database=X")` ouvre une base SQLite nommée X. `Ecouter()`, à la suite d'un
+`UseSqlite` ou d'un `UseSqlServer`, range dans `Ordres` le SQL que la base reçoit, abrégé comme dans les leçons.
 
 **Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de
