@@ -23,6 +23,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Pendant qu'Enclume tombe | `cours-asm` | l'intérieur d'une tête de dragonne, pendant les vingt et une secondes d'une chute au-dessus de Plancher-des-Vaches | `cabine-N` (`-ombre`), `rayons-N`, `pile-N`, `porte-N`, `chute-N`, `plongeon-N` (N : les secondes qui restent, de 21 à 1), `oeil-8`, `oeil-8-ouvert`, `ras-toits` |
 | Un dragon au brouillon | `cours-git` | le Moulin-à-Mots, moulin à papier où Rature écrit des dragons ; ce qu'elle écrit existe | `atelier-1`, `-2`, `-3`, `-nuit`, `-vide`, `-deux`, `moulin-matin`, `-geant`, `-vol`, `-net`, `-fin` |
 | Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare`, `valise`, `maison-12`, `maison-rangee`, `registre-ferme`, `registre-p`, `quai-reflet`, `deux-passeurs`, `bac-inspecteurs` |
+| La Tour des choses perdues | `cours-api` | une tour sans porte au bout d'une jetée, où l'on écrit quand on a perdu quelque chose | `tour-N` (N lettres en vol) et `tour-N-nuit`, `fente`, `fente-oeil`, `cave`, `nappe`, `maison-N`, `bureau`, `tour-ouverte`, `aube-lettre` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -375,6 +376,25 @@ lampe verte ne dit pas qu'on est vrai. Elle dit qu'on a bien répondu. — Alors
 
 **Les deux Tison** : la nuit du piège (9), Étale a refait Tison, d'après sa fausse lettre. **L'autre Tison** est poli, range, dit merci ; il tient le rôle du formateur (17), et reste au guichet.
 **Rame**, le passeur (1). **Mie**, la boulangère (2, 12). **Tic et Tac Balancier**, les horlogers (5). **Fanal**, le gardien du phare (13).
+
+## Le secret de la Tour des choses perdues
+
+Depuis cent ans, à Valbraise, on écrit à la tour quand on a perdu quelque chose. Elle **répond**. Elle ne parle jamais la première, elle oublie tout entre deux lettres, et personne ne se
+demande qui répond. C'est exactement HTTP : le client commence, le serveur est sans mémoire. *Acte I (1 à 7)* : on lit le haut des réponses, que tout le monde jette. `Server: Repartie`.
+Là-dedans, il y a une **dragonne**, Repartie, entrée toute petite, et qui remplit maintenant toute la tour. Le tout premier objet perdu du registre, c'est elle : `/objets/1`,
+« une petite dragonne », `perdu_par: null`. Et le contrat (6) : « La tour s'ouvrira le jour où plus personne ne lui demandera rien. » Chaque question la garde enfermée, y compris les nôtres.
+
+*Acte II (8 à 14)* : il faut donc répondre à sa place, mieux qu'elle, jusqu'à ce que plus personne n'ait besoin d'elle. On bâtit la **Maison des Choses Retrouvées**, au village : ses
+adresses, ses gestes, ses filtres, ses erreurs qui expliquent, sa version 2, son plan affiché. Un témoin (11) a vu, il y a cent ans, « un petit garçon au gant violet ».
+
+*Acte III (15 à 21)* : on protège la Maison (badges, sceaux, droits, vitrines), et le nombre de lettres à la tour tombe : 4 800, 900, 60, 12… 1. Une seule, chaque nuit, à minuit, toujours la même :
+`GET /objets/1`, et toujours la même réponse : 304, rien n'a changé (19). Celui qui écrit, c'est **Maître Cachet** (20). C'était son dragon à lui. Il avait six ans, on lui a fait signer un contrat
+qu'il ne savait pas lire ; il a effacé son nom du registre, de honte ; il vend les timbres pour rester près d'elle ; et chaque nuit, il demande si on l'a retrouvée. **C'est sa question qui la garde
+enfermée.** Au dernier soir (21), il doit ne rien demander. Et nous non plus : on ne peut même pas lui dire au revoir. Minuit passe. Le lendemain, à l'ancienne adresse : 410, a existé, n'existe plus.
+Et pour la première fois depuis cent ans, une lettre arrive que personne n'a demandée. Sans nombre en haut. « Bonjour. C'est Repartie. Il fait quel temps, chez toi ? »
+
+**Maître Cachet** : gant violet, moustache cirée, « on lit le bas ». **Le vieux facteur**, cinquante ans de lettres. **Le commis**, zélé, qui ne connaît que PUT. Dans ses réponses, Repartie n'a de
+liberté que dans l'en-tête `Server`, où l'on peut mettre ce qu'on veut entre parenthèses.
 
 ## Ce que chaque épisode a promis
 

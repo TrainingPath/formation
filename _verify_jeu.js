@@ -26,7 +26,7 @@ let ou;
 const ko = quoi => problemes.push(ou + " : " + quoi);
 
 /* ---------- A. forme : [champs requis, champs permis] ---------- */
-const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin"];
+const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur"];
 const ETAPE = ["type recit demande indices reussite", "base tables compare"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
@@ -170,6 +170,7 @@ const BANCS = {
   cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
   bash: () => ["node", [path.join(OUTILS, "banc-bash.js")]],
   django: () => ["python3", [path.join(OUTILS, "banc-django.py")]],
+  http: () => ["node", [path.join(OUTILS, "banc-http.js")]],
   ...Object.fromEntries(["asm", "att", "arm64", "c-asm"].map(l => [l, () => ["node", [path.join(OUTILS, "banc-asm.js"), l]]])),
   java: () => ["java", [path.join(OUTILS, "Banc.java")]],
   csharp(ici) {
@@ -241,8 +242,8 @@ static class Essais
 }`;
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
-  if (/^(python|php|typescript|c|cpp|bash|django|asm|att|arm64|c-asm)$/.test(lang)) {
-    const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [p.preuve.requetes || p.preuve.options || null])]);
+  if (/^(python|php|typescript|c|cpp|bash|django|http|asm|att|arm64|c-asm)$/.test(lang)) {
+    const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
     if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
@@ -282,7 +283,9 @@ function programmes(e, base) {
   }
   const entier = r => { const t = enPlace(e, r); if (/\bextends Essais\b/.test(t)) return t + JUNIT; if (/\bAssert\./.test(t) && p.lang === "csharp") return percer(ENVELOPPES.csharp, t + XUNIT); return !ENVELOPPES[p.lang] || p.options && p.options.prog || /\bmain\s*\(|^\s*(_start|main):/im.test(t) ? t : percer(ENVELOPPES[p.lang], t); };
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
-  const joints = m => m.map(x => x.trim()).join("\n"), attendu = p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, preuve: p, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
+  const reference = p.lang === "http" && p.sortie === undefined && (e.comme === "code" || e.type === "toucher" && e.code && troue);      // ce que reçoit la solution, dont on annonce les codes
+  if (reference) { const vus = [...Jeu.attendue(e).matchAll(/^HTTP\/1\.1 (\d+)/gm)].map(m => m[1]).join(" "); if (vus !== p.codes) ko("la solution reçoit « " + vus + " », et l'épisode annonce « " + p.codes + " »"); }
+  const joints = m => m.map(x => x.trim()).join("\n"), attendu = reference ? Jeu.attendue(e) : p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, preuve: p, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
@@ -352,7 +355,7 @@ const titres = new Map(), preuves = [];
 function episode(nom, source) {
   ou = nom;
   let jeu;
-  try { jeu = vm.runInNewContext(source + "\n;JEU", {}); } catch (e) { return ko(e.message); }
+  try { jeu = Jeu.equiper(vm.runInNewContext(source + "\n;JEU", {})); } catch (e) { return ko(e.message); }
   compte.episodes++;
   champs(jeu, ...EPISODE);
   for (const d of [jeu.decor, jeu.decorFin || jeu.decor]) if (!Jeu.DECORS[d]) ko("décor inconnu, « " + d + " »");
