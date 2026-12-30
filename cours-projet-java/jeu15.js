@@ -56,7 +56,7 @@ var JEU = {
       reponses: ["th:if=\"${page.hasNext()}\""],
       faux: [
         { t: "th:if=\"${page.hasPrevious()}\"", non: "Ça, c'est « s'il y a une page <em>avant</em> ». Le gant est de l'autre côté." },
-        { t: "th:if=\"page.hasNext()\"", non: "Sans le dollar et ses accolades, c'est du texte. Un texte, c'est toujours vrai." },
+        { t: "th:if=\"page.hasNext()\"", non: "Sans le dollar et ses accolades, Thymeleaf ne s'y retrouve pas : plus de page du tout." },
         { t: "th:each=\"${page.hasNext()}\"", non: "On ne répète rien. On affiche, ou on n'affiche pas." }
       ],
       preuve: { lang: "thymeleaf", dans: ["// Registre.java", "@Controller public class Registre { private final LigneRepository lignes; public Registre(LigneRepository lignes) { this.lignes = lignes; }", "@GetMapping(\"/registre\") public String registre(@RequestParam(defaultValue = \"\") String q, @RequestParam(defaultValue = \"0\") int page, Model model) { model.addAttribute(\"page\", lignes.findByEnvieContainingIgnoreCase(q, PageRequest.of(page, 10))); model.addAttribute(\"q\", q); return \"registre\"; } }", "<!-- registre.html -->", "<p th:text=\"${page.number + 1} + ' / ' + ${page.totalPages}\"></p>", "@", "// console", "lire(\"GET /registre?page=1238\", \"GET /registre?page=1239\");"], sortie: "1239 / 1240\nSuivant\n1240 / 1240" },

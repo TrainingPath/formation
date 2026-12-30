@@ -206,7 +206,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 **Une petite table en commentaire** (`// joueurs`, puis une ligne par ligne) tient en 33 signes de large : au-delà, un téléphone la casse, et la vérification la refuse.
 
-**Le trou.** `@`, dans `montre` ou dans `dans`, marque la place de la réponse. La page y met un ✏️. `@Override` et `@"…"`
+**Le trou.** `@`, dans `montre` ou dans `dans`, marque la place de la réponse. La page y met un ✏️. `@Override`, `@{/louer}` et `@"…"`
 restent ce qu'ils sont.
 
 **Rien d'ambigu ne passe.** Chaque réponse fausse est jouée elle aussi, et doit rater ; si elle marche sans être ce qu'on
@@ -282,7 +282,8 @@ un `@` seul. Dans le terminal, `php artisan` est le vrai, et `composer create-pr
 son Tomcat et sa base H2. `// pom : web, data-jpa, h2` dit ses briques (`web` si rien n'est dit ; aussi `validation`, `security`, `thymeleaf`, `actuator`, `test`, ou un vrai `<artifactId>` dans `// pom.xml`). Une ligne `// Guichet.java`, `# application.properties`
 ou `<!-- page.html -->` ouvre un fichier du projet, dans le paquet `bureau`, sauf dossier (`// dehors/Galanthe.java`) ; les `import` se mettent tout seuls. `// terminal` donne la ligne qui lance l'application, options et variables d'environnement comprises.
 `// console` referme : la suite est jouée quand l'application tourne, avec `visiter("GET /x", "POST /x {…}")`, `codes(…)`, `lire(…)`, `comme("nom", "mot")`, `bean(X.class)`, `champ(o, "nom")`, `porte()`, `tables()`, `essayer(XTest.class)` et `couleur(XTest.class)`.
-Un démarrage raté rend l'explication de Spring. Les bibliothèques viennent de Maven, une fois ; `SPRING` peut désigner un dossier tout prêt. Sans Maven, les programmes sont comptés « ignorés » : sur GitHub, une machine les joue tous.
+Avec `flyway` et `mysql(maison)` parmi les briques, l'application parle au vrai MySQL, dans une base à elle seule, à l'adresse `localhost:3306/maison` ; `${DB_USER}` et `${DB_PASSWORD}` sont les bons. Une ligne `-- V1__tables.sql` ouvre une migration, `-- registre.sql` remplit la base avant le démarrage. `sql("SELECT …")` lit la base, `dits()` et `combien()` disent les ordres partis.
+Une commande `mvn` dans `// terminal` construit un vrai projet, d'après `// pom.xml` et des fichiers écrits en entier : la sortie est celle des commandes suivantes (`ls target/*.jar`). Un démarrage raté rend l'explication de Spring. Les bibliothèques viennent de Maven, une fois ; `SPRING` peut désigner un dossier tout prêt. Sans Maven, les programmes sont comptés « ignorés » : sur GitHub, une machine les joue tous.
 
 **Hibernate seul** (`"spring"`, avec `// pom : hibernate`) passe par le même banc, sur le vrai MySQL : chaque programme reçoit sa base, effacée après lui. `// registre.sql` crée et remplit les tables ; `// persistence.xml` donne les réglages, et l'unité `maisonPU` a pour base `maison` (`localhost:3306/maison`, `root`, `secret` :
 le banc met les vrais). Il ajoute les `<class>`, qu'`hibernate-core` 7 ne cherche plus tout seul. La console dispose de `emf`, `em` et `tx`, déjà ouverts si le programme ne les crée pas ; de `dits()`, les ordres envoyés depuis le dernier appel, abrégés comme dans les leçons, et `combien()`, leur nombre ;

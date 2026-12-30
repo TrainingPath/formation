@@ -9408,3 +9408,21 @@ Tison a acheté une maison : treize pièces, pour une seule. Elle est hantée. D
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 920 gestes, rien de caché ; contraste le plus bas, 4,96, sur 870 écrans, dans les deux thèmes.
 - Huit pannes provoquées une par une, dans le banc et dans les épisodes : huit vues.
+
+## Les jeux du projet Java : « Ne vous levez pas », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Une cordonnerie qui n'était pas là hier, où l'on ne vend presque rien : on y loue des envies, pour sept jours. Dehors, village après village, les gens ont cessé de sortir. Ils sont en pantoufles, ils sourient, et un monsieur très poli leur conseille de ne pas se lever.
+
+- **Toute l'application est vraie** : Spring Boot 4.2.1, le vrai MySQL, les vraies migrations Flyway, Spring Security, les tests JUnit et Mockito, et même un `mvn clean package` qui construit un vrai jar. Chaque réponse, juste ou fausse, a sa base neuve. 316 programmes.
+- Deux oublis réparés dans le moteur : « `jdbc:mysql://…` » n'est plus pris pour un commentaire, et « `@{/louer}` » n'est plus pris pour le trou de l'exercice. Deux lignes dans `commun.css`. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçons 3 et 4, le projet tel qu'il est écrit **ne démarre pas** avec `ddl-auto=validate` : Spring Boot cherche `categorie.id_categorie`, pas `CATEGORIE.idCategorie`, et `private Long` attend un `BIGINT`, pas un `INT`. Il faut des colonnes en `id_categorie BIGINT`, ou le réglage `spring.jpa.hibernate.naming.physical-strategy` *et* des `BIGINT` ;
+  - leçon 10, avec la chaîne de filtres montrée, **aucune écriture ne passe**, pas même celles de l'administrateur : la protection CSRF est active, et l'API ne la désactive pas (`http.csrf(c -> c.disable())`, ou l'exclure pour `/api/**`) ;
+  - leçon 18, pour la même raison, `isForbidden()` serait vert même sans aucune règle sur les rôles.
+
+### Contrôles
+
+- 85 étapes ; 120 bonnes réponses acceptées, 266 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 860 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans le banc, le moteur et les épisodes : huit vues.

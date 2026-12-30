@@ -34,6 +34,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Compte jusqu'à un milliard | `cours-eloquent` | Compte-là-Dessus, un village au pied d'une muraille d'ardoise, « la Base », où tout s'écrit à la craie ; derrière, une voix compte depuis 317 ans ; du 1er au 21 juin 2027 | `compte-…` : `mur`, `craie`, `pouce`, `regle`, `cailloux`, `trappe`, `rouleaux`, `griffe`, `geraniums`, `retenue`, `lits`, `gouter`, `brume`, `sourire`, `foire`, `puits`, `kiosque`, `carnets`, `tiroir`, `rire`, `volets`, `chambre`, `listes`, `nuit`, `suspects`, `ombre`, `vote`, `baguette`, `portes`, `plume`, `registres`, `cinq`, `silence`, `pardon`, `lampe`, `patte`, `suie`, `immense`, `empreinte`, `toc`, `pieds`, `yeux` |
 | Le Bureau du printemps | `cours-spring` | sous une colline, un bureau sans fenêtre, ou presque, dont les 312 employés, tout blancs, préparent le printemps ; du 1er au 21 mars 2027 | `bureau-…` : `porte`, `reveil`, `regle`, `arrosoir`, `pots`, `vitre`, `guichets`, `boue`, `bruine`, `catalogue`, `formulaire`, `cartons`, `etages`, `bocal`, `registre`, `dortoir`, `pot7`, `trou`, `dessins`, `double`, `couloir`, `courant`, `visiteuse`, `nom`, `tubes`, `billets`, `levier`, `caverne`, `boule`, `carton`, `escalier`, `direction`, `lettre`, `capucine`, `etiquette`, `semer`, `journal`, `vote`, `semis`, `feux`, `aube`, `couleurs` |
 | Séance tenante | `cours-hibernate` | Revenez-Y, vieille maison à treize pièces que Tison a achetée pour une seule ; douze fantômes, un majordome qui bâille, un agent immobilier sur le paillasson ; du 1er au 21 novembre 2026 | `manoir-…` : `allee`, `plaque`, `the`, `brume`, `chignon`, `douze`, `paillasson`, `veste`, `salon`, `registre`, `humeurs`, `souffle`, `quatre`, `guet`, `carnet`, `petits-pas`, `miroir`, `reflets`, `fils`, `chaines`, `portraits`, `feu`, `vis`, `lueur`, `pendules`, `cle`, `table`, `cadeau`, `robot`, `ramasse`, `contrat`, `loupe`, `cave`, `non`, `marches`, `dessous`, `allumette`, `roule`, `transparent`, `inspire`, `noir`, `gateau` |
+| Ne vous levez pas | `cours-projet-java` | la cordonnerie de Mme Volontiers, une maison sur quatre bottes (PONG) qui va là où plus personne n'a envie de rien ; ici, une envie, ça se chausse, et ça se loue sept jours ; du 4 au 24 décembre 2026 | `bottes-…` : `pluie`, `fauteuil`, `travers`, `champs`, `douillet`, `castor`, `blizzard`, `pouce`, `mille`, `paire-une`, `lac`, `hibou`, `guichet`, `assez`, `tampon`, `seules`, `ecart`, `porte`, `huis`, `moutons`, `galoche`, `contrat`, `lampe`, `danse`, `assise`, `debout`, `givre`, `luges`, `rouleau`, `roi`, `trois-portes`, `poele`, `paille`, `carte`, `bulle`, `pop`, `carnet`, `galop`, `bocal`, `grand-place`, `traineau`, `traces` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -611,6 +612,24 @@ Une enquête, dans une maison hantée : douze fantômes cherchent qui les a tué
 Indices semés : la plume violette dépasse de la poche du majordome dans *tous* les dessins ; l'odeur de bougie soufflée ; « vendue libre de tout occupant » (1) ; une colonne *nom* que personne ne lit (4) ; « un numéro donné est donné pour toujours » (3) ; les fantômes n'entrent jamais au petit salon (5) ;
 « J'ai déjà senti ça », dit Gontran (7) ; « Et si on ne valide jamais ? » (7) ; dans le miroir, en bas à droite, une couronne en papier (dessin de la fin du 9) ; les portraits sont en couleurs (11) ; à la question qu'on ne lui avait jamais posée, un fantôme répond, donc sa séance est ouverte (12).
 
+## Le secret de Ne vous levez pas
+
+Le projet Java construit une boutique qui *loue* et qui *vend*, avec deux stocks. Ce livre prend cette différence au sérieux : **louer, c'est rendre ; vendre, c'est perdre.** Dans cette cordonnerie, chaque paire est une envie. On la chausse, on l'a.
+
+- **M. Assez** ne se lève jamais. Fauteuil beige, six moutons, voix douce : « Ne vous levez pas. » Il échange aux gens leurs souliers contre des pantoufles. Ils sont *bien*, ils ne veulent plus rien, et devant leurs portes il n'y a pas une trace de pas (3). C'est lui, le fournisseur « Bon Débarras » (4, 9). *Il est vraiment dangereux* :
+  poli, patient, toujours en règle. Il compte les moutons des autres (10), éteint les lampes (12), achète les bottes de la maison (13).
+- **Mme Volontiers** a pris tous ces souliers en dépôt, il y a trente ans, pour qu'il ne les jette pas au lac. Le contrat dit : *défense de rendre* (11). Alors elle **loue** : un écu, sept jours. Et au bout de sept jours, « la paire rentre chez elle ». Tout le monde récite cette règle (6) sans l'entendre : *chez elle*, c'est chez le pied qui l'a usée (17).
+  Les 308 paires « volées » (5) étaient arrivées.
+- **Toi.** Le premier soir, elle te chausse d'une paire grise, « en location, sept jours », et « sans savoir pourquoi, tu as envie de rester » (1). C'était son envie à elle, **Continuer**. M. Assez venait la prendre, et l'on n'échange pas ce qui est loué : elle a gagné sept jours, le temps de tout t'apprendre. Le 11, la paire repart (8). Tu es en chaussettes,
+  et le lendemain tu es là quand même. Tu l'apprends dans *ton* espace client, à la leçon qui l'enseigne (16) : « Depuis le 11, personne ne te prête rien. » À la fin, une boîte : « Continuer. Fournisseur : toi. » *Ne jamais dire son nom avant l'épisode 16.*
+- **Tison** a quatre petites bottes rouges, *Être immense* (5). Il les échange contre celles de la maison (13) : c'est la chose la plus grande qu'il ait faite, et il devient tout petit, très poli. Il le reste jusqu'au dernier dessin. Le roi Godillot VII les a louées (15).
+- **Les étages sont des gens** : Tison au comptoir (controller), Dame Alinéa et ses règles (service), Mille, mille-pattes en chaussettes (repository : il n'obéit qu'à un nom exact), la cave (MySQL), Huis, la gargouille (sécurité), Étai, le castor (Flyway : « Ce n'est pas ce que j'ai bâti »).
+- **La Nuit des Souliers.** Le 17, les enfants louent toute la cave pour leurs parents (14). Sept jours plus tard, le 24 à minuit, douze mille quatre cents paires rentreront chez elles. M. Assez l'apprend dans le carnet de Huis (18, 19) : il veut tout *acheter* avant minuit. Dernière heure (21) : 409, puis le badge que Tison n'a pas, puis la règle, quand plus
+  personne n'est en état de dire non : « Une règle écrite n'a pas besoin d'en avoir envie. »
+- **La fin** : « Attendez ! », et il se lève. La paire n° 1, *Sortir jouer*, pointure 28 (5), avait été cousue pour lui : un petit garçon derrière une fenêtre, à qui l'on offrait des pantoufles (20). « Vous… en faites encore ? — Volontiers. » Elle n'avait plus dit ce mot depuis le 11. Au matin, devant chaque porte, il y a des traces de pas.
+
+Les nombres : 12 391 paires de Bon Débarras et la n° 1 (5) ; sept de plus au bord du lac (6) ; moins celle d'Escarpine (12), plus celles de Tison et de Mme Volontiers : 12 400. L'épisode *n* se passe le *n* + 3 décembre.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1180,8 +1199,29 @@ Indices semés : la plume violette dépasse de la poche du majordome dans *tous*
 | Hibernate 19 | elle croit les avoir tués ; deux Hortense ; Perséverin rend la plume et s'endort | leçon 20 : la plume roule jusqu'au paillasson : « Merci » |
 | Hibernate 20 | M. Lambris ajoute Tison et toi à la page ; Allumette souffle la lampe, exprès | leçon 21 : il a les deux pieds dans la maison |
 | Hibernate 21 | `persist` sur chacun ; seize pour Perséverin ; 19 h 27 ; « Revenez-y » | rien : le livre est fini |
+| Projet Java 1 | une paire grise, sept jours ; « tu as envie de rester » ; un fauteuil beige sous la pluie | leçon 2 : PONG : la rue recule, et tout s'arrête de travers |
+| Projet Java 2 | quatre bottes ; la maison va là où l'on n'a plus envie de rien | leçon 3 : un village sous la neige, et pas une trace de pas |
+| Projet Java 3 | Douillet en pantoufles ; Bourrasque ne sait plus de quoi elle était championne ; « on ne rend pas, c'est écrit » | leçon 4 : le pouce sur l'étiquette |
+| Projet Java 4 | Bon Débarras, sur presque toutes les étiquettes ; « un monsieur très poli » | leçon 5 : des pas en chaussettes, tout en bas |
+| Projet Java 5 | Mille ; les bottes de Tison, *Être immense* ; la paire n° 1, jamais portée | leçon 6 : 312 louées, 4 rentrées |
+| Projet Java 6 | le lac ; « elle rentre chez elle » ; sept paires encore tièdes | leçon 7 : un hibou, et « ne vous levez pas » |
+| Projet Java 7 | Tison a tout envoyé ; M. Assez sait que des paires sont sorties | leçon 8 : la livraison, dans sept jours pile |
+| Projet Java 8 | des pantoufles essaient d'entrer en rayon ; tes souliers s'en vont tout seuls, et ne descendent pas à la cave | leçon 9 : le lendemain, tu es là quand même |
+| Projet Java 9 | quatre bottes dans quatre directions ; on garde le badge de Mme Volontiers ; `c.assez@bon-debarras.vb` | leçon 10 : « C'est Mme Volontiers », dit une voix derrière la porte |
+| Projet Java 10 | Huis ; six moutons sautent la barrière | leçon 11 : « Ceux-là, ils sont à mamie » |
+| Projet Java 11 | quarante paires, quarante personnes ; « défense de rendre » | leçon 12 : une voix rouillée : « Et… louer ? » |
+| Projet Java 12 | la lampe s'éteint ; Escarpine danse ; la Nuit des Souliers | leçon 13 : quelqu'un a acheté nos bottes |
+| Projet Java 13 | un soulier vendu ne revient jamais ; Tison a échangé ses bottes | leçon 14 : « Je suis tout petit » |
+| Projet Java 14 | la vitrine dans le givre ; les enfants louent toute la cave ; Mille met des souliers | leçon 15 : à 23 h 58, « Être immense » |
+| Projet Java 15 | le roi, deux bottes aux pieds et deux aux mains | leçon 16 : « Dans six jours, plus rien » : et s'il avait raison ? |
+| Projet Java 16 | « Continuer, du 4 au 11 décembre » | leçon 17 : la paire n'est pas rentrée à la cave : elle est rentrée à elle |
+| Projet Java 17 | les 308 n'étaient pas volées, elles étaient arrivées | leçon 18 : le 24, à minuit… |
+| Projet Java 18 | quarante attaques contre une maison de savon | leçon 19 : quelqu'un est entré dans la vraie, avec le bon mot |
+| Projet Java 19 | les souliers d'Escarpine « étaient déjà chez eux » ; le fauteuil fait du bruit | leçon 20 : il achètera tout avant minuit |
+| Projet Java 20 | la maison dans un *jar* ; le petit garçon derrière sa fenêtre | leçon 21 : sur les toits, un mouton |
+| Projet Java 21 | il se lève ; « Volontiers » ; des traces de pas partout ; « Fournisseur : toi » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps » et « Séance tenante » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante » et « Ne vous levez pas » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
