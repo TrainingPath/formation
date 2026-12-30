@@ -72,7 +72,7 @@ var JEU = {
         { t: "atelier.ouvrir(numero);", non: "Et la réponse ? Il faut la rendre au visiteur." },
         { t: "return new Atelier().ouvrir(numero);", non: "Un <code>new</code> ! Cet atelier-là ne connaît aucune réserve. Le tien t'a déjà été apporté." }
       ],
-      preuve: { lang: "spring", dans: ["// Etages.java", "@Repository class Reserve { String ouvrir(int n) { return \"La porte \" + n + \" s'ouvre.\"; } }", "@Service class Atelier { final Reserve reserve; Atelier(Reserve r) { reserve = r; } String ouvrir(int n) { return reserve.ouvrir(n); } }", "// Guichet.java", "@RestController public class Guichet { private final Atelier atelier; public Guichet(Atelier atelier) { this.atelier = atelier; }", "@", "}", "// console", "visiter(\"GET /reserve/7\");"], sortie: "La porte 7 s'ouvre." },
+      preuve: { lang: "spring", affiche: true, dans: ["// Etages.java", "@Repository class Reserve { String ouvrir(int n) { return \"La porte \" + n + \" s'ouvre.\"; } }", "@Service class Atelier { final Reserve reserve; Atelier(Reserve r) { reserve = r; } String ouvrir(int n) { return reserve.ouvrir(n); } }", "// Guichet.java", "@RestController public class Guichet { private final Atelier atelier; public Guichet(Atelier atelier) { this.atelier = atelier; }", "@", "}", "// console", "visiter(\"GET /reserve/7\");"], sortie: "La porte 7 s'ouvre." },
       indices: [
         "Le guichet ne décide rien : il transmet, et il rend la réponse.",
         "Commence par <code>return</code>.",

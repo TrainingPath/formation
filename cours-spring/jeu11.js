@@ -32,13 +32,13 @@ var JEU = {
       type: "toucher",
       recit: "Tison veut comprendre. Il y a deux registres, celui des employés et celui des équipes. Quelque part, un petit numéro relie les deux. Il faut savoir où il est écrit.",
       demande: "Dans quelle table se trouve la colonne <code>equipe_id</code> ?",
-      montre: ["// dans Employe", "@ManyToOne(optional = false)", "@JoinColumn(name = \"equipe_id\")", "private Equipe equipe;", "", "// dans Equipe", "@OneToMany(mappedBy = \"equipe\")", "private List<Employe> employes;"],
+      montre: ["// Employe.java", "@Entity", "public class Employe {", "    @Id private Long id;", "", "    @ManyToOne", "    @JoinColumn(name = \"equipe_id\")", "    private Equipe equipe;", "}", "// Equipe.java", "@Entity", "public class Equipe {", "    @Id private Long id;", "", "    @OneToMany(mappedBy = \"equipe\")", "    private List<Employe> employes;", "}"],
       choix: [
         { t: "EMPLOYE", oui: true },
         { t: "EQUIPE", non: "Une équipe a des dizaines d'employés. Il lui faudrait des dizaines de colonnes ! Et <code>mappedBy</code> n'en crée aucune." },
         { t: "EMPLOYE et EQUIPE", non: "Une seule fois suffit. L'autre côté n'est qu'un reflet." }
       ],
-      preuve: { lang: "spring", dans: ["// pom : data-jpa, h2", "// Equipe.java", "@Entity public class Equipe { @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id; private String nom; @OneToMany(mappedBy = \"equipe\") private List<Employe> employes; protected Equipe() { } public Equipe(String nom) { this.nom = nom; } public Long getId() { return id; } public String getNom() { return nom; } public List<Employe> getEmployes() { return employes; } }", "// Employe.java", "@Entity public class Employe { @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id; private String nom; @ManyToOne(optional = false) @JoinColumn(name = \"equipe_id\") private Equipe equipe; protected Employe() { } public Employe(String nom, Equipe equipe) { this.nom = nom; this.equipe = equipe; } public String getNom() { return nom; } public Equipe getEquipe() { return equipe; } }", "// console", "var l = new TreeSet<String>(); try (var c = bean(javax.sql.DataSource.class).getConnection(); var r = c.createStatement().executeQuery(\"SELECT table_name FROM information_schema.columns WHERE column_name = 'EQUIPE_ID' AND table_schema = 'PUBLIC'\")) { while (r.next()) l.add(r.getString(1)); }", "System.out.println(String.join(\" et \", l));"], sortie: "EMPLOYE" },
+      preuve: { lang: "spring", dans: ["// pom : data-jpa, h2", "@", "// console", "var l = new TreeSet<String>(); try (var c = bean(javax.sql.DataSource.class).getConnection(); var r = c.createStatement().executeQuery(\"SELECT table_name FROM information_schema.columns WHERE column_name = 'EQUIPE_ID' AND table_schema = 'PUBLIC'\")) { while (r.next()) l.add(r.getString(1)); }", "System.out.println(String.join(\" et \", l));"], sortie: "EMPLOYE" },
       indices: [
         "De quel côté n'y a-t-il qu'<em>une</em> chose à retenir ?",
         "<code>@JoinColumn</code> crée la colonne là où il est écrit.",
@@ -53,7 +53,7 @@ var JEU = {
       demande: "Que rendre au visiteur, pour ne pas tourner en rond ?",
       montre: ["@GetMapping(\"/equipes/{id}\")", "public Object voir(@PathVariable Long id) {", "    Equipe equipe = repo.findById(id).orElseThrow();", "    return @;", "}"],
       choix: [
-        { t: "equipe", non: "L'équipe, ses employés, leur équipe, ses employés… Le JSON ne finit jamais, et le visiteur reçoit un 500." },
+        { t: "equipe", non: "L'équipe, ses employés, leur équipe, ses employés… Le JSON n'en finit pas, et Spring le coupe au milieu d'un mot." },
         { t: "new EquipeDto(equipe.getNom())", oui: true },
         { t: "equipe.getEmployes()", non: "Chaque employé porte encore son équipe. Et l'on repart pour un tour." }
       ],

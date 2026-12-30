@@ -75,7 +75,7 @@ var CATALOGUE = {
 "cours-reseau-transport-app": ["📦","Réseau — Transport & applications","nettr31-j",31],
 "cours-securite": ["🔒","Sécurité applicative — Sécuriser la Ludothèque","secu21-l",21],
 "cours-sgbd-avance": ["🗄️","SGBD — SQL avancé & données","sgbd31-j",31],
-"cours-spring": ["🌱","Spring","spring21-l",21,[1,2,3,4,5,6,7,8,9,10,11]],
+"cours-spring": ["🌱","Spring","spring21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-sql": ["🗃️","SQL — Le langage des bases de données","sql21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-sqlserver": ["🟥","SQL Server — T-SQL","sqlsrv21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-terminal": ["⌨️","Le terminal & la ligne de commande","term31-j",31],

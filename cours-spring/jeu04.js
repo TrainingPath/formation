@@ -32,13 +32,13 @@ var JEU = {
       type: "toucher",
       recit: "« Et pour la pluie ? » Cette fois, tu rends une fiche entière, un objet Java. Spring la traduit tout seul. Enfin… ce qu'il en voit : il ne lit que les getters.",
       demande: "Que reçoit le visiteur ?",
-      montre: ["public class Averse {", "    private int minutes = 12;", "    private String force = \"tiède\";", "    private String secret = \"On n'en a plus.\";", "", "    public int getMinutes() { return minutes; }", "    public String getForce() { return force; }", "}"],
+      montre: ["public class Averse {", "    private String force = \"tiède\";", "    private int minutes = 12;", "    private String secret = \"On n'en a plus.\";", "", "    public String getForce() { return force; }", "    public int getMinutes() { return minutes; }", "}"],
       choix: [
-        { t: "{\"minutes\":12,\"force\":\"tiède\",\"secret\":\"On n'en a plus.\"}", non: "Ouf, non ! <code>secret</code> n'a pas de getter. Spring ne le voit pas." },
-        { t: "Averse(12, tiède)", non: "L'objet ne part pas tel quel : il est traduit en JSON." },
-        { t: "{\"minutes\":12,\"force\":\"tiède\"}", oui: true }
+        { t: "{\"force\":\"tiède\",\"minutes\":12,\"secret\":\"On n'en a plus.\"}", non: "Ouf, non ! <code>secret</code> n'a pas de getter. Spring ne le voit pas." },
+        { t: "Averse(tiède, 12)", non: "L'objet ne part pas tel quel : il est traduit en JSON." },
+        { t: "{\"force\":\"tiède\",\"minutes\":12}", oui: true }
       ],
-      preuve: { lang: "spring", dans: ["// Averse.java", "@", "// Guichet.java", "@RestController public class Guichet { @GetMapping(\"/pluie\") public Averse pluie() { return new Averse(); } }", "// console", "visiter(\"GET /pluie\");"], sortie: "{\"minutes\":12,\"force\":\"tiède\"}" },
+      preuve: { lang: "spring", dans: ["// Averse.java", "@", "// Guichet.java", "@RestController public class Guichet { @GetMapping(\"/pluie\") public Averse pluie() { return new Averse(); } }", "// console", "visiter(\"GET /pluie\");"], sortie: "{\"force\":\"tiède\",\"minutes\":12}" },
       indices: [
         "Le JSON s'écrit entre accolades, avec des noms entre guillemets.",
         "Compte les getters. Compte les champs.",

@@ -11,9 +11,9 @@ var JEU = {
   etapes: [
     {
       type: "toucher",
-      recit: "Le mécanisme part du paquet du Bureau, la racine, et il descend dans tous les sous-paquets. Il ne va jamais ailleurs. Or, dans les papiers, trois employées ne sont pas rangées au même endroit.",
+      recit: "Le mécanisme part du paquet du Bureau, la racine, et il descend dans tous les sous-paquets. Il ne va jamais ailleurs. Or, dans les papiers, trois employées, trois <code>@Component</code>, sont rangées à des endroits différents.",
       demande: "Laquelle ne sera jamais réveillée ?",
-      montre: ["bureau", "    Bureau      @SpringBootApplication", "bureau.atelier", "    Veronique   @Component", "bureau.guichet", "    Marguerite  @Component", "dehors", "    Galanthe    @Component"],
+      montre: ["// bureau", "//   Bureau, la classe principale", "// bureau.atelier", "//   Veronique", "// bureau.guichet", "//   Marguerite", "// dehors", "//   Galanthe"],
       choix: [
         { t: "Veronique", non: "<code>bureau.atelier</code> est un sous-paquet de <code>bureau</code>. Elle est debout depuis l'aube." },
         { t: "Marguerite", non: "<code>bureau.guichet</code> est sous la racine, lui aussi. Elle recompte derrière toi." },
@@ -76,7 +76,7 @@ var JEU = {
         { t: "@Qualifier(fenetre)", non: "Un nom se met entre guillemets." },
         { t: "@Value(\"fenetre\")", non: "<code>@Value</code> apporte un réglage du fichier. Pas un bean." }
       ],
-      preuve: { lang: "spring", dans: ["// Meteo.java", "public interface Meteo { String dehors(); }", "// Boule.java", "@Service @Primary class Boule implements Meteo { public String dehors() { return \"Il gèle.\"; } }", "@Service(\"fenetre\") class Fenetre implements Meteo { public String dehors() { return \"On n'y voit rien.\"; } }", "// Veille.java", "@", "// console", "System.out.println(((Meteo) champ(bean(Veille.class), \"meteo\")).dehors());"], sortie: "On n'y voit rien." },
+      preuve: { lang: "spring", affiche: true, dans: ["// Meteo.java", "public interface Meteo { String dehors(); }", "// Boule.java", "@Service @Primary class Boule implements Meteo { public String dehors() { return \"Il gèle.\"; } }", "@Service(\"fenetre\") class Fenetre implements Meteo { public String dehors() { return \"On n'y voit rien.\"; } }", "// Veille.java", "@", "// console", "System.out.println(((Meteo) champ(bean(Veille.class), \"meteo\")).dehors());"], sortie: "On n'y voit rien." },
       indices: [
         "En anglais, préciser se dit « to qualify ».",
         "L'étiquette, puis le nom, entre parenthèses et entre guillemets.",
