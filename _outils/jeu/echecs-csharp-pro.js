@@ -12,7 +12,7 @@ function casser(nom, fichier, de, vers, episode, attendu) {
   fs.writeFileSync(p, avant); r.status !== 0 && l ? bons++ : mauvais++;
   console.log((r.status !== 0 && l ? "✓ " : "✗ ") + nom + "\n      → " + (l || dit.slice(-500)).trim().slice(0, 420));
 }
-casser("un mauvais nom pour MySQL : c'est donc bien lui qui répond", NET, "User=root;Password=", "User=personne;Password=", "11", "n'a pas l'effet annoncé");
+casser("un mauvais nom pour MySQL : c'est donc bien lui qui répond", NET, "User=root;Password=", "User=personne;Password=", "11", "Access denied");
 casser("un verrou partagé au lieu du bon", EL("11"), 'reponses: ["FOR UPDATE", "for update"]', 'reponses: ["FOR SHARE"]', "11", "n'a pas l'effet annoncé");
 casser("la caisse trop légère", EL("17"), '{ t: "aspnet", oui: true }', '{ t: "aspnet", non: "Non." }, { t: "runtime-deps", oui: true }', "17", "n'a pas l'effet annoncé");
 casser("la porte du voisin s'ouvre", EL("10"), 'var loc = await _db.Locations.FirstOrDefaultAsync(l => l.Id == id && l.ClientId == uid); return loc is null', 'var loc = await _db.Locations.FirstOrDefaultAsync(l => l.Id == id); return loc is null', "10", "n'a pas l'effet annoncé");

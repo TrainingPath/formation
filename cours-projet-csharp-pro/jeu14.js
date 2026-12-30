@@ -58,7 +58,7 @@ var JEU = {
         { t: "0", non: "La clé n'est plus dans la page. Mais elle est toujours dans la page d'avant, et n'importe qui peut la relire." },
         { t: "2", non: "Le second enregistrement l'<em>enlève</em>. Elle n'est entrée qu'à un seul moment." }
       ],
-      preuve: { lang: "atelier", dans: ["# terminal", "git init -q .; git config user.name t; git config user.email t@t.t", "printf 'base:\\n  password: \"%s\"\\n' \"$(openssl rand -hex 20)\" > courants.yml; git add .; git commit -qm \"feat: les courants, avec la clé dedans\"", "echo 'base: {}' > courants.yml; git add .; git commit -qm \"chore: on efface la clé\"", "{", "@", "} > ../sortie 2>&1 || true", "grep -o \"leaks found: [0-9]*\" ../sortie | grep -o \"[0-9]*\" || echo 0"] },
+      preuve: { lang: "atelier", dans: ["# terminal", "git init -q .; git config user.name t; git config user.email t@t.t", "printf 'base:\\n  password: \"%s\"\\n' \"$(printf embruns | sha1sum | cut -c1-40)\" > courants.yml; git add .; git commit -qm \"feat: les courants, avec la clé dedans\"", "echo 'base: {}' > courants.yml; git add .; git commit -qm \"chore: on efface la clé\"", "{", "@", "} > ../sortie 2>&1 || true", "grep -o \"leaks found: [0-9]*\" ../sortie | grep -o \"[0-9]*\" || echo 0"] },
       indices: [
         "Effacer une ligne n'efface pas les enregistrements d'avant.",
         "La clé est entrée dans l'histoire à un moment précis.",
