@@ -20,7 +20,7 @@ var JEU = {
         { t: "@Controller", oui: true },
         { t: "@Service", non: "Au bureau des règles, on ne reçoit pas les visiteurs. Personne ne répond." }
       ],
-      preuve: { lang: "spring", dans: ["// Vitrine.java", "@", "private final PaireService service; public Vitrine(PaireService service) { this.service = service; } }", "<!-- catalogue.html -->", "<p th:each=\"paire : ${paires}\" th:text=\"${paire.envie}\"></p>", "// console", "lire(\"GET /catalogue\");"], sortie: "Rire\nChanter" },
+      preuve: { lang: "spring", dans: ["// Vitrine.java", "@", "private final PaireService service; public Vitrine(PaireService service) { this.service = service; } }", "<!-- catalogue.html -->", "<div th:each=\"paire : ${paires}\">", "<p th:text=\"${paire.envie}\"></p>", "</div>", "// console", "lire(\"GET /catalogue\");"], sortie: "Rire\nChanter" },
       indices: [
         "On ne veut pas de données. On veut une page.",
         "La même étiquette, sans son petit mot de quatre lettres.",

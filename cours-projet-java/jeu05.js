@@ -72,7 +72,7 @@ var JEU = {
       type: "ecrire", comme: "code",
       recit: "Neuf étagères, d'accord. Mais combien de <em>paires</em> ? Aucun nom ne sait additionner. Il faut une vraie question, écrite à la main : du JPQL. On y parle de la classe, pas de la table.",
       demande: "Complète : d'où viennent ces paires, et sous quelle lettre ?",
-      montre: ["@Query(\"SELECT SUM(p.stockLocation)\"", "  + \" FROM @\"", "  + \" WHERE p.fournisseur.nom = :nom\")", "long enCave(String nom);"],
+      montre: ["@Query(\"SELECT SUM(p.stockLocation)\"", "  + \" FROM @ \"", "  + \"WHERE p.fournisseur.nom = :nom\")", "long enCave(String nom);"],
       reponses: ["Paire p", "Paire AS p"],
       faux: [
         { t: "paire p", non: "Ça, c'est la table. Ici, on parle Java : la classe, avec sa majuscule." },

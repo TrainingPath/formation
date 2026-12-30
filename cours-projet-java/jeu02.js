@@ -59,7 +59,7 @@ var JEU = {
         { t: "none", non: "Elle ne regarde rien du tout. Elle se lève, et tout s'écroule au premier client." },
         { t: "validate", oui: true }
       ],
-      preuve: { lang: "spring", dans: ["// pom : web, data-jpa, mysql(volontiers)", "# application.properties", "spring.datasource.url=jdbc:mysql://localhost:3306/volontiers", "spring.datasource.username=${DB_USER}", "spring.datasource.password=${DB_PASSWORD}", "@", "-- registre.sql", "CREATE TABLE paire (id_paire BIGINT AUTO_INCREMENT PRIMARY KEY, envie VARCHAR(120));", "// Paire.java", "@Entity @Table(name = \"paire\") public class Paire { @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long idPaire; private String envie; private int stockLocation; }", "// console", "tables();"], exception: "missing column [stock_location] in table [paire]" },
+      preuve: { lang: "spring", dans: ["// pom : web, data-jpa, mysql(volontiers)", "# application.properties", "spring.datasource.url=jdbc:mysql://localhost:3306/volontiers", "spring.datasource.username=${DB_USER}", "spring.datasource.password=${DB_PASSWORD}", "@", "-- registre.sql", "CREATE TABLE paire (id_paire BIGINT AUTO_INCREMENT PRIMARY KEY, envie VARCHAR(120));", "// Paire.java", "@Entity @Table(name = \"paire\") public class Paire { @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long idPaire; private String envie; private int stockLocation; }", "// console", "tables();"], sortie: "", exception: "missing column [stock_location] in table [paire]" },
       indices: [
         "Elle doit vérifier. C'est tout.",
         "« Valider », en anglais.",

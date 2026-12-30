@@ -40,7 +40,7 @@ var JEU = {
         { t: "REFERENCES paire(id_paire)", non: "Là, chaque paire renvoie à une autre paire. Elles vont se regarder longtemps." },
         { t: "REFERENCES fournisseur(nom)", non: "On ne pointe pas un nom : il peut changer. On pointe la clé primaire." }
       ],
-      preuve: { lang: "spring", dans: ["-- V1__etageres.sql", "CREATE TABLE fournisseur (id_fournisseur BIGINT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL); INSERT INTO fournisseur (nom) VALUES ('Maison Volontiers');", "@", "// console", "sql(\"INSERT INTO paire (id_fournisseur) VALUES (1)\"); System.out.println(\"fournisseur 1 : acceptée\"); try { sql(\"INSERT INTO paire (id_fournisseur) VALUES (99)\"); System.out.println(\"fournisseur 99 : acceptée\"); } catch (java.sql.SQLException e) { System.out.println(\"fournisseur 99 : refusée\"); }"], sortie: "fournisseur 1 : acceptée\nfournisseur 99 : refusée" },
+      preuve: { lang: "spring", dans: ["-- V1__etageres.sql", "CREATE TABLE fournisseur (id_fournisseur BIGINT AUTO_INCREMENT PRIMARY KEY, nom VARCHAR(80) NOT NULL); INSERT INTO fournisseur VALUES (7, 'Maison Volontiers');", "@", "// console", "for (int n : new int[] { 7, 99 }) try { sql(\"INSERT INTO paire (id_fournisseur) VALUES (\" + n + \")\"); System.out.println(\"fournisseur \" + n + \" : acceptée\"); } catch (java.sql.SQLException e) { System.out.println(\"fournisseur \" + n + \" : refusée\"); }"], sortie: "fournisseur 7 : acceptée\nfournisseur 99 : refusée" },
       indices: [
         "En anglais, c'est presque « référence ».",
         "Après ce mot : la table, puis la colonne entre parenthèses.",
