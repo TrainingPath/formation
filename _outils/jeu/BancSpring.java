@@ -51,8 +51,12 @@ public class BancSpring {
     static final String OUTILS = """
         public class Console__ {
             public static org.springframework.context.ConfigurableApplicationContext contexte;
-            public static class Oreille implements org.springframework.context.ApplicationListener<org.springframework.boot.context.event.ApplicationStartedEvent> {
-                public void onApplicationEvent(org.springframework.boot.context.event.ApplicationStartedEvent e) { contexte = e.getApplicationContext(); }
+            public static volatile String ferme = "";
+            public static class Oreille implements org.springframework.context.ApplicationListener<org.springframework.context.ApplicationEvent> {
+                public void onApplicationEvent(org.springframework.context.ApplicationEvent e) {
+                    if (e instanceof org.springframework.boot.context.event.ApplicationStartedEvent s) contexte = s.getApplicationContext();
+                    if (e instanceof org.springframework.context.event.ContextClosedEvent) { var l = new StringJoiner(" < "); for (var x : Thread.currentThread().getStackTrace()) if (!x.getClassName().matches("(java|jdk|org.junit)\\\\..*")) l.add(x.getClassName().replaceAll(".*\\\\.", "") + "." + x.getMethodName() + ":" + x.getLineNumber()); ferme = Thread.currentThread().getName() + " : " + l; }
+                }
             }
             static <T> T bean(Class<T> c) { return contexte.getBean(c); }
             static Object champ(Object o, String nom) throws Exception { java.lang.reflect.Field f = o.getClass().getDeclaredField(nom); f.setAccessible(true); return f.get(o); }
@@ -98,7 +102,7 @@ public class BancSpring {
     static final String TESTS = """
             static void essayer(Class<?>... classes) { jouer(classes).forEach((n, r) -> System.out.println(n + " : " + r)); }
             public static String raisons = "", manque;                                            /* pourquoi un test est rouge ; et ce qui a empêché un test de commencer : celui-là n'est pas « rouge », le banc s'arrête */
-            static void couleur(Class<?>... classes) { manque = null; var vus = jouer(classes).values(); if (manque != null) throw new IllegalStateException(manque); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
+            static void couleur(Class<?>... classes) { manque = null; var vus = jouer(classes).values(); if (manque != null) throw new IllegalStateException(manque.contains("is not active") ? "FERMÉ PAR " + ferme + " | " + raisons : manque); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
             static Map<String, String> jouer(Class<?>... classes) {
                 var demande = org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request().selectors(Arrays.stream(classes).map(org.junit.platform.engine.discovery.DiscoverySelectors::selectClass).toList()).build();
                 var vus = new TreeMap<String, String>();
