@@ -22,6 +22,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Escarbille et Escarbille | `cours-cpp-bas` | la Forge-Basse, sous la dernière cave, où tout se fait à la main ; et la boutique « Au Double Exact » | `forge`, `forge-double`, `forge-coeur`, `forge-soeurs`, `double-exact` |
 | Pendant qu'Enclume tombe | `cours-asm` | l'intérieur d'une tête de dragonne, pendant les vingt et une secondes d'une chute au-dessus de Plancher-des-Vaches | `cabine-N` (`-ombre`), `rayons-N`, `pile-N`, `porte-N`, `chute-N`, `plongeon-N` (N : les secondes qui restent, de 21 à 1), `oeil-8`, `oeil-8-ouvert`, `ras-toits` |
 | Un dragon au brouillon | `cours-git` | le Moulin-à-Mots, moulin à papier où Rature écrit des dragons ; ce qu'elle écrit existe | `atelier-1`, `-2`, `-3`, `-nuit`, `-vide`, `-deux`, `moulin-matin`, `-geant`, `-vol`, `-net`, `-fin` |
+| Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -353,6 +354,25 @@ La personne qui corrige la page la nuit (4), c'est Brouillon (5) : « Les vrais 
 l'écriture (1), « on peut donc garder les ratures, si j'avais su » (2, 7), la lettre sent comme Brouillon (8), « Bonjour, Net », sans « Maître » (9), sous le gant, des lignes
 d'encre (10). Le mot qui désécrit (`eniluag`, à l'envers) avait été photographié par erreur, et jamais changé (6) : c'est avec lui qu'il brûle le carnet. Mais l'histoire
 entière était montée dans la Nuée (10) : `git clone`. Rature lui offre un carnet neuf ; il écrit `git init`, un peu de travers.
+
+## Le secret des Presque
+
+À Reste-Là, des gens ont été remplacés par des **Presque** : justes presque tout le temps, faux aux bords. L'**inspectrice Preuve**, ciré jaune, les démasque avec **la Lampe** (pytest),
+verte ou rouge. Démasqué, un Presque dit « Ah », très poliment, et redevient une flaque, qui retourne au lac. *Acte I (1 à 7)* : la chasse. Plus on en trouve, plus les fenêtres
+s'éteignent ; au marché (7), vingt-trois d'un coup. Dans l'eau, le reflet montre toujours **toutes** les fenêtres allumées : c'est l'indice, dès la première image.
+
+*Acte II (8 à 14)* : personne n'a été enlevé. Dans la valise (8), des lettres d'adieu : ils sont **partis**, un par un, vers la grande ville. **Étale**, la dragonne du lac, qui ne
+sait faire que des reflets, les a remplacés pour que ceux qui restent ne soient pas tristes (10). Elle n'a jamais vu que le dehors des gens ; aux bords, elle invente. Un test rouge ne dit
+pas « jette-le », il dit « répare-le » : on n'interroge plus après, on demande avant (11, TDD), et l'on réapprend le pain à **Mie**, en quatre cycles (12). **Fanal**, le gardien du phare,
+est le tout premier Presque, quarante ans : son phare tourne à l'envers, et tous les bateaux comptent dessus ; on le décrit, on ne le corrige pas (13). La couverture (14) montre
+une seule maison jamais éclairée : celle de Preuve.
+
+*Acte III (15 à 21)* : au registre du port (15), Preuve est partie il y a douze ans. C'est une Presque ; elle ne le sait pas ; sa lampe n'est jamais tournée vers elle. Au guichet (16), les
+vrais commencent à revenir, le dimanche. Le lui dire, comme dans une revue de code : sur le code, jamais sur la personne (18). Tout changer sans rien changer (19). L'inspection de la
+grande ville (21) : tout le port passe au vert, les vrais, les Presque, et personne ne sait plus qui est qui. « Une suite verte ne prouve pas qu'on est vrai, dit Preuve. Elle prouve qu'on
+a répondu juste à tout ce qu'on nous a demandé. C'est déjà beaucoup. » Qui est vrai, à Reste-Là ? Ceux qui restent.
+
+**Rame**, le passeur (1). **Mie**, la boulangère (2, 12). **Tic et Tac Balancier**, les horlogers (5). **Fanal**, le gardien du phare (13).
 
 ## Ce que chaque épisode a promis
 

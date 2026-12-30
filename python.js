@@ -5,7 +5,89 @@
 var Python = (function () {
   "use strict";
   const HARNAIS = String.raw`
-import builtins, contextlib, io, json, os, shutil, sys, tempfile, traceback
+import ast, builtins, contextlib, inspect, io, itertools, json, os, pathlib, re, shutil, sys, tempfile, traceback, types
+
+# Un tout petit pytest : raises, approx, fixture, param, mark.parametrize, monkeypatch, tmp_path. Mêmes règles que le vrai, que _verify_jeu.js lance à côté.
+# Un programme de jeu l'emploie par deux mots : lancer(), qui trouve et joue les tests du programme, et essayer("le vrai", prix=vrai), qui rejoue
+# les mêmes tests après avoir remplacé un nom, et dit seulement « vert » ou « rouge ».
+def _raises(attendue, match=None):
+    @contextlib.contextmanager
+    def garde():
+        vu = types.SimpleNamespace(value=None)
+        try: yield vu
+        except attendue as e:
+            vu.value = e
+            if match is not None and not re.search(match, str(e)): raise AssertionError(f"Regex pattern did not match: {match!r} / {str(e)!r}") from None
+        else: raise AssertionError(f"DID NOT RAISE {attendue!r}")
+    return garde()
+def _fixture(f=None, *, scope="function"):
+    def poser(g): g._fixture = scope; return g
+    return poser(f) if f else poser
+def _parametrize(noms, lignes):
+    noms = [n.strip() for n in noms.split(",")] if isinstance(noms, str) else list(noms)
+    def nommer(l, i): return l.id if isinstance(l, types.SimpleNamespace) and l.id else "-".join(str(v) if isinstance(v, (str, int, float, bool, type(None))) else n + str(i) for n, v in zip(noms, valeurs(l)))
+    def valeurs(l): return l.valeurs if isinstance(l, types.SimpleNamespace) else l if len(noms) > 1 else (l,)
+    def poser(f): f._cas = getattr(f, "_cas", []) + [[(nommer(l, i), dict(zip(noms, valeurs(l)))) for i, l in enumerate(lignes)]]; return f
+    return poser
+class _Approx:
+    def __init__(self, v): self.v = v
+    def __eq__(self, x): return abs(x - self.v) <= max(1e-6 * abs(self.v), 1e-12)
+    def __repr__(self): return f"{self.v} ± {max(1e-6 * abs(self.v), 1e-12):.1e}"
+class _MonkeyPatch:
+    def __init__(self): self.defaire = []
+    def setattr(self, cible, nom, valeur=None):
+        if isinstance(cible, str): (cible, nom), valeur = cible.rsplit(".", 1), nom; cible = sys.modules[cible]
+        ancien = getattr(cible, nom); setattr(cible, nom, valeur); self.defaire.append(lambda: setattr(cible, nom, ancien))
+    def setenv(self, nom, valeur):
+        ancien = os.environ.get(nom); os.environ[nom] = valeur; self.defaire.append(lambda: os.environ.pop(nom) if ancien is None else os.environ.__setitem__(nom, ancien))
+pytest = types.ModuleType("pytest")
+pytest.raises, pytest.fixture, pytest.approx = _raises, _fixture, _Approx
+pytest.param = lambda *valeurs, id=None: types.SimpleNamespace(valeurs=valeurs, id=id)
+pytest.mark = types.SimpleNamespace(parametrize=_parametrize)
+
+def _besoins(f):                                 # ce qu'un test demande, sauf ce que @patch lui donne déjà
+    return list(inspect.signature(f).parameters)[sum(p.new is sys.modules["unittest.mock"].DEFAULT for p in getattr(f, "patchings", [])):]
+def _tests(espace):                              # [(nom, l'erreur ou None), …], dans l'ordre du fichier
+    garde, finir, rendu = {}, [], []
+    def fournir(nom, apres):
+        if nom in garde: return garde[nom]
+        if nom == "monkeypatch": m = _MonkeyPatch(); apres.extend([lambda: [d() for d in reversed(m.defaire)]]); return m
+        if nom == "tmp_path": d = tempfile.mkdtemp(); apres.append(lambda: shutil.rmtree(d, ignore_errors=True)); return pathlib.Path(d)
+        f = espace.get(nom)
+        if not hasattr(f, "_fixture"): raise LookupError(f"fixture '{nom}' not found")
+        large = f._fixture != "function"; apres = finir if large else apres
+        v = f(**{n: fournir(n, apres) for n in inspect.signature(f).parameters})
+        if inspect.isgenerator(v): g = v; v = next(g); apres.append(lambda: next(g, None))
+        if large: garde[nom] = v
+        return v
+    def jouer_un(nom, f, valeurs):
+        apres, erreur = [], None
+        try: f(**{**{n: fournir(n, apres) for n in _besoins(f) if n not in valeurs}, **valeurs})
+        except KeyboardInterrupt: raise
+        except BaseException as e: erreur = e
+        finally:
+            for a in reversed(apres): a()
+        rendu.append((nom, erreur))
+    def tous(nom, f, lier):
+        for cas in itertools.product(*getattr(f, "_cas", [])):
+            jouer_un(nom + ("[" + "-".join(c[0] for c in cas) + "]" if cas else ""), lier(), {k: v for c in cas for k, v in c[1].items()})
+    for nom, x in list(espace.items()):
+        if nom.startswith("test") and inspect.isfunction(x): tous(nom, x, lambda: x)
+        elif nom.startswith("Test") and inspect.isclass(x):
+            for n, f in list(vars(x).items()):
+                if n.startswith("test") and callable(f): tous(nom + "::" + n, f, lambda: getattr(x(), n))
+    for a in reversed(finir): a()
+    return rendu
+def _pourquoi(e, texte):                         # la ligne qui a raté, puis ce que valaient ses deux côtés
+    pas = [(f, n) for f, n in traceback.walk_tb(e.__traceback__) if f.f_code.co_filename == "<jeu>"]
+    if not pas: return [f"E       {type(e).__name__}: {e}"]
+    cadre, n = pas[-1]; dit = f"{type(e).__name__}: {e}" if str(e) or not isinstance(e, AssertionError) else "assert"
+    noeud = next((x for x in ast.walk(ast.parse(texte)) if isinstance(x, ast.Assert) and x.lineno <= n <= x.end_lineno), None)
+    if dit == "assert" and noeud:
+        def vaut(x): return repr(eval(compile(ast.Expression(x), "<jeu>", "eval"), cadre.f_globals, cadre.f_locals))
+        t = noeud.test
+        dit += " " + (vaut(t.left) + " " + ast.unparse(ast.Compare(ast.Name("_"), t.ops, [ast.Name("_")]))[2:-1] + vaut(t.comparators[0]) if isinstance(t, ast.Compare) and len(t.ops) == 1 else "not " + vaut(t.operand) if isinstance(t, ast.UnaryOp) and isinstance(t.op, ast.Not) else vaut(t))
+    return [">       " + texte.split("\n")[n - 1].strip(), "E       " + dit.split("\n")[0]]
 
 def jouer(texte, saisies, tours=200000):
     ecran, sortie, reste, vus = [], [], saisies.split("\n") if saisies else [], [0]
@@ -28,7 +110,20 @@ def jouer(texte, saisies, tours=200000):
         programme = compile(texte, "<jeu>", "exec")
         with contextlib.redirect_stdout(Ecran()):
             sys.settrace(compter)
-            try: exec(programme, {"__name__": "__main__", "__builtins__": {**vars(builtins), "input": lire}})
+            espace = {"__name__": "__main__", "__builtins__": {**vars(builtins), "input": lire}}
+            def lancer():
+                vus_ = _tests(espace); rates = [(n, e) for n, e in vus_ if e]
+                for n, e in vus_: print(n, "FAILED" if e else "PASSED")
+                for n, e in rates: print("\n".join(["", n] + _pourquoi(e, texte)))
+                bons = len(vus_) - len(rates)
+                print("\n" + (", ".join([f"{len(rates)} failed"] * bool(rates) + [f"{bons} passed"] * bool(bons)) or "no tests ran"))
+            def essayer(nom, **versions):
+                espace.update(versions); vus_ = _tests(espace)
+                if nom: print(nom, ":", "aucun test trouvé" if not vus_ else "rouge" if any(e for n, e in vus_) else "vert")
+            def module(nom, *lignes):            # un autre fichier du projet, qu'on peut importer
+                m = types.ModuleType(nom); sys.modules[nom] = m; exec("\n".join(lignes), m.__dict__)
+            espace["__builtins__"].update(lancer=lancer, essayer=essayer, module=module); sys.modules["pytest"] = pytest
+            try: exec(programme, espace)
             finally: sys.settrace(None)
     except SyntaxError as e:
         r["erreur"], ligne = f"{type(e).__name__}: {e.msg}", e.lineno
