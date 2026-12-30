@@ -9389,3 +9389,22 @@ Sous une colline, un bureau sans fenêtre. Trois cent douze employés tout blanc
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 920 gestes, rien de caché ; contraste le plus bas, 4,98, sur 880 écrans, dans les deux thèmes.
 - Huit pannes provoquées une par une, dans le banc et dans les épisodes. Sept ont été vues tout de suite ; la huitième, un verdict de test posé sur le mauvais choix, passait. `_verify_jeu.js` la refuse maintenant, dans tous les livres (aucun autre cas).
+
+## Les jeux d'Hibernate : « Séance tenante », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Tison a acheté une maison : treize pièces, pour une seule. Elle est hantée. Douze fantômes, un majordome qui s'endort au milieu de ses phrases, et une question : qui a éteint la lumière, le 21 novembre 1926 ?
+
+- **Le vrai Hibernate, sur le vrai MySQL**, prouve tout, sur la machine de Spring : Hibernate 7.4.18, une base neuve pour chaque réponse, juste ou fausse. 395 programmes en une minute. Les rebondissements de l'histoire sont eux aussi joués : deux séances ouvertes en même temps, une transaction jamais validée.
+- Un champ de plus dans les épisodes, `projet` : les fichiers que partagent leurs preuves, au lieu de les répéter à chaque étape. Deux lignes dans `commun.css`. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec le vrai Hibernate :
+  - leçon 2, le `persistence.xml` montré ne suffit plus : sans `<class>…</class>` pour chaque entité (ou la dépendance `hibernate-scan-jandex`), la version 7 répond « Unknown entity type » ;
+  - leçon 3, « `dateSortie` → `date_sortie` par défaut » n'est vrai qu'avec Spring Boot ; Hibernate seul cherche la colonne `dateSortie` ;
+  - leçons 5, 7, 17 et 21, avec `IDENTITY`, l'`INSERT` part dès `persist`, pas au `commit` (rien n'est acquis avant, mais l'ordre est envoyé) ;
+  - leçon 7, `em.contains` répond `false` pour une entité supprimée ; leçon 1, il manque `rs.next()` ; leçon 9, la table inventée s'appelle `Jeu_Location`, pas `jeu_locations`.
+
+### Contrôles
+
+- 86 étapes ; 105 bonnes réponses acceptées, 263 vides ou fausses refusées avec un message utile, 395 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 920 gestes, rien de caché ; contraste le plus bas, 4,96, sur 870 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans le banc et dans les épisodes : huit vues.

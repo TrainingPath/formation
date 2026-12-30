@@ -33,6 +33,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Où tombe la fièvre | `cours-sqlserver` | l'infirmerie des Six-Points, seule dans une plaine de neige, avec un chemin d'herbe verte tout autour, et pas de cheminée ; vingt et une nuits, du 9 au 29 janvier 2027 | `fievre-…` : `plaine`, `tasse`, `porte`, `plaque`, `file`, `brisquard`, `marmite`, `bol`, `margotin`, `carnets`, `dortoir`, `chemise`, `gateau`, `part`, `grenier`, `ardoise`, `plan`, `debout`, `couloir`, `mains`, `cahier`, `dos-a-dos`, `charrette`, `tour`, `formule`, `goutte`, `rouleau`, `assiettes`, `tableau`, `deux`, `idee`, `fete`, `chevet`, `flamme`, `mecanique`, `tison`, `lettres`, `lueurs`, `foule`, `seuil`, `question`, `verte` |
 | Compte jusqu'à un milliard | `cours-eloquent` | Compte-là-Dessus, un village au pied d'une muraille d'ardoise, « la Base », où tout s'écrit à la craie ; derrière, une voix compte depuis 317 ans ; du 1er au 21 juin 2027 | `compte-…` : `mur`, `craie`, `pouce`, `regle`, `cailloux`, `trappe`, `rouleaux`, `griffe`, `geraniums`, `retenue`, `lits`, `gouter`, `brume`, `sourire`, `foire`, `puits`, `kiosque`, `carnets`, `tiroir`, `rire`, `volets`, `chambre`, `listes`, `nuit`, `suspects`, `ombre`, `vote`, `baguette`, `portes`, `plume`, `registres`, `cinq`, `silence`, `pardon`, `lampe`, `patte`, `suie`, `immense`, `empreinte`, `toc`, `pieds`, `yeux` |
 | Le Bureau du printemps | `cours-spring` | sous une colline, un bureau sans fenêtre, ou presque, dont les 312 employés, tout blancs, préparent le printemps ; du 1er au 21 mars 2027 | `bureau-…` : `porte`, `reveil`, `regle`, `arrosoir`, `pots`, `vitre`, `guichets`, `boue`, `bruine`, `catalogue`, `formulaire`, `cartons`, `etages`, `bocal`, `registre`, `dortoir`, `pot7`, `trou`, `dessins`, `double`, `couloir`, `courant`, `visiteuse`, `nom`, `tubes`, `billets`, `levier`, `caverne`, `boule`, `carton`, `escalier`, `direction`, `lettre`, `capucine`, `etiquette`, `semer`, `journal`, `vote`, `semis`, `feux`, `aube`, `couleurs` |
+| Séance tenante | `cours-hibernate` | Revenez-Y, vieille maison à treize pièces que Tison a achetée pour une seule ; douze fantômes, un majordome qui bâille, un agent immobilier sur le paillasson ; du 1er au 21 novembre 2026 | `manoir-…` : `allee`, `plaque`, `the`, `brume`, `chignon`, `douze`, `paillasson`, `veste`, `salon`, `registre`, `humeurs`, `souffle`, `quatre`, `guet`, `carnet`, `petits-pas`, `miroir`, `reflets`, `fils`, `chaines`, `portraits`, `feu`, `vis`, `lueur`, `pendules`, `cle`, `table`, `cadeau`, `robot`, `ramasse`, `contrat`, `loupe`, `cave`, `non`, `marches`, `dessous`, `allumette`, `roule`, `transparent`, `inspire`, `noir`, `gateau` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -593,6 +594,23 @@ haricot, ou la graine ; *Tomcat*, le matou ; *Thymeleaf*, la feuille de thym. So
 Indices semés : ils se réveillent dans des pots (1) ; ils sont blancs, comme ce qui pousse dans le noir (2) ; ils se balancent quand le vent est tiède (2) ; « bean » (2) ; Capucine et la boue (4) ; un coin de papier rouge (5) ; « ça ne servait à rien, c'est pour
 cela qu'on l'aimait » (5) ; un registre où l'on note « arrosé le » (8) ; ils dorment debout, les pieds dans la terre (8) ; « exposé à quoi ? » (13) ; la colonne SEMIS, vide depuis 1912 (13) ; le mot de passe est POUSSEZ (14). Le chat savait tout. Personne ne le lui a demandé.
 
+## Le secret de Séance tenante
+
+Une enquête, dans une maison hantée : douze fantômes cherchent qui les a tués. Le livre prend au mot la *session* d'Hibernate (une séance), son *proxy* (la leçon dit elle-même « l'objet fantôme »), et ses quatre états. Son thème : **aller au bout de sa phrase.**
+
+- **Personne n'est mort.** « Feu », sur les portes, est leur *nom de famille* (11) : une famille de dragons. Chaque visiteur a lu « feu Hortense » et hurlé ; ils ont fini par le croire.
+- **La page de 1926.** Le 21 novembre 1926, à 19 h 26, la famille ouvre une séance (`EntityManager`) pour qu'**Allumette**, huit ans ce soir-là, signe le registre : `persist`. **M. Lambris**, à qui l'on refusait de vendre, prend la plume violette et, dans la *même* transaction, écrit
+  `remove` pour les douze. Au moment d'écrire `commit`, Allumette souffle ses bougies. Noir. La plume tombe. **Perséverin** la ramasse, et tient la séance ouverte depuis cent ans. S'il dort, il la lâche.
+- **Ils sont donc dans le quatrième état** : *removed*, condamnés, en attente. `commit`, et il ne reste qu'elle ; `rollback`, et il ne manque qu'elle ; `persist` sur chacun, puis `commit`, et tout le monde est là. *Tout cela est joué par le vrai Hibernate et le vrai MySQL* (épisodes 17, 19 et 21), y compris le numéro 13 :
+  un `INSERT` non validé prend un numéro que personne d'autre ne voit, et Tison reçoit le 14 (5).
+- **Allumette** se cache dans la treizième chambre. Elle croit les avoir tués. Eux la croient partie, vieille, avec des petits-enfants : « on n'en parle pas ». C'est elle, le « courant d'air » qui souffle la flamme de Tison (6), les petits pas (8), le treizième reflet (9). Tison le sait depuis le miroir, et il a promis de se taire.
+- **Perséverin**, un loir, essaie de tout dire depuis le deuxième épisode, et s'endort toujours avant le mot : « … Voilà. Vous savez tout. » Les chaînes, la plaque FEU TISON, c'est lui : il a fait fuir dix-huit acheteurs. Il n'est pas au registre, « on oublie toujours le personnel » : *transient*, donc hors d'atteinte. Il devient le numéro 16.
+- **M. Lambris** ne quitte jamais le paillasson. Il l'a écrit lui-même, article 486 : est occupant quiconque le franchit. À la fin, il fait un pas. Un seul.
+- **La fin** : cette fois, Allumette souffle la lampe *exprès* (20). « Fais un vœu ! — Non merci. Le dernier, c'était : qu'on reste tous ensemble, toujours. Il a très bien marché » (21). Et la plaque FEU TISON reste : c'est un nom de famille.
+
+Indices semés : la plume violette dépasse de la poche du majordome dans *tous* les dessins ; l'odeur de bougie soufflée ; « vendue libre de tout occupant » (1) ; une colonne *nom* que personne ne lit (4) ; « un numéro donné est donné pour toujours » (3) ; les fantômes n'entrent jamais au petit salon (5) ;
+« J'ai déjà senti ça », dit Gontran (7) ; « Et si on ne valide jamais ? » (7) ; dans le miroir, en bas à droite, une couronne en papier (dessin de la fin du 9) ; les portraits sont en couleurs (11) ; à la question qu'on ne lui avait jamais posée, un fantôme répond, donc sa séance est ouverte (12).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1141,8 +1159,29 @@ cela qu'on l'aimait » (5) ; un registre où l'on note « arrosé le » (8) ; il
 | Spring 19 | une seule de chaque ; « Il faisait doux. Je n'ai pas osé » ; on vote, et Marguerite dit oui | leçon 20 : le 20 mars, 21 h 25 |
 | Spring 20 | 311 petits feux ; la Gelée retient son souffle | leçon 21 : quelque chose se met à pousser |
 | Spring 21 | « Page 7 : les fleurs » ; POUSSEZ | rien : le livre est fini |
+| Hibernate 1 | treize pièces pour une seule ; « libre de tout occupant » ; douze plaques ternes, *Feu Anatole*… | leçon 2 : sur la treizième, toute neuve : FEU TISON |
+| Hibernate 2 | Perséverin marmonne, et s'endort avant le mot ; Hibernate veut dire hiberner | leçon 3 : quelqu'un dans l'escalier : « Enfin » |
+| Hibernate 3 | Hortense prend forme : « Qui m'a tuée ? » ; celui qui a éteint la lumière est l'assassin | leçon 4 : ils sont douze, et l'assassin est parmi eux |
+| Hibernate 4 | M. Lambris conseille `create` ; une colonne *nom* de trop ; il cherche un stylo violet | leçon 5 : signer le registre ; Tison veut le 13 |
+| Hibernate 5 | Tison est le 14, toi le 15 ; au 13, `null` ; Hortense se tait | leçon 6 : de tout petits pas, au fond du couloir |
+| Hibernate 6 | Victorine et Achille, *absents*, regardent la treizième chaise | leçon 7 : quelqu'un a soufflé la flamme de Tison, et il a ri |
+| Hibernate 7 | la quatrième façon d'être là : condamné ; un `persist` sauve Gontran, qui a « déjà senti ça » | leçon 8 : Tison fait le guet |
+| Hibernate 8 | quarante et une apparitions, dont une sans fantôme | leçon 9 : des traces minuscules, devant la treizième porte |
+| Hibernate 9 | le miroir ; Tison compte treize, puis dit douze | leçon 10 : il ment pour la première fois |
+| Hibernate 10 | les indices et les suspects ; il ne reste que le majordome | leçon 11 : six mètres de chaîne, à trois heures du matin |
+| Hibernate 11 | Feu est leur nom ; ils ne sont pas morts | leçon 12 : « Qu'est-ce que nous sommes ? » |
+| Hibernate 12 | les chaînes et les plaques, c'était Perséverin ; une fiche dont la séance est close ne répond plus, et eux répondent | leçon 13 : une séance n'a jamais été fermée ; une lueur violette |
+| Hibernate 13 | douze alibis, le même : à table, pour un anniversaire dont on ne parle pas | leçon 14 : la salle à manger, fermée depuis cent ans |
+| Hibernate 14 | treize parts, douze noms, une étoile | leçon 15 : un paquet : « Pour tes huit ans » |
+| Hibernate 15 | le portrait-robot ne désigne personne du registre | leçon 16 : « Je l'ai *ramassé* » |
+| Hibernate 16 | article 487 : à la signature, tout occupant est effacé ; Tison et toi avez signé | leçon 17 : « Ça s'est déjà fait » |
+| Hibernate 17 | la page de 1926 : ni validée, ni annulée ; « NON ! » | leçon 18 : annuler efface quelqu'un d'autre ; « La pe… tite… A… » |
+| Hibernate 18 | treize voyages deviennent un seul, et Perséverin finit une phrase : il y a une enfant | leçon 19 : sous la plaque de Tison : FEU ALLUMETTE |
+| Hibernate 19 | elle croit les avoir tués ; deux Hortense ; Perséverin rend la plume et s'endort | leçon 20 : la plume roule jusqu'au paillasson : « Merci » |
+| Hibernate 20 | M. Lambris ajoute Tison et toi à la page ; Allumette souffle la lampe, exprès | leçon 21 : il a les deux pieds dans la maison |
+| Hibernate 21 | `persist` sur chacun ; seize pour Perséverin ; 19 h 27 ; « Revenez-y » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard » et « Le Bureau du printemps » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps » et « Séance tenante » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

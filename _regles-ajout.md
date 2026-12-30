@@ -153,6 +153,7 @@ Où en est le chantier : `node _outils/jeu/inventaire.js`.
 | `avant` | une phrase de rappel ; obligatoire sauf pour la première leçon |
 | `debut`, `but` | la situation, puis ce qu'il faut réussir |
 | `base` | SQL seulement : les tables, en `CREATE` et `INSERT` que SQLite comprend |
+| `projet` | facultatif : les fichiers que partagent toutes les preuves de l'épisode, une chaîne par ligne, avec leurs `// Fichier.java`. L'étape qui ouvre le même fichier garde le sien. La page n'en fait rien |
 | `etapes` | trois à cinq, et la dernière demande d'écrire le geste principal de la leçon |
 | `fin`, `acquis`, `suite` | le dénouement, ce qu'on sait faire, et le suspense qui fait désirer la leçon suivante |
 
@@ -282,6 +283,10 @@ son Tomcat et sa base H2. `// pom : web, data-jpa, h2` dit ses briques (`web` si
 ou `<!-- page.html -->` ouvre un fichier du projet, dans le paquet `bureau`, sauf dossier (`// dehors/Galanthe.java`) ; les `import` se mettent tout seuls. `// terminal` donne la ligne qui lance l'application, options et variables d'environnement comprises.
 `// console` referme : la suite est jouée quand l'application tourne, avec `visiter("GET /x", "POST /x {…}")`, `codes(…)`, `lire(…)`, `comme("nom", "mot")`, `bean(X.class)`, `champ(o, "nom")`, `porte()`, `tables()`, `essayer(XTest.class)` et `couleur(XTest.class)`.
 Un démarrage raté rend l'explication de Spring. Les bibliothèques viennent de Maven, une fois ; `SPRING` peut désigner un dossier tout prêt. Sans Maven, les programmes sont comptés « ignorés » : sur GitHub, une machine les joue tous.
+
+**Hibernate seul** (`"spring"`, avec `// pom : hibernate`) passe par le même banc, sur le vrai MySQL : chaque programme reçoit sa base, effacée après lui. `// registre.sql` crée et remplit les tables ; `// persistence.xml` donne les réglages, et l'unité `maisonPU` a pour base `maison` (`localhost:3306/maison`, `root`, `secret` :
+le banc met les vrais). Il ajoute les `<class>`, qu'`hibernate-core` 7 ne cherche plus tout seul. La console dispose de `emf`, `em` et `tx`, déjà ouverts si le programme ne les crée pas ; de `dits()`, les ordres envoyés depuis le dernier appel, abrégés comme dans les leçons, et `combien()`, leur nombre ;
+de `lire("SELECT …")`, qui prend une autre connexion, et voit donc ce que voit le reste du monde ; de `jdbc()`, une connexion nue, et de `tables()`. Les entités disent toujours leur `@Table(name = "…")` : sous Linux, MySQL distingue `Occupant` et `occupant`.
 
 **Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de
