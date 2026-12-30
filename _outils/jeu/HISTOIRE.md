@@ -31,6 +31,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Encore mardi | `cours-efcore` | Laveille, village de potiers, la veille d'un mariage : chaque nuit, la journée éclate avant d'être cuite, et c'est de nouveau mardi ; à la fin, il pleut, et on est mercredi | `mardi-…` : `place`, `boum`, `coq`, `four`, `tour`, `moule`, `plans`, `agenda`, `braise`, `rebord`, `chouette`, `sept`, `chaises`, `rate`, `banquet`, `chaise-vide`, `casier`, `pont`, `tableau`, `clic`, `tison`, `carnet`, `poste`, `lettres`, `pilier`, `souffle`, `comptes`, `gilet`, `chiens`, `porte`, `entrepot`, `bocal`, `promesses`, `minuit`, `panier`, `cheminee`, `coussin`, `dehors`, `plateau`, `parapet`, `deux`, `mercredi` |
 | Cap sur nulle part | `cours-laravel` | *L'Éloquente*, un navire en pleine mer, dont on ne voit du dehors que les voiles peintes ; vingt et un jours, et une île au bout | `cap-…` : `hamac`, `voile`, `poulpe`, `affiche`, `rabot`, `chapeau`, `squelette`, `portrait`, `cageot`, `prince`, `exacte`, `compas`, `cabine`, `journal`, `cale`, `trappe`, `registre`, `colonne`, `fond`, `bastingage`, `fil`, `sans-nom`, `craque`, `mouette`, `mot`, `gant`, `enveloppe`, `aiguille`, `geraniums`, `repetition`, `coupee`, `rien`, `ile`, `brume`, `automate`, `gomme`, `boite`, `mouette-poste`, `couture`, `bleu`, `midi`, `gant-bleu` |
 | Où tombe la fièvre | `cours-sqlserver` | l'infirmerie des Six-Points, seule dans une plaine de neige, avec un chemin d'herbe verte tout autour, et pas de cheminée ; vingt et une nuits, du 9 au 29 janvier 2027 | `fievre-…` : `plaine`, `tasse`, `porte`, `plaque`, `file`, `brisquard`, `marmite`, `bol`, `margotin`, `carnets`, `dortoir`, `chemise`, `gateau`, `part`, `grenier`, `ardoise`, `plan`, `debout`, `couloir`, `mains`, `cahier`, `dos-a-dos`, `charrette`, `tour`, `formule`, `goutte`, `rouleau`, `assiettes`, `tableau`, `deux`, `idee`, `fete`, `chevet`, `flamme`, `mecanique`, `tison`, `lettres`, `lueurs`, `foule`, `seuil`, `question`, `verte` |
+| Compte jusqu'à un milliard | `cours-eloquent` | Compte-là-Dessus, un village au pied d'une muraille d'ardoise, « la Base », où tout s'écrit à la craie ; derrière, une voix compte depuis 317 ans ; du 1er au 21 juin 2027 | `compte-…` : `mur`, `craie`, `pouce`, `regle`, `cailloux`, `trappe`, `rouleaux`, `griffe`, `geraniums`, `retenue`, `lits`, `gouter`, `brume`, `sourire`, `foire`, `puits`, `kiosque`, `carnets`, `tiroir`, `rire`, `volets`, `chambre`, `listes`, `nuit`, `suspects`, `ombre`, `vote`, `baguette`, `portes`, `plume`, `registres`, `cinq`, `silence`, `pardon`, `lampe`, `patte`, `suie`, `immense`, `empreinte`, `toc`, `pieds`, `yeux` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -544,6 +545,31 @@ sur quelqu'un. Son thème : **on demande « ça va ? », et l'on n'attend pas la
 Indices semés : l'herbe verte en plein hiver (1) ; la neige déjà fondue devant son balai, « c'est bien, six lettres » (2) ; « *Et toi ?* », dit Brisquard (3) ; la marmite qui bout parce qu'il est adossé contre, la neige dans un bol, le bol vide (4) ;
 Margotin, le marchand de bois, à qui l'on n'a jamais rien acheté (5) ; la chemise qui fume (6) ; le gâteau cuit sans four, la part mangée (7) ; aucune tasse pour le lit 0 (9).
 
+## Le secret de Compte jusqu'à un milliard
+
+Un village tremble devant une voix énorme qui compte derrière un mur, depuis 317 ans, et qui aura fini dans vingt jours. C'est une partie de cache-cache. Le livre joue sur deux mots du code : `save()`, *se sauver*, c'est courir toucher la Base ;
+`count()`, *compter*, c'est aussi avoir de l'importance. Son thème : **on dit « c'était pour rire », et quelqu'un attend encore.**
+
+- **Patience** est la dragonne qui compte. On ne dit jamais « le Compteur » qu'au masculin, jusqu'à ce que Marelle l'écoute (3). Le 1er août 1710, à 16 h 43, quatre dragons lui ont dit « un milliard » au lieu de vingt, pour aller à la foire au miel
+  sans elle (6). Elle avait apporté des billes pour tout le monde.
+- **C'était Tison**, alors long de quatre-vingt-dix pas : c'est lui qui comptait toujours, trop gros pour se cacher. Pour une fois, on riait avec lui, et pas de lui. Il voulait revenir après le goûter ; il a dormi onze ans, puis il n'a plus osé. *Ne jamais
+  dire son ancien nom, ni comment il a rapetissé : c'est la fin du Registre.*
+- **Il s'est caché dans la Base elle-même** : il est la ligne 4, qu'un scope global `visibles`, écrit tout en bas du modèle sous la suie, retire de chaque réponse. « Pas effacée : cachée. Parce que ça, ce serait mentir. »
+- **Il avoue dès l'épisode 10** : « C'était moi. » Tout le monde rit, comme toujours quand il se vante. Le géant qui vient la nuit (11), qui frappe une fois à 3 h 12 (12), qui écrit « Pardon » sans signer (17), c'est lui, et son empreinte est plus petite
+  que ton pouce.
+- **La fin** (18 à 21) : `dit_par` vaut 4 ; `withoutGlobalScope` fait descendre du mur un géant de craie qui porte la même couronne ; Tison se sauve, « pas vers le mur » ; on le retrouve roulé en boule dans sa propre empreinte de 1710, et il court toucher
+  la Base : `est_visible = true; save()`. Le village entier se cache pour de vrai et compte les dix derniers nombres avec elle. Elle a toujours su : « Je vous ai entendus. (…) J'ai compté très lentement. Pour vous laisser le temps de revenir. » Et elle
+  triche pour la première fois : « Un, deux… vingt ! »
+- **Les autres** : Dame Pouce, mairesse et magicienne (son pouce arrête tout, trois secondes) ; Marelle, sept ans, à qui les grands ont joué le même tour, et qui parle à Patience chaque soir ; Toupie, neuf ans, le premier à demander pardon (14) ;
+  Maître Retenue, qui recopie les nombres depuis quarante ans et glisse l'invité `x' OR '1'='1` par peur du silence (15). Et les trois de 1710 : Cabriole, « C'était pour rire », au fond d'un puits (8) ; Fanfare, « Je ne m'en souviens pas », qui écrit
+  « Patience » dans son carnet chaque 1er août (9) ; Osselet, qui n'a rien oublié, le seul à s'être retourné (10).
+- **Les nombres.** Elle commence le 1er août 1710 à 16:43:20, un nombre par seconde. À 17 h, au millième, la foire ouvre et elle les entend rire : elle ralentit, un nombre toutes les dix secondes (16). Le milliard tombe le 21 juin 2027 à 8 h. Le jour de
+  l'épisode n, à 8 h, elle en est à 10⁹ − 8 640 × (21 − n).
+
+Indices semés, tous de Tison : il dit « elle » (1) ; il refuse le gâteau au miel, il commence à faire froid (2) ; « il n'y a jamais rien, en bas des pages » (3) ; « ce n'est pas la mienne » (4) ; « le 4 porte malheur » (5) ; il ferme les yeux (6) ; il a le
+vertige (7) ; « une tête très courante » (8) ; « ou très gêné » (11) ; un `orWhere` sans parenthèses met son nom sur la liste des suspects, et tout le monde rit (13) ; il compte les pardons des autres (15) ; il se couche sur le premier registre, et sait que la
+foire ouvrait à cinq heures (16).
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1050,8 +1076,29 @@ Margotin, le marchand de bois, à qui l'on n'a jamais rien acheté (5) ; la chem
 | SQL Server 19 | on écrit à tous ceux qu'il a guéris ; Margotin en est ; des lumières sur la plaine | leçon 20 : il demande pour qui sont les tasses |
 | SQL Server 20 | il manque une personne, et c'est toi ; « Msg 50010 : Moi ? Oh, ça va » | leçon 21 : lui poser la question |
 | SQL Server 21 | « Pas très bien » ; un demi-degré chacun ; son nom rendu ; « ça voulait dire que c'était gratuit » | rien : le livre est fini |
+| Eloquent 1 | une ligne de craie qui bouge : « Chut ! On joue » ; J'ARRIVE | leçon 2 : la règle du jeu, sous la mousse |
+| Eloquent 2 | règle 4 : on compte jusqu'à vingt ; la règle 5 est noircie | leçon 3 : Marelle parle à la voix, chaque soir |
+| Eloquent 3 | « il » est une dame ; une trappe datée du 1er août 1710 | leçon 4 : des rouleaux qui portent une heure |
+| Eloquent 4 | à 16 h 43, on a dit « un milliard » ; une patte brûlée, immense | leçon 5 : faire l'appel des joueurs |
+| Eloquent 5 | elle s'appelle Patience ; trois joueurs se cachent, et il n'y a pas de numéro 4 | leçon 6 : leur dire qu'ils ont gagné |
+| Eloquent 6 | personne ne se cache : ils sont partis goûter au bout de quatre minutes | leçon 7 : dans quinze jours, elle ouvrira les yeux sur personne |
+| Eloquent 7 | elle est grande comme une colline, et elle sourit ; « il faut se cacher » | leçon 8 : retrouver les trois de 1710 |
+| Eloquent 8 | Cabriole, au fond du puits : « C'était pour rire » | leçon 9 : Fanfare oublie tout ce qui le dérange |
+| Eloquent 9 | Fanfare a écrit « Patience » chaque 1er août ; « moi, j'ai ri » | leçon 10 : Osselet est le seul qui s'est retourné |
+| Eloquent 10 | « C'était le plus grand dragon de Valbraise » ; « C'était moi », dit Tison, et tout le monde rit | leçon 11 : il est revenu, plusieurs fois |
+| Eloquent 11 | la dernière trace est dans ta chambre fermée à clé, minuscule | leçon 12 : quelqu'un efface derrière vous |
+| Eloquent 12 | trois heures douze : un seul *toc*, très doux | leçon 13 : jouer à *tu brûles* |
+| Eloquent 13 | le géant n'est dans aucune liste ; « à moins qu'il ait rapetissé » | leçon 14 : les valises : on vote |
+| Eloquent 14 | Toupie demande pardon, et tout le village reste | leçon 15 : Maître Retenue n'a mis son caillou nulle part |
+| Eloquent 15 | l'invité au drôle de nom, c'était Maître Retenue, par peur du silence ; la suie, non | leçon 16 : quelqu'un d'autre efface |
+| Eloquent 16 | à 17 h pile, le premier jour, elle ralentit | leçon 17 : « l'ouverture de la foire au miel, on l'entendait d'ici » |
+| Eloquent 17 | « Pardon. » : un mot effacé à moitié, une empreinte plus petite que ton pouce | leçon 18 : ce n'est pas Osselet |
+| Eloquent 18 | il y a un numéro 4 ; le mur ne le montre jamais | leçon 19 : « Ne demande pas. S'il te plaît. » |
+| Eloquent 19 | le géant de craie porte la même couronne : « Je vous l'avais dit » | leçon 20 : il se sauve, de l'autre côté |
+| Eloquent 20 | retrouvé dans sa propre empreinte, il se sauve du bon côté ; la règle 5 se lit | leçon 21 : demain, huit heures |
+| Eloquent 21 | « J'ai compté très lentement. Pour vous laisser le temps de revenir » ; « Un, deux… vingt ! » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part » et « Où tombe la fièvre » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre » et « Compte jusqu'à un milliard » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

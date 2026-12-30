@@ -9357,3 +9357,19 @@ Tu te réveilles dans un hamac, sur un navire qui parle, sans aucun souvenir d'y
   570 essais écrits pour l'occasion. Les réglages ont corrigé environ 170 différences. Rien ne s'installe sur l'ordinateur.
 - `jeu.js` : les explications des erreurs de MySQL ont rejoint `mysql.js` ; une réponse refusée ne s'affiche plus deux fois ; « 32 767 » ne se coupe plus en fin de ligne ; « @@ » n'est plus pris pour la place d'une réponse, ce qui répare
   l'affichage de `git diff` dans les épisodes 4 et 5 de Git (un crayon s'y glissait).
+
+## Les jeux d'Eloquent : « Compte jusqu'à un milliard », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un village au pied d'une muraille d'ardoise. Derrière, une voix énorme compte, depuis trois cent dix-sept ans. Dans vingt jours, elle aura fini.
+
+- Les 21 leçons de `cours-eloquent` ont leur épisode : 84 étapes, 42 dessins. Le vrai Laravel prouve tout, avec le banc du livre précédent.
+- **Chaque livre range ses dessins chez lui**, dans `cours-X/decors.js`, chargé seulement avec ses épisodes. Ceux d'ASP.NET Core, d'EF Core, de Laravel et de SQL Server y sont passés aussi : `jeu.js`, que chaque jeu charge, perd un tiers de son
+  poids (389 Ko, puis 255). Les 707 dessins ont été comparés avant et après : tous identiques.
+- **Les petites tables tiennent sur un téléphone.** Quatorze étapes montraient une table trop large, qui se cassait en morceaux. Elles sont récrites, et la vérification refuse les prochaines.
+
+### Contrôles
+
+- 84 étapes ; 147 bonnes réponses acceptées, 262 vides ou fausses refusées avec un message utile, 264 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans les épisodes et les dessins : chacune a été vue.
