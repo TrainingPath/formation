@@ -6,7 +6,7 @@ var JEU = {
   decor: "marees-ile-blanche",
   decorFin: "marees-arche",
   avant: "Tu tiens le Comptoir des Vents à bord de la <em>Coquille</em>, une des douze de la Régate. La capitaine Bernique est à bord par erreur.",
-  debut: "Dimanche. L'Île Blanche. Pas un arbre, pas un caillou : une falaise lisse, qui sonne creux quand on cogne. Au sommet, de grands cercles bruns. « D'anciens lacs », dit la capitaine. Elle tient la barre à deux mains, elle est très pâle, et depuis hier elle ne dit qu'un mot, toujours le même. « Bernique. »",
+  debut: "Dimanche. L'Île Blanche. Pas un arbre, pas un caillou : une falaise lisse, qui sonne creux quand on cogne. Au sommet, de grands cercles bruns. « D'anciens lacs », dit la capitaine, sans lâcher la barre. Elle est très pâle. On lui propose de descendre à terre. « Bernique ! » On lui propose de rester à bord. « Bernique ! » C'est sa façon de dire non.",
   but: "Loger l'application et sa base dans deux caisses, et prendre leur pouls.",
   etapes: [
     {

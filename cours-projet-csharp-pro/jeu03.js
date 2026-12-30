@@ -23,7 +23,7 @@ var JEU = {
         "Ni aucun autre objet que personne n'a noté.",
         "Une machine toute neuve, qu'on jettera après."
       ],
-      reussite: "Radoub déplie un quai neuf, refait <em>L'Insubmersible</em> d'après ses plans, et le pose sur l'eau. Glou. Drapeau rouge. « C'est une injustice ! — C'est une machine », dit la capitaine. Sa première phrase.",
+      reussite: "Radoub déplie un quai neuf, refait <em>L'Insubmersible</em> d'après ses plans, et le pose sur l'eau. Glou. Drapeau rouge. « C'est une injustice ! — C'est une machine », dit la capitaine. Elle a failli sourire.",
       trouve: "<code>runs-on: ubuntu-latest</code> : une machine neuve, jetée après chaque contrôle."
     },
     {

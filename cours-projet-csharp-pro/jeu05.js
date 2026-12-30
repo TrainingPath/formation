@@ -6,7 +6,7 @@ var JEU = {
   decor: "marees-tour",
   decorFin: "marees-risee",
   avant: "La capitaine connaît une chanson sur une Chaîne, et n'aime pas qu'on lui demande la suite. À chaque escale, Maître Radoub contrôle le code.",
-  debut: "Mercredi. La tour brille à en avoir mal aux yeux. Mille niches, rangées comme des alvéoles, et pas une plume. On l'escalade : elle est creuse, et le sommet est arrondi. « À quoi sert une tour sans porte ? » dit Tison. « À ne pas se piquer », dit Vigie. Personne ne lui demande ce qu'elle veut dire.",
+  debut: "Mercredi. La tour brille à en avoir mal aux yeux. Mille niches, rangées comme des alvéoles, et pas une plume. On l'escalade, sauf la capitaine (« Bernique ! »). Elle est creuse, avec un sommet tout rond. « À quoi sert une tour sans porte ? » dit Tison. « À ne pas se piquer », dit Vigie. Personne ne lui demande ce qu'elle veut dire.",
   but: "Écrire la règle une seule fois, et son essai le même jour.",
   etapes: [
     {

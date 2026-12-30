@@ -87,7 +87,7 @@ var JEU = {
       reussite: "Pavois : 403. Tison, vendeur assermenté : 201. La règle vit à un seul endroit. Le jour où l'on embauche un singe, on ne change qu'une ligne."
     }
   ],
-  fin: "Vigie a grimpé sur le dixième signe. « Il y a des mots ! Énormes ! Il y a écrit… — Descends, tu es toute noire. — Mais il y a écrit… — À table. » Elle descend. Elle dit seulement : « Dix signes. Et on est le dix. » <em>Fffff.</em>",
+  fin: "Vigie a grimpé sur le dixième signe. « Il y a des mots ! Énormes ! Il y a écrit… — Descends, tu es toute noire. — Mais il y a écrit… — Bernique ! À table. » Elle descend. Elle dit seulement : « Dix signes. Et on est le dix. » <em>Fffff.</em>",
   acquis: "Tu sais vérifier qui l'on est, et à qui est la chose.",
   suite: "Mardi, trois heures du matin. Les deux lunes sont revenues, très près. Il n'y a plus un bruit. Puis quelque chose descend du ciel, lentement, sans un son. C'est rond. C'est doux. C'est grand comme la baie."
 };

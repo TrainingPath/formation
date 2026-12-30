@@ -62,7 +62,7 @@ var JEU = {
         "Le mot-clé veut dire « ce qui nous entoure ».",
         "En anglais : <code>environ…</code>"
       ],
-      reussite: "La capitaine regarde la plume. Puis la porte. Elle a vingt ans de quai dans les jambes. « Celui-là, dit-elle enfin, on l'a essayé. » Elle signe. Ça fait un tout petit bruit.",
+      reussite: "Tout le monde attend « Bernique ». La capitaine regarde la plume, puis la porte. Vingt ans de quai dans les jambes. « Celui-là, dit-elle enfin, on l'a essayé. » Et elle signe.",
       trouve: "La pré-production reçoit tout. La production attend un oui humain."
     },
     {

@@ -61,7 +61,7 @@ var JEU = {
         "La seconde dit pour quel genre de faille.",
         "Il n'y en a qu'un seul d'écrit."
       ],
-      reussite: "Aile rouge. On reconstruit sur une image toute fraîche : la faille était dans la couche du dessous. Aile verte. Radoub a trois planches de sable devant lui. Avant, c'était la mer.",
+      reussite: "Aile rouge. On reconstruit sur une image toute fraîche : la faille était dans la couche du dessous. Aile verte. Devant Radoub, trois pas de fond tout sec. Ce matin encore, c'était la mer.",
       trouve: "On ne publie jamais une image où l'on connaît une faille critique."
     },
     {

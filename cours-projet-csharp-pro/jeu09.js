@@ -45,7 +45,7 @@ var JEU = {
         "Après, le compte se ferme. Pour tout le monde.",
         "Même la bonne clé ne tourne plus."
       ],
-      reussite: "Un quart d'heure de porte close. Qui essaie mille mots par seconde n'ira pas loin. Pavois va s'asseoir plus loin, l'air de n'être jamais venu.",
+      reussite: "Un quart d'heure de porte close. Qui essaie mille mots par seconde n'ira pas loin. Pavois rentre chez lui, l'air de n'être jamais venu.",
       trouve: "Cinq échecs, et le compte se verrouille : insister ne sert à rien."
     },
     {

@@ -6,7 +6,7 @@ var JEU = {
   decor: "marees-large",
   decorFin: "marees-demi-tour",
   avant: "La Mer Ronde était une bassine, chez Mme Échelle. Vingt escales, vingt objets : une répétition. Et la capitaine Bernique a signé pour la vraie mer.",
-  debut: "Jeudi. Ça monte, ça descend, et ça recommence. Tison est vert des <em>deux</em> côtés. Les douze bateaux partent ensemble. Pavois file en tête, tous pavillons dehors, avec son étage tout neuf. À 9 h 41, il l'inaugure. À 9 h 42, on n'entend plus Pavois. C'est ça qui est inquiétant.",
+  debut: "Jeudi. Ça monte, ça descend. Tison est vert des <em>deux</em> côtés. « Montre tes mains », dit la capitaine à Vigie. Noires de goudron, jusqu'aux coudes. « <em>Ah</em>, dit-elle. Voilà. C'est une vraie. » Pavois file en tête, avec son étage tout neuf. À 9 h 41, il l'inaugure. À 9 h 42, on n'entend plus Pavois.",
   but: "Trouver ce qui a cassé, et savoir revenir en arrière.",
   etapes: [
     {

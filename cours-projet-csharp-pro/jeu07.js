@@ -13,7 +13,7 @@ var JEU = {
       type: "ecrire", comme: "sortie",
       recit: "Premier essai du guichet. On demande la liste des vents. Puis, pour chaque vent, on retourne en cale demander le nom de sa famille. Il y a douze vents. Tison fait les voyages. Il a de petites pattes.",
       demande: "Combien de voyages à la cale, en tout ?",
-      montre: ["var vents = await _db.Vents.ToListAsync();   // les douze", "foreach (var v in vents)", "{", "    var famille = await _db.Familles.AsNoTracking().FirstAsync(f => f.Id == v.FamilleId);", "    Console.WriteLine($\"{v.Nom}, {famille.Nom}\");", "}"],
+      montre: ["var vents = await _db.Vents.ToListAsync();   // les douze", "foreach (var v in vents)", "{", "    var famille = await _db.Familles.FirstAsync(f => f.Id == v.FamilleId);", "    Console.WriteLine($\"{v.Nom}, {famille.Nom}\");", "}"],
       reponses: ["13", "treize"],
       faux: [
         { t: "12", non: "Et le tout premier voyage, celui de la liste ?" },

@@ -5,7 +5,7 @@ var JEU = {
   titre: "Défense d'éternuer",
   decor: "marees-radeau",
   decorFin: "marees-braise",
-  avant: "Au Comptoir des Vents, personne n'a jamais loué Risée, le plus petit. Et depuis hier, la mer a baissé d'un cran.",
+  avant: "Au Comptoir des Vents, personne n'a jamais loué Risée, la plus petite. Et depuis hier, la mer a baissé d'un cran.",
   debut: "Jeudi. Les troncs sont carrés, tous pareils, et les têtes rouges ne ronflent même pas. « Elles dorment, souffle la capitaine. Surtout, que rien ne frotte. » Ça sent la poudre. Tison s'éloigne sur la pointe des pieds, les deux pattes sur le museau. Il n'a pas respiré depuis le petit déjeuner.",
   but: "Écrire les règles du Comptoir, et les essayer sans rien allumer.",
   etapes: [

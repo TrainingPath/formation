@@ -5,7 +5,7 @@ var JEU = {
   titre: "Au cordeau",
   decor: "marees-foret",
   decorFin: "marees-journal",
-  avant: "D'île en île, la <em>Coquille</em> loue des vents. Tison éclaire, Vigie regarde, et la capitaine Bernique apprend d'autres mots que « Bernique ».",
+  avant: "D'île en île, la <em>Coquille</em> loue des vents. Tison éclaire, Vigie regarde, et la capitaine Bernique, qui ne voulait pas partir, commence à fredonner.",
   debut: "Mardi. Des arbres à perte de vue, tous de la même taille, tous penchés du même côté. « C'est le vent », dit la capitaine. Il n'y a pas de vent. Elle tient la barre d'une main, et elle fredonne une très vieille chanson : <em>« Qui tire la Chaîne emporte la mer. »</em> « Quelle chaîne ? » demande Tison. Elle s'arrête aussitôt.",
   but: "Dessiner la réserve des vents, puis la faire naître dans la base.",
   etapes: [
@@ -70,7 +70,7 @@ var JEU = {
     },
     {
       type: "ecrire", comme: "code",
-      recit: "Reste l'argent. Le Mistral vaut mille deux cent cinquante écus et cinquante centimes, au centime près. Ni flottant, ni à peu près : une colonne exacte. Six chiffres en tout, dont deux après la virgule.",
+      recit: "Reste l'argent. Pavois veut déjà <em>acheter</em> le Mistral : mille deux cent cinquante écus, et cinquante centimes. Ni flottant, ni à peu près : une colonne exacte. Six chiffres en tout, dont deux après la virgule.",
       demande: "Donne sa précision au prix d'achat.",
       montre: ["e.Property(v => v.PrixAchat).@;"],
       reponses: ["HasPrecision(6, 2)"],
