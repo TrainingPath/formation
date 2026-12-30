@@ -37,7 +37,7 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
 | 🎵 Gammes | relier, compléter, reconstruire, puis retrouver de mémoire les exemples de la leçon |
 | 🏆 Défi | l'exercice final |
 | ✍️ Pratique | les exercices d'écriture, l'entraînement et le fil rouge |
-| 🐉 Jeu | en SQL, algorithmique, Java, C#, Python, web, PHP, TypeScript, C, C++, assembleur, Git, tests, API, MySQL, Django et son ORM, ASP.NET Core, EF Core, Laravel, SQL Server, Eloquent, Spring, Hibernate, des projets Java, C# et de leurs versions pro, du projet PHP, et dans une leçon d'anglais : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
+| 🐉 Jeu | en SQL, algorithmique, Java, C#, Python, web, PHP, TypeScript, C, C++, assembleur, Git, tests, API, MySQL, Django et son ORM, ASP.NET Core, EF Core, Laravel, SQL Server, Eloquent, Spring, Hibernate, des projets Java, C# et PHP et de leurs versions pro, et dans une leçon d'anglais : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
 | 🎯 Bilan | les étoiles, l'essentiel à retenir, une fiche à imprimer |
 
 On reprend là où on s'était arrêté. « Voir la leçon sur une seule page », en bas, rend l'ancienne présentation.

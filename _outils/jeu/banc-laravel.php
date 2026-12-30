@@ -159,11 +159,9 @@ function page(string $d): string { return Visiteur::demander(...explode(' ', $d,
 function comme($user): void { Visiteur::$moi['qui'] = $user; }
 function dire($requete): void { echo str_replace('"', '', $requete->toRawSql()), "\n"; }
 function ordres(Closure $f): array { $l = []; app('db')->listen(function ($q) use (&$l) { $l[] = str_replace('"', '', $q->toRawSql()); }); $f(); return $l; }
-function essayer(string $nom, bool $mysql = false): void              // true : les mêmes essais, mais dans une base MySQL toute neuve
+function essayer(string $nom): void
 {
-    if ($mysql) { $base = 'jeu_essai_' . getmypid(); mysql()->exec("CREATE DATABASE $base"); }
-    exec(($mysql ? 'env ' . strtr(trim(sous_mysql($base)), "\n", ' ') . ' ' : '') . 'php -d xdebug.mode=off vendor/bin/phpunit --colors=never --no-progress --do-not-cache-result 2>&1', $dit, $code);
-    if ($mysql) mysql()->exec("DROP DATABASE $base");
+    exec('php -d xdebug.mode=off vendor/bin/phpunit --colors=never --no-progress --do-not-cache-result 2>&1', $dit, $code);
     echo "$nom : ", preg_grep('~No tests executed~', $dit) ? 'aucun test trouvé' : ($code ? 'rouge' : 'vert'), "\n";
 }
 

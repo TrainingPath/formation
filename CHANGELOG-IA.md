@@ -9527,3 +9527,32 @@ Une ville qui s'appelle Chut, et où, depuis trois cents ans, personne ne fait d
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 844 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Onze pannes provoquées une par une, dans le banc et les épisodes : onze vues.
+
+## Les jeux du projet PHP pro : « Qui a mangé l'âge du capitaine ? », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Ridule-les-Bains, un lac tiède, quarante pédalos, et une pâtisserie où un gâteau est un âge : on souffle les bougies, et on l'a. Un capitaine vient reprendre ses soixante-dix-neuf ans. La boîte est vide. Il reste des miettes, et une feuille de laitue.
+
+- **De vrais outils, jusqu'au bout.** Laravel 13 et ses tests, Pint, la couverture mesurée par `php artisan test --coverage`, SSH, Git ; et, sur GitHub, le vrai Docker, Compose, et `composer install`. 263 programmes.
+- **Le banc Laravel parle au vrai MySQL**, quand un programme le demande (`// mysql`), et sait faire agir deux personnes à la même seconde (`ensemble`) : on voit donc pour de vrai un verrou oublié louer deux fois le même gâteau. SQLite ne le montrerait pas.
+- **La vérification garde les bibliothèques de Maven d'une fois à l'autre.** Le jour même, Maven Central avait renvoyé la machine de GitHub (« trop de demandes »), et une partie avait échoué sans que rien soit cassé.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 17, le `Dockerfile` ne se construit pas : avec PHP 8.5, OPcache est déjà dans l'image, et `docker-php-ext-install … opcache` échoue. Il suffit d'enlever ce mot ;
+  - leçons 14 et 17, `.dockerignore` oublie `vendor` : si l'on construit l'image chez soi, `COPY . .` rapporte PHPUnit et Pint dans la boîte, malgré `--no-dev` ;
+  - leçon 7, le travail de CI goûte sur SQLite, pas sur MySQL : il manque `DB_CONNECTION: mysql` (et l'utilisateur, et son mot de passe). Les tests sont verts, un fichier nommé `ludotheque` est créé, et le vrai MySQL attend pour rien ;
+  - leçon 19, `${GITHUB_REF_NAME#v}` est entre apostrophes : la variable part telle quelle sur le serveur, qui ne la connaît pas, et `.env.version` contient `VERSION=`, vide. La même ligne est dans les projets Java pro, C# pro et Python pro ;
+  - leçon 2, `mysqladmin ping -h localhost` répond « vivant » pendant deux secondes, au tout premier démarrage, alors que la vraie base n'est pas encore ouverte. Avec `-h 127.0.0.1`, il attend. La même ligne est dans sept autres leçons (CI/CD 10, Docker 13 et 20, C pro 19, C# pro 2, Java pro 2, Python pro 2 et 7) ;
+  - leçon 5, `Jeu` cherche la table `jeus`, et `Jeu::factory()` demande `use HasFactory;` ;
+  - leçon 8, le test attend 422, mais reçoit 403 : `authorize()` demande la permission `gerer-catalogue`, qui n'est définie qu'à la leçon 10 ;
+  - leçon 9, `User::create` sans `name` est refusé par la base ;
+  - leçon 10, `$this->authorize(…)` n'existe plus dans un contrôleur depuis Laravel 11 : `Gate::authorize(…)` ;
+  - leçon 13, `grep "{!!" resources/views` répond « est un dossier » : il manque `-r` ;
+  - leçon 16, le test demande `GET /gestion`, qu'aucune route ne déclare : 404, et non 403 ;
+  - leçon 20, un commentaire après la barre oblique inverse (`\   # exporte…`) casse la commande : recopiée telle quelle, elle s'arrête sur une erreur de syntaxe.
+
+### Contrôles
+
+- 84 étapes ; 153 bonnes réponses acceptées, 302 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 874 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt-deux pannes provoquées une par une, dans le banc et les épisodes, dont huit sur GitHub avec le vrai Docker : vingt-deux vues.

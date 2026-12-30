@@ -39,6 +39,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | L'habit fait le dragon | `cours-projet-csharp` | Comme-Il-Faut, ville très convenable, NI ÉCAILLES, NI AILES, NI FEU ; la Maison Popeline, costumes à louer ; du lundi 1er au dimanche 21 février 2027 | `habit-…` : `landau`, `penderie`, `melon`, `bassets`, `grand-mere`, `chapeau`, `lampe`, `housse`, `pirate`, `pave`, `mariee`, `neige`, `cactus`, `parapluie`, `juge`, `marrons`, `mouton`, `badge`, `gendarme`, `rognures`, `theiere`, `carnet`, `cheval`, `moitie`, `fantome`, `manteau`, `rideau`, `etiquette`, `poule`, `tasses`, `champignon`, `ecarlate`, `dragon`, `miroir`, `gateau`, `nappe`, `facteur`, `banc`, `cadeau`, `avis`, `bal`, `ciel` |
 | Contre vents et petites marées | `cours-projet-csharp-pro` | la Mer Ronde, vingt escales, la Chaîne au milieu ; la *Coquille*, trois-mâts, et son Comptoir des Vents ; du samedi 1er au vendredi 21 mai 2027 | `marees-…` : `passerelle`, `souffle`, `ile-blanche`, `arche`, `ile-rose`, `mains`, `foret`, `journal`, `tour`, `risee`, `radeau`, `braise`, `puits`, `hirondelle`, `averse`, `chaine`, `lunes`, `moustaches`, `plaine`, `encre`, `patte`, `toc`, `bouchons`, `mistral`, `miroir`, `poutres`, `perle`, `carte`, `brume`, `souffle-court`, `port`, `greve`, `fond`, `gravure`, `boules`, `tourbillon`, `atelier`, `signature`, `large`, `demi-tour`, `arrivee`, `couchant` |
 | Chut, elle dort | `cours-projet-php` | Chut, ville en feutre où personne ne fait de bruit, au pied d'une colline qui dort sous trois mille carrés d'édredon ; le comptoir « Au Silence d'or » ; du jeudi 1er au mercredi 21 juillet 2027 | `chut-…` : `porte`, `colline`, `coq`, `perrons`, `cave`, `puits`, `orchestre`, `mains`, `berceau`, `escalier`, `puits-bas`, `suspects`, `lettre`, `volets`, `atchoum`, `formulaire`, `badges`, `toux`, `guichet`, `voiles`, `vitrine`, `registre`, `orage`, `bouillotte`, `maestro`, `poche`, `affiche`, `eclairs`, `registres`, `etagere`, `fauteuil`, `accoudoir`, `maquette`, `oreillers`, `trompette`, `dehors`, `chemises`, `oeil`, `confidence`, `horizon`, `fanfare`, `nuit` |
+| Qui a mangé l'âge du capitaine ? | `cours-projet-php-pro` | Ridule-les-Bains, ville d'eaux au bord d'un lac à pédalos, et sa pâtisserie « À l'Âge d'Or », où un gâteau est un âge ; du dimanche 1er au samedi 21 août 2027 | `age-…` : `boutique`, `boite`, `docteur`, `tortue`, `palais`, `premier-mot`, `grands-ages`, `paillasson`, `gateaux`, `blague`, `billes`, `anatole`, `huissier`, `affiche`, `courrier`, `chanson`, `nuit`, `tableau`, `rue`, `boite-ouverte`, `demi`, `file`, `lait`, `jardin`, `danse`, `ponton`, `secret`, `cle`, `chateau`, `tableau-mots`, `portes`, `coupes`, `detecteur`, `phrase`, `registre`, `chale`, `lac`, `rire`, `aveu`, `fours`, `brume`, `arrivee` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -708,6 +709,30 @@ gentiment, si elle n'avait pas un peu sommeil. Elle a fermé les yeux pour être
 - **Tic** s'appelait Tic-Tac ; on lui a retiré le tac. « Tac », dit-il au 21. **Maître Molleton** chuchote ses formules : la magie n'arrive qu'à mi-mollet (17). **Maestro Tacet** n'a jamais entendu son orchestre ; il achète un *Adieu*, et ne l'ouvre pas (13, 21).
 
 Les nombres : 3 000 habitants, 3 000 carrés d'édredon, 109 500 histoires, 300 trompettes. L'épisode *n* se passe le *n* juillet 2027 ; un silence loué revient au bout de sept jours (Clairon : du 5 au 12 ; l'orage : « je vous le rapporte lundi »).
+
+## Le secret de Qui a mangé l'âge du capitaine ?
+
+**C'est lui.** Dans la nuit du 31 juillet, le capitaine **Clapot** a sorti ses 79 ans de la boîte 42, pour les jeter au lac : le 21 août à midi, il en aura 80, et à 80 ans, article 2, on n'est plus capitaine. **Vitesse**, la tortue de la pâtisserie, trois ans,
+les a mangés avant. Il lui raconte des histoires tous les soirs ; elle était trop petite pour comprendre ; elle l'a regardé, « comme si elle me connaissait depuis toujours ». « Depuis, j'ai quelqu'un de mon âge à qui parler » (20). Voilà pourquoi il se tait.
+
+- **La règle.** Un gâteau est un âge : on souffle, on l'a. Loué, sept jours ; acheté, pour de bon. Le sien attend au frais. Qui *mange* un âge le prend, et au bout de vingt et un jours, « il prend, comme une crème » (1). Personne ne pense à compter dans
+  l'autre sens avant le 18 : c'est la tortue qui aura 82 ans pour toujours. « Elle avait soixante-dix-neuf étés devant elle. Je les lui ai mis derrière » (20).
+- **La phrase de la tortue**, un mot tous les trois jours, et personne n'attend la suite : *C'est* (3), *moi* (6), *qui* (9), *l'ai* (12 : on entend « du lait »), *man…* (15 : on cherche sa maman), *… gé* (17). Maître Palais les écrit au tableau ;
+  il est à deux doigts de comprendre au 15.
+- **Tout le dit, et tout le monde passe à côté** : une feuille de laitue (1) ; « Toujours rien ? Ne vous donnez pas de mal » (1, 2, 5, 7) ; il s'assied près d'elle (5) ; le mot de passe « laitue » (9), puis « vingt signes, il y a un légume » ; né un 21 août à
+  midi (10 : « On va lui faire une *surprise* ») ; le gâteau qui fait danser, « elle adorait ça. Je veux dire, elle adore*ra* » (13) ; la boîte ouverte avec sa propre clé (14 : « Alors, c'est un expert ») ; trente-neuf coupes, un escargot sur chacune (16).
+  Et elle : le châle (1), « elle fait un peu plus » (2), elle salue les pédalos (4), des lunettes (5), un air de marin (8), le tarif des anciens, le détecteur (17).
+- **La blague des deux escargots** (« je ne sais pas, tout est allé si vite ») est racontée le 5. Elle rit le 19 : elle vient d'arriver à la fin.
+- **Les Grands âges**, sous cloche, que personne ne loue jamais (4, 5, 7, 12, 16) : « Ce sont les meilleurs. Ils ont eu le temps. » Dans la nuit du 20, Frangipane en cuit trois cents. Le 21, le capitaine descend rendre sa casquette : toute la ville a
+  quatre-vingts ans. « Qui êtes-vous ? — Des gens de ton âge. »
+- **L'affiche** (7) : 1. on ne se presse pas ; 2. le capitaine a moins de quatre-vingts ans ; 3. à bord, chacun a son âge à lui ; 4. sous la confiture de Tison : *Le dernier arrivé a gagné* (21). Plus personne n'a moins de 80 ans, sauf Vitesse, qui a retrouvé
+  les siens : c'est elle, le capitaine. Le baron est né en 1180, il en a 847.
+- **Anatole**, 9 ans, loue quatre-vingts ans tous les mercredis pour jouer aux cartes avec son grand-père, qui « n'a plus personne de son âge » (6) ; le même jour, **Gaston** en loue neuf pour jouer aux billes avec lui (11). « On joue à quoi ? — Aux deux » (12).
+- **Frangipane** ne dit jamais son âge : c'est la clé de la chambre froide (`APP_KEY`). Au 21, elle te le dit à l'oreille. Le lecteur, lui, ne le saura jamais.
+- **Tison** est très vieux, et personne ne s'en souvient : le docteur ne lui trouve « pas un jour de plus » (2).
+- **Dernier mot du livre** : « *Encore.* » Elle a trois ans, elle ne parlait pas, et l'on a tout le temps.
+
+Un épisode, un jour : le *n* est le *n* août 2027 (le 1er est un dimanche). On paie en sucres : 4,50 la semaine, 0,50 par jour en plus ; une bille vaut 0,10. Le capitaine renouvelle ses trente ans les dimanches 1, 8 et 15 ; le 22 au soir, il en loue soixante-dix-neuf.
 
 ## Ce que chaque épisode a promis
 
@@ -1383,8 +1408,29 @@ Les nombres : 3 000 habitants, 3 000 carrés d'édredon, 109 500 histoires, 300 
 | Projet PHP 19 | le carnet du veilleur ; un œil d'or, tellement gêné | leçon 20 : « Chut », fait-elle |
 | Projet PHP 20 | Baliverne ; pourquoi elle fait semblant ; « ils arrêteraient » | leçon 21 : trois cents quelque chose à l'horizon |
 | Projet PHP 21 | « Je ne ronfle PAS ! » ; trois mille lettres ; la pièce d'à côté ; bonne nuit | rien : le livre est fini |
+| Projet PHP pro 1 | la boîte 42 est vide ; des miettes, une feuille de laitue ; la petite tortue remonte son châle | leçon 2 : vingt et un jours, et *personne ne sort* |
+| Projet PHP pro 2 | Tison est innocent ; la tortue « fait un peu plus. L'air du lac » | leçon 3 : un monsieur immense, qui a l'air d'avoir un métier |
+| Projet PHP pro 3 | la tortue parle pour la première fois : « C'est… » | leçon 4 : un vieux monsieur inconnu joue à la marelle |
+| Projet PHP pro 4 | « A. », payé en billes ; la tortue salue chaque pédalo | leçon 5 : un gâteau rendu, trois billes : « À mercredi » |
+| Projet PHP pro 5 | la blague des deux escargots ; elle ne rit pas ; des lunettes | leçon 6 : quatre-vingts ans, pour un petit garçon |
+| Projet PHP pro 6 | « Moi. » ; « il n'a plus personne de son âge » | leçon 7 : l'huissier du Temps, au bout de trois coups |
+| Projet PHP pro 7 | le 21 à midi, la maison donnera son âge, *tout haut* | leçon 8 : l'affiche ; l'article 4 est sous la confiture |
+| Projet PHP pro 8 | la tortue chante un air de marin ; le capitaine rougit | leçon 9 : « laitue », trois fois, à trois heures du matin |
+| Projet PHP pro 9 | « Qui. » ; vingt signes, « il y a un légume » | leçon 10 : elle change un chiffre dans l'adresse |
+| Projet PHP pro 10 | né un 21 août, à midi : « On va lui faire une surprise » | leçon 11 : au milieu du souffle, il tousse |
+| Projet PHP pro 11 | Anatole et Gaston se tiennent la porte | leçon 12 : « ils vont se chercher toute la semaine » ; la bouche s'ouvre |
+| Projet PHP pro 12 | « L'ai » : du lait ; « Aux deux » | leçon 13 : un mot au sucre glace, entre deux chevrons |
+| Projet PHP pro 13 | le gâteau venait du pédalo numéro 4 : « elle adore*ra* » | leçon 14 : un nombre, tout seul sur une ligne |
+| Projet PHP pro 14 | la boîte 42, ouverte avec sa propre clé ; on entend mâcher | leçon 15 : un âge « moyen », et un pont-levis |
+| Projet PHP pro 15 | « Man… » : sa maman ; la casquette oubliée | leçon 16 : un chevalier dans le bureau de la direction |
+| Projet PHP pro 16 | trente-neuf coupes, un escargot sur chacune | leçon 17 : dans cinq jours, tout haut ; le baron achète des fleurs |
+| Projet PHP pro 17 | *tortue, trois ans. Une couche très ancienne : 79* ; « … gé » | leçon 18 : qui la lui a *donnée* ? |
+| Projet PHP pro 18 | quatre-vingt-deux ans, pour toujours | leçon 19 : le châle par terre, la porte ouverte |
+| Projet PHP pro 19 | elle rit : tout est allé si vite | leçon 20 : « droit à l'oubli », signé Clapot |
+| Projet PHP pro 20 | « Je les lui ai mis derrière » | leçon 21 : trois fours, douze cloches, et combien d'habitants ? |
+| Projet PHP pro 21 | des gens de son âge ; l'article 4 ; soixante-dix-neuf ans, renouvelables ; « Encore » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées » et « Chut, elle dort » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort » et « Qui a mangé l'âge du capitaine ? » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
