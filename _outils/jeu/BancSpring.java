@@ -51,12 +51,8 @@ public class BancSpring {
     static final String OUTILS = """
         public class Console__ {
             public static org.springframework.context.ConfigurableApplicationContext contexte;
-            public static volatile String ferme = "";
-            public static class Oreille implements org.springframework.context.ApplicationListener<org.springframework.context.ApplicationEvent> {
-                public void onApplicationEvent(org.springframework.context.ApplicationEvent e) {
-                    if (e instanceof org.springframework.boot.context.event.ApplicationStartedEvent s) contexte = s.getApplicationContext();
-                    if (e instanceof org.springframework.context.event.ContextClosedEvent) { var l = new StringJoiner(" < "); for (var x : Thread.currentThread().getStackTrace()) if (!x.getClassName().matches("(java|jdk|org.junit)\\\\..*")) l.add(x.getClassName().replaceAll(".*\\\\.", "") + "." + x.getMethodName() + ":" + x.getLineNumber()); ferme = Thread.currentThread().getName() + " : " + l; }
-                }
+            public static class Oreille implements org.springframework.context.ApplicationListener<org.springframework.boot.context.event.ApplicationStartedEvent> {
+                public void onApplicationEvent(org.springframework.boot.context.event.ApplicationStartedEvent e) { contexte = e.getApplicationContext(); }
             }
             static <T> T bean(Class<T> c) { return contexte.getBean(c); }
             static Object champ(Object o, String nom) throws Exception { java.lang.reflect.Field f = o.getClass().getDeclaredField(nom); f.setAccessible(true); return f.get(o); }
@@ -102,7 +98,7 @@ public class BancSpring {
     static final String TESTS = """
             static void essayer(Class<?>... classes) { jouer(classes).forEach((n, r) -> System.out.println(n + " : " + r)); }
             public static String raisons = "", manque;                                            /* pourquoi un test est rouge ; et ce qui a empêché un test de commencer : celui-là n'est pas « rouge », le banc s'arrête */
-            static void couleur(Class<?>... classes) { manque = null; var vus = jouer(classes).values(); if (manque != null) throw new IllegalStateException(manque.contains("is not active") ? "FERMÉ PAR " + ferme + " | " + raisons : manque); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
+            static void couleur(Class<?>... classes) { manque = null; var vus = jouer(classes).values(); if (manque != null) throw new IllegalStateException(manque); System.out.println(vus.stream().allMatch("vert"::equals) ? "vert" : "rouge"); }
             static Map<String, String> jouer(Class<?>... classes) {
                 var demande = org.junit.platform.launcher.core.LauncherDiscoveryRequestBuilder.request().selectors(Arrays.stream(classes).map(org.junit.platform.engine.discovery.DiscoverySelectors::selectClass).toList()).build();
                 var vus = new TreeMap<String, String>();
@@ -347,6 +343,8 @@ public class BancSpring {
         System.setOut(new PrintStream(ecran, true, StandardCharsets.UTF_8));
         Method lancer = depart;
         Class<?> outils = chargeur.loadClass("bureau.Console__");
+        // Spring Boot retient l'application par le nom de son paquet : sans cet oubli, un test recevrait celle d'un programme d'avant, déjà fermée
+        if (tests) try { Field f = chargeur.loadClass("org.springframework.boot.test.context.AnnotatedClassFinder").getDeclaredField("cache"); f.setAccessible(true); ((Map<?, ?>) f.get(null)).clear(); } catch (ClassNotFoundException e) { }
         String[] fin = { "sans fin" };
         Thread t = new Thread(() -> {
             try {
@@ -394,9 +392,8 @@ public class BancSpring {
         }
         List<Callable<Void>> equipe = new ArrayList<>();
         int coeurs = Runtime.getRuntime().availableProcessors();
-        // « pause=never » : entre deux tests, Spring voudrait endormir l'application du programme d'avant, que le banc a déjà fermée ; de temps en temps, c'est le test suivant qui tombait
         files.forEach((env, file) -> { for (int k = 0; k < (env.isEmpty() ? Math.min(coeurs, file.size()) : 1); k++) equipe.add(() -> {
-            ProcessBuilder b = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g", "-XX:+EnableDynamicAgentLoading", "-Xshare:auto", "-Dspring.test.context.cache.pause=never", args[1], args[0], args[1], "enfant").redirectError(ProcessBuilder.Redirect.DISCARD);
+            ProcessBuilder b = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g", "-XX:+EnableDynamicAgentLoading", "-Xshare:auto", args[1], args[0], args[1], "enfant").redirectError(ProcessBuilder.Redirect.DISCARD);
             b.environment().putAll(env);
             Process p = b.start();
             try (BufferedWriter vers = p.outputWriter(); BufferedReader de = p.inputReader()) {

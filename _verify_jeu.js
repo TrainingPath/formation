@@ -429,7 +429,7 @@ function lancer(liste) {                                           // [[étape, 
       if (process.argv.includes("--voir") && !(p.dit.includes("\n") && !p.juste && r.erreur)) console.log(nom.replace(/.*étape /, "étape ") + (p.juste ? " ✓ " : " ✗ ") + p.dit.replace(/\n\s*/g, " ⏎ ") + "\n        → " + (r.erreur ? "ne compile pas, ligne " + r.ligne + " : " + r.erreur.split("\n")[0] : JSON.stringify(net(r.sortie).slice(0, 160)) + (r.arret ? " puis " + r.arret.slice(0, 120) : "") + (r.rouge ? " car " + r.rouge.slice(0, 200) : "")));
       if (p.faute) return r.ligne === p.faute && !(r.aussi || []).length || ko("la faute devait être à la ligne " + p.faute + ", et là seulement → " + vu);
       const ok = r.sortie !== undefined && net(r.sortie) === net(p.attendu) && (p.exception ? r.arret.includes(p.exception) : !r.arret);
-      if (ok !== p.juste) ko((p.juste ? "n'a pas l'effet annoncé : " : "marche aussi : ") + p.dit + " → " + vu.slice(0, 3000));
+      if (ok !== p.juste) ko((p.juste ? "n'a pas l'effet annoncé : " : "marche aussi : ") + p.dit + " → " + vu.slice(0, 600));
     });
   }
   if (autres.length) ailleurs(autres);
