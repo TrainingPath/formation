@@ -39,13 +39,13 @@
     512: [16, 1, "Subquery returned more than 1 value. This is not permitted when the subquery follows =, !=, <, <= , >, >= or when the subquery is used as an expression."], 515: [16, 2, "Cannot insert the value NULL into column '%s', table '%s'; column does not allow nulls. %s fails."],
     530: [16, 1, "The statement terminated. The maximum recursion %s has been exhausted before statement completion."], 544: [16, 1, "Cannot insert explicit value for identity column in table '%s' when IDENTITY_INSERT is set to OFF."],
     547: [16, 0, "The %s statement conflicted with the %s constraint \"%s\". The conflict occurred in database \"%s\", table \"%s\"%s."], 911: [16, 1, "Database '%s' does not exist. Make sure that the name is entered correctly.", "fin"],
-    1088: [16, 12, ABSENT], 1013: [16, 1, "The objects \"%s\" and \"%s\" in the FROM clause have the same exposed names. Use correlation names to distinguish them.", "avant"], 1033: [15, 1, "The ORDER BY clause is invalid in views, inline functions, derived tables, subqueries, and common table expressions, unless TOP, OFFSET or FOR XML is also specified.", "avant"],
+    1088: [16, 12, ABSENT, "fin"], 1013: [16, 1, "The objects \"%s\" and \"%s\" in the FROM clause have the same exposed names. Use correlation names to distinguish them.", "avant"], 1023: [15, 1, "Invalid parameter %s specified for %s.", "avant"], 1033: [15, 1, "The ORDER BY clause is invalid in views, inline functions, derived tables, subqueries, and common table expressions, unless TOP, OFFSET or FOR XML is also specified.", "avant"],
     1046: [15, 1, "Subqueries are not allowed in this context. Only scalar expressions are allowed.", "avant"], 1062: [15, 1, "The TOP N WITH TIES clause is not allowed without a corresponding ORDER BY clause.", "avant"],
-    1505: [16, 1, "The CREATE UNIQUE INDEX statement terminated because a duplicate key was found for the object name '%s' and the index name '%s'. The duplicate key value is (%s)."], 1750: [16, 1, "Could not create constraint or index. See previous errors."],
+    1505: [16, 1, "The CREATE UNIQUE INDEX statement terminated because a duplicate key was found for the object name '%s' and the index name '%s'. The duplicate key value is (%s).", "fin"], 1750: [16, 1, "Could not create constraint or index. See previous errors."],
     1767: [16, 0, "Foreign key '%s' references invalid table '%s'."], 1769: [16, 1, "Foreign key '%s' references invalid column '%s' in referencing table '%s'."], 1770: [16, 0, "Foreign key '%s' references invalid column '%s' in referenced table '%s'."],
-    1773: [16, 0, "Foreign key '%s' has implicit reference to object '%s' which does not have a primary key defined on it."], 1776: [16, 0, "There are no primary or candidate keys in the referenced table '%s' that match the referencing column list in the foreign key '%s'."], 1778: [16, 0, "Column '%s' is not the same data type as referencing column '%s' in foreign key '%s'."],
+    1773: [16, 0, "Foreign key '%s' has implicit reference to object '%s' which does not have a primary key defined on it."], 1779: [16, 0, "Table '%s' already has a primary key defined on it."], 1776: [16, 0, "There are no primary or candidate keys in the referenced table '%s' that match the referencing column list in the foreign key '%s'."], 1778: [16, 0, "Column '%s' is not the same data type as referencing column '%s' in foreign key '%s'."],
     1785: [16, 0, "Introducing FOREIGN KEY constraint '%s' on table '%s' may cause cycles or multiple cascade paths. Specify ON DELETE NO ACTION or ON UPDATE NO ACTION, or modify other FOREIGN KEY constraints."], 1801: [16, 3, "Database '%s' already exists. Choose a different database name."],
-    1902: [16, 3, "Cannot create more than one clustered index on table '%s'. Drop the existing clustered index '%s' before creating another."], 1911: [16, 1, "Column name '%s' does not exist in the target table or view."], 1913: [16, 1, "The operation failed because an index or statistics with name '%s' already exists on table '%s'.", "fin"],
+    1902: [16, 3, "Cannot create more than one clustered index on table '%s'. Drop the existing clustered index '%s' before creating another.", "fin"], 1911: [16, 1, "Column name '%s' does not exist in the target table, index or view.", "fin"], 1913: [16, 1, "The operation failed because an index or statistics with name '%s' already exists on table '%s'.", "fin"],
     2601: [14, 1, "Cannot insert duplicate key row in object '%s' with unique index '%s'. The duplicate key value is (%s)."], 2627: [14, 1, "Violation of %s constraint '%s'. Cannot insert duplicate key in object '%s'. The duplicate key value is (%s)."],
     2628: [16, 1, "String or binary data would be truncated in table '%s', column '%s'. Truncated value: '%s'."], 2705: [16, 3, "Column names in each table must be unique. Column name '%s' in table '%s' is specified more than once."], 2714: [16, 6, "There is already an object named '%s' in the database.", "fin"],
     2715: [16, 6, "Column, parameter, or variable #%s: Cannot find data type %s.", "avant"], 2744: [16, 2, "Multiple identity columns specified for table '%s'. Only one identity column per table is allowed."], 2812: [16, 62, "Could not find stored procedure '%s'."],
@@ -63,13 +63,13 @@
     8134: [16, 1, "Divide by zero error encountered."], 8144: [16, 2, "Procedure or function %s has too many arguments specified."], 8145: [16, 1, "%s is not a parameter for procedure %s."], 8146: [16, 2, "Procedure %s has no parameters and arguments were supplied."],
     8155: [16, 2, "No column name was specified for column %s of '%s'.", "avant"], 8156: [16, 1, "The column '%s' was specified multiple times for '%s'.", "avant"], 8162: [16, 2, "The formal parameter \"%s\" was not declared as an OUTPUT parameter, but the actual parameter passed in requested output."],
     8672: [16, 1, "The MERGE statement attempted to UPDATE or DELETE the same row more than once. This happens when a target row matches more than one source row. A MERGE statement cannot UPDATE/DELETE the same row of the target table multiple times. Refine the ON clause to ensure a target row matches at most one source row, or use the GROUP BY clause to group the source rows."],
-    10710: [15, 1, "An action of type '%s' is not allowed in the '%s' clause of a MERGE statement.", "avant"], 10704: [15, 1, "To rethrow an error, a THROW statement must be used inside a CATCH block. Insert the THROW statement inside a CATCH block, or add error parameters to the THROW statement.", "avant"], 10709: [16, 1, "The number of columns for each row in a table value constructor must be the same.", "avant"],
+    10710: [15, 1, "An action of type '%s' is not allowed in the '%s' clause of a MERGE statement.", "avant"], 10711: [15, 1, "An action of type '%s' is not allowed in the '%s' clause of a MERGE statement.", "avant"], 10704: [15, 1, "To rethrow an error, a THROW statement must be used inside a CATCH block. Insert the THROW statement inside a CATCH block, or add error parameters to the THROW statement.", "avant"], 10709: [16, 1, "The number of columns for each row in a table value constructor must be the same.", "avant"],
     10713: [15, 1, "A MERGE statement must be terminated by a semi-colon (;).", "avant"], 10741: [15, 2, "A TOP can not be used in the same query or sub-query as a OFFSET.", "avant"], 10753: [15, 3, "The function '%s' must have an OVER clause.", "avant"],
     35100: [16, 10, "Error number %s in the THROW statement is outside the valid range. Specify an error number in the valid range of 50000 to 2147483647.", "fin"]
   };
   const refus = (n, ...a) => { const [g, e, phrase, arret = ""] = PHRASES[n], x = new Refus(phrase.replace(/%s/g, () => a.shift())); throw Object.assign(x, { n: parseInt(n), g, e, arret }); };
   /* Le cœur commun parle par les numéros de MySQL : les voici dans ceux de SQL Server. */
-  PHRASES["195s"] = [15, 5, "'%s' is not a recognized SET option.", "avant"]; PHRASES["155c"] = [15, 2, "'%s' is not a recognized CURSOR option.", "avant"];
+  PHRASES["195t"] = [15, 1, "'%s' is not a recognized trigger.", "avant"]; PHRASES["155c"] = [15, 2, "'%s' is not a recognized CURSOR option.", "avant"];
   const DU_COEUR = {
     1049: n => refus(911, n), 1052: n => refus(209, n), 1054: n => refus(n.includes(".") ? 4104 : 207, n), 1060: n => refus(8156, n, ""), 1064: () => refus(102, ""), 1066: n => refus(1013, n, n), 1111: () => refus(147), 1241: () => refus(116), 1242: () => refus(512),
     3593: () => refus(4108), 3636: () => refus(530, 100)
@@ -100,8 +100,9 @@
     if (a.k === "dec") { const s = Math.max(a.s, b.s); return dec(Math.min(38, Math.max(a.p - a.s, b.p - b.s) + s), s); }
     return a.k === "moment" && b.nom === "datetime2" ? b : a;
   }
-  /* « N'…' » garde tous les alphabets ; sans le N, ce qui n'est pas dans l'alphabet de l'Europe de l'Ouest devient « ? ». */
-  const latin = s => s.replace(/[^\u0000-\u007f\u00a0-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g, "?");
+  /* « N'…' » garde tous les alphabets ; sans le N, ce qui n'est pas dans l'alphabet de l'Europe de l'Ouest devient « ? », ou une lettre qui lui ressemble. */
+  const VOISINES = Object.fromEntries("ΓGΘTΣSΦFΩOαaβßδdεeμµπpσsτtφf".match(/../g).map(p => [...p]));
+  const latin = s => s.replace(/[^\u0000-\u007f\u00a0-\u00ff€‚ƒ„…†‡ˆ‰Š‹ŒŽ‘’“”•–—˜™š›œžŸ]/g, c => VOISINES[c] || (/[\u0100-\u017f]/.test(c) && /^[a-z]/i.test(c.normalize("NFD")) ? c.normalize("NFD")[0] : "?"));
   const MOIS = "January February March April May June July August September October November December".split(" "), JOURS = "Sunday Monday Tuesday Wednesday Thursday Friday Saturday".split(" ");
   const lire = s => {                                              // un texte, en millisecondes ; ou null
     const m = /^\s*(\d{4})-?(\d\d?)-?(\d\d?)(?:[ T](\d\d?):(\d\d)(?::(\d\d)(?:\.(\d{1,7}))?)?)?\s*$/.exec(s), us = !m && /^\s*(\d\d?)[/.-](\d\d?)[/.-](\d{4})()()()()\s*$/.exec(s); if (!m && !us) return null;
@@ -124,7 +125,7 @@
         if (date.test(de.k)) refus(206, de.nom, vers.nom);
         const s = de.k === "txt" && v.trim(); if (s && !/^[-+]?\d+$/.test(s)) refus(245, de.nom, v, vers.nom);
         const n = de.k === "txt" ? BigInt(s.replace("+", "") || 0) : v instanceof Dec ? v.v / 10n ** BigInt(v.s) : BigInt(Math.trunc(v)), [min, max] = ENTIERS[vers.nom];
-        if (n < min || n > max) /^(tiny|small)int$/.test(vers.nom) ? refus(220, vers.nom, n) : refus(8115, de.k === "int" ? "expression" : de.nom, vers.nom);
+        if (n < min || n > max) /^(tiny|small)int$/.test(vers.nom) ? avec({ e: vers.nom === "tinyint" ? 2 : 1 }, () => refus(220, vers.nom, n)) : refus(8115, de.k === "int" ? "expression" : de.nom, vers.nom);
         return new Dec(n);
       }
       case "dec": {
@@ -214,7 +215,7 @@
       if (/^(TRY_)?CAST$/.test(n)) { const a = this.expr(); this.veut("AS"); const type = this.type(30); this.veut(")"); return { t: "cast", a, type, doux: n !== "CAST" }; }
       if (/CONVERT$/.test(n)) { const type = this.type(30); this.veut(","); const a = this.expr(), style = this.prend(",") ? this.expr() : null; this.veut(")"); return { t: "cast", a, type, style, doux: n !== "CONVERT" }; }
       if (n === "IIF") { const c = this.cond(); this.veut(","); const a = this.expr(); this.veut(","); const b = this.expr(); this.veut(")"); return { t: "cas", sur: null, cas: [[c, a]], sinon: b }; }
-      if (/^DATE(ADD|DIFF|PART|NAME)$/.test(n)) { const u = this.J[this.i++]; f.unite = UNITES[u.u] || aLaLigne(u.ligne, () => refus(155, u.v, f.dit)); this.veut(","); }
+      if (/^DATE(ADD|DIFF|PART|NAME)$/.test(n)) { const u = this.j; if (this.expr().t !== "col") aLaLigne(u.ligne, () => refus(1023, 1, f.dit)); f.unite = UNITES[u.u] || u.v; f.perdue = !UNITES[u.u]; if (!this.est(")")) this.veut(","); }      // d'abord un mot : day, month…
       if (this.est("*") && n === "COUNT") { this.i++; f.etoile = true; }
       else if (!this.est(")")) { if (AGREGATS.has(n) && this.prend("DISTINCT", "ALL") === "DISTINCT") f.distinct = true; f.args = this.liste(() => this.expr()); }
       this.veut(")");
@@ -336,7 +337,7 @@
     ordre() {
       const j = this.j; if (this.est("SELECT", "WITH")) return { ...this.requete(), l: j.ligne };
       if (j.u === "FETCH") aLaLigne(j.ligne, () => /^(NEXT|FIRST)$/.test(this.J[this.i + 1].u) ? refus(153, this.J[this.i + 1].v, "FETCH") : inconnu("FETCH"));
-      if (!Object.prototype.hasOwnProperty.call(ORDRES, j.u || "")) { if (/^(RAISERROR|GRANT|DENY|REVOKE|BACKUP|RESTORE|WAITFOR|GOTO|SAVE|DBCC|CHECKPOINT|KILL|OPEN|CLOSE|DEALLOCATE|BULK)$/.test(j.u)) inconnu(j.u); if (this.i || !this.libre()) this.faute(); return { ...ORDRES.EXEC(this), l: j.ligne }; }      // un nom, tout au début du lot : la procédure qui s'appelle ainsi
+      if (!Object.prototype.hasOwnProperty.call(ORDRES, j.u || "")) { if (/^(RAISERROR|GRANT|DENY|REVOKE|BACKUP|RESTORE|WAITFOR|GOTO|SAVE|DBCC|CHECKPOINT|KILL|OPEN|CLOSE|DEALLOCATE|BULK)$/.test(j.u)) inconnu(j.u); if (j.u === "END") this.i++; if (this.i || !this.libre()) this.faute(); return { ...ORDRES.EXEC(this), l: j.ligne }; }      // un nom, tout au début du lot : la procédure qui s'appelle ainsi
       this.i++; return { ...ORDRES[j.u](this, j), l: j.ligne };
     }
     poses() {
@@ -349,7 +350,7 @@
     params() { return this.liste(() => { const v = this.variable(); this.prend("AS"); return { nom: v.n, dit: v.dit, type: this.type(1), def: this.prend("=") ? this.expr() : undefined, sortie: !!this.prend("OUTPUT", "OUT") }; }); }
     /* Vues, procédures, fonctions, déclencheurs : toujours en tête de leur lot, et seuls dedans. */
     objet(g, sorte, premier) {
-      const o = { t: "objet", g, sorte, ...this.cible() }; if (this.J[0] !== premier) avec({ ligne: premier.ligne, ...(g === "PROCEDURE" ? { proc: o.nom } : { e: 9 }) }, () => refus(111, SEULS[g]));
+      const o = { t: "objet", g, sorte, ...this.cible() }; if (this.J[0] !== premier) avec({ ligne: premier.ligne, ...(g === "PROCEDURE" ? { proc: o.nom } : { e: { VIEW: 9, FUNCTION: 4, TRIGGER: 6 }[g] }) }, () => refus(111, SEULS[g]));
       return avec({ proc: o.nom }, () => this.suiteObjet(g, o));
     }
     suiteObjet(g, o) {
@@ -360,7 +361,7 @@
         if (this.prend("TABLE")) { this.prend("AS"); this.veut("RETURN"); const p = this.est("(") && this.prend("("); o.q = this.interne(); if (p) this.veut(")"); }
         else { o.type = this.type(1); this.prend("AS"); this.veut("BEGIN"); o.corps = this.bloc(); if (o.corps[o.corps.length - 1].t !== "retour") refus(455); }
       } else {
-        this.veut("ON"); o.sur = this.cible(); o.quand = this.suite("INSTEAD", "OF") ? "INSTEAD" : this.prend("AFTER", "FOR") ? "AFTER" : this.faute(); o.quoi = this.liste(() => this.prend("INSERT", "UPDATE", "DELETE") || this.faute()); this.veut("AS"); o.corps = this.lot(); if (!o.corps.length) this.faute();
+        this.veut("ON"); o.sur = this.cible(); o.quand = this.suite("INSTEAD", "OF") ? "INSTEAD" : this.prend("AFTER", "FOR") ? "AFTER" : this.libre() ? aLaLigne(this.j.ligne, () => refus("195t", this.j.v)) : this.faute(); o.quoi = this.liste(() => this.prend("INSERT", "UPDATE", "DELETE") || this.faute()); this.veut("AS"); o.corps = this.lot(); if (!o.corps.length) this.faute();
       }
       while (this.prend(";")); if (this.j.k !== "fin") this.faute(); return o;
     }
@@ -370,7 +371,7 @@
     INSERT(p) {
       p.prend("INTO"); const o = { t: "insert", ...p.cible() }; if (p.est("(")) o.cols = p.noms(); o.rend = p.rendre();
       if (p.prend("VALUES")) o.valeurs = p.liste(() => p.entre(() => p.liste(() => p.valeur()))); else if (p.suite("DEFAULT", "VALUES")) Object.assign(o, { cols: [], valeurs: [[]] });
-      else if (p.est("SELECT")) o.q = p.requete(); else if (p.est("EXEC", "EXECUTE")) inconnu("INSERT … EXEC"); else p.faute();
+      else if (p.est("SELECT") || (p.est("(") && (p.J[p.i + 1].u === "SELECT" || (p.i++, p.faute())))) o.q = p.requete(); else if (p.est("EXEC", "EXECUTE")) inconnu("INSERT … EXEC"); else p.faute();
       return o;
     },
     UPDATE(p) { if (p.est("TOP")) inconnu("UPDATE TOP"); const o = { t: "update", ...p.cible() }; p.veut("SET"); o.pose = p.poses(); o.rend = p.rendre(); if (p.prend("FROM")) o.de = p.tables(); if (p.prend("WHERE")) o.ou = p.cond(); return o; },
@@ -379,7 +380,7 @@
       p.prend("INTO"); const o = { t: "merge", ...p.cible(), cas: [] }; if (p.prend("AS") || p.libre()) o.alias = p.nom(); p.veut("USING"); o.src = p.table(); p.veut("ON"); o.on = p.cond();
       while (p.prend("WHEN")) {
         const non = !!p.prend("NOT"); p.veut("MATCHED"); const cote = non && p.prend("BY") ? p.prend("SOURCE", "TARGET") || p.faute() : "TARGET", c = { quand: !non ? "LES DEUX" : cote, si: p.prend("AND") ? p.cond() : null }; p.veut("THEN");
-        if (c.quand === "TARGET") { if (p.est("UPDATE", "DELETE")) aLaLigne(p.j.ligne, () => refus(10710, p.j.u, "WHEN NOT MATCHED")); p.veut("INSERT"); if (p.est("(")) c.cols = p.noms(); p.veut("VALUES"); c.valeurs = p.entre(() => p.liste(() => p.valeur())); } else if (p.prend("UPDATE")) { p.veut("SET"); c.pose = p.poses(); } else { if (p.est("INSERT")) aLaLigne(p.j.ligne, () => refus(10710, "INSERT", non ? "WHEN NOT MATCHED BY SOURCE" : "WHEN MATCHED")); p.veut("DELETE"); }
+        if (c.quand === "TARGET") { if (p.est("UPDATE", "DELETE")) aLaLigne(p.j.ligne, () => refus(10710, p.j.u, "WHEN NOT MATCHED")); p.veut("INSERT"); if (p.est("(")) c.cols = p.noms(); p.veut("VALUES"); c.valeurs = p.entre(() => p.liste(() => p.valeur())); } else if (p.prend("UPDATE")) { p.veut("SET"); c.pose = p.poses(); } else { if (p.est("INSERT")) aLaLigne(p.j.ligne, () => refus(10711, "INSERT", non ? "WHEN NOT MATCHED BY SOURCE" : "WHEN MATCHED")); p.veut("DELETE"); }
         o.cas.push(c);
       }
       if (!o.cas.length) p.faute(); o.rend = p.rendre(); return o;
@@ -413,7 +414,7 @@
     SET(p) {
       if (p.j.k === "var") { const v = p.variable(), o = p.prend("=", "+=", "-=", "*=", "/=") || p.faute(), e = p.expr(); return { t: "set", v, e: o === "=" ? e : op(o[0], v, e) }; }
       if (p.prend("IDENTITY_INSERT")) return { t: "forcer", ...p.cible(), oui: p.marche() };
-      const j = p.j, n = p.nom().toUpperCase(); if (p.est("=")) aLaLigne(j.ligne, () => refus("195s", j.v)); const oui = /^(NOCOUNT|XACT_ABORT|ANSI_NULLS|QUOTED_IDENTIFIER)$/.test(n) ? p.marche() : inconnu("SET " + n); if (/^[AQ]/.test(n) && !oui) inconnu("SET " + n + " OFF"); return { t: "option", n, oui };
+      const n = p.nom().toUpperCase(); if (p.est("=")) p.faute(); const oui = /^(NOCOUNT|XACT_ABORT|ANSI_NULLS|QUOTED_IDENTIFIER)$/.test(n) ? p.marche() : inconnu("SET " + n); if (/^[AQ]/.test(n) && !oui) inconnu("SET " + n + " OFF"); return { t: "option", n, oui };
     },
     PRINT(p) { return { t: "print", e: p.expr() }; },
     IF(p) { const c = p.cond(), alors = p.ordre(), d = p.i; while (p.prend(";")); if (!p.prend("ELSE")) { p.i = d; return { t: "si", c, alors }; } return { t: "si", c, alors, sinon: p.ordre() }; },
@@ -434,7 +435,7 @@
     EXEC(p) {
       if (p.est("(")) inconnu("EXEC ('…')"); let r = null; if (p.j.k === "var") { r = p.variable(); p.veut("="); }
       const o = { t: "exec", r, ...p.cible(), args: [] }, fin = () => p.j.k === "fin" || p.est(";") || (p.j.k === "mot" && RESERVES.has(p.j.u) && !p.est("NULL", "DEFAULT"));
-      const val = () => p.prend("DEFAULT") ? { t: "defaut" } : p.prend("-") ? p.j.k === "num" ? op("-", lit(zero), p.primaire()) : p.faute() : p.libre() ? lit(p.nom()) : /num|txt|var/.test(p.j.k) || p.est("NULL") ? p.primaire() : p.faute();      // ici, ni calcul ni fonction : une valeur, ou une variable
+      const val = () => p.prend("DEFAULT") ? { t: "defaut" } : p.prend("-") ? p.j.k === "num" ? op("-", lit(zero), p.primaire()) : p.faute() : p.libre() ? lit(p.nom()) : /num|txt|var/.test(p.j.k) || p.est("NULL") ? p.primaire() : (p.prend("("), p.faute());      // ici, ni calcul ni fonction : une valeur, ou une variable
       if (!fin()) o.args = p.liste(() => { const v = p.j.k === "var" && p.J[p.i + 1].u === "=" ? p.variable() : null; if (v) p.i++; return { v, e: val(), sortie: !!p.prend("OUTPUT", "OUT") }; });
       return o;
     }
@@ -523,7 +524,7 @@
     def(n) {                                                       // une fonction du langage, ou de la base
       if (n.perso) { const f = this.objet(n.perso[n.perso.length - 1]); if (!f || f.g !== "FUNCTION" || !f.type) aLaLigne(n.l, () => refus(4121, n.perso[0], n.perso.join("."))); if (n.args.length < f.params.length) aLaLigne(n.l, () => refus(313, n.perso.join("."))); if (n.args.length > f.params.length) avec({ ligne: n.l, arret: "avant" }, () => refus(8144, n.perso.join("."))); return f; }
       const f = Object.prototype.hasOwnProperty.call(FN, n.n) ? FN[n.n] : AILLEURS.has(n.n) ? inconnu(n.n) : aLaLigne(n.l, () => refus(195, n.ecrit)), [min, max] = arite(f[0]).map(k => k + (n.unite ? 1 : 0)), donnes = n.args.length + (n.unite ? 1 : 0);
-      if (donnes < min || donnes > max) aLaLigne(n.l, () => min === max ? refus(174, n.dit, min) : refus(189, n.dit, min, max)); return f;
+      if (donnes < min || donnes > max) aLaLigne(n.l, () => min === max ? refus(174, n.dit, min) : refus(189, n.dit, min, max)); if (n.perdue) aLaLigne(n.l, () => refus(155, n.unite, n.dit)); return f;
     }
 
     /* Le type d'une valeur, connu avant de la calculer : 7 / 2 fait 3, parce que ce sont deux entiers. */
@@ -686,7 +687,7 @@
     /* Un nom que SQL Server invente quand on n'en donne pas : illisible, et différent à chaque fois. */
     nommer(p, t, col) { const cle = /^[PU]/.test(p), T = t.nom.slice(0, cle ? 8 : 9); return p + "__" + T + (col && !cle ? "__" + col.slice(0, 14 - T.length) : "") + "__" + this.hasard(cle ? 16 : 8); }
     pris(nom) { return this.objet(nom) || this.tables().some(t => [...t.cles.filter(c => c.regle), ...t.fks, ...t.checks, ...t.cols.map(c => c.def || {})].some(c => c.nom && bas(c.nom) === bas(nom))); }
-    avec1750(f) { try { return f(); } catch (x) { if (x instanceof Refus && x.n) x.suite = [1750, "Could not create constraint or index. See previous errors."]; throw x; } }
+    avec1750(f, e = 1) { try { return f(); } catch (x) { if (x instanceof Refus && x.n && x.n !== 547) x.suite = [1750, "Could not create constraint or index. See previous errors.", e]; throw x; } }
     place(t, nom, dire = n => refus(207, n)) { const k = t.cols.findIndex(c => bas(c.nom) === bas(nom)); return k < 0 ? dire(nom) : k; }
     poserCol(t, c) {
       if (t.cols.some(x => bas(x.nom) === bas(c.nom))) refus(2705, c.nom, t.nom); if (c.auto && t.cols.some(x => x.auto)) refus(2744, t.nom);
@@ -695,8 +696,8 @@
     poserRegle(t, r, verbe) {
       if (r.nom && this.pris(r.nom)) this.avec1750(() => avec({ e: 5 }, () => refus(2714, r.nom))); const k = n => this.place(t, n);
       if (r.g === "pk" || r.g === "uni") {
-        const pk = r.g === "pk"; if (pk && t.cles.some(c => c.pk)) refus(8110, t.nom); const cols = r.cols.map(n => this.place(t, n, x => this.avec1750(() => refus(1911, x))));
-        if (pk) cols.forEach(i => { if (t.cols[i].dite === true || (verbe === "ALTER TABLE" && t.cols[i].nul)) this.avec1750(() => refus(8111, t.nom)); t.cols[i].nul = false; });
+        const pk = r.g === "pk"; if (pk && t.cles.some(c => c.pk)) { if (verbe === "ALTER TABLE") this.avec1750(() => refus(1779, t.nom), 0); refus(8110, t.nom); } const cols = r.cols.map(n => this.place(t, n, x => this.avec1750(() => refus(1911, x))));
+        if (pk) cols.forEach(i => { if (t.cols[i].dite === true || (verbe === "ALTER TABLE" && t.cols[i].nul)) this.avec1750(() => refus(8111, t.nom), 0); t.cols[i].nul = false; });
         const c = { nom: r.nom || this.nommer(pk ? "PK" : "UQ", t), cols, pk, unique: true, regle: true, groupe: r.groupe ? r.groupe === "CLUSTERED" : pk && !t.cles.some(x => x.groupe) }; this.avec1750(() => this.poserCle(t, c));
       } else if (r.g === "check") {
         const c = { nom: r.nom || this.nommer("CK", t, r.sur), e: r.e, cols: [...new Set(chercher(r.e, x => x.t === "col").map(x => t.cols[k(x.n)].nom))] }; this.controler(r.e, { sc: [{ alias: t.nom, cols: t.cols }], l: [t.cols.map(() => null)] }); t.lignes.forEach(l => this.respecter(t, l, [c], verbe)); t.checks.push(c);
@@ -740,7 +741,7 @@
       }
     }
     drop(o) {
-      if (o.g === "DATABASE") { for (const { nom } of o.noms) { const b = [...this.bases.keys()].find(n => bas(n) === bas(nom)); if (b) this.bases.delete(b); else if (!o.si) refus(3701, "database", nom); } return; }
+      if (o.g === "DATABASE") { for (const { nom } of o.noms) { const b = [...this.bases.keys()].find(n => bas(n) === bas(nom)); if (b) this.bases.delete(b); else if (!o.si) avec({ e: 1 }, () => refus(3701, "database", nom)); } return; }
       for (const c of o.noms) {
         const x = this.objet(c.nom, c.db); if (!x || x.g !== o.g) { if (o.si) continue; refus(3701, bas(o.g), c.dit); }
         if (o.g === "TABLE" && this.tables().some(t => t !== x && t.fks.some(f => bas(f.ref) === bas(x.nom)))) refus(3726, c.dit); if (o.g === "TRIGGER") this.tables().forEach(t => { t.decls = t.decls.filter(d => d !== x); });
@@ -849,7 +850,7 @@
     montrer(r) { this.dire({ colonnes: r.cols.map(c => c.nom || "(No column name)"), lignes: r.lignes.map(l => l.map(v => v === null ? null : String(v))) }); }
     noter(x) {                                                     // un refus, écrit comme dans l'onglet Messages
       const tete = (n, g, e) => "Msg " + n + ", Level " + g + ", State " + e + (x.proc ? ", Procedure " + x.proc : "") + ", Line " + (x.ligne === undefined ? 1 : x.ligne) + "\n";
-      const t = tete(x.n, x.g, x.e) + x.message + (x.suite ? "\n" + tete(x.suite[0], PHRASES[x.suite[0]][0], PHRASES[x.suite[0]][1]) + x.suite[1] : "") + (x.termine ? "\nThe statement has been terminated." : ""); this.dits.push({ message: t, refus: true, avant: x.arret === "avant" }); this.refuses.push(t); this.dernier = x.n;
+      const t = tete(x.n, x.g, x.e) + x.message + (x.suite ? "\n" + tete(x.suite[0], PHRASES[x.suite[0]][0], x.suite.length > 2 ? x.suite[2] : PHRASES[x.suite[0]][1]) + x.suite[1] : "") + (x.termine ? "\nThe statement has been terminated." : ""); this.dits.push({ message: t, refus: true, avant: x.arret === "avant" }); this.refuses.push(t); this.dernier = x.n;
     }
     entrer(cadre, f) {
       if (this.niveau >= 32) refus(217); const avant = [this.cadre, this.options]; this.cadre = this.nouveau(cadre); this.options = { ...this.options }; this.niveau++;
@@ -888,7 +889,7 @@
         case "creerBase": if ([...this.bases.keys()].some(n => bas(n) === bas(o.base))) refus(1801, o.base); this.creerBase(o.base); return;
         case "use": this.base(o.base); this.db = [...this.bases.keys()].find(n => bas(n) === bas(o.base)); return;
         case "truncate": { const t = this.objet(o.nom, o.db); if (!t || t.g !== "TABLE") refus(4701, o.dit); if (this.tables().some(x => x !== t && x.fks.some(f => bas(f.ref) === bas(t.nom)))) refus(4712, o.dit); t.lignes = []; const c = t.cols.find(c => c.auto); if (c) t.suivant = c.auto[0]; return; }
-        case "sansIndex": { const t = this.objet(o.nom, o.db), c = t && t.g === "TABLE" && t.cles.find(c => bas(c.nom) === bas(o.index)); if (!c) { if (o.si) return; refus(3701, "index", o.dit + "." + o.index); } if (c.regle) inconnu("DROP INDEX sur une contrainte"); t.cles.splice(t.cles.indexOf(c), 1); return; }
+        case "sansIndex": { const t = this.objet(o.nom, o.db), c = t && t.g === "TABLE" && t.cles.find(c => bas(c.nom) === bas(o.index)); if (!c) { if (o.si) return; avec({ e: 7 }, () => refus(3701, "index", o.dit + "." + o.index)); } if (c.regle) inconnu("DROP INDEX sur une contrainte"); t.cles.splice(t.cles.indexOf(c), 1); return; }
         case "eveiller": { const t = this.table(o.sur.nom); for (const d of o.noms ? o.noms.map(n => t.decls.find(d => bas(d.nom) === bas(n)) || refus(4902, n)) : t.decls) d.actif = o.actif; return; }
         case "forcer": { const t = this.table(o.nom, o.db); if (!t.cols.some(c => c.auto)) inconnu("IDENTITY_INSERT sur une table sans numéro automatique"); this.forcee = o.oui ? t.nom : null; return; }
         case "option": this.options[o.n] = o.oui; return;
@@ -935,7 +936,7 @@
       if (!p.params.length && o.args.length) refuser(8146, p.nom); if (o.args.length > p.params.length) refuser(8144, p.nom);
       const oubli = p.params.find((q, i) => q.def === undefined && !o.args.some((a, k) => a.v ? a.v.n === q.nom : k === i)); if (oubli) refuser(201, p.nom, oubli.dit);
       o.args.forEach((a, i) => { const q = a.v ? p.params.find(x => x.nom === a.v.n) : p.params[i]; if (!q) refuser(8145, a.v.dit, p.nom); if (a.sortie && !q.sortie) refus(8162, q.dit); donnes.set(q.nom, a); });
-      const vars = new Map(p.params.map(q => { const a = donnes.get(q.nom); if (!a || a.e.t === "defaut") { if (q.def === undefined) refuser(201, p.nom, q.dit); return [q.nom, { type: q.type, v: convertir(this.val(q.def, null), this.typer(q.def, null), q.type) }]; } const de = this.typer(a.e, null), v = this.val(a.e, null); try { return [q.nom, { type: q.type, v: convertir(v, de, q.type) }]; } catch (x) { return x.n === 245 || x.n === 241 ? refuser(8114, de.nom, q.type.nom) : (() => { throw x; })(); } }));
+      const vars = new Map(p.params.map(q => { const a = donnes.get(q.nom); if (!a || a.e.t === "defaut") { if (q.def === undefined) refuser(201, p.nom, q.dit); return [q.nom, { type: q.type, v: convertir(this.val(q.def, null), this.typer(q.def, null), q.type) }]; } const de = this.typer(a.e, null), v = this.val(a.e, null); try { return [q.nom, { type: q.type, v: convertir(v, de, q.type) }]; } catch (x) { return x.n === 245 || x.n === 241 ? avec({ e: 1 }, () => refuser(8114, de.nom, q.type.nom)) : (() => { throw x; })(); } }));
       let r; try { r = this.entrer({ vars, proc: p.nom }, () => { this.lier(p.corps); return this.suite(p.corps); }); } catch (x) { if (x instanceof Refus && x.arret === "avant") { x.dehors = true; if (!this.essais) x.arret = ""; } throw x; }
       for (const [nom, a] of donnes) if (a.sortie) { const x = this.variable(a.e), y = vars.get(nom); x.v = convertir(y.v, y.type, x.type); } if (o.r) { const x = this.variable(o.r); x.v = convertir(r && r.retour ? r.retour[0] : zero, INT, x.type); }
       const n1 = this.trans ? this.trans.n : 0; if (n1 !== n0) refuser(266, n0, n1);
