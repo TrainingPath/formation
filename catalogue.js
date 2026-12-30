@@ -62,7 +62,7 @@ var CATALOGUE = {
 "cours-projet-java-pro": ["🏆","Projet outillé — La Ludothèque pro (Java · Spring Boot, conteneurisé · CI/CD · sécurisé)","proj6java21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-projet-php": ["🧩","Projet full-stack — La Ludothèque (PHP · Laravel · MySQL)","projphp21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-projet-php-pro": ["🏆","Projet outillé — La Ludothèque pro (PHP · Laravel, conteneurisé · CI/CD · sécurisé)","proj6php21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
-"cours-projet-python": ["🧩","Projet full-stack — La Ludothèque (Python · Django · MySQL)","projpython21-l",21],
+"cours-projet-python": ["🧩","Projet full-stack — La Ludothèque (Python · Django · MySQL)","projpython21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-projet-python-pro": ["🏆","Projet outillé — La Ludothèque pro (Python · Django, conteneurisé · CI/CD · sécurisé)","proj6py21-l",21],
 "cours-projet-sgbd": ["🗄️","Projet de développement SGBD","projsgbd-j",31],
 "cours-projet-sgbd-csharp": ["🟣","Projet de développement SGBD (C#)","projsgbdcs31-j",31],

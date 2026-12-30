@@ -1,10 +1,11 @@
 """Joue les programmes Django des jeux, chacun dans un projet neuf, avec une vraie base SQLite en mémoire. Reçoit, en JSON, [[texte, entrée, options], …].
 Rend, en JSON, { sortie, arret } : arret est la dernière ligne de l'erreur, « sans fin », ou rien.
-Une ligne « # port/models.py » ouvre un fichier du projet ; « # console » referme : ce qui n'est dans aucun fichier est joué à la fin, tables créées.
+Une ligne « # port/models.py », ou « {# templates/page.html #} », ouvre un fichier du projet ; « # console » referme : ce qui n'est dans aucun fichier est joué à la fin, tables créées.
 Ce programme-là dispose de essayer("le vrai"), qui joue les fiches de tous les tests.py et affiche « le vrai : vert », « rouge » ou « aucun test trouvé »,
 et de visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER"), qui affiche ce que reçoit un vrai navigateur ; lire(…) n'en garde que le texte. dire(qs) écrit le SQL d'un QuerySet, abrégé comme dans les leçons.
+« # mysql », seul sur sa ligne : le vrai MySQL, dans une base à soi. MYSQL_MDP : le mot de passe de root, sur cette machine ; ou MYSQL_PRISE, le chemin de sa prise. ensemble(f, g) joue les deux à la même seconde, chacun avec sa connexion.
 Un dossier est une application ; les adresses sont dans le premier urls.py, celui de config d'abord ; un settings.py peut ajouter des réglages."""
-import contextlib, glob, html, importlib, io, json, logging, multiprocessing, os, re, signal, sys, tempfile, traceback, unittest
+import contextlib, glob, html, importlib, io, json, logging, multiprocessing, os, re, signal, sys, tempfile, threading, time, traceback, unittest
 from urllib.parse import parse_qsl
 
 try:
@@ -17,8 +18,8 @@ from django.conf import settings
 def ranger(texte):
     fichiers, ou = {None: []}, None
     for ligne in texte.split("\n"):
-        m = re.fullmatch(r"# (console|[\w/-]+\.\w+)", ligne)
-        if m: ou = None if m[1] == "console" else m[1]
+        m = re.fullmatch(r"# (console|[\w/-]+\.\w+)|\{# ([\w/-]+\.html) #\}", ligne)
+        if m: ou = None if m[1] == "console" else m[1] or m[2]
         fichiers.setdefault(ou, []).append("" if m else ligne)
     return {f: "\n".join(l) for f, l in fichiers.items()}
 
@@ -60,7 +61,33 @@ class Visiteur:
             else: print(*[x for x in [r.status_code if r.status_code != 200 else "", "" if r.status_code >= 400 and "<!doctype" in r.content[:20].decode().lower() else page] if x])
 
 
-def monter(fichiers):
+def mysql(ordre):
+    """Lance un ordre en root ; rend de quoi y brancher Django, ou rien si aucun MySQL ne répond."""
+    mdp, prise = os.environ.get("MYSQL_MDP"), os.environ.get("MYSQL_PRISE")
+    if mdp is None and not prise: return None
+    import pymysql
+    from django.db.backends.mysql.features import DatabaseFeatures
+    pymysql.version_info = (2, 2, 7, "final", 0); pymysql.install_as_MySQLdb(); DatabaseFeatures.minimum_database_version = (8, 0)
+    c = pymysql.connect(user="root", password=mdp or "", **({"unix_socket": prise} if prise else {"host": "127.0.0.1"})); c.cursor().execute(ordre); c.close()
+    return {"ENGINE": "django.db.backends.mysql", "USER": "root", "PASSWORD": mdp or "", "HOST": prise or "127.0.0.1"}
+
+
+def ensemble(*gens):
+    """À la même seconde : l'on traîne un peu après chaque lecture."""
+    from django.db import connection
+    def lent(suite, sql, *reste):
+        r = suite(sql, *reste)
+        if sql.startswith("SELECT"): time.sleep(.25)
+        return r
+    def seul(f):
+        with connection.execute_wrapper(lent): f()
+        connection.close()
+    fils = [threading.Thread(target=seul, args=[f]) for f in gens]
+    for f in fils: f.start()
+    for f in fils: f.join()
+
+
+def monter(fichiers, base):
     for f, texte in fichiers.items():
         if f:
             os.makedirs(os.path.dirname(f) or ".", exist_ok=True)
@@ -74,7 +101,7 @@ def monter(fichiers):
         INSTALLED_APPS=["django.contrib." + a for a in ("admin", "auth", "contenttypes", "sessions", "messages", "staticfiles")] + applis,
         MIDDLEWARE=["django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware", "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware"],
         TEMPLATES=[{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": ["templates"], "APP_DIRS": True, "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}],
-        DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"], DEFAULT_AUTO_FIELD="django.db.models.BigAutoField",
+        DATABASES={"default": base or {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"], DEFAULT_AUTO_FIELD="django.db.models.BigAutoField",
         MIGRATION_MODULES=dict.fromkeys(["admin", "auth", "contenttypes", "sessions"])), **{k: v for k, v in siens.items() if k.isupper()}})
     django.setup()
     graves = [e.msg for e in django.core.checks.run_checks() if e.is_serious()]                # ce que Django refuse avant même d'ouvrir
@@ -83,18 +110,23 @@ def monter(fichiers):
 
 
 def jouer(travail):
-    texte, arret, dit, moi = travail[0], "", io.StringIO(), Visiteur()
+    texte, arret, dit, moi, nom, base = travail[0], "", io.StringIO(), Visiteur(), f"jeu_{os.getpid()}", None
+    if re.search("^# mysql$", texte, re.M):
+        base = mysql(f"CREATE DATABASE {nom}")
+        if not base: return None                                                               # pas de MySQL ici
+        base["NAME"] = nom
     def trop(*_): raise TimeoutError("sans fin")
     signal.signal(signal.SIGALRM, trop); signal.alarm(8)
     logging.disable(logging.CRITICAL)
     with tempfile.TemporaryDirectory() as ici, contextlib.redirect_stdout(dit):
         os.chdir(ici)
         try:
-            fichiers = ranger(texte); monter(fichiers)
-            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "dire": dire, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True)})
+            fichiers = ranger(texte); monter(fichiers, base)
+            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "dire": dire, "ensemble": ensemble, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True)})
         except BaseException as e:
             arret = "sans fin" if str(e) == "sans fin" else traceback.format_exception_only(e)[-1].strip()
         os.chdir("/")
+    if base: mysql(f"DROP DATABASE {nom}")
     return {"sortie": dit.getvalue(), "arret": arret}
 
 

@@ -40,6 +40,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Contre vents et petites marées | `cours-projet-csharp-pro` | la Mer Ronde, vingt escales, la Chaîne au milieu ; la *Coquille*, trois-mâts, et son Comptoir des Vents ; du samedi 1er au vendredi 21 mai 2027 | `marees-…` : `passerelle`, `souffle`, `ile-blanche`, `arche`, `ile-rose`, `mains`, `foret`, `journal`, `tour`, `risee`, `radeau`, `braise`, `puits`, `hirondelle`, `averse`, `chaine`, `lunes`, `moustaches`, `plaine`, `encre`, `patte`, `toc`, `bouchons`, `mistral`, `miroir`, `poutres`, `perle`, `carte`, `brume`, `souffle-court`, `port`, `greve`, `fond`, `gravure`, `boules`, `tourbillon`, `atelier`, `signature`, `large`, `demi-tour`, `arrivee`, `couchant` |
 | Chut, elle dort | `cours-projet-php` | Chut, ville en feutre où personne ne fait de bruit, au pied d'une colline qui dort sous trois mille carrés d'édredon ; le comptoir « Au Silence d'or » ; du jeudi 1er au mercredi 21 juillet 2027 | `chut-…` : `porte`, `colline`, `coq`, `perrons`, `cave`, `puits`, `orchestre`, `mains`, `berceau`, `escalier`, `puits-bas`, `suspects`, `lettre`, `volets`, `atchoum`, `formulaire`, `badges`, `toux`, `guichet`, `voiles`, `vitrine`, `registre`, `orage`, `bouillotte`, `maestro`, `poche`, `affiche`, `eclairs`, `registres`, `etagere`, `fauteuil`, `accoudoir`, `maquette`, `oreillers`, `trompette`, `dehors`, `chemises`, `oeil`, `confidence`, `horizon`, `fanfare`, `nuit` |
 | Qui a mangé l'âge du capitaine ? | `cours-projet-php-pro` | Ridule-les-Bains, ville d'eaux au bord d'un lac à pédalos, et sa pâtisserie « À l'Âge d'Or », où un gâteau est un âge ; du dimanche 1er au samedi 21 août 2027 | `age-…` : `boutique`, `boite`, `docteur`, `tortue`, `palais`, `premier-mot`, `grands-ages`, `paillasson`, `gateaux`, `blague`, `billes`, `anatole`, `huissier`, `affiche`, `courrier`, `chanson`, `nuit`, `tableau`, `rue`, `boite-ouverte`, `demi`, `file`, `lait`, `jardin`, `danse`, `ponton`, `secret`, `cle`, `chateau`, `tableau-mots`, `portes`, `coupes`, `detecteur`, `phrase`, `registre`, `chale`, `lac`, `rire`, `aveu`, `fours`, `brume`, `arrivee` |
+| Pas l'ombre d'un dragon | `cours-projet-python` | Cuit-sur-Place, ville toute blanche, sans un nuage ni un morceau de bois, et sa boutique « Aux Ombres portées » ; du vendredi 3 au jeudi 23 septembre 2027 | `cagnard-…` : `porte`, `plafond`, `place`, `cadran`, `prune`, `plouf`, `messieurs`, `toit`, `route`, `rire`, `pluie`, `calendrier`, `machine`, `brouette`, `fiche`, `couvercle`, `file`, `silence`, `serrure`, `couture`, `retard`, `peuplier`, `vitrine`, `quatorze`, `armoire`, `trappe`, `affiches`, `reste`, `registre`, `ligne`, `cri`, `valise`, `manuel`, `seau`, `repetition`, `chaud`, `journal`, `compte`, `veille`, `pied`, `midi`, `doigt` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -733,6 +734,27 @@ les a mangés avant. Il lui raconte des histoires tous les soirs ; elle était t
 - **Dernier mot du livre** : « *Encore.* » Elle a trois ans, elle ne parlait pas, et l'on a tout le temps.
 
 Un épisode, un jour : le *n* est le *n* août 2027 (le 1er est un dimanche). On paie en sucres : 4,50 la semaine, 0,50 par jour en plus ; une bille vaut 0,10. Le capitaine renouvelle ses trente ans les dimanches 1, 8 et 15 ; le 22 au soir, il en loue soixante-dix-neuf.
+
+## Le secret de Pas l'ombre d'un dragon
+
+**Ce n'était pas un dragon, c'est un arbre.** Il n'existe pas encore. Tison louera son ombre le 23 septembre **2327**, et la rendra le 2 septembre 2027, trois cents ans trop tôt, pour que ce petit-là ne brûle pas : l'arbre s'est prêté son ombre à lui-même.
+
+- **Les œufs de dragon** (3), un par famille, durs comme des cailloux, tout en écailles, sont des graines. Elles ne s'ouvrent que dans le feu, et le feu est interdit depuis 1727 : voilà pourquoi il n'y a plus un arbre. « Il a dit : au feu. On n'a pas osé » (15).
+  Le 23, Tison souffle ; à midi pile, plus une ombre nulle part ; à midi une, une ombre haute comme un pouce, deux ailes, un long cou. « C'est la même. En petit » (21).
+- **Le coupable, c'est toi.** Le 10, à 17 h 42, tu ajoutes la règle « On ne rend pas avant d'avoir loué » (8). Elle est juste, et la 41 n'est plus rendue : elle s'éteint. On accuse le capitaine et sa brouette. Le journal le dit au 19. Au 20, on remet en ligne
+  une boutique sans la règle. Au 21, on la récrit : pour tout le monde, sauf Tison, « ne pas corriger avant le 23/09/2327 ».
+- **L'année sur deux chiffres** : toutes les pages disent « louée le 23/09/27, rendue le 02/09/27 ». La base dit 2327 depuis le début.
+- **Tout le dit, dès le premier jour** : « une ombre qu'on n'a jamais prêtée. — Pas encore » (1) ; « Elle avance. — De combien ? — Je ne sais pas compter aussi loin » (2) ; « Ça prend du temps » (3) ; M. Chêne, M. Tilleul, M. Saule (4) ; un frisson sans vent (4) ;
+  la pluie « sur des milliers de petites choses » (6) ; « pas une plante plus haute que le genou ». Aucun dessin ne montre un morceau de bois avant la dernière page.
+- **Ce qu'on entend dans l'ombre** vient de plus tard : *plouf*, le soir (3, 20) ; des enfants à quatre heures, et « Au suivant ! » (5) ; la pluie (6). La dernière page est cette scène-là : un mardi, à quatre heures, la ville fait la queue, un doigt chacun.
+- **Le capitaine Arrosoir**, quarante ans de service, pas un feu. Chaque soir, il vide son seau dans le même coin de la place, là où dort le chat : quatorze mille six cent dix seaux, le seul endroit où l'on puisse planter (3, 9, 17, 20). « Vous croyez que ça a servi à quelque chose ? »
+  Le 20, seul, il entend plouf dans l'ombre : quelqu'un, dans trois cents ans, vide encore un seau. C'est ce qui le décide. « Combustibles : bois » n'était donc pas un conseil (17, 21).
+- **Mme Persienne** n'a pas d'ombre : « Je l'ai prêtée » (2). La nuit, elle la découpe pour raccommoder celles de ces messieurs (10). Au 20, il lui en repousse une, grande comme un bouton.
+- **Tison** : « C'est la mienne ! » (1), et personne ne le croit. C'est vrai. C'est lui aussi qui a éternué sur le chapeau du maire, en 1727 (15, 19).
+- **Louer**, dernière lecture : on ne l'avait pas reçue de ceux d'avant, on l'a *empruntée à ceux d'après*. Jamais avant le 21.
+- **Le linge mouillé** se pose sur le front de quiconque dit vrai. « Une chaleur sèche » (2, 9, 12), jusqu'à « J'ai chaud » (18). Le professeur Lointain est au bout de la route depuis le 4 : « La route reculait » (21). Le titre se dit au 3, et au 21.
+
+Un épisode, un jour : le *n* est le *n* + 2 septembre 2027 (le 3 est un vendredi, le 23 est l'équinoxe). Une ombre, c'est quatre écus les sept jours, cinquante centimes le jour de plus. Il fait 41 le premier jour, 52 le dernier, et vingt-deux sous la grande.
 
 ## Ce que chaque épisode a promis
 
@@ -1429,8 +1451,29 @@ Un épisode, un jour : le *n* est le *n* août 2027 (le 1er est un dimanche). On
 | Projet PHP pro 19 | elle rit : tout est allé si vite | leçon 20 : « droit à l'oubli », signé Clapot |
 | Projet PHP pro 20 | « Je les lui ai mis derrière » | leçon 21 : trois fours, douze cloches, et combien d'habitants ? |
 | Projet PHP pro 21 | des gens de son âge ; l'article 4 ; soixante-dix-neuf ans, renouvelables ; « Encore » | rien : le livre est fini |
+| Projet Python 1 | « une ombre qu'on n'a jamais prêtée. — Pas encore » ; « C'est la mienne ! » | leçon 2 : trois heures du matin, un drap que l'on tire ; le plafond vide |
+| Projet Python 2 | *elle avance* ; Mme Persienne n'a pas d'ombre : « Je l'ai prêtée » | leçon 3 : « C'est sa maman » |
+| Projet Python 3 | « Ça prend du temps » ; deux cent six œufs, tout en écailles ; le titre | leçon 4 : *plouf*, dans l'ombre, et personne |
+| Projet Python 4 | ces messieurs, et cent ans sans une lettre ; un frisson sans vent | leçon 5 : le professeur Lointain, qui n'a pas grandi |
+| Projet Python 5 | des enfants, à quatre heures : « Au suivant ! » | leçon 6 : « Elle les mange » ; il pleut |
+| Projet Python 6 | la pluie, sur des milliers de petites choses ; le 23, à midi, on ferme | leçon 7 : un nuage contre une ombre ; Tison a une idée |
+| Projet Python 7 | la brouette, et Prune, au pas ; deux cent cinq œufs | leçon 8 : une vieille fiche collée à la roue : la 41 |
+| Projet Python 8 | louée le 23/09/27, rendue le 02/09/27 ; ta règle, à 17 h 42 : l'ombre s'éteint | leçon 9 : « Elle est fâchée » ; quarante-six degrés |
+| Projet Python 9 | le seau du soir, et rien ne répond | leçon 10 : dans la nuit, des ciseaux |
+| Projet Python 10 | elle découpe son ombre pour raccommoder les autres | leçon 11 : « Je suis en retard » |
+| Projet Python 11 | une heure sans heure | leçon 12 : deux personnes, la même vitrine |
+| Projet Python 12 | à quatorze, et un chien, on tient très bien | leçon 13 : « J'achète. Tout » |
+| Projet Python 13 | l'équinoxe : *celles qui tiennent à quelque chose reviennent* | leçon 14 : elle ne serait pas entrée dans la cave ; une feuille sur la mairie |
+| Projet Python 14 | ON RESTE | leçon 15 : trois cents ans de registre |
+| Projet Python 15 | 1727 : un panier d'œufs, « au feu » ; pas un dragon en trois cents ans | leçon 16 : un cri, devant la page de Tison |
+| Projet Python 16 | la 41 est louée par Tison, depuis le 23/09/27 | leçon 17 : on lui rendra ses œufs. « Froids ? » |
+| Projet Python 17 | quatorze plouf, et le quinzième qui se retient ; quatorze mille six cent dix seaux | leçon 18 : la répétition générale |
+| Projet Python 18 | « J'ai chaud » | leçon 19 : dix-sept heures quarante-deux : une machine l'a sûrement écrit |
+| Projet Python 19 | la règle, puis 2327 : *je ne l'ai pas encore fait* | leçon 20 : elle n'est pas née : c'est un œuf |
+| Projet Python 20 | son pied, là où dort le chat ; un bouton d'ombre qui repousse | leçon 21 : *plouf* : quelqu'un, dans trois cents ans |
+| Projet Python 21 | c'est vert ; la même, en petit ; empruntée à ceux d'après ; « Au suivant ! » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort » et « Qui a mangé l'âge du capitaine ? » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? » et « Pas l'ombre d'un dragon » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

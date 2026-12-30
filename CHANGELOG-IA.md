@@ -9556,3 +9556,29 @@ Ridule-les-Bains, un lac tiède, quarante pédalos, et une pâtisserie où un g�
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 874 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Vingt-deux pannes provoquées une par une, dans le banc et les épisodes, dont huit sur GitHub avec le vrai Docker : vingt-deux vues.
+
+## Les jeux du projet Python : « Pas l'ombre d'un dragon », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Cuit-sur-Place, quarante et un degrés, pas un nuage. Une boutique y loue des ombres, quatre écus les sept jours. Un matin, au plafond de la réserve, il y en a une de trop : immense, deux ailes, un long cou. On vient de la rendre. On ne l'a jamais prêtée.
+
+- **De vrais outils, jusqu'au bout.** Django 6.1 et ses tests, Django REST framework, gunicorn, Git. 249 programmes.
+- **Le banc Django parle au vrai MySQL**, quand un programme le demande (`# mysql`), et sait faire agir deux personnes à la même seconde (`ensemble`) : on voit donc pour de vrai la dernière ombre louée deux fois.
+- `cours-projet-python/exo-ecriture.js` : trois lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python, comme dans les cours Tests et API. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 15, **la page 2 du catalogue tombe** : `cat = request.GET.get("cat")` donne `None`, le lien écrit `&cat=None`, et Django refuse (`Field 'id' expected a number but got 'None'`). La solution de l'exercice a la bonne forme : `get("cat", "")` ;
+  - leçon 12, sans le verrou, le stock ne « finit pas à −1 » : avec ce code-là, sur le vrai MySQL, on obtient deux locations et un stock à 0, ou une étreinte fatale (erreur 1213) pour l'un des deux. La base, elle, refuse un stock négatif ;
+  - leçon 20, `collectstatic` s'arrête : `STATIC_ROOT` n'est écrit nulle part ;
+  - leçon 17, `@patch("catalogue.services.envoyer_email")` : cette fonction n'existe pas dans le projet, et le test s'arrête sur `AttributeError` ;
+  - leçon 9, la table de liaison s'appelle `auth_user_groups`, pas `django_auth` ; et la migration des rôles ne dit pas qu'elle a besoin de `auth` : `python manage.py migrate catalogue`, seul, sur une base neuve, échoue (`migrate` tout court marche) ;
+  - leçon 10, le cookie de session n'est pas signé : c'est la clé de session, telle quelle. Et l'exercice renvoie vers `next` sans le vérifier : n'importe quelle adresse du dehors passe ;
+  - leçon 8, un prix négatif entre dans la base : `PositiveIntegerField` ne protège que les stocks ;
+  - leçons 11 et 16, `{% if est_vendeur %}` reste vide tant qu'aucune vue ne donne cette variable au template ;
+  - leçons 2 et 3, Django 6.1 demande MySQL 8.4 au moins ; la leçon ne le dit pas ;
+  - leçon 14 (lu, pas essayé), des `<tr>` ne sont pas dans une `<table>` : le navigateur les jette.
+
+### Contrôles
+
+- 84 étapes ; 139 bonnes réponses acceptées, 313 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 864 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Seize pannes provoquées une par une, dans le banc et les épisodes : seize vues.
