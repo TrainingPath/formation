@@ -823,7 +823,7 @@ var Jeu = (function () {
     return t;
   }
   /* Sur un petit écran, une ligne coupée reste sous son début, et « // » ne se sépare pas de ce qu'il met en commentaire. */
-  const ligne = l => '<code class="ligne" style="--retrait:' + l.search(/\S|$/) + '">' + net(l.trim().replace(/^(\/\/|#|--) /, "$1\u00a0")) + "</code>";
+  const ligne = t => t.split("\n").map(l => '<code class="ligne" style="--retrait:' + l.search(/\S|$/) + '">' + net(l.trim().replace(/^(\/\/|#|--) /, "$1\u00a0")) + "</code>").join("");
   const programme = texte => el("pre", "ligne-code", texte.replace(TROU, "$1✏️").split("\n").map(ligne).join(""));          // le crayon marque la place de la réponse
 
   /* Ce que chaque sorte d'étape montre, et comment on y lit la réponse. */
@@ -870,15 +870,15 @@ var Jeu = (function () {
     ordonner(e) {
       const reponse = el("div", "etiquettes reponse"), reserve = el("div", "etiquettes"), textes = entiers(e).map(t => t.trim());
       let m; do m = X.melange(textes, Math.random); while (m.join() === textes.join());
-      const pieces = m.map(t => { const b = bouton("etiquette", net(t), () => {
+      const pieces = m.map(t => { const decalage = marge(entiers(e).find(x => x.trim() === t)), b = bouton("etiquette", e.code ? net(t.replace(RegExp("\\n {" + decalage + "}", "g"), "\n")) : lisible(t), () => {
         const voisine = b.nextElementSibling || b.previousElementSibling || b;                 // au clavier, on passe à la pièce d'à côté
         (b.parentNode === reserve ? reponse : reserve).append(b); voisine.focus({ preventScroll: true });
-      }); if ((e.preuve || {}).lang === "python") b.style.setProperty("--retrait", marge(entiers(e).find(x => x.trim() === t))); return b; });       // en Python, le décalage fait partie du code
+      }); b.value = t; if ((e.preuve || {}).lang === "python") b.style.setProperty("--retrait", decalage); return b; });       // en Python, le décalage fait partie du code
       reponse.setAttribute("aria-label", "Ta réponse, dans l'ordre"); reponse.setAttribute("role", "group"); reserve.append(...pieces);
-      return { zone: [reponse, reserve], colonne: e.code, lire: () => [...reponse.children].map(b => b.textContent), vide: t => !t.length, figer: () => pieces.forEach(b => { b.disabled = true; }) };
+      return { zone: [reponse, reserve], colonne: e.code, lire: () => [...reponse.children].map(b => b.value), vide: t => !t.length, figer: () => pieces.forEach(b => { b.disabled = true; }) };
     }
   };
-  const solution = e => e.type === "requete" ? e.solution : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join(e.code ? "\n" : " ") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
+  const solution = e => e.type === "requete" ? e.solution : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join("\n") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
 
   /* Ce qu'un programme vient de faire : la page qu'il dessine, ses quinze premières lignes, et ce qui l'a arrêté. */
   function rejouer(e, r, texte) {
@@ -939,7 +939,7 @@ var Jeu = (function () {
     const nommer = () => { aider.textContent = "💡 Indice (" + vus + "/" + e.indices.length + ")"; aider.disabled = vus === e.indices.length; };
     const aider = bouton("etiquette jeu-indice", "", () => { montrer(p("conseil", "💡 " + e.indices[vus++])); nommer(); });
     let vue = false;
-    const voir = bouton("etiquette jeu-solution", "👁 Voir la solution", () => { vue = true; voir.remove(); montrer(programme(solution(e))); });
+    const voir = bouton("etiquette jeu-solution", "👁 Voir la solution", () => { const s = solution(e); vue = true; voir.remove(); montrer(!e.code && (e.choix || e.morceaux) && /[<&]/.test(s) ? p("conseil", "👁 " + lisible(s).replace(/\n/g, "<br>")) : programme(s)); });
     nommer();
     if (Z.lire) { boutons.append(bouton("check jeu-valider", e.type === "requete" ? "▶ Lancer l'ordre" : "Vérifier", () => essayer())); b.addEventListener("keydown", t => { if (t.key === "Enter" && t.target.matches(".jeu-champ") && (t.ctrlKey || t.target.tagName === "INPUT")) { t.preventDefault(); essayer(); } }); }
     boutons.append(aider);
