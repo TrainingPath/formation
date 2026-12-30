@@ -9426,3 +9426,27 @@ Une cordonnerie qui n'était pas là hier, où l'on ne vend presque rien : on y 
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 860 écrans, dans les deux thèmes.
 - Huit pannes provoquées une par une, dans le banc, le moteur et les épisodes : huit vues.
+
+## Les jeux du projet Java pro : « Dragons à louer », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+En haut d'une colline, un vieux relais, des têtes qui dépassent du toit, et une enseigne : DRAGONS À LOUER. Un magicien qui mesure tout veut le refaire « en professionnels ». Le soir même, les dragons commencent à rapetisser.
+
+- **De vrais outils, et pas leur imitation** : Docker 29, Docker Compose, Maven, GitHub Actions rejoué sur place (avec `act`), gitleaks, GPG et `mysqldump`, en plus de Spring Boot 4.2.1 et du vrai MySQL. 304 programmes.
+- Un « atelier » dans la vérification : une preuve écrit ses fichiers (`# compose.yaml`, `# Dockerfile`, `# src/App.java`…), puis lance ses commandes. Il a sa partie à lui sur GitHub, « projets », et resservira pour Docker, le déploiement et la sécurité.
+- La page est plus juste avec les réponses tapées : en YAML, une liste s'écrit entre crochets ou un mot par ligne, mais `needs:tests`, sans espace, est refusé ; dans un Dockerfile, `['java','-jar']` est refusé (Docker n'y voit pas une liste) ; dans un terminal, les guillemets d'un simple mot ne comptent pas, et `'$X'` n'est pas `"$X"`.
+- **Deux pannes de la vérification comprises et réparées.** Un test de Spring tombait de temps en temps, sans raison : Spring voulait endormir l'application du programme d'avant, déjà fermée. Le cache de Docker manquait quand deux constructions commençaient ensemble : cette preuve-là attend maintenant que les autres aient fini. La vérification dit aussi, désormais, *pourquoi* un test est rouge, et ne prend plus pour « rouge » un test qui n'a pas pu commencer.
+- Les essais ratés de la branche `onglet-jeu` n'envoient plus de courrier. Ceux de `main`, si.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 2, `mysqladmin ping -h localhost` répond « healthy » pendant le premier démarrage, provisoire, de MySQL : l'application a été refusée quatre fois sur quatre (en interrogeant chaque seconde). `-h 127.0.0.1` attend le vrai ;
+  - leçon 7, la CI ne donne que `SPRING_DATASOURCE_URL`, alors que les réglages demandent aussi le nom et le mot de passe : le travail est rouge ;
+  - leçons 10, 11 et 16, `@AuthenticationPrincipal Utilisateur u` vaut `null` si `Utilisateur` ne réalise pas `UserDetails` (la leçon ne le dit pas), et toujours avec `@WithMockUser`. Le test d'accès croisé de la leçon 10 est donc vert même quand le propriétaire, lui aussi, reçoit 404 ; il faut `.with(user(…))` ;
+  - leçon 15, le test `forEach(Jeu::getCategorie)` reste vert sans `@EntityGraph` : lire la catégorie ne la charge pas, il faut lire son nom ; et une `Page` pleine ajoute une requête de comptage ;
+  - leçons 9, 17 et 19, `/actuator/health` n'est pas dans la liste publique : il renvoie vers `/login` (302), et `curl -fs` s'en contente. Le contrôle du déploiement est vert quoi qu'il arrive.
+
+### Contrôles
+
+- 85 étapes ; 118 bonnes réponses acceptées, 262 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,91, sur 850 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans l'atelier, le banc, le moteur et les épisodes : huit vues.

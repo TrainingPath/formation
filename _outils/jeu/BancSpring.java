@@ -389,8 +389,9 @@ public class BancSpring {
         }
         List<Callable<Void>> equipe = new ArrayList<>();
         int coeurs = Runtime.getRuntime().availableProcessors();
+        // « pause=never » : entre deux tests, Spring voudrait endormir l'application du programme d'avant, que le banc a déjà fermée ; de temps en temps, c'est le test suivant qui tombait
         files.forEach((env, file) -> { for (int k = 0; k < (env.isEmpty() ? Math.min(coeurs, file.size()) : 1); k++) equipe.add(() -> {
-            ProcessBuilder b = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g", "-XX:+EnableDynamicAgentLoading", "-Xshare:auto", args[1], args[0], args[1], "enfant").redirectError(ProcessBuilder.Redirect.DISCARD);
+            ProcessBuilder b = new ProcessBuilder(Path.of(System.getProperty("java.home"), "bin", "java").toString(), "-Xmx1g", "-XX:+EnableDynamicAgentLoading", "-Xshare:auto", "-Dspring.test.context.cache.pause=never", args[1], args[0], args[1], "enfant").redirectError(ProcessBuilder.Redirect.DISCARD);
             b.environment().putAll(env);
             Process p = b.start();
             try (BufferedWriter vers = p.outputWriter(); BufferedReader de = p.inputReader()) {

@@ -35,6 +35,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le Bureau du printemps | `cours-spring` | sous une colline, un bureau sans fenêtre, ou presque, dont les 312 employés, tout blancs, préparent le printemps ; du 1er au 21 mars 2027 | `bureau-…` : `porte`, `reveil`, `regle`, `arrosoir`, `pots`, `vitre`, `guichets`, `boue`, `bruine`, `catalogue`, `formulaire`, `cartons`, `etages`, `bocal`, `registre`, `dortoir`, `pot7`, `trou`, `dessins`, `double`, `couloir`, `courant`, `visiteuse`, `nom`, `tubes`, `billets`, `levier`, `caverne`, `boule`, `carton`, `escalier`, `direction`, `lettre`, `capucine`, `etiquette`, `semer`, `journal`, `vote`, `semis`, `feux`, `aube`, `couleurs` |
 | Séance tenante | `cours-hibernate` | Revenez-Y, vieille maison à treize pièces que Tison a achetée pour une seule ; douze fantômes, un majordome qui bâille, un agent immobilier sur le paillasson ; du 1er au 21 novembre 2026 | `manoir-…` : `allee`, `plaque`, `the`, `brume`, `chignon`, `douze`, `paillasson`, `veste`, `salon`, `registre`, `humeurs`, `souffle`, `quatre`, `guet`, `carnet`, `petits-pas`, `miroir`, `reflets`, `fils`, `chaines`, `portraits`, `feu`, `vis`, `lueur`, `pendules`, `cle`, `table`, `cadeau`, `robot`, `ramasse`, `contrat`, `loupe`, `cave`, `non`, `marches`, `dessous`, `allumette`, `roule`, `transparent`, `inspire`, `noir`, `gateau` |
 | Ne vous levez pas | `cours-projet-java` | la cordonnerie de Mme Volontiers, une maison sur quatre bottes (PONG) qui va là où plus personne n'a envie de rien ; ici, une envie, ça se chausse, et ça se loue sept jours ; du 4 au 24 décembre 2026 | `bottes-…` : `pluie`, `fauteuil`, `travers`, `champs`, `douillet`, `castor`, `blizzard`, `pouce`, `mille`, `paire-une`, `lac`, `hibou`, `guichet`, `assez`, `tampon`, `seules`, `ecart`, `porte`, `huis`, `moutons`, `galoche`, `contrat`, `lampe`, `danse`, `assise`, `debout`, `givre`, `luges`, `rouleau`, `roi`, `trois-portes`, `poele`, `paille`, `carte`, `bulle`, `pop`, `carnet`, `galop`, `bocal`, `grand-place`, `traineau`, `traces` |
+| Dragons à louer | `cours-projet-java-pro` | le Relais, un vieux relais de dragons sur une colline ; en bas, Qu'en-Dira-t-On, un village où le plus beau mot est « pas mal » ; du 1er au 21 avril 2027 | `relais-…` : `colline`, `valise`, `reveil`, `duel`, `oie`, `lanterne`, `registre`, `metre`, `moyen`, `mirabelle`, `lunettes`, `regles`, `village`, `vitrine`, `voiture`, `pommade`, `file`, `capuche`, `griffe`, `courbes`, `orage`, `pont`, `figurines`, `achat`, `avis`, `lueur`, `pots`, `eulalie`, `cordes`, `fissure`, `carte`, `plannings`, `rafale`, `bascule`, `balance`, `affiche`, `repetition`, `tresor`, `etang`, `termes`, `defile`, `centimetre` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -630,6 +631,24 @@ Le projet Java construit une boutique qui *loue* et qui *vend*, avec deux stocks
 
 Les nombres : 12 391 paires de Bon Débarras et la n° 1 (5) ; sept de plus au bord du lac (6) ; moins celle d'Escarpine (12), plus celles de Tison et de Mme Volontiers : 12 400. L'épisode *n* se passe le *n* + 3 décembre.
 
+## Le secret de Dragons à louer
+
+Le projet Java pro reconstruit la même boutique « en professionnels », et loue encore. Ce livre lit le verbe autrement : **louer, c'est aussi dire du bien. En face, et que ce soit vrai.** *Ne jamais le dire avant l'étape 3 de l'épisode 20.* L'enseigne est là depuis le premier dessin, et Tison, qui la relit trois fois, a les larmes aux yeux : « À louer. Enfin. »
+
+- **Eulalie**, la crapaude du comptoir. Quarante ans qu'elle fait chaque soir le tour des écuries, sa lanterne à la main, et qu'elle dit à chaque dragon une chose vraie. C'est ce que dit son registre (4) : *dragon, loué le, termes* ; les *termes*, ce sont les mots. Renvoyée le premier jour, « De tout ? — De tout. », elle revient sous une capuche :
+  c'est la **cliente n° 42**, celle au mot de passe « vingt et une lanternes » (9). Elle loue un dragon une heure, et s'assied. Le lendemain il est plus petit, et solide. *Ses yeux sont dorés dans tous les dessins où elle est, même sous la capuche ; le récit n'en dit rien avant la dernière page.*
+- **Un dragon qu'on ne loue plus rapetisse** (6). Et il s'écrit à lui-même des mots méchants : `ip=127.0.0.1` (20). Grandiose : 31 m, 30,60, 29,50, 27,60, 21,60, 17,40, 12,40.
+- **Maître Barème**, magicien, un mètre autour du cou, un seul compliment : « Conforme. » Il mesure la taille, jamais le poids. Ses courbes accusent Eulalie (10, 14). Il n'est pas méchant, il compte.
+- **Le docteur Pommade**, compte n° 43. « Je leur passe de la pommade » (8) : il les flatte, les mêmes mots pour les vingt. Ils gonflent, et ils sont creux (soixante mètres, trois kilos, 17). *C'est le vrai méchant.* Une image dont l'adresse est `/gestion/promouvoir/43` l'a fait administrateur (16) ; il a lu que Grandiose dort chaque nuit sur le Trésor du roi.
+  Il remplit d'or des dragons vides (18), et la Grande Tournée doit passer la frontière le 21, à midi. La signature de Maître Barème (19), « sans relire ».
+- **Moyen**, que personne n'a jamais emmené nulle part. On l'oublie, même pour la pommade. Mais **Mirabelle**, huit ans, vient le voir tous les jours à quatre heures : « Toi, au moins, tu écoutes vraiment. » Il grandit pour de bon : on ne le mesure pas (7), le mur de son box se fend (15), et c'est lui qui barre la route (21).
+- **Berceuse**, visitée par la 42, remonte toute seule la voiture au-dessus de la Gorge pendant que Grandiose, énorme, se retourne comme un parapluie (11). **Capitoline**, l'oie, est la CI : « COUAC ! » ou le silence. **Esquive**, chevalier, loue Grandiose pour gagner ses duels, et ne dit jamais merci.
+- **Les règles du vieux cahier** se lisent deux fois : « On ne se loue pas soi-même » (6, et Tison essaie jusqu'au bout) ; « On loue en face, jamais dans le dos » ; « On ne loue que ce qu'on a bien regardé » ; page huit, « Qui loue pour avoir quelque chose n'a pas loué : il a acheté » (12).
+- **La fin** (21) : une page de plus, *Qu'a-t-il fait pour vous ?* Le village, qui n'a jamais dit que « pas mal », doit louer les dragons : le boulanger et Bouillon, le petit garçon et Grandiose (« Le 3 mars, tu as fait semblant de tomber, pour que je gagne »), et l'or pleut. Tison flatte le docteur : il s'envole.
+  Et toi, tu loues Tison : « Tu as peur de tout, et tu viens quand même. » Un centimètre, un vrai. Le tableau du premier jour, C'EST FAIT QUAND, avait une dernière ligne sous le calendrier : *on le lui a dit*. Dans le registre, vingt et une lignes parlent de toi, dont celle du 10, la page que tu as refermée quand personne ne regardait.
+
+Les nombres : vingt et un dragons, dont vingt soignés ; +3 m après le docteur, −2 m après la 42 ; quarante tonnes d'or. L'épisode *n* se passe le *n* avril.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1220,8 +1239,29 @@ Les nombres : 12 391 paires de Bon Débarras et la n° 1 (5) ; sept de plus au b
 | Projet Java 19 | les souliers d'Escarpine « étaient déjà chez eux » ; le fauteuil fait du bruit | leçon 20 : il achètera tout avant minuit |
 | Projet Java 20 | la maison dans un *jar* ; le petit garçon derrière sa fenêtre | leçon 21 : sur les toits, un mouton |
 | Projet Java 21 | il se lève ; « Volontiers » ; des traces de pas partout ; « Fournisseur : toi » | rien : le livre est fini |
+| Projet Java pro 1 | l'enseigne ; une ligne presque effacée, sous le calendrier ; Eulalie s'en va avec sa valise et sa lanterne | leçon 2 : Grandiose a perdu quarante centimètres, et le chevalier attend |
+| Projet Java pro 2 | Grandiose rentre « un peu mou » ; un papier plié : « Tu as déjà été plus grand » | leçon 3 : on frappe au portail, avec le bec |
+| Projet Java pro 3 | Capitoline ; « COUAC ! » à la nuit : une lanterne, une valise, vingt et une têtes qui la suivent des yeux | leçon 4 : le registre : tous les dragons, tous les jours |
+| Projet Java pro 4 | « Elle a triché, pendant quarante ans » ; la colonne *termes*, « des phrases, sans objet » | leçon 5 : quelqu'un attend, assis bien droit : Moyen |
+| Projet Java pro 5 | Moyen, onze ans, pas une sortie ; Mirabelle « vient le voir » | leçon 6 : Dragon : Tison. Client : Tison |
+| Projet Java pro 6 | le vieux cahier : « On ne se loue pas soi-même » ; « Un dragon qu'on ne loue plus rapetisse » | leçon 7 : une vitrine magique, pour tout le royaume |
+| Projet Java pro 7 | Qu'en-Dira-t-On rit de Grandiose ; Moyen n'a pas de taille : on ne mesure que ceux qui sortent | leçon 8 : une voiture vernie, qui sent la violette |
+| Projet Java pro 8 | le docteur Pommade ; huit mètres en une nuit ; « Je leur passe de la pommade » | leçon 9 : tout le royaume réclame un compte |
+| Projet Java pro 9 | la cliente 42 loue Berceuse une heure, « nulle part » | leçon 10 : Berceuse a perdu deux mètres ; dans l'adresse, un petit 41 |
+| Projet Java pro 10 | la page 42, lue puis refermée ; deux courbes | leçon 11 : l'orage, la voiture au-dessus de la Gorge, et un seul dragon |
+| Projet Java pro 11 | Berceuse remonte la voiture ; Grandiose se retourne comme un parapluie | leçon 12 : deux cents clients veulent une figurine |
+| Projet Java pro 12 | la figurine de Moyen, dans la poche du cœur ; page huit : « il a acheté » | leçon 13 : les papiers s'affichent dans la vitrine, signés « un client » |
+| Projet Java pro 13 | TU AS DÉJÀ ÉTÉ PLUS GRAND ; de la lumière dans l'écurie | leçon 14 : la clé, sous le troisième pot, depuis quarante ans |
+| Projet Java pro 14 | la 42 baisse sa capuche : Eulalie ; « Regardez-les bien » ; aucune tête ne la suit des yeux | leçon 15 : on attache les dragons, à cause du vent |
+| Projet Java pro 15 | on a oublié Moyen ; le mur de son box s'est fendu | leçon 16 : Compte n° 43 : promu administrateur |
+| Projet Java pro 16 | une image qui promeut ; Grandiose dort sur le Trésor du roi | leçon 17 : soixante mètres, et une rafale le soulève |
+| Projet Java pro 17 | trois kilos | leçon 18 : « Il leur *passe de la pommade* » |
+| Projet Java pro 18 | quarante tonnes ; la Grande Tournée ; ding | leçon 19 : le docteur a prêté les vingt gardiens |
+| Projet Java pro 19 | Maître Barème signe sans relire | leçon 20 : le Trésor est vide, et quelqu'un fait ding |
+| Projet Java pro 20 | 127.0.0.1 ; quarante registres ; « Louer : dire du bien » | leçon 21 : il faudrait tous ceux qui les ont connus |
+| Projet Java pro 21 | Moyen barre la route ; l'or pleut ; un centimètre ; « on le lui a dit » ; vingt et une lignes sur toi | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante » et « Ne vous levez pas » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas » et « Dragons à louer » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

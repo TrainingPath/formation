@@ -97,17 +97,20 @@ var Jeu = (function () {
   Object.assign(PAREIL, {
     asm: s => instructions(s, /("[^"\n]*"|'[^'\n]*')|;.*/g, l => raccourcis(l.replace(/\bqword ?(?=\[)/, "").replace(/\[([^\]-]*)\]/, (x, a) => "[" + a.split("+").map(p => p.replace(/^(\d)\*(\w+)$/, "$2*$1")).sort().join("+") + "]").replace(/^lea (\w+),\[([a-z_]\w*)\]$/, "mov $1,$2"))),
     att: s => instructions(s, /("[^"\n]*")|#.*/g, l => l.replace(/^(mov|add|sub|imul|idiv|xor|cmp|lea|push|pop|inc|dec|neg|shl|shr)q\b/, "$1")),
-    /* Dans un terminal, une espace compte (« ␣ ») : « git add. » n'est pas « git add . ». Une commande par ligne, ou séparées par ; ou &&. */
-    bash: s => droit(s).split(/("[^"\n]*"|'[^'\n]*')/).map((x, i) => i % 2 ? '"' + x.slice(1, -1) + '"' : x.replace(/(^|\s)#.*/g, "").replace(/\s*(?:&&|;|\n)\s*/g, "\n").replace(/[ \t]+/g, "␣")).join("").split("\n").map(l => l.replace(/^␣+|␣+$/g, "").replace(/␣?(>>?)␣?/g, "$1")).filter(Boolean).join("⏎"),
+    /* Dans un terminal, une espace compte (« ␣ ») : « git add. » n'est pas « git add . ». Une commande par ligne, ou séparées par ; ou &&. Les guillemets d'un simple mot ne changent rien ; les apostrophes, si, devant un $. */
+    bash: s => droit(s).split(/("[^"\n]*"|'[^'\n]*')/).map((x, i) => i % 2 ? (/^.[\w.\/:@%+-]+.$/.test(x) ? x.slice(1, -1) : /^'.*[$`\\]/.test(x) ? x : '"' + x.slice(1, -1) + '"') : x.replace(/(^|\s)#.*/g, "").replace(/\s*(?:&&|;|\n)\s*/g, "\n").replace(/[ \t]+/g, "␣")).join("").split("\n").map(l => l.replace(/^␣+|␣+$/g, "").replace(/␣?(>>?)␣?/g, "$1")).filter(Boolean).join("⏎"),
     arm64: s => instructions(s.replace(/#(?=\d)/g, ""), /("[^"\n]*")|\/\/.*/g, l => l),
     /* Du Python que la page ne joue pas : le décalage compte (« ⇥ »), pas le nombre d'espaces qu'on y met. */
     django(s) {
       const l = nue(s, /("[^"\n]*"|'[^'\n]*')|#.*/g).split("\n").filter(x => x.trim()), crans = [...new Set(l.map(marge))].sort((a, b) => a - b);
       return l.map(x => "⇥".repeat(crans.indexOf(marge(x))) + x.trim()).join("⏎");
     },
-    /* En YAML, l'espace qui suit « : » ou « - » compte : « needs:tests » n'est pas une clé. */
-    yaml: s => PAREIL.django(s).replace(/:(?= |⏎|$)/g, "∷").replace(/(^|[⏎⇥])- /g, "$1–"),
-    compose: s => PAREIL.yaml(s), actions: s => PAREIL.yaml(s), dockerfile: s => PAREIL.bash(s), atelier: s => PAREIL.bash(s),
+    /* En YAML, l'espace qui suit « : » ou « - » compte : « needs:tests » n'est pas une clé. Les guillemets d'un simple mot, non (sauf « on », « yes »…) ; et une liste s'écrit entre crochets, ou un mot par ligne. */
+    yaml: s => PAREIL.django(s).replace(/"([a-z][\w.\/*-]*)"/gi, (x, mot) => /^(true|false|yes|no|on|off|null|y|n)$/i.test(mot) ? x : mot).replace(/:(?= |⏎|$)/g, "∷").replace(/(^|[⏎⇥])- /g, "$1–")
+      .replace(/∷((?:⏎⇥*–[^⏎∷]+)+)(?=⏎|$)/g, (x, l) => "∷[" + l.split(/⏎⇥*–/).slice(1).join(",") + "]"),
+    /* Dans un Dockerfile, le premier mot s'écrit en grand ou en petit ; entre crochets, il faut de vrais guillemets, et les espaces ne comptent pas. */
+    dockerfile: s => droit(s).split("\n").map(l => l.trim()).filter(l => l && l[0] !== "#").map(l => l.replace(/^\S+/, m => m.toUpperCase()).replace(/^(\S+)\s+(\[.*\])$/, (x, mot, l) => mot + " " + l.replace(/\s*([[\],])\s*/g, "$1")).replace(/\s+/g, "␣")).join("⏎"),
+    compose: s => PAREIL.yaml(s), actions: s => PAREIL.yaml(s), atelier: s => PAREIL.bash(s),
     "django-html": s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{#.*?#\}/g),
     laravel: s => PAREIL.php(s),
     blade: s => nue(s, /("[^"\n]*"|'[^'\n]*')|<!--[^]*?-->|\{\{--[^]*?--\}\}/g),
@@ -121,7 +124,7 @@ var Jeu = (function () {
   function commun(v, a) {
     const mots = s => [...droit(s).matchAll(/"[^"]*"?|\w+|[^\w\s]/g)], x = mots(v), y = mots(a);
     let k = 0; while (k < x.length && y[k] && x[k][0] === y[k][0]) k++;
-    return [k, k === x.length, k ? droit(v).slice(0, x[k - 1].index + x[k - 1][0].length).replace(/⏎$/, "").split(/[\n⏎]/).pop().replace(/[␣⇥]/g, " ").trim() : ""];
+    return [k, k === x.length, k ? droit(v).slice(0, x[k - 1].index + x[k - 1][0].length).replace(/⏎$/, "").split(/[\n⏎]/).pop().replace(/[␣⇥]/g, " ").replace(/∷/g, ": ").replace(/–/, "- ").trim() : ""];
   }
   const COMPARER = {
     code(v, a) {
@@ -129,7 +132,7 @@ var Jeu = (function () {
       if (x === y) return [true];
       const [k, fini, debut] = commun(v, a);
       return [false, x.toLowerCase() === y.toLowerCase() ? "Tous les mots y sont. Regarde les majuscules et les minuscules."
-        : sans(/;$/) ? "Il ne manque que le point-virgule final." : sans(/"/g) ? "Un texte à afficher se met entre guillemets." : sans(/[()]/g) ? "Vérifie les parenthèses."
+        : sans(/;$/) ? "Il ne manque que le point-virgule final." : sans(/"/g) ? (x.length < y.length ? "Il manque des guillemets." : "Il y a des guillemets en trop.") : sans(/[()]/g) ? "Vérifie les parenthèses."
           : fini ? "Tout est juste jusqu'ici. Il manque la suite." : k ? "Jusqu'à <code>" + net(debut) + "</code>, c'est ce qu'on attend. Compare ce qui vient après." : "On ne commence pas comme ça. Relis ce qu'on te demande.", k];
     },
     sql: (v, a) => COMPARER.code(...[v, a].map(s => s.toLowerCase().replace(/;\s*$/, ""))),        // le SQL se moque des majuscules

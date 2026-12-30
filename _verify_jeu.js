@@ -76,10 +76,21 @@ const JUGES = {
       accepter(e, e.reponses[0].split("\n").map(l => "  " + l.replace(/^\w+/, m => m.toUpperCase()) + "   ; ici").join("\n\n"), "la même réponse, avec des majuscules et des notes");
       if (/\n/.test(e.reponses[0])) refuser(e, e.reponses[0].replace(/\n/g, " "), "tout sur une seule ligne");
     }
-    if (e.comme === "code" && (e.preuve || {}).lang === "bash") {
+    if (e.comme === "code" && /^(yaml|compose|actions)$/.test((e.preuve || {}).lang)) {
+      const r = e.reponses[0], colle = r.replace(/: (?=\S)/, ":"), liste = r.replace(/^( *)([\w-]+): \[(.*)\]$/m, (x, m, cle, l) => m + cle + ":" + l.split(/, */).map(v => "\n" + m + "  - " + v).join(""));
+      if (colle !== r) refuser(e, colle, "sans l'espace qui suit « : »");
+      if (liste !== r) accepter(e, liste, "la même liste, un mot par ligne");
+    }
+    if (e.comme === "code" && (e.preuve || {}).lang === "dockerfile") {
+      accepter(e, " " + e.reponses[0].replace(/^\w+/, m => m.toLowerCase()).replace(/ /g, "  "), "la même réponse, en minuscules, avec des espaces");
+      if (/\["/.test(e.reponses[0])) refuser(e, e.reponses[0].replace(/"/g, "'"), "avec des apostrophes entre les crochets");
+    }
+    if (e.comme === "code" && /^(bash|atelier)$/.test((e.preuve || {}).lang)) {
       accepter(e, "  " + e.reponses[0].replace(/ /g, "  ").replace(/"([^"$\\]*)"/g, (x, y) => "'" + y.replace(/ {2}/g, " ") + "'").replace(/\n/g, "  # ici\n\n"), "la même réponse, avec des espaces, des apostrophes et une note");
       const colle = e.reponses[0].replace(/(?<!>) (?=[^\w"'>])/, "");
       if (colle !== e.reponses[0]) refuser(e, colle, "sans une espace qui compte");
+      const fige = e.reponses[0].replace(/"([^"']*\$[^"']*)"/, "'$1'");
+      if (fige !== e.reponses[0]) refuser(e, fige, "avec des apostrophes, qui figent le $");
     }
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));

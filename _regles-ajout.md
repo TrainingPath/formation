@@ -188,7 +188,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"spring"`, `"thymeleaf"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"atelier"`, `"dockerfile"`, `"compose"`, `"actions"` (Docker, Maven et GitHub Actions, voir plus bas), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"spring"`, `"thymeleaf"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -248,7 +248,17 @@ ses lignes de service. La page ne compte ni les notes, ni les majuscules, ni l'o
 **Le terminal** (`"bash"`) est joué par `_outils/jeu/banc-bash.js` : chaque programme dans un dossier vide et une maison vide, avec le vrai Git. La première commande qui échoue
 arrête tout, et sa plainte est l'`exception`. La date et l'auteur sont fixés : les commits portent toujours les mêmes numéros, qu'on peut donc montrer. Pour préparer un dépôt sans
 le montrer, trois mots : `carnet` (un dépôt neuf), `page dragon.txt "ailes : 2" "queue : 1"` (écrire un fichier, une ligne par texte), `photo "message"` (tout ajouter,
-puis commit). La page ne compte ni les notes, ni le guillemet choisi, ni `;` ou `&&` au lieu d'un retour à la ligne ; une espace, elle, compte : `git add.` n'est pas `git add .`.
+puis commit). La page ne compte ni les notes, ni le guillemet choisi, ni ceux d'un simple mot, ni `;` ou `&&` au lieu d'un retour à la ligne ; une espace, elle, compte : `git add.` n'est pas `git add .` ;
+et `'$X'` n'est pas `"$X"`.
+
+**L'atelier** est le même banc, avec des fichiers et de vrais outils : Docker, Docker Compose, Maven, `act` (qui rejoue sur place un workflow de GitHub Actions), gitleaks, GPG. Dans la preuve, `# compose.yaml`, `# Dockerfile`, `# src/App.java`, `<!-- page.html -->`
+ou `// x.js` ouvre un fichier (il faut un point dans le nom, ou `Dockerfile`), et `# terminal` donne les commandes. Le `lang` dit comment comparer la réponse : `"compose"`, `"actions"` et `"yaml"` comme du YAML, `"dockerfile"`, et `"atelier"` pour une commande. Ces quatre-là ne tournent que
+là où Docker répond ; `"bash"` avec `# terminal` se passe de Docker. Trois minutes au plus par programme ; `$COMPOSE_PROJECT_NAME` est un nom à lui (`docker build -t $COMPOSE_PROJECT_NAME .`), et ses conteneurs s'en vont à la fin. Sur GitHub, c'est la partie « projets ».
+- `mysql` et `mysqldump` parlent au MySQL de la machine, sans mot de passe.
+- `act` ne regarde pas les filtres de `on.push` (`branches`, `tags`) : `act push` part quand même. Il ne copie le dossier dans un travail que si une étape fait `actions/checkout`. `act pull_request -l` dit quels travaux un évènement réveille.
+- Un extrait montré avec un trou doit tenir entier dans le fichier caché : pour Compose, l'extrait est `# compose.yaml`, et le reste va dans `# compose.override.yaml`.
+- `options: { seul: true }` attend que les autres programmes aient fini : il le faut pour parler du cache de Docker, que deux constructions lancées ensemble se font manquer.
+- En YAML, l'espace après « : » ou « - » compte ; les guillemets d'un simple mot, non ; une liste s'écrit entre crochets, ou un mot par ligne. Dans un Dockerfile, `['a']` n'est pas `["a"]`.
 
 **Les tests en Python** se jouent dans la page, avec un petit pytest écrit dans `python.js` (`raises`, `fixture`, `parametrize`, `approx`, `monkeypatch`, `tmp_path`, et
 `@patch`). `_outils/jeu/essai_pytest.py` passe par lui et par le vrai pytest à chaque vérification : les deux doivent dire la même chose. Dans `dans`, quatre mots :
@@ -283,7 +293,7 @@ son Tomcat et sa base H2. `// pom : web, data-jpa, h2` dit ses briques (`web` si
 ou `<!-- page.html -->` ouvre un fichier du projet, dans le paquet `bureau`, sauf dossier (`// dehors/Galanthe.java`) ; les `import` se mettent tout seuls. `// terminal` donne la ligne qui lance l'application, options et variables d'environnement comprises.
 `// console` referme : la suite est jouée quand l'application tourne, avec `visiter("GET /x", "POST /x {…}")`, `codes(…)`, `lire(…)`, `comme("nom", "mot")`, `bean(X.class)`, `champ(o, "nom")`, `porte()`, `tables()`, `essayer(XTest.class)` et `couleur(XTest.class)`.
 Avec `flyway` et `mysql(maison)` parmi les briques, l'application parle au vrai MySQL, dans une base à elle seule, à l'adresse `localhost:3306/maison` ; `${DB_USER}` et `${DB_PASSWORD}` sont les bons. Une ligne `-- V1__tables.sql` ouvre une migration, `-- registre.sql` remplit la base avant le démarrage. `sql("SELECT …")` lit la base, `dits()` et `combien()` disent les ordres partis.
-Une commande `mvn` dans `// terminal` construit un vrai projet, d'après `// pom.xml` et des fichiers écrits en entier : la sortie est celle des commandes suivantes (`ls target/*.jar`). Un démarrage raté rend l'explication de Spring. Les bibliothèques viennent de Maven, une fois ; `SPRING` peut désigner un dossier tout prêt. Sans Maven, les programmes sont comptés « ignorés » : sur GitHub, une machine les joue tous.
+Une commande `mvn` dans `// terminal` construit un vrai projet, d'après `// pom.xml` et des fichiers écrits en entier : la sortie est celle des commandes suivantes (`ls target/*.jar`). Un démarrage raté rend l'explication de Spring. Un test qui n'a pas pu commencer n'est pas « rouge » : `couleur(XTest.class)` s'arrête et dit pourquoi ; `--voir` donne la raison de chaque test rouge. Les bibliothèques viennent de Maven, une fois ; `SPRING` peut désigner un dossier tout prêt. Sans Maven, les programmes sont comptés « ignorés » : sur GitHub, une machine les joue tous.
 
 **Hibernate seul** (`"spring"`, avec `// pom : hibernate`) passe par le même banc, sur le vrai MySQL : chaque programme reçoit sa base, effacée après lui. `// registre.sql` crée et remplit les tables ; `// persistence.xml` donne les réglages, et l'unité `maisonPU` a pour base `maison` (`localhost:3306/maison`, `root`, `secret` :
 le banc met les vrais). Il ajoute les `<class>`, qu'`hibernate-core` 7 ne cherche plus tout seul. La console dispose de `emf`, `em` et `tx`, déjà ouverts si le programme ne les crée pas ; de `dits()`, les ordres envoyés depuis le dernier appel, abrégés comme dans les leçons, et `combien()`, leur nombre ;
