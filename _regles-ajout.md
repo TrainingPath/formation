@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"django-html"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -199,6 +199,8 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `refuse: true` | le programme est refusé, à la ligne du bon choix ; `refuse: 2` quand l'outil ne le dit qu'à la ligne d'après (le point-virgule oublié) |
 | `ecran`, `avant` | avec `"bash"` : quand `montre` est un écran et non du code, les commandes qui l'affichent vraiment, et celles qui préparent le terrain. `dans`, s'il y est aussi, prouve la réponse |
 | `affiche: true` | montrer l'affichage après la réussite, même quand il y a un `dans` |
+| `page: true` | pour un framework : après la réussite, dessiner la page HTML que donne `sortie`, comme dans un navigateur |
+| `corrige` | « touche la ligne fautive » : la ligne à mettre à la place du bon choix. Le programme montré doit rater, et le même, une fois corrigé, doit donner `sortie` |
 | `moteur` | `"mysql"` ou `"postgresql"`, pour un ordre que SQLite ne connaît pas (`DROP CONSTRAINT`, `MODIFY`…) |
 
 **Le trou.** `@`, dans `montre` ou dans `dans`, marque la place de la réponse. La page y met un ✏️. `@Override` et `@"…"`
@@ -251,9 +253,11 @@ puis commit). La page ne compte ni les notes, ni le guillemet choisi, ni `;` ou 
 "ligne 2")` crée un fichier qu'on peut importer. On demande donc une fiche, et l'on vérifie qu'elle est verte pour la règle et rouge pour celui qui se trompe : toute fiche
 juste est acceptée.
 
-**Django** (`"django"`) ne tourne pas dans la page : elle compare. La preuve, elle, est jouée par `_outils/jeu/banc-django.py`, avec le vrai Django et une base SQLite en mémoire.
-Une ligne `# port/models.py` ouvre un fichier du projet, `# console` le referme ; ce qui n'est dans aucun fichier est joué à la fin, et dispose de `essayer("le vrai")`. Pour
-la page, le décalage des lignes compte, pas le nombre d'espaces ; les notes et le guillemet choisi ne comptent pas.
+**Django** (`"django"`, et `"django-html"` quand la réponse est un template) ne tourne pas dans la page : elle compare. La preuve, elle, est jouée par `_outils/jeu/banc-django.py`, avec le vrai
+Django et une base SQLite en mémoire. Une ligne `# port/models.py` ouvre un fichier du projet (ou y revient), `# console` le referme ; ce qui n'est dans aucun fichier est joué à la fin, et dispose de
+trois mots : `essayer("le vrai")` joue les tests ; `visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER")` affiche ce que reçoit un vrai navigateur, qui garde ses cookies et renvoie le jeton
+du dernier formulaire (« → /salon/ » pour une redirection, le code s'il n'est pas 200) ; `lire(…)` n'en garde que le texte. En Python, le décalage des lignes compte, pas le nombre d'espaces ; dans un
+template, non. Dans le terminal (`"bash"`), `django-admin` et `python manage.py …` sont les vrais ; `runserver` s'ouvre, écrit le titre de sa page, et se referme.
 
 **Une requête HTTP** (`"http"`), écrite en toutes lettres ou avec curl, reçoit une vraie réponse, dans la page : `http.js` est un tout petit serveur, dont l'épisode décrit les données et les
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de

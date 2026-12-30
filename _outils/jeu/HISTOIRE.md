@@ -25,6 +25,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Les Presque | `cours-tests` | Reste-Là, petit port au bord d'un lac si lisse qu'on y voit les maisons deux fois | `port-N` (N fenêtres allumées), `salle-…`, `lac-nuit`, `lac-lecon`, `lac-fin`, `phare`, `valise`, `maison-12`, `maison-rangee`, `registre-ferme`, `registre-p`, `quai-reflet`, `deux-passeurs`, `bac-inspecteurs` |
 | La Tour des choses perdues | `cours-api` | une tour sans porte au bout d'une jetée, où l'on écrit quand on a perdu quelque chose | `tour-N` (N lettres en vol) et `tour-N-nuit`, `fente`, `fente-oeil`, `fente-muree`, `tuyau`, `nappe`, `maison-0`, `-3`, `-6`, `bureau`, `plan-tour`, `souvenir`, `cachet-minuit`, `tour-ouverte`, `aube-lettre` |
 | Personne au numéro 47 | `cours-mysql` | la Veilleuse, train de nuit tiré par une dragonne ; vingt et un arrêts, de Bout-du-Quai (minuit) à Aube-Haute (l'aube) | `veilleuse-…` : `quai`, `plaine`, `lanternes`, `viaduc`, `tunnel`, `neige`, `aube`, `couloir`, `fourgon`, `nid`, `bar`, `couchette`, `jumelles`, `tete`, `mallette`, `oeuf`, `eclosion` |
+| Un château avant ce soir | `cours-django` | Bientôt, château de carton livré en un après-midi, en haut d'une colline de chardons ; à la fin, il s'appelle Voilà | `bientot-…` : `colline`, `ombre`, `vide`, `chambre`, `fissure`, `valise`, `galerie`, `ancetres`, `salon`, `blanc`, `cuisine`, `carrosse`, `envers`, `terre`, `cave`, `tantot`, `lettres`, `couloir-7`, `couloir-4`, `levier`, `fils`, `grille`, `souffle`, `fenetre`, `rideau`, `transparent`, `ferme`, `paille`, `armures`, `garde`, `porte`, `liste`, `accolades`, `torches`, `siege`, `eteignoir`, `manteaux`, `petite`, `voila` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -415,6 +416,25 @@ au fourgon (wagon 6), et noté là par Flâne avec `idPassager = 47`. Sa mère e
 
 Indices déjà semés : « écrit, barre, te le rend » (3) ; la glacière (3) ; la boîte, les mains chaudes ; un numéro refusé est perdu quand même (2) ; les pièces du train où il fait trop chaud.
 
+## Le secret d'Un château avant ce soir
+
+Tison a écrit pendant des années à sa grand-mère, **Solfatare**, qu'il avait un château de cent chambres. Elle arrive ce soir. On en fait donc un, avec Django, en un après-midi : des murs, et rien
+derrière. Chaque soir, elle demande pour le lendemain quelque chose qui n'existe pas encore ; chaque leçon le fait exister. Le thème du livre, c'est ce qu'on montre et ce qui est : le modèle garde la
+vérité, le template habille, la vue choisit. Et **tout le monde enrobe, dans cette famille**.
+
+- **Solfatare** est immense, avec une voix creuse et des pas secs (*toc, toc, toc*). Sous ses sept manteaux, il y a deux échasses, un entonnoir, et une dragonne de trente et un centimètres, plus petite
+  que sa flamme ne le laisse croire. Elle n'a pas de palais (11), ses trente-neuf autres malles n'existent pas (8), et la seule qu'elle ait contient les deux cent douze lettres de Tison (9).
+  Elle a compris dès le premier soir où il se cachait : elle salue la soupière, le coussin, le vase. Son mot de passe a cinq lettres.
+- **Tison** se cache d'elle tout le livre, parce qu'il lui a aussi écrit qu'il était grand.
+- **Esbroufe**, le cousin, trois montres et un carrosse loué, signe le livre d'or, envoie le faux billet, secoue les poignées. On le prend pour l'ennemi. Il cherche les failles une par une, exprès,
+  pour qu'on les répare (17) : il ne peut pas cacher Solfatare chez lui, il habite une cheminée. La porte secrète de la cave (8), c'est lui : une sortie, par où l'ennemi est entré.
+- **Les Souffleurs** éteignent les dragons et vendent la flamme en bouteille. M. Bonnehaleine, l'éclaireur aux grandes joues ; le capitaine Éteignoir, au chapeau pointu ; trois cent sept hommes. Ils
+  cherchent « la plus grande dragonne du Nord », dont ils ne savent que ce que Tison, fier, lisait à voix haute à l'auberge (13, 18). À la fin, on ne les repousse pas : on leur montre la vérité (21).
+  Trente et un centimètres, cela ne les intéresse pas. Le mensonge l'avait mise en danger, la vérité la sauve.
+- Le personnel, compris dans le prix : **Monsieur Ménage** (`manage.py`), **Loquet** le portier (`urls.py`), des valets de plâtre (les vues) qui doivent toujours rapporter une réponse, sans quoi le mur
+  se fend ; **Tantôt**, tortue cellérière aux tiroirs dans la carapace (l'ORM, paresseuse) ; deux armures, **Qui-Va-Là** (qui es-tu ?) et **De-Quel-Droit** (as-tu le droit ?).
+- Les trente-neuf malles arrivent le lendemain de la fin. Elles sont vides : c'est pour les prochaines lettres.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -795,8 +815,29 @@ Indices déjà semés : « écrit, barre, te le rend » (3) ; la glacière (3) ;
 | MySQL 19 | les pièges ; le Gobeur reste à Trois-Soupirs ; Tison lui rend ses pralines | leçon 20 : les douze s'éveillent, et ils ont froid |
 | MySQL 20 | tout le train couve | leçon 21 : la dernière porte |
 | MySQL 21 | `COMMIT` ; Tison vole ; 47, Aubade | rien : le livre est fini |
+| Django 1 | Tison a menti dans ses lettres ; le château naît ; il a aussi écrit qu'il était grand | leçon 2 : derrière la porte, il y a la falaise |
+| Django 2 | Loquet et sa liste ; la chambre douze | leçon 3 : le valet se tait, et le mur se fend |
+| Django 3 | des pas secs, une valise de poupée | leçon 4 : quarante portraits, demain matin |
+| Django 4 | une signature dans le livre d'or : E ; « celui-ci est tombé de son cadre », dit-elle au vase | leçon 5 : une présentation écrite de la maison |
+| Django 5 | à la ligne du petit-fils, un blanc ; elle tapote le coussin | leçon 6 : « jetez la soupière par la fenêtre » |
+| Django 6 | le faux billet, refusé ; la lettre de Solfatare ; le cachet : E | leçon 7 : le cousin Esbroufe veut tout visiter |
+| Django 7 | il sait que c'est du carton, et n'en dit rien | leçon 8 : quarante malles, et pas de cave |
+| Django 8 | une porte secrète que personne n'a demandée ; une seule malle ; « elles arrivent. Bientôt. » | leçon 9 : quelque chose de lourd remue dans la cave |
+| Django 9 | Tantôt ; dans la malle, toutes les lettres de Tison | leçon 10 : trois bougies soufflées devant la chambre douze |
+| Django 10 | M. Bonnehaleine ; Esbroufe « vérifie les serrures » ; la flamme de Solfatare est toute petite | leçon 11 : « supprimez la chambre douze » |
+| Django 11 | un entonnoir, deux longs bâtons à sangles ; le nœud tient | leçon 12 : le palais du Nord n'existe pas |
+| Django 12 | les Souffleurs ; « trop de souffle » ; trois cents amis | leçon 13 : elle ne dort plus |
+| Django 13 | elle guette la route du nord ; elle a peur ; Tison a tout entendu | leçon 14 : c'est lui qui lisait ses lettres à l'auberge, et il appuie sur DEBUG |
+| Django 14 | les murs transparents ; l'ennemi a lu « chambre douze » ; « vous avez sept jours » | leçon 15 : on répète le siège |
+| Django 15 | des mannequins de paille ; personne ne demande de nom | leçon 16 : « qui va là ? » |
+| Django 16 | cinq lettres ; tout le monde a un nom | leçon 17 : Esbroufe ouvre la chambre douze |
+| Django 17 | il cherchait les failles pour qu'on les répare ; il habite une cheminée | leçon 18 : le carnet de commandes des Souffleurs |
+| Django 18 | « vue : false » : ils ne l'ont jamais vue | leçon 19 : les torches |
+| Django 19 | seize pages de vingt ; le capitaine Éteignoir, et son invitation, signée Tison | leçon 20 : il a le droit d'entrer |
+| Django 20 | sur chaque liste, une ligne : « dire la vérité à… » ; les sept manteaux tombent | leçon 21 : le tas éternue |
+| Django 21 | elle est petite ; le capitaine repart ; le château s'appelle Voilà | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues » et « Personne au numéro 47 » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 » et « Un château avant ce soir » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

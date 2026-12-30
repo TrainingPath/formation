@@ -187,6 +187,7 @@ const BANCS = {
   cpp: () => ["node", [path.join(OUTILS, "banc-c.js"), "cpp"]],
   bash: () => ["node", [path.join(OUTILS, "banc-bash.js")]],
   django: () => ["python3", [path.join(OUTILS, "banc-django.py")]],
+  "django-html": () => BANCS.django(),
   http: () => ["node", [path.join(OUTILS, "banc-http.js")]],
   yaml: () => ["python3", ["-c", "import json, sys\ntry: import yaml\nexcept ImportError: sys.exit(3)\ndef lire(t):\n    try: return {'sortie': json.dumps(yaml.safe_load(t), ensure_ascii=False, sort_keys=True), 'arret': ''}\n    except yaml.YAMLError as e: return {'sortie': '', 'arret': ' '.join(str(e).split())}\nprint(json.dumps([lire(t) for t, *_ in json.load(sys.stdin)]))"]],     // ce que la machine y lit, en JSON
   ...Object.fromEntries(["asm", "att", "arm64", "c-asm"].map(l => [l, () => ["node", [path.join(OUTILS, "banc-asm.js"), l]]])),
@@ -261,7 +262,7 @@ static class Essais
 function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
-  if (/^(python|php|typescript|c|cpp|bash|django|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
+  if (/^(python|php|typescript|c|cpp|bash|django(-html)?|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28, env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }) });
     fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
@@ -310,6 +311,11 @@ function programmes(e, base) {
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,
     atoi: { expected: p.refuse ? "(ne se lance pas)" : attendu }, tests: [{ code: "assert __output__.rstrip() == " + JSON.stringify(attendu) }]      // les tests : pour Python
   }));
+  if (p.corrige) {                                                 // « touche la ligne fautive » : telle quelle, ça rate ; une fois celle-là remplacée, ça marche
+    const tout = lignes.join("\n"), fautive = e.choix.find(c => c.oui).t;
+    if (e.choix.some(c => tout.split(c.t).length !== 2)) ko("chaque choix doit être une ligne du programme, et n'y être qu'une fois");
+    return [Object.assign(un(tout, false), { dit: "avec la ligne fautive" }), Object.assign(un(tout.replace(fautive, () => p.corrige), true), { dit: "une fois corrigée" })];
+  }
   if (p.refuse) { const tout = lignes.join("\n"), x = un(tout, true); return [Object.assign(x, { faute: e.choix.findIndex(c => c.oui) + x.texte.slice(0, x.texte.indexOf(tout)).split("\n").length + (+p.refuse - 1) })]; }
   if (e.type === "ecrire" && e.comme === "code") return [...e.reponses.map(r => un(r, true)), ...e.faux.map(f => un(f.t, !!f.marche)),
     ...(p.lang === "asm" ? dispositions(e.reponses[0].split("\n")).slice(1).map(m => m.join("\n")).filter(r => Jeu.juger(e, r)[0]).map(r => un(r, true)) : [])];     // l'ordre où la page accepte ces lignes doit marcher, lui aussi

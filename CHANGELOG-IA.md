@@ -9258,3 +9258,20 @@ Une nuit, un train tiré par une dragonne, quarante-sept passagers. Et le dernie
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes ; une seule chose dépasse de l'écran d'un petit téléphone : la solution de l'épisode 20, qui a seize lignes. Contraste le plus bas, 4,98, sur 882 écrans, dans les deux thèmes.
 - Six pannes provoquées une par une, dans le petit MySQL et dans un épisode : chacune a été vue.
+
+## Les jeux de Django : « Un château avant ce soir », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Tison a écrit à sa grand-mère qu'il avait un château. Elle arrive ce soir. Il faut donc un château.
+
+- **Le vrai Django prouve tout.** La page compare la réponse, elle ne fait pas semblant d'exécuter ; à chaque vérification, `_outils/jeu/banc-django.py` monte un projet neuf par réponse, juste ou fausse,
+  avec un visiteur qui garde ses cookies, renvoie ses jetons, suit les redirections et recharge la page. Les commandes `startproject`, `runserver`, `makemigrations` et `migrate` sont lancées pour de vrai.
+- **On voit la page.** Quand une réponse juste fabrique une page, le jeu la dessine, dans une fenêtre, telle que Django l'a produite.
+- **Touche la ligne fautive** : une nouvelle façon de jouer. Un programme de plusieurs fichiers, une page blanche, une ligne à trouver. La vérification prouve que c'est bien celle-là : corrigée, tout marche.
+- La vérification installe une bibliothèque de plus sur GitHub, Django REST Framework, pour la leçon 18. Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 85 étapes ; 112 bonnes réponses acceptées, 286 vides ou fausses refusées avec un message utile, 387 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 862 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.

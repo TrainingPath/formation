@@ -3,13 +3,28 @@
    La première commande qui échoue arrête tout. La date et l'auteur sont fixés : les commits portent donc toujours les mêmes numéros.
    options : { tout: true } mêle à la sortie ce que les commandes disent sur l'autre canal (« Switched to branch… »).
    Pour préparer un dépôt sans le montrer, preuve.dans dispose de trois mots : « carnet » (un dépôt neuf, signé Rature),
-   « page dragon.txt "ailes : 2" "queue : 1" » (écrit un fichier, une ligne par texte) et « photo "message" » (tout ajouter, puis commit). */
+   « page dragon.txt "ailes : 2" "queue : 1" » (écrit un fichier, une ligne par texte) et « photo "message" » (tout ajouter, puis commit).
+   « python manage.py runserver » ouvre pour de vrai, sur un port libre, écrit le titre de la page d'accueil, et referme. */
 "use strict";
 const fs = require("fs"), path = require("path"), { spawnSync } = require("child_process"), { lancer, servir } = require("./banc-commun.js");
 
 const ICI = process.cwd(), DATE = "2026-03-02T09:00:00+01:00";
 if (spawnSync("git", ["--version"]).error || spawnSync("bash", ["--version"]).error) process.exit(3);
-const MOTS = `carnet() { git config --global user.name "Rature"; git config --global user.email "rature@moulin.example"; git init -q; }
+const OUVRIR = `import re, socket, subprocess, sys, time, urllib.error, urllib.request
+s = socket.socket(); s.bind(("127.0.0.1", 0)); port = str(s.getsockname()[1]); s.close()
+serveur = subprocess.Popen([sys.executable, "manage.py", "runserver", "--noreload", "127.0.0.1:" + port], stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True)
+page, sans = "", urllib.request.build_opener(urllib.request.ProxyHandler({}))
+while serveur.poll() is None and not page:
+    time.sleep(.05)
+    try: page = sans.open("http://127.0.0.1:" + port + "/", timeout=3).read().decode()
+    except urllib.error.HTTPError as e: page = "<title>" + str(e.code) + "</title>"
+    except OSError: pass
+serveur.terminate()
+if not page: sys.exit(serveur.stderr.read().strip().split("\\n")[-1])
+print(" ".join(re.search("<title>(.*?)</title>", page, re.S)[1].split()))
+`;
+const MOTS = `python() { if [ "$1 $2" = "manage.py runserver" ] && [ -f manage.py ]; then python3 -c '${OUVRIR}'; else python3 "$@"; fi; }
+carnet() { git config --global user.name "Rature"; git config --global user.email "rature@moulin.example"; git init -q; }
 page() { local f="$1"; shift; mkdir -p "$(dirname "$f")"; printf '%s\\n' "$@" > "$f"; }
 photo() { git add -A; git commit -qm "$1"; }
 `;

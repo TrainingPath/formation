@@ -1,12 +1,14 @@
 """Joue les programmes Django des jeux, chacun dans un projet neuf, avec une vraie base SQLite en mémoire. Reçoit, en JSON, [[texte, entrée, options], …].
 Rend, en JSON, { sortie, arret } : arret est la dernière ligne de l'erreur, « sans fin », ou rien.
 Une ligne « # port/models.py » ouvre un fichier du projet ; « # console » referme : ce qui n'est dans aucun fichier est joué à la fin, tables créées.
-Ce programme-là dispose de essayer("le vrai"), qui joue les fiches de tous les tests.py et affiche « le vrai : vert », « rouge » ou « aucun test trouvé ».
-Un dossier est une application ; les adresses sont dans config/urls.py ou, à défaut, dans le premier urls.py ; config/settings.py peut ajouter des réglages."""
-import contextlib, glob, importlib, io, json, logging, multiprocessing, os, re, signal, sys, tempfile, traceback, unittest
+Ce programme-là dispose de essayer("le vrai"), qui joue les fiches de tous les tests.py et affiche « le vrai : vert », « rouge » ou « aucun test trouvé »,
+et de visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER"), qui affiche ce que reçoit un vrai navigateur ; lire(…) n'en garde que le texte.
+Un dossier est une application ; les adresses sont dans le premier urls.py, celui de config d'abord ; un settings.py peut ajouter des réglages."""
+import contextlib, glob, html, importlib, io, json, logging, multiprocessing, os, re, signal, sys, tempfile, traceback, unittest
+from urllib.parse import parse_qsl
 
 try:
-    import django.core.management, django.db.models, django.forms, django.test, django.urls, django.views.generic  # noqa: F401
+    import django.core.checks, django.core.management, django.db.models, django.forms, django.test, django.urls, django.views.generic  # noqa: F401
 except ImportError:
     sys.exit(3)
 from django.conf import settings
@@ -28,6 +30,30 @@ def essayer(nom):
     if nom: print(nom, ":", "aucun test trouvé" if not vu.testsRun else "vert" if vu.wasSuccessful() else "rouge")
 
 
+class Visiteur:
+    """Le même du début à la fin : il garde ses cookies, et renvoie le jeton du dernier formulaire qu'il a vu. Un code ne s'écrit que s'il n'est pas 200."""
+    navigateur = jeton = derniere = None
+
+    def demander(self, geste, adresse, champs=""):
+        if geste == "GET": r = self.navigateur.get(adresse)
+        else: r = self.navigateur.post(adresse, {**dict(parse_qsl(champs, keep_blank_values=True)), **({"csrfmiddlewaretoken": self.jeton} if self.jeton else {})})
+        vu = re.search(r'name="csrfmiddlewaretoken" value="(\w+)"', r.content.decode())
+        if vu: self.jeton = vu[1]
+        return r
+
+    def visiter(self, *demandes, texte=False):
+        self.navigateur = self.navigateur or django.test.Client(enforce_csrf_checks=True)
+        for d in demandes:
+            if d != "ACTUALISER": self.derniere = d.split(" ", 2)
+            if self.derniere[0] == "POST" and not self.jeton:                                 # le formulaire, avant de l'envoyer
+                self.navigateur.raise_request_exception = False; self.demander("GET", self.derniere[1]); self.navigateur.raise_request_exception = True
+            r = self.demander(*self.derniere)
+            page = "\n".join(l.strip() for l in re.sub(r'<input type="hidden" name="csrfmiddlewaretoken"[^>]*>', "", r.content.decode()).split("\n") if l.strip())
+            if texte: page = " ".join(html.unescape(re.sub(r"<[^>]*>", " ", page)).split())
+            if 300 <= r.status_code < 400: self.derniere = ["GET", r.url]; print("→", r.url)
+            else: print(*[x for x in [r.status_code if r.status_code != 200 else "", "" if r.status_code >= 400 and "<!doctype" in r.content[:20].decode().lower() else page] if x])
+
+
 def monter(fichiers):
     for f, texte in fichiers.items():
         if f:
@@ -35,20 +61,23 @@ def monter(fichiers):
             with open(f, "w", encoding="utf8") as s: s.write(texte)
     sys.path.insert(0, os.getcwd())
     applis = sorted({f.split("/")[0] for f in fichiers if f and "/" in f} - {"config", "templates"})
-    adresses = [f[:-3].replace("/", ".") for f in ["config/urls.py", *(a + "/urls.py" for a in applis)] if f in fichiers]
-    siens = vars(importlib.import_module("config.settings")) if "config/settings.py" in fichiers else {}
+    adresses, reglages = [[f[:-3].replace("/", ".") for f in (a + nom for a in ["config", *applis]) if f in fichiers] for nom in ("/urls.py", "/settings.py")]
+    siens = vars(importlib.import_module(reglages[0])) if reglages else {}
     settings.configure(**{**dict(
         SECRET_KEY="jeu", ALLOWED_HOSTS=["*"], USE_TZ=True, TIME_ZONE="Europe/Brussels", LOGIN_URL="/entrer/", STATIC_URL="static/", ROOT_URLCONF=adresses[0] if adresses else "django.contrib.staticfiles.urls",
         INSTALLED_APPS=["django.contrib." + a for a in ("admin", "auth", "contenttypes", "sessions", "messages", "staticfiles")] + applis,
         MIDDLEWARE=["django.contrib.sessions.middleware.SessionMiddleware", "django.middleware.common.CommonMiddleware", "django.middleware.csrf.CsrfViewMiddleware", "django.contrib.auth.middleware.AuthenticationMiddleware", "django.contrib.messages.middleware.MessageMiddleware"],
         TEMPLATES=[{"BACKEND": "django.template.backends.django.DjangoTemplates", "DIRS": ["templates"], "APP_DIRS": True, "OPTIONS": {"context_processors": ["django.template.context_processors.request", "django.contrib.auth.context_processors.auth", "django.contrib.messages.context_processors.messages"]}}],
-        DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"], DEFAULT_AUTO_FIELD="django.db.models.BigAutoField"), **{k: v for k, v in siens.items() if k.isupper()}})
+        DATABASES={"default": {"ENGINE": "django.db.backends.sqlite3", "NAME": ":memory:"}}, PASSWORD_HASHERS=["django.contrib.auth.hashers.MD5PasswordHasher"], DEFAULT_AUTO_FIELD="django.db.models.BigAutoField",
+        MIGRATION_MODULES=dict.fromkeys(["admin", "auth", "contenttypes", "sessions"])), **{k: v for k, v in siens.items() if k.isupper()}})
     django.setup()
+    graves = [e.msg for e in django.core.checks.run_checks() if e.is_serious()]                # ce que Django refuse avant même d'ouvrir
+    if graves: raise django.core.management.base.SystemCheckError(graves[0])
     django.core.management.call_command("migrate", run_syncdb=True, verbosity=0)
 
 
 def jouer(travail):
-    texte, arret, dit = travail[0], "", io.StringIO()
+    texte, arret, dit, moi = travail[0], "", io.StringIO(), Visiteur()
     def trop(*_): raise TimeoutError("sans fin")
     signal.signal(signal.SIGALRM, trop); signal.alarm(8)
     logging.disable(logging.CRITICAL)
@@ -56,7 +85,7 @@ def jouer(travail):
         os.chdir(ici)
         try:
             fichiers = ranger(texte); monter(fichiers)
-            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer})
+            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True)})
         except BaseException as e:
             arret = "sans fin" if str(e) == "sans fin" else traceback.format_exception_only(e)[-1].strip()
         os.chdir("/")
