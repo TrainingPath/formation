@@ -187,7 +187,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"django"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -259,6 +259,12 @@ la page, le décalage des lignes compte, pas le nombre d'espaces ; les notes et 
 règles dans `serveur` (sur l'épisode, et l'étape peut en changer un morceau dans `preuve.serveur`). Tout ce qu'il sait faire est décrit en tête de `http.js`. `enveloppe: true` évite de
 faire recopier `HTTP/1.1`, `Host` et `Content-Type`. Dans `dans`, une ligne `###` sépare deux requêtes. On n'écrit pas la réponse attendue : c'est celle que reçoit la solution, et l'on
 annonce ses codes, `codes: "201 200"`. À chaque vérification, `_outils/jeu/banc-http.js` renvoie les mêmes requêtes à un vrai serveur, avec un vrai client et le vrai curl, et compare.
+
+**MySQL** : un épisode qui dit `moteur: "mysql"` parle à `mysql.js`, un petit MySQL écrit pour les leçons, sans réseau. SQLite ne connaît ni `AUTO_INCREMENT`, ni `CALL`, ni
+les décimales de MySQL ; lui, si, jusqu'aux messages d'erreur. Rien ne change dans le format, sauf deux choses : une `requete` n'a pas d'`attendu` (c'est ce que rend sa `solution` ; voir
+avec `--voir`), et le code des autres étapes a pour preuve `{ lang: "mysql" }`, avec `voir` s'il n'affiche rien, `exception` s'il doit être refusé. `NOW()` répond toujours le 15 janvier 2027,
+à 9 heures. À chaque vérification, `_outils/jeu/banc-mysql.js` rejoue tous les ordres, justes et faux, sur un vrai serveur, et compare lignes, noms de colonnes, comptes et refus. Ce que
+`mysql.js` ne connaît pas (`EXPLAIN`, les curseurs, les droits…), il le dit ; ces leçons-là se jouent autrement.
 
 **YAML** (`"yaml"`) : la page compare, le décalage compte. `sortie` est ce que la machine y lit, en JSON, clés rangées.
 

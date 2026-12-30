@@ -753,7 +753,7 @@
       const auto = t.cols.map((c, k) => c.auto ? k : -1).filter(k => k >= 0); if (auto.length > 1 || (auto.length && ![t.pk, ...t.uniques.map(u => u.cols), ...t.index.map(u => u.cols)].some(k => k && k[0] === auto[0]))) refus(1075);
       auto.forEach(k => { t.cols[k].nul = false; }); if ((o.options || {}).AUTO_INCREMENT) t.suivant = +o.options.AUTO_INCREMENT;
       b.tables.set(o.nom, t); if (r) { const place = r.cols.map(c => t.cols.findIndex(x => bas(x.nom) === bas(c.nom))); r.lignes.forEach((l, i) => { const x = t.cols.map(() => null); place.forEach((k, j) => { x[k] = this.convertir(l[j], t.cols[k].type, t.cols[k].nom, i + 1); }); t.lignes.push(x); }); }
-      return r && r.lignes.length;
+      return r ? r.lignes.length : undefined;
     }
     defaut(c) { if (c.def && c.def.t === "lit" && c.def.v !== null) try { c.def = lit(this.convertir(c.def.v, c.type, c.nom)); } catch (x) { refus(1067, c.nom); } }
     alter(o) {
@@ -805,7 +805,7 @@
       const t = this.visee(this.table(o.nom, o.db)), cols = o.cols ? o.cols.map(n => { const k = t.cols.findIndex(c => bas(c.nom) === bas(n)); return k < 0 ? refus(1054, n, "field list") : k; }) : t.cols.map((c, k) => k), kAuto = t.cols.findIndex(c => c.auto);
       const r = o.q && this.requete(o.q, env), l = r ? r.lignes : o.valeurs; if (r && r.cols.length !== cols.length) refus(1136, 1); if (!r) l.forEach((v, i) => { if (v.length !== cols.length && !(v.length === 0 && !o.cols)) refus(1136, i + 1); });
       if (this.auto && this.transaction === null) this.depart = null;
-      let premier = 0, touchees = 0, pris = 0, reserve = 0; const tete = t.suivant;
+      let premier = 0, touchees = 0, pris = 0, reserve = 0, doubles = 0; const tete = t.suivant;
       try { l.forEach((valeurs, i) => {
         const x = t.cols.map(() => undefined); (valeurs.length ? cols : []).forEach((k, j) => { const v = r ? valeurs[j] : valeurs[j].t === "defaut" ? undefined : this.val(valeurs[j], { haut: env, sc: [{ alias: t.nom, cols: t.cols }], l: [x.map(y => y === undefined ? null : y)] }); x[k] = v; });
         try {
@@ -821,10 +821,10 @@
           this.respecter(t, x);                                    // le numéro ne se prend qu'ici : une ligne refusée plus haut n'en use pas, un doublon si
           if (kAuto >= 0 && +x[kAuto] === 0) { x[kAuto] = new Dec(genere = t.suivant++); pris++; if (!r && !reserve) reserve = genere + l.length; }
           let j = this.jumelle(t, x);
-          if (j && o.remplace) { while (j) { this.effacer(t, [j.r]); touchees++; j = this.jumelle(t, x); } }
+          if (j && o.remplace) { while (j) { this.effacer(t, [j.r]); touchees++; doubles++; j = this.jumelle(t, x); } }
           else if (j && o.sinon) {
             const sc = [{ alias: t.nom, cols: t.cols }], neuve = j.r.slice(), e = { sc: o.alias ? [...sc, { alias: o.alias, cols: t.cols }] : sc, l: o.alias ? [neuve, x] : [neuve], haut: env, nouvelle: { cols: t.cols, l: x } };
-            const pose = o.alias ? o.sinon.map(p => ({ c: { ...p.c, q: p.c.q || t.nom }, e: p.e })) : o.sinon; touchees += this.changer(t, j.r, neuve, pose, e, i + 1) ? 2 : 0; return;
+            const pose = o.alias ? o.sinon.map(p => ({ c: { ...p.c, q: p.c.q || t.nom }, e: p.e })) : o.sinon; if (this.changer(t, j.r, neuve, pose, e, i + 1)) { touchees += 2; doubles++; } return;
           } else if (j) refus(1062, j.v, j.nom);
           this.rattacher(t, x); t.lignes = [...t.lignes, x]; if (kAuto >= 0 && !genere && x[kAuto] !== null && +x[kAuto] >= t.suivant) t.suivant = +x[kAuto] + 1; if (genere && !premier) premier = genere;
           this.ranger(t); touchees++; this.declencher(t, "AFTER", "INSERT", x, null);
@@ -832,6 +832,7 @@
       }); } finally { t.suivant = Math.max(t.suivant, reserve); }   // plusieurs lignes d'un coup : leurs numéros sont pris ensemble
       if (r && pris) { let n = 1; while (n < pris + 1) n *= 2; t.suivant = Math.max(t.suivant, tete + n - 1); }      // INSERT … SELECT réserve ses numéros par paquets : 1, 2, 4…
       if (premier) this.dernier = premier;
+      this.bilan = r || l.length > 1 ? "Records: " + l.length + "  Duplicates: " + (o.sinon || o.remplace ? doubles : l.length - touchees) + "  Warnings: " + (this.avis || []).length : "";
       return touchees;
     }
     /* Une ligne change : ses règles, ses liens, et ceux qui pointaient vers elle. */
@@ -887,18 +888,18 @@
     }
     /* Exécute un ordre déjà lu. Rend ce qu'il affiche, ou combien de lignes il touche. */
     executer(o, env = null) {
-      const dedans = env && (env.declencheur || env.locaux), DDL = /^(creer|drop|alter|truncate)/;
+      const dedans = env && (env.declencheur || env.locaux), DDL = /^(creer|drop|alter|truncate)/; if (/^(creer|drop|alter|truncate|debut|commit|rollback|savepoint)/.test(o.t)) this.compte = 0;
       if (DDL.test(o.t)) this.transaction = null;                  // changer une table valide la transaction en cours
       else if (!this.auto && !this.transaction && /^(insert|update|delete|requete)$/.test(o.t)) this.transaction = { photo: this.photo(), points: [] };
       switch (o.t) {
-        case "requete": { const r = this.requete(o, env), dans = o.dans || o.corps.dans; if (!dans) { const s = { cols: r.cols.map(c => c.nom), lignes: r.lignes }; if (env && env.declencheur) refus(1415); this.sorties.push(s); return s; } if (dans.length !== r.cols.length) refus(1222); if (r.lignes.length > 1) refus(1172); if (r.lignes.length) dans.forEach((c, i) => this.ranger1(c, r.lignes[0][i], env)); return; }
+        case "requete": { const r = this.requete(o, env), dans = o.dans || o.corps.dans; if (!dans) { const s = { cols: r.cols.map(c => c.nom), lignes: r.lignes }; if (env && env.declencheur) refus(1415); this.sorties.push(s); return s; } if (dans.length !== r.cols.length) refus(1222); if (r.lignes.length > 1) refus(1172); this.compte = r.lignes.length; if (r.lignes.length) dans.forEach((c, i) => this.ranger1(c, r.lignes[0][i], env)); return { touchees: this.compte }; }
         case "insert": case "update": case "delete": {
-          const p = this.photo(), avant = strict; this.avis = null; this.trouvees = null;
+          const p = this.photo(), avant = strict; this.avis = null; this.trouvees = null; this.bilan = "";
           try { strict = !o.ignore; this.touchees = o.t === "insert" ? this.insert(o, env) : o.t === "update" ? this.update(o, env) : this.supprimer(o, env); } catch (x) { if (!this.occupees.length) this.remettre(p); this.touchees = -1; throw x; } finally { strict = avant; }
-          return { touchees: this.touchees, trouvees: this.trouvees };
+          this.compte = this.touchees; return { touchees: this.touchees, dit: this.bilan || (o.t === "update" ? "Rows matched: " + this.trouvees + "  Changed: " + this.touchees + "  Warnings: 0" : "") };
         }
         case "truncate": { const t = this.table(o.nom, o.db), f = this.fksVers(t).find(x => x.t !== t); if (f) refus(1701, this.direFk(f.t, f.f, true)); t.lignes = []; t.suivant = 1; return { touchees: 0 }; }
-        case "creerTable": return { touchees: this.creerTable(o) || 0 };
+        case "creerTable": { const n = this.creerTable(o); return { touchees: n || 0, dit: n === undefined ? "" : "Records: " + n + "  Duplicates: 0  Warnings: 0" }; }
         case "creerBase": if (this.bases.has(o.nom)) { if (o.si) return { touchees: 1 }; refus(1007, o.nom); } this.creerBase(o.nom); return { touchees: 1 };
         case "creerVue": { const b = this.base(o.db); if (b.tables.has(o.nom) || (b.vues.has(o.nom) && !o.rempl)) refus(1050, o.nom); const r = this.requete(o.q, null), d = r.cols.find((c, i) => !o.cols && r.cols.findIndex(x => bas(x.nom) === bas(c.nom)) < i); if (d) refus(1060, d.nom); b.vues.set(o.nom, o); return { touchees: 0 }; }
         case "creerProc": case "creerFonc": { const m = o.t === "creerProc" ? "procs" : "foncs"; if (this.base()[m].has(bas(o.nom))) { if (o.si) return { touchees: 0 }; refus(1304, o.t === "creerProc" ? "PROCEDURE" : "FUNCTION", o.nom); } this.base()[m].set(bas(o.nom), o); return { touchees: 0 }; }
@@ -914,7 +915,7 @@
           }
           return { touchees: 0 };
         }
-        case "alter": { const t = this.table(o.nom, o.db), avant = { ...t, cols: t.cols.map(c => ({ ...c })), uniques: t.uniques.map(u => ({ ...u })), index: t.index.map(u => ({ ...u })), fks: t.fks.map(u => ({ ...u })), checks: t.checks.slice() }; try { this.alter(o); } catch (x) { Object.assign(t, avant); throw x; } return { touchees: 0 }; }
+        case "alter": { const t = this.table(o.nom, o.db), avant = { ...t, cols: t.cols.map(c => ({ ...c })), uniques: t.uniques.map(u => ({ ...u })), index: t.index.map(u => ({ ...u })), fks: t.fks.map(u => ({ ...u })), checks: t.checks.slice() }; try { this.alter(o); } catch (x) { Object.assign(t, avant); throw x; } return { touchees: 0, dit: "Records: 0  Duplicates: 0  Warnings: 0" }; }
         case "use": this.base(o.nom); this.db = o.nom; return {};
         case "show": { const r = this.montrer(o); this.sorties.push(r); return r; }
         case "debut": this.transaction = { photo: this.photo(), points: [] }; return { touchees: 0 };
@@ -922,9 +923,9 @@
         case "rollback": { const x = this.transaction; if (!o.point) { if (x) this.remettre(x.photo); this.transaction = null; return { touchees: 0 }; } const i = x ? x.points.map(p => bas(p.nom)).lastIndexOf(bas(o.point)) : -1; if (i < 0) refus(1305, "SAVEPOINT", o.point); this.remettre(x.points[i].photo); x.points.length = i + 1; return { touchees: 0 }; }
         case "savepoint": { const x = this.transaction; if (o.libere) { const i = x ? x.points.findIndex(p => bas(p.nom) === bas(o.nom)) : -1; if (i < 0) refus(1305, "SAVEPOINT", o.nom); x.points.length = i; } else if (x) { x.points = x.points.filter(p => bas(p.nom) !== bas(o.nom)); x.points.push({ nom: o.nom, photo: this.photo() }); } return { touchees: 0 }; }
         case "call": {
-          const f = this.base().procs.get(bas(o.nom)); if (!f) refus(1305, "PROCEDURE", this.db + "." + o.nom); if (o.args.length !== f.params.length) refus(1318, "PROCEDURE", this.db + "." + f.nom, f.params.length, o.args.length); if (++this.profondeur > 20) inconnu("une procédure qui s'appelle sans fin");
+          const f = this.base().procs.get(bas(o.nom)); if (!f) refus(1305, "PROCEDURE", this.db + "." + o.nom); if (o.args.length !== f.params.length) refus(1318, "PROCEDURE", this.db + "." + f.nom, f.params.length, o.args.length); this.compte = 0; if (++this.profondeur > 20) inconnu("une procédure qui s'appelle sans fin");
           const locaux = {}; f.params.forEach((p, i) => { if (p.g !== "IN" && !/^(var|col)$/.test(o.args[i].t)) refus(1414, i + 1, this.db + "." + f.nom); locaux[bas(p.nom)] = { type: p.type, v: p.g === "OUT" ? null : this.convertir(this.val(o.args[i], env), p.type, p.nom) }; });
-          try { this.executer(f.corps, { locaux }); } finally { this.profondeur--; } f.params.forEach((p, i) => { if (p.g !== "IN") this.ranger1(o.args[i], locaux[bas(p.nom)].v, env); }); return { touchees: Math.max(0, this.touchees) };
+          try { this.executer(f.corps, { locaux }); } finally { this.profondeur--; } f.params.forEach((p, i) => { if (p.g !== "IN") this.ranger1(o.args[i], locaux[bas(p.nom)].v, env); }); return { touchees: this.compte };
         }
         case "set": for (const { c, e } of o.l) this.ranger1(c, this.val(e, env), env); return { touchees: 0 };
         case "signal": return refus(1644, this.val(o.e, env));
@@ -939,14 +940,14 @@
     /* ---------- 9. le client ---------- */
     /* Joue un texte entier : tous ses ordres, l'un après l'autre, jusqu'au premier refus. */
     jouer(brut) {
-      const resultats = [];
-      for (const ordre of decouper(brut)) {
+      const resultats = [], ordres = decouper(brut); if (ordres.ouvert) return { resultats, erreur: "Une apostrophe ou un guillemet ouvre un texte, et rien ne le referme : MySQL attend la suite." };
+      for (const ordre of ordres) {
         this.sorties = [];
         try {
           const L = new Lecteur(ordre); if (L.j.k === "fin") continue; const o = L.ordre(); if (L.j.k !== "fin") L.faute();
           const r = this.executer(o) || {}, dit = n => "Query OK, " + n + (n === 1 ? " row" : " rows") + " affected";
           if (this.sorties.length) resultats.push(...this.sorties.map(s => ({ colonnes: s.cols, lignes: s.lignes.map(l => l.map(texte)) })));
-          else resultats.push({ message: o.t === "use" ? "Database changed" : r.trouvees === null || r.trouvees === undefined ? dit(r.touchees || 0) : dit(r.touchees) + " (Rows matched: " + r.trouvees + "  Changed: " + r.touchees + ")" });
+          else resultats.push({ message: o.t === "use" ? "Database changed" : dit(r.touchees || 0) + (r.dit ? "\n" + r.dit : "") });
         } catch (x) { if (!(x instanceof Refus)) throw x; resultats.push(...this.sorties.map(s => ({ colonnes: s.cols, lignes: s.lignes.map(l => l.map(texte)) }))); return { resultats, erreur: x.message }; }
       }
       return { resultats };
@@ -960,10 +961,10 @@
     while (i < t.length) {
       const m = (i === 0 || t[i - 1] === "\n") && /^[ \t]*delimiter[ \t]+(\S+)[^\n]*(\n|$)/i.exec(t.slice(i));
       if (m) { if (t.slice(d, i).trim()) l.push(t.slice(d, i)); fin = m[1]; d = i += m[0].length; continue; }
-      M.lastIndex = i; const x = M.exec(t); if (x) { i += x[0].length; continue; }
+      M.lastIndex = i; const x = M.exec(t); if (x) { i += x[0].length; continue; } if (/['"`]/.test(t[i])) l.ouvert = true;
       if (t.startsWith(fin, i)) { l.push(t.slice(d, i).trimEnd()); d = i += fin.length; } else i++;
     }
-    l.push(t.slice(d).trimEnd()); return l;
+    l.push(t.slice(d).trimEnd()); l.fin = fin; return l;
   }
 
   return { Base, decouper };

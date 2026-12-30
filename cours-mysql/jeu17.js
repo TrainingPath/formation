@@ -34,7 +34,7 @@ var JEU = {
     {
       type: "toucher",
       recit: "Tison renifle. Il se lève de son coussin. Dessous, il y a quelque chose de rond, couleur de cuivre. « Je l'ai trouvé avant vous. Je ne l'ai pas dit : toi, tu disais tout à Oncle Praline. »",
-      demande: "Deux écritures : un œuf de moins chez Tison, un de plus chez Madame Tiède. Le train s'éteint entre les deux. Dans une transaction, que reste-t-il ?",
+      demande: "Un œuf de moins chez Tison, un de plus chez Madame Tiède. Tout s'éteint entre les deux. Dans une transaction, que reste-t-il ?",
       choix: [
         { t: "La première écriture, sans la seconde", non: "C'est ce qui arriverait <em>sans</em> transaction : l'œuf ne serait plus chez personne." },
         { t: "Rien : tout redevient comme avant", oui: true },

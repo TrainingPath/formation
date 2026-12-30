@@ -774,8 +774,29 @@ Indices déjà semés : « écrit, barre, te le rend » (3) ; la glacière (3) ;
 | API 19 | 304, trente-six mille cinq cents nuits ; Cachet devant la tour, une brique retirée | leçon 20 : tant que quelqu'un demande, elle ne sort pas |
 | API 20 | sa machine, neuf cents lettres les nuits de 503 ; il lit enfin le contrat | leçon 21 : « et si elle croit qu'on l'a oubliée ? » |
 | API 21 | on ne lui envoie rien ; 410 ; trois jours plus tard, une lettre que personne n'a demandée | rien : le livre est fini |
+| MySQL 1 | Agrafe, contrôleuse, t'embauche à 23 h 56 ; la table des passagers est arrachée | leçon 2 : sa jumelle, Flâne |
+| MySQL 2 | dos à dos ; un numéro donné n'est jamais redonné ; un billet refusé use quand même le sien | leçon 3 : une valise rouge, que personne n'a portée |
+| MySQL 3 | Oncle Praline et sa glacière ; Agrafe « écrit, barre, te le rend » ; Madame Tiède court, et reçoit le 48 | leçon 4 : « et si on le cherchait ensemble ? » |
+| MySQL 4 | la couchette 47 est faite, avec une bouillotte dedans ; de la lumière sous la porte du fourgon | leçon 5 : une boîte, et des gants |
+| MySQL 5 | le Gobeur, voleur d'œufs ; là où passe Madame Tiède, il y avait un œuf, et il n'y en a plus | leçon 6 : peser sa boîte |
+| MySQL 6 | trente-huit kilos de pralines ; la boîte est vide ; la valise rouge n'a pas été pesée | leçon 7 : un vieux billet roussi |
+| MySQL 7 | Vesprée, la dragonne, a acheté un billet il y a vingt et une nuits pour quelqu'un sans nom | leçon 8 : Oncle Praline a oublié son sachet |
+| MySQL 8 | neuf tasses, huit noms ; « Au fourgon », gratté sous les tasses par Madame Tiède | leçon 9 : la neige tient sur cinq toits |
+| MySQL 9 | trente-huit degrés au dixième près, au wagon 6 | leçon 10 : Flâne a fait des copies de la clé pour tout le monde |
+| MySQL 10 | la valise rouge appartient au 47 ; Tison a disparu, « il doit avoir trouvé les biscuits » | leçon 11 : dans la valise, un carton |
+| MySQL 11 | un nid, vide : le 47 était un œuf ; Tison revient avec un coussin et s'assied dessus | leçon 12 : « qu'est-ce que j'ai manqué ? » |
+| MySQL 12 | seize minutes ; Agrafe savait ; « tant qu'il est là » | leçon 13 : « qui, moi ? », disent-ils en même temps |
+| MySQL 13 | entrés, jamais sortis : Oncle Praline et Tison ; le tunnel | leçon 14 : la page des visites est blanche |
+| MySQL 14 | l'`UPDATE` sans `WHERE` de Flâne ; `TRUNCATE`, donc exprès ; à Val-Muet, un petit dragon de trois semaines | leçon 15 : Madame Tiède n'est pas une voleuse |
+| MySQL 15 | avec les règles d'Agrafe, l'œuf n'aurait pas pu monter ; elles se retournent | leçon 16 : « une fenêtre, dans le registre » |
+| MySQL 16 | le Gobeur, c'est Oncle Praline ; la vue qui ment | leçon 17 : « ce n'était pas une tache » |
+| MySQL 17 | la transaction annulée, le numéro gardé ; Tison couvait l'œuf ; Madame Tiède est sage-femme | leçon 18 : amener l'œuf à Vesprée |
+| MySQL 18 | cinq wagons dans le noir, une phrase à la fois | leçon 19 : douze œufs, bleus de froid |
+| MySQL 19 | les pièges ; le Gobeur reste à Trois-Soupirs ; Tison lui rend ses pralines | leçon 20 : les douze s'éveillent, et ils ont froid |
+| MySQL 20 | tout le train couve | leçon 21 : la dernière porte |
+| MySQL 21 | `COMMIT` ; Tison vole ; 47, Aubade | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque » et « La Tour des choses perdues » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues » et « Personne au numéro 47 » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

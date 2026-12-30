@@ -9239,3 +9239,22 @@ Au bout de la jetée, une tour sans porte. On y glisse une lettre, une réponse 
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   3 016 gestes, rien de caché ; contraste le plus bas, 4,96, sur 874 écrans, dans les deux thèmes.
 - Cinq pannes provoquées une par une, dans le petit serveur et dans les épisodes : chacune a été vue.
+
+## Les jeux de MySQL : « Personne au numéro 47 », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Une nuit, un train tiré par une dragonne, quarante-sept passagers. Et le dernier billet porte le numéro 48.
+
+- **On parle à un vrai petit MySQL.** `mysql.js` (nouveau, à la racine) lit le SQL de MySQL et répond comme lui, dans la page, sans réseau : `AUTO_INCREMENT` et ses trous, `DECIMAL` au
+  centime, InnoDB et MyISAM, clés étrangères, vues, transactions, procédures, déclencheurs, et les messages d'erreur, mot pour mot, avec leur sens en français. SQLite, que le site utilise
+  ailleurs, ne connaît rien de tout cela.
+- **Il est comparé à un vrai serveur** à chaque vérification : `_outils/jeu/banc-mysql.js` rejoue chaque ordre, juste ou faux, et compare les lignes, les colonnes, les comptes et les refus.
+  Avant d'écrire les épisodes, 355 ordres de plus, dont tous les extraits des 21 leçons, ont été joués des deux côtés.
+- `EXPLAIN` (leçon 16) n'y est pas : il dépend de ce que le vrai serveur sait de ses tables. L'épisode le fait lire, sans l'exécuter.
+- Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 84 bonnes réponses acceptées, 308 vides ou fausses refusées avec un message utile, 306 ordres joués sur les deux serveurs.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes ; une seule chose dépasse de l'écran d'un petit téléphone : la solution de l'épisode 20, qui a seize lignes. Contraste le plus bas, 4,98, sur 882 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans le petit MySQL et dans un épisode : chacune a été vue.
