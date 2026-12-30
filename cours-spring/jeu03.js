@@ -19,7 +19,7 @@ var JEU = {
         { t: "Marguerite", non: "<code>bureau.guichet</code> est sous la racine, lui aussi. Elle recompte derrière toi." },
         { t: "Galanthe", oui: true }
       ],
-      preuve: { lang: "spring", dans: ["// Bureau.java", "@SpringBootApplication public class Bureau { public static void main(String[] args) { SpringApplication.run(Bureau.class, args); } }", "// bureau/atelier/Veronique.java", "@Component public class Veronique { }", "// bureau/guichet/Marguerite.java", "@Component public class Marguerite { }", "// dehors/Galanthe.java", "@Component public class Galanthe { }", "// console", "for (String nom : List.of(\"Veronique\", \"Marguerite\", \"Galanthe\")) if (!contexte.containsBean(nom.toLowerCase())) System.out.println(nom);"], sortie: "Galanthe" },
+      preuve: { lang: "spring", dans: ["@", "// Bureau.java", "@SpringBootApplication public class Bureau { public static void main(String[] args) { SpringApplication.run(Bureau.class, args); } }", "// bureau/atelier/Veronique.java", "@Component public class Veronique { }", "// bureau/guichet/Marguerite.java", "@Component public class Marguerite { }", "// dehors/Galanthe.java", "@Component public class Galanthe { }", "// console", "for (String nom : List.of(\"Veronique\", \"Marguerite\", \"Galanthe\")) if (!contexte.containsBean(nom.toLowerCase())) System.out.println(nom);"], sortie: "Galanthe" },
       indices: [
         "Qui est rangé <em>sous</em> <code>bureau</code> ?",
         "Un sous-paquet commence par le même nom, suivi d'un point.",

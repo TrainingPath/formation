@@ -58,7 +58,7 @@ var JEU = {
         { t: "OK", non: "Presque ! 200 OK, c'est le code. Ici, c'est un autre mot : « debout », en anglais." },
         { t: "DOWN", non: "Ça, ce serait la mauvaise nouvelle." }
       ],
-      preuve: { lang: "spring", dans: ["// pom : web, actuator", "// console", "System.out.println(demander(\"GET /actuator/health\").body().replaceAll(\".*\\\"status\\\":\\\"(\\\\w+)\\\".*\", \"$1\"));"] },
+      preuve: { lang: "spring", dans: ["@", "// pom : web, actuator", "// console", "System.out.println(demander(\"GET /actuator/health\").body().replaceAll(\".*\\\"status\\\":\\\"(\\\\w+)\\\".*\", \"$1\"));"] },
       indices: [
         "Deux lettres, en majuscules.",
         "Quand on est en vie, on tient…",

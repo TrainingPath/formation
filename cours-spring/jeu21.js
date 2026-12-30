@@ -57,7 +57,7 @@ var JEU = {
         { t: "Spring", oui: true },
         { t: "Personne", non: "Une méthode ne se lance pas toute seule. Quelqu'un l'appelle, au bon moment." }
       ],
-      preuve: { lang: "spring", dans: ["// Espion.java", "@RestController public class Espion { @GetMapping(\"/qui\") public String qui() { return StackWalker.getInstance().walk(f -> f.anyMatch(x -> x.getClassName().startsWith(\"org.springframework.web.\"))) ? \"Spring\" : \"Personne\"; } }", "// console", "if (demander(\"GET /matin\").body().equals(\"Il fait jour.\")) visiter(\"GET /qui\");"], sortie: "Spring" },
+      preuve: { lang: "spring", dans: ["@", "// Espion.java", "@RestController public class Espion { @GetMapping(\"/qui\") public String qui() { return StackWalker.getInstance().walk(f -> f.anyMatch(x -> x.getClassName().startsWith(\"org.springframework.web.\"))) ? \"Spring\" : \"Personne\"; } }", "// console", "if (demander(\"GET /matin\").body().equals(\"Il fait jour.\")) visiter(\"GET /qui\");"], sortie: "Spring" },
       indices: [
         "Tu as posé une étiquette, et tu n'as rien fait d'autre.",
         "C'est la première leçon : qui appelle le code de qui ?",
