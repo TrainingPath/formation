@@ -10,86 +10,44 @@ RUN dotnet publish src/Ludotheque -c Release -o /app --no-restore
 FROM mcr.microsoft.com/dotnet/aspnet:10.0
 WORKDIR /app
 COPY --from=build /app .
-USER app
-EXPOSE 8080
-ENTRYPOINT ["dotnet","Ludotheque.dll"]
 # terminal
 printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
-dotnet new sln -n Ludotheque --format sln > /dev/null
+command dotnet new sln -n Ludotheque > /dev/null; ls *.sln*
+rm -f *.slnx; command dotnet new sln -n Ludotheque --format sln > /dev/null
 command dotnet new web -n Ludotheque -o src/Ludotheque > /dev/null
 command dotnet new xunit -n Ludotheque.Tests -o tests/Ludotheque.Tests > /dev/null
-dotnet sln add src/Ludotheque tests/Ludotheque.Tests > /dev/null
-docker build -q -t $COMPOSE_PROJECT_NAME . 2>&1 | grep -v "^#\|^$" | tail -8
-===
-leçon 17 : le même, sans la solution
-# Dockerfile
-FROM mcr.microsoft.com/dotnet/sdk:10.0 AS build
-WORKDIR /src
-COPY *.csproj .
-RUN dotnet restore
-COPY . .
-RUN dotnet publish -c Release -o /app --no-restore
-FROM mcr.microsoft.com/dotnet/aspnet:10.0
-WORKDIR /app
-COPY --from=build /app .
-USER app
-EXPOSE 8080
-ENTRYPOINT ["dotnet","Coquille.dll"]
-# .dockerignore
-bin/
-obj/
-# terminal
-printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
-dotnet new web -n Coquille -o . > /dev/null
-docker build -q -t $COMPOSE_PROJECT_NAME . > /dev/null
-docker run --rm --entrypoint whoami $COMPOSE_PROJECT_NAME
-docker run --rm --entrypoint dotnet $COMPOSE_PROJECT_NAME ef database update 2>&1 | head -3 || true
-docker run --rm --entrypoint dotnet $COMPOSE_PROJECT_NAME --list-sdks | wc -l
-docker images --format '{{.Repository}} {{.Size}}' | grep "$COMPOSE_PROJECT_NAME\|dotnet"
-docker run -d --name $COMPOSE_PROJECT_NAME-c -P $COMPOSE_PROJECT_NAME > /dev/null; sleep 3; curl -s http://$(docker port $COMPOSE_PROJECT_NAME-c 8080 | head -1)/; echo; docker rm -f $COMPOSE_PROJECT_NAME-c > /dev/null
-===
-leçon 3 : l'ordre restore, build, test, et le format
-# terminal
-printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
-command dotnet new xunit -n Coquille.Tests -o . > /dev/null
-rm -rf obj bin
-echo "--- build --no-restore d'abord"; dotnet build --no-restore -c Release 2>&1 | grep -m1 error || true
-echo "--- test --no-build d'abord"; dotnet restore > /dev/null; dotnet test --no-build -c Release 2>&1 | tail -3 || true
-echo "--- dans l'ordre"; dotnet format --verify-no-changes; dotnet build --no-restore -c Release 2>&1 | tail -3; dotnet test --no-build -c Release 2>&1 | tail -3
-cat *.csproj
+dotnet sln add src/Ludotheque tests/Ludotheque.Tests > /dev/null; rm global.json
+docker build --progress=plain -t $COMPOSE_PROJECT_NAME . 2>&1 | grep "error" | head -3
 ===
 leçon 12 : le seuil, avec le collecteur, puis avec coverlet.msbuild
 # terminal
 printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new classlib -n Vents -o Vents > /dev/null
-echo 'public class Vent { public int Stock; public bool Louable() => Stock > 0; public string Jamais() { var s = "a"; s += "b"; s += "c"; return s; } }' > Vents/Class1.cs
+printf 'public class Vent\n{\n    public int Stock;\n    public bool Louable() => Stock > 0;\n    public string Jamais()\n    {\n        var s = "a";\n        s += "b";\n        s += "c";\n        s += "d";\n        return s;\n    }\n}\n' > Vents/Class1.cs
 command dotnet new xunit -n Vents.Tests -o Vents.Tests > /dev/null
 echo 'public class T { [Xunit.Fact] public void A() => Xunit.Assert.True(new Vent { Stock = 1 }.Louable()); }' > Vents.Tests/UnitTest1.cs
 cd Vents.Tests; dotnet add reference ../Vents > /dev/null
-echo "--- collecteur"; dotnet test --collect:"XPlat Code Coverage" /p:Threshold=80 /p:ThresholdType=line 2>&1 | tail -4; echo "code ${PIPESTATUS[0]}"
+echo "--- collecteur"; dotnet test --collect:"XPlat Code Coverage" /p:Threshold=80 /p:ThresholdType=line > sortie 2>&1 && echo "vert" || echo "rouge"; tail -4 sortie
 grep -o 'line-rate="[0-9.]*"' TestResults/*/coverage.cobertura.xml | head -1
 dotnet add package coverlet.msbuild > /dev/null
-echo "--- msbuild"; dotnet test /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line 2>&1 | tail -12 || true; echo "code ${PIPESTATUS[0]}"
+echo "--- msbuild"; dotnet test /p:CollectCoverage=true /p:Threshold=80 /p:ThresholdType=line > sortie 2>&1 && echo "vert" || echo "rouge"; tail -6 sortie
 ===
-leçon 2 : Pomelo avec .NET 10
+leçon 2 : Pomelo avec EF Core 10
 # terminal
 printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new web -n Coquille -o . > /dev/null
-dotnet add package Pomelo.EntityFrameworkCore.MySql 2>&1 | tail -2
-dotnet add package Microsoft.EntityFrameworkCore.Design 2>&1 | tail -4 || true
-grep PackageReference *.csproj
-dotnet build 2>&1 | grep -m2 "error\|warn\|Warn" || true
+dotnet add package Pomelo.EntityFrameworkCore.MySql > /dev/null 2>&1
+dotnet add package Microsoft.EntityFrameworkCore.Design --version 10.0.1 2>&1 | grep -i "error\|warn" | head -4 || true
+grep PackageReference *.csproj || true
+echo 'using Microsoft.EntityFrameworkCore; var b = WebApplication.CreateBuilder(args); b.Services.AddDbContext<C>(o => o.UseMySql("Server=127.0.0.1;User=root;Password=root;Database=essai", ServerVersion.AutoDetect("Server=127.0.0.1;User=root;Password=root"))); var app = b.Build(); using (var s = app.Services.CreateScope()) Console.WriteLine(s.ServiceProvider.GetRequiredService<C>().Database.EnsureCreated()); class C(DbContextOptions<C> o) : DbContext(o) { public DbSet<J> Js => Set<J>(); } class J { public int Id { get; set; } }' > Program.cs
+dotnet run 2>&1 | grep -v "warning" | head -5 || true
 ===
-leçon 19 : AddDbContextCheck, sans rien ajouter
+leçon 19 : AddDbContextCheck, sans rien ajouter ; puis /health quand la base s'arrête
 # terminal
 printf '{ "sdk": { "version": "10.0.100", "rollForward": "latestFeature" } }' > global.json
 command dotnet new web -n Coquille -o . > /dev/null
-dotnet add package Microsoft.EntityFrameworkCore.Sqlite > /dev/null
-echo 'using Microsoft.EntityFrameworkCore; var b = WebApplication.CreateBuilder(args); b.Services.AddDbContext<C>(o => o.UseSqlite("Data Source=x.db")); b.Services.AddHealthChecks().AddDbContextCheck<C>(); var app = b.Build(); app.MapHealthChecks("/health"); app.Run(); class C(DbContextOptions<C> o) : DbContext(o) { }' > Program.cs
-dotnet build 2>&1 | grep -m1 error || echo "compile"
-===
-leçon 18 : le tag, la version
-# terminal
-GITHUB_REF_NAME=v1.0.0; echo "VERSION=${GITHUB_REF_NAME#v}"
-command -v trivy || echo "pas de trivy"
-docker compose version --short
+dotnet add package Microsoft.EntityFrameworkCore.Sqlite --version 10.0.1 > /dev/null
+echo 'using Microsoft.EntityFrameworkCore; var b = WebApplication.CreateBuilder(args); b.Services.AddDbContext<C>(o => o.UseSqlite("Data Source=/tmp/rien/x.db")); b.Services.AddHealthChecks().AddDbContextCheck<C>(); var app = b.Build(); app.MapHealthChecks("/health"); app.Run(); class C(DbContextOptions<C> o) : DbContext(o) { }' > Program.cs
+dotnet build 2>&1 | grep -m1 "error" || echo "compile"
+dotnet add package Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore --version 10.0.1 > /dev/null
+dotnet build 2>&1 | grep -m1 "error" || echo "compile, avec le paquet"
