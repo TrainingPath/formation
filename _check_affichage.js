@@ -42,6 +42,7 @@ const PARTOUT = new Set((EN_LIGNE + " " + BLOCS).split(" "));
 const ATTRIBUTS = /^(\s+[a-zA-Z-]+(=("[^"]*"|'[^']*'))?)*\s*\/?$/;
 function balisePerdue(texte) {
   texte = texte.replace(/<button type="button" class="at-essayer">([^<]*)<\/button>/g, "$1");          // « ▶ Essayer cet exemple », d'atelier.js
+  texte = texte.replace(/<svg [^<>]*role="img" aria-label="[^"]+"[^<>]*>[\s\S]*?<\/svg>/g, "");                       // un dessin, à condition qu'il dise ce qu'il montre
   const ouvertes = [];
   for (const [tout, ferme, nom, reste] of texte.matchAll(/<(\/?)([a-zA-Z][\w:.-]*)([^<>]*)>|<[a-zA-Z\/!?]/g)) {
     const permises = ouvertes.includes("pre") && nom !== "pre" ? DANS_PRE : PARTOUT;

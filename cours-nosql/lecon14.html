@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 14</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 14,
+  title: "Chercher vite",
+  subtitle: "Les index : ne plus tourner toutes les pages.",
+  theory: `
+<h3>1. Toutes les pages, une par une</h3>
+<p>Bastien a posé des capteurs dans trois nichoirs. Une température par heure et par nichoir : 1 440 mesures en vingt jours. On veut celles du nichoir 2, pendant deux jours. <code>explain</code> raconte comment MongoDB s'y prend.</p>
+<div class="exemple" data-regle='{"nosql":{"donnees":"mesures"}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">const bilan = recherche =&gt; {
+  const e = recherche.explain("executionStats").executionStats
+  return { trouves: e.nReturned, cles: e.totalKeysExamined, documents: e.totalDocsExamined }
+}
+bilan(db.mesures.find({
+  nichoir: 2,
+  quand: { $gte: ISODate("2026-05-10"), $lt: ISODate("2026-05-12") }
+}))</pre>
+<div class="at-vu at-java at-nosql" data-dit="48 réponses, mais 1 440 documents lus"><pre class="at-terminal bd-large"><span class="bd-invite">carnet&gt; const bilan = recherche =&gt; { …
+</span><span class="bd-invite">carnet&gt; bilan(db.mesures.find({ …
+</span><span class="bd-dit">{ trouves: 48, cles: 0, documents: 1440 }
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-invite">carnet&gt; const bilan = recherche =&gt; { …
+</span><span class="bd-invite">carnet&gt; bilan(db.mesures.find({ …
+</span><span class="bd-dit">{
+  trouves: 48,
+  cles: 0,
+  documents: 1440
+}
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>MongoDB a tout lu. Sur trois nichoirs, on ne sent rien. Sur trois millions de mesures, la page tourne dans le vide.</p>
+
+<h3>2. L'index, à la fin du livre</h3>
+<p>Un index est une <strong>liste triée</strong>, rangée à part, avec un renvoi vers chaque document. On y trouve tout de suite le bon endroit.</p>
+<div class="exemple" data-regle='{"nosql":{"donnees":"mesures","avant":"const bilan = c =&gt; { const e = c.explain(&#39;executionStats&#39;).executionStats; return { trouves: e.nReturned, cles: e.totalKeysExamined, documents: e.totalDocsExamined } }"}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.mesures.createIndex({ nichoir: 1, quand: 1 })
+bilan(db.mesures.find({
+  nichoir: 2,
+  quand: { $gte: ISODate("2026-05-10"), $lt: ISODate("2026-05-12") }
+}))</pre>
+<div class="at-vu at-java at-nosql" data-dit="48 réponses, 48 documents lus"><pre class="at-terminal bd-large"><span class="bd-invite">carnet&gt; db.mesures.createIndex({ nichoir: 1, quand: 1 })
+</span><span class="bd-dit">nichoir_1_quand_1
+</span><span class="bd-invite">carnet&gt; bilan(db.mesures.find({ …
+</span><span class="bd-dit">{ trouves: 48, cles: 48, documents: 48 }
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-invite">carnet&gt; db.mesures.createIndex({ nichoir: 1, quand: 1 })
+</span><span class="bd-dit">nichoir_1_quand_1
+</span><span class="bd-invite">carnet&gt; bilan(db.mesures.find({ …
+</span><span class="bd-dit">{
+  trouves: 48,
+  cles: 48,
+  documents: 48
+}
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>La même recherche, trente fois moins de travail. Ta requête n'a pas changé d'une lettre : MongoDB choisit l'index tout seul.</p>
+
+<h3>3. Lire un plan</h3>
+<pre class="pseudo">COLLSCAN             // toute la collection, document par document
+IXSCAN               // on suit un index
+FETCH                // on va chercher les documents désignés par l'index
+SORT                 // on trie en mémoire, une fois tout trouvé
+totalKeysExamined    // le nombre de lignes d'index regardées
+totalDocsExamined    // le nombre de documents ouverts</pre>
+<p>La règle à garder : <strong>documents lus ≈ réponses rendues</strong>. Mille lus pour trois rendus, il manque un index. <code>explain</code> tout court donne le plan. Avec <code>"executionStats"</code>, il donne aussi les comptes.</p>
+
+<h3>4. L'ordre des champs compte</h3>
+<p>Un annuaire est trié par nom, puis par prénom. Trouver « Dupont, Nour » est facile. Trouver toutes les Nour, sans connaître le nom ? Il faut tout lire.</p>
+<p>L'index <code>{ nichoir: 1, quand: 1 }</code> fonctionne pareil :</p>
+<ul>
+<li>« nichoir 2 » : oui ;</li>
+<li>« nichoir 2, en mai » : oui ;</li>
+<li>« en mai », sans le nichoir : <strong>non</strong>.</li>
+</ul>
+<p>Un index sert donc aussi à ses premiers champs. Si tu as <code>{ nichoir: 1, quand: 1 }</code>, un index <code>{ nichoir: 1 }</code> seul ne sert plus à rien.</p>
+
+<h3>5. Égalité, tri, intervalle</h3>
+<p>« Les trois heures les plus chaudes du nichoir 2, entre le 10 et le 12 mai. » Dans quel ordre ranger les champs ? D'abord ceux qui valent <strong>exactement</strong> quelque chose, puis ceux du <strong>tri</strong>, puis ceux qui ont un <strong>intervalle</strong>.</p>
+<div class="exemple" data-regle='{"nosql":{"donnees":"mesures","avant":"const bilan = c =&gt; { const e = c.explain(&#39;executionStats&#39;).executionStats; return { trouves: e.nReturned, cles: e.totalKeysExamined, documents: e.totalDocsExamined } }; db.mesures.createIndex({ nichoir: 1, quand: 1 })"}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">const chaud = () =&gt; db.mesures.find({
+  nichoir: 2,
+  quand: { $gte: ISODate("2026-05-10"), $lt: ISODate("2026-05-12") }
+}).sort({ temperature: -1 }).limit(3)
+bilan(chaud())
+db.mesures.createIndex({ nichoir: 1, temperature: -1, quand: 1 })
+bilan(chaud())</pre>
+<div class="at-vu at-java at-nosql" data-dit="Trois réponses, trois documents"><pre class="at-terminal bd-large"><span class="bd-invite">carnet&gt; const chaud = () =&gt; db.mesures.find({ …
+</span><span class="bd-invite">carnet&gt; bilan(chaud())
+</span><span class="bd-dit">{ trouves: 3, cles: 48, documents: 48 }
+</span><span class="bd-invite">carnet&gt; db.mesures.createIndex({ nichoir: 1, temperature: -1, quand: 1 })
+</span><span class="bd-dit">nichoir_1_temperature_-1_quand_1
+</span><span class="bd-invite">carnet&gt; bilan(chaud())
+</span><span class="bd-dit">{ trouves: 3, cles: 8, documents: 3 }
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-invite">carnet&gt; const chaud = () =&gt; db.mesures.find({ …
+</span><span class="bd-invite">carnet&gt; bilan(chaud())
+</span><span class="bd-dit">{
+  trouves: 3,
+  cles: 48,
+  documents: 48
+}
+</span><span class="bd-invite">carnet&gt; db.mesures.createIndex({ nichoir: 1, temperature: -1, quand: 1 })
+</span><span class="bd-dit">nichoir_1_temperature_-1_quand_1
+</span><span class="bd-invite">carnet&gt; bilan(chaud())
+</span><span class="bd-dit">{
+  trouves: 3,
+  cles: 8,
+  documents: 3
+}
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Dans le premier bilan, MongoDB a ouvert 48 documents, puis les a triés. Dans le second, l'index est <strong>déjà</strong> trié par température : il s'arrête à la troisième bonne réponse.</p>
+
+<h3>6. Un index se paie</h3>
+<p>À chaque écriture, MongoDB met à jour <strong>tous</strong> les index. Ils occupent aussi de la mémoire. On en crée un par recherche fréquente, pas un par champ.</p>
+<pre class="pseudo">db.mesures.getIndexes()               // la liste de ceux qui existent
+db.mesures.dropIndex("nichoir_1")     // en supprimer un, par son nom</pre>
+<p>Il existe aussi un index qui fait le ménage. Avec <code>{ expireAfterSeconds: 2592000 }</code>, posé sur une date, chaque document s'efface tout seul après trente jours. MongoDB passe toutes les minutes.</p>`,
+  exercises: [
+    { type: "qcm", q: "Que veut dire <code>COLLSCAN</code> ?", opts: ["Toute la collection est lue", "La collection est compressée", "Un index est en construction", "Le résultat vient de la mémoire"], a: 0, exp: "<em>Collection scan</em>. Sur une grosse collection, c'est mauvais signe." },
+    { type: "qcm", q: "Et <code>IXSCAN</code> ?", opts: ["MongoDB suit un index", "MongoDB lit tout, neuf fois", "La recherche a échoué", "Un index manque, et il en propose un autre"], a: 0, exp: "<em>Index scan</em>." },
+    { type: "input", q: "La méthode qui raconte comment une recherche s'est passée : <code>______()</code>.", a: ["explain"], ph: "sept lettres", exp: "Avec <code>\"executionStats\"</code>, on a aussi les comptes." },
+    { type: "qcm", q: "3 réponses, 90 000 documents lus. Que se dire ?", opts: ["Il manque un index", "Tout va bien", "Il faut un <code>limit</code> plus grand", "La collection contient trop de champs différents"], a: 0, exp: "Documents lus et réponses devraient se ressembler." },
+    { type: "qcm", q: "Qu'est-ce qu'un index ?", opts: ["Une liste triée, avec un renvoi vers chaque document", "Une copie complète de la collection, plus petite", "Le premier champ d'un document", "Un résumé écrit par l'administrateur"], a: 0, exp: "Comme à la fin d'un livre." },
+    { type: "vf", q: "Pour profiter d'un nouvel index, il faut réécrire ses requêtes.", a: false, exp: "MongoDB le choisit tout seul." },
+    { type: "qcm", q: "Avec l'index <code>{ nichoir: 1, quand: 1 }</code>, quelle recherche reste lente ?", opts: ["<code>{ quand: … }</code>", "<code>{ nichoir: 2 }</code>", "<code>{ nichoir: 2, quand: … }</code>", "<code>{ quand: …, nichoir: 2 }</code>"], a: 0, exp: "L'ordre dans le filtre ne compte pas. L'ordre dans l'index, si." },
+    { type: "qcm", q: "On a déjà <code>{ nichoir: 1, quand: 1 }</code>. Que faire de l'index <code>{ nichoir: 1 }</code> ?", opts: ["Le supprimer, l'autre fait son travail", "Le garder, il est plus court", "Lui ajouter <code>temperature</code>", "Le recréer chaque semaine"], a: 0, exp: "Un index sert aussi à ses premiers champs." },
+    { type: "qcm", q: "Dans quel ordre ranger les champs d'un index ?", opts: ["Égalité, tri, intervalle", "Intervalle, tri, égalité", "Tri, intervalle, égalité", "L'ordre alphabétique"], a: 0, exp: "Ce qui est exact d'abord, ce qui est large à la fin." },
+    { type: "qcm", q: "« Les commandes du client 7, depuis janvier, de la plus chère à la moins chère. » Quel index ?", opts: ["<code>{ client: 1, prix: -1, jour: 1 }</code>", "<code>{ jour: 1, client: 1, prix: -1 }</code>", "<code>{ client: 1, jour: 1, prix: -1 }</code>", "<code>{ prix: -1, jour: 1, client: 1 }</code>"], a: 0, exp: "Client : égalité. Prix : tri. Jour : intervalle." },
+    { type: "vf", q: "Avec un index déjà dans l'ordre du tri, <code>limit(3)</code> permet de s'arrêter très tôt.", a: true, exp: "Sinon, il faut tout trouver, trier, puis couper." },
+    { type: "qcm", q: "Pourquoi ne pas créer un index sur chaque champ ?", opts: ["Chaque écriture devrait les mettre tous à jour", "MongoDB n'en accepte que trois", "Les index rendent les documents illisibles", "Ils effacent les anciens documents au bout d'un mois"], a: 0, exp: "Et ils occupent de la mémoire." },
+    { type: "qcm", q: "Que fait <code>expireAfterSeconds</code> ?", opts: ["Il efface les documents trop vieux", "Il arrête une recherche trop longue", "Il ferme la connexion", "Il supprime l'index après un certain temps"], a: 0, exp: "À poser sur un champ qui contient une date." },
+    { type: "vf", q: "Il y a toujours au moins un index dans une collection : celui de <code>_id</code>.", a: true, exp: "C'est lui qui interdit les doublons." },
+    { type: "input", q: "Pour voir les index d'une collection : <code>db.mesures.get______()</code>.", a: ["Indexes"], ph: "sept lettres, au pluriel, en anglais", exp: "Chacun a un nom, comme <code>nichoir_1</code>." }
+  ],
+  final: {
+    title: "Exercice final — La médiathèque",
+    intro: `<p>La collection <code>prets</code> d'une médiathèque compte deux millions de documents : <code>{ _id: 1, lecteur: 812, livre: 40, sortie: ISODate("2026-10-03"), rendu: false }</code>.</p>`,
+    questions: [
+      { type: "qcm", q: "La page « Mes prêts » montre les prêts d'un lecteur, du plus récent au plus ancien. Quel index ?", opts: ["<code>{ lecteur: 1, sortie: -1 }</code>", "<code>{ sortie: -1, lecteur: 1 }</code>", "<code>{ rendu: 1 }</code>", "<code>{ lecteur: 1 }, puis { sortie: -1 }</code>, deux index séparés"], a: 0, exp: "Égalité, puis tri." },
+      { type: "qcm", q: "<code>explain</code> annonce 12 réponses et 2 000 000 de documents lus. Quel mot trouve-t-on dans le plan ?", opts: ["<code>COLLSCAN</code>", "<code>IXSCAN</code>", "<code>TURBO</code>", "<code>_id_</code>"], a: 0, exp: "Toute la collection a défilé." },
+      { type: "qcm", q: "« Les prêts non rendus sortis avant septembre. » Quel index ?", opts: ["<code>{ rendu: 1, sortie: 1 }</code>", "<code>{ sortie: 1, rendu: 1 }</code>", "<code>{ livre: 1 }</code>", "<code>{ lecteur: 1, livre: 1, rendu: 1, sortie: 1 }</code>"], a: 0, exp: "Égalité sur <code>rendu</code>, intervalle sur <code>sortie</code>." },
+      { type: "vf", q: "Ajouter dix index à cette collection ralentirait chaque nouveau prêt.", a: true, exp: "Dix listes à tenir à jour, à chaque écriture." },
+      { type: "input", q: "Un index sur <code>lecteur</code> et <code>sortie</code> existe. L'index sur <code>______</code> seul devient inutile.", a: ["lecteur"], ph: "sept lettres", exp: "C'est le premier champ de l'autre." }
+    ],
+    solution: `<pre class="pseudo">db.prets.createIndex({ lecteur: 1, sortie: -1 })     // mes prêts, du plus récent au plus ancien
+db.prets.createIndex({ rendu: 1, sortie: 1 })         // les retards
+
+// et on vérifie, toujours
+db.prets.find({ lecteur: 812 }).sort({ sortie: -1 }).limit(12).explain("executionStats")</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-14-1", title: "La page des nichoirs", level: 2,
+      statement: `La page « Nichoirs » lance deux recherches, des milliers de fois par jour. Elles sont écrites ci-dessous, avec leur bilan. Aujourd'hui, elles lisent beaucoup trop.
+<br><br><strong>A.</strong> Les 5 dernières mesures d'un nichoir.
+<br><strong>B.</strong> Les 3 heures les plus froides d'un nichoir, sur quelques jours.
+<br><br>1. Crée <strong>un index pour A</strong> et <strong>un index pour B</strong>. A doit lire 5 documents, et B seulement 3.
+<br>2. Il existe déjà un index <code>nichoir_1</code>. Il ne sert plus à rien : supprime-le.
+<br>3. Les mesures doivent s'effacer toutes seules après <strong>60 jours</strong>, soit 5 184 000 secondes. Un index de plus, sur <code>quand</code> seul.`,
+      atelier: { depart: { "mongosh": `// déjà prêts : bilan(…), et les deux recherches
+// A : find({ nichoir: 2 }).sort({ quand: -1 }).limit(5)
+// B : find({ nichoir: 2, quand: { $gte: …, $lt: … } }).sort({ temperature: 1 }).limit(3)
+
+// 1. les deux index
+
+
+// 2. et 3.
+
+
+// la preuve
+bilan(A())
+bilan(B())
+` }, nosql: { donnees: "mesures", maintenant: "2026-05-21T10:00", avant: "db.mesures.createIndex({ nichoir: 1 }); const bilan = c => { const e = c.explain('executionStats').executionStats; return { trouves: e.nReturned, cles: e.totalKeysExamined, documents: e.totalDocsExamined } }; const A = () => db.mesures.find({ nichoir: 2 }).sort({ quand: -1 }).limit(5); const B = () => db.mesures.find({ nichoir: 2, quand: { $gte: ISODate('2026-05-10'), $lt: ISODate('2026-05-14') } }).sort({ temperature: 1 }).limit(3)" },
+        buts: [
+          ["A lit 5 documents, sans rien trier en mémoire", e => { const x = e.db.mesures.find({ nichoir: 2 }).sort({ quand: -1 }).limit(5).explain("executionStats"), s = x.executionStats; return s.totalDocsExamined === 5 && s.totalKeysExamined <= 6 && !/"SORT"/.test(JSON.stringify(x.queryPlanner)); }],
+          ["B lit 3 documents, sans rien trier en mémoire", e => { const x = e.db.mesures.find({ nichoir: 2, quand: { $gte: ISODate("2026-05-10"), $lt: ISODate("2026-05-14") } }).sort({ temperature: 1 }).limit(3).explain("executionStats"); return x.executionStats.totalDocsExamined === 3 && !/"SORT"/.test(JSON.stringify(x.queryPlanner)); }],
+          ["les deux marchent aussi pour les autres nichoirs", e => [1, 3].every(n => e.db.mesures.find({ nichoir: n }).sort({ quand: -1 }).limit(5).explain("executionStats").executionStats.totalDocsExamined === 5 && e.db.mesures.find({ nichoir: n, quand: { $gte: ISODate("2026-05-03"), $lt: ISODate("2026-05-06") } }).sort({ temperature: 1 }).limit(3).explain("executionStats").executionStats.totalDocsExamined === 3)],
+          ["l'index <code>nichoir_1</code> a disparu, et il n'y en a pas un de trop", e => { const L = e.db.mesures.getIndexes(); return !L.some(i => i.name === "nichoir_1") && L.length <= 4; }],
+          ["les mesures s'effacent d'elles-mêmes après 60 jours", e => e.db.mesures.getIndexes().some(i => Object.keys(i.key).join() === "quand" && Number(i.expireAfterSeconds) === 5184000)]
+        ],
+        faux: [
+          ["mongosh", "{ nichoir: 1, temperature: 1, quand: 1 }", "{ nichoir: 1, quand: 1, temperature: 1 }"],
+          ["mongosh", "{ nichoir: 1, quand: -1 }", "{ quand: -1, nichoir: 1 }"],
+          ["mongosh", "db.mesures.dropIndex(\"nichoir_1\")", ""],
+          ["mongosh", "expireAfterSeconds: 5184000", "expireAfterSeconds: 60"]
+        ] },
+      solution: { "mongosh": `// déjà prêts : bilan(…), et les deux recherches
+// A : find({ nichoir: 2 }).sort({ quand: -1 }).limit(5)
+// B : find({ nichoir: 2, quand: { $gte: …, $lt: … } }).sort({ temperature: 1 }).limit(3)
+
+// 1. les deux index
+db.mesures.createIndex({ nichoir: 1, quand: -1 })
+db.mesures.createIndex({ nichoir: 1, temperature: 1, quand: 1 })
+
+// 2. et 3.
+db.mesures.dropIndex("nichoir_1")
+db.mesures.createIndex({ quand: 1 }, { expireAfterSeconds: 5184000 })
+
+// la preuve
+bilan(A())
+bilan(B())
+` },
+      hints: ["Pour chaque recherche, écris : égalité, tri, intervalle. Pour A : égalité sur <code>nichoir</code>, tri sur <code>quand</code>, et rien d'autre.","Pour B : égalité sur <code>nichoir</code>, tri sur <code>temperature</code>, intervalle sur <code>quand</code>. L'index suit exactement cet ordre.","Le ménage : <code>db.mesures.createIndex({ quand: 1 }, { expireAfterSeconds: 5184000 })</code>. Et pour supprimer : <code>dropIndex(\"nichoir_1\")</code>."],
+      vrai: {"etapes":["Dans ton mongosh, fabrique dix mille documents avec une boucle <code>for</code> et <code>insertMany</code>.","Lance une recherche avec <code>explain(\"executionStats\")</code>, avant et après l'index. Note les deux nombres de documents lus.","Regarde aussi <code>executionTimeMillis</code>, le temps passé."],"voir":"tu sais dire, chiffres à l'appui, ce que ton index a fait gagner."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

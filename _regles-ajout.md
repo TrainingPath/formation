@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java), une maquette
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL), une maquette
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -254,6 +254,31 @@ TarifNuit ..|> Tarif
 ```
 
 `node _verify_java.js 12` refait la leçon 12 par le vrai JDK (21 ou plus), puis par le Java de la page, dans Chrome, et compare tout : ce que chaque exemple affiche, et chaque but, pour le départ, les fautes et la solution. Changer de version du moteur : le numéro en tête de `_outils/java/fabriquer.sh`, puis `bash _outils/java/fabriquer.sh`, et relancer ce contrôle.
+
+### Des ordres pour MongoDB et Redis (cours NoSQL)
+
+La page charge `carnet.js` (les données du cours), `../nosql.js`, puis `../atelier.js`. Avec `nosql: { … }`, les fichiers sont des ordres, et la page répond comme les vraies bases. Le nom du fichier dit qui parle :
+
+| Fichier | Ce qu'il contient |
+| --- | --- |
+| `mongosh` | des ordres de mongosh. Une suite s'écrit `find(…).sort(…)`, jamais une ligne qui commence par un point : le vrai mongosh ne la lirait pas |
+| `redis-cli` | une commande par ligne. `# …` est un commentaire, `Nour> SUBSCRIBE alertes` se passe dans la fenêtre de Nour, `(attendre 61)` fait avancer l'horloge |
+| `app.js`, et ses voisins | un programme Node, avec les paquets `mongodb` et `redis`, `node:crypto` (`randomUUID`) et `node:timers/promises` |
+| `*.java` | un `record` annoté `@Document`, une interface qui étend `MongoRepository`, et des appels `montrer(observations.…)`. La page traduit le nom de chaque méthode, `@Query` et `@Update`. Le reste du Java n'est pas lu |
+
+| Réglage de `nosql` | Ce que c'est |
+| --- | --- |
+| `donnees` | `"carnet"` (sans rien dire), `"vide"`, `"mesures"` (1 440 températures), `"carnet+mesures"`, ou `{ collection: […] }` |
+| `avant`, `redis` | des ordres mongosh, des commandes Redis, joués en silence avant ceux de l'élève |
+| `maintenant` | l'heure qu'il est : `"2026-11-08T09:00"` |
+| `lenteurs` | `{ mongo: 40, redis: 1 }`, en millisecondes, pour montrer ce qu'un cache fait gagner |
+| `erreur: true` | la solution a le droit d'afficher une erreur |
+
+Un but est `["ce qu'on doit voir", e => …]`. `e.trouve(db => db.observations.find({ … }).sort({ … }), 2)` : l'une des réponses de l'élève est celle de cette requête ; le numéro sert au message, et la requête est rejouée sur un second carnet, mélangé, pour démasquer une réponse recopiée. L'ordre des documents ne compte que si la requête attendue trie. `e.db` : la base, comme dans mongosh. `e.redis("GET", "a")`. `e.valeurs`, `e.ordres`, `e.sortie`, `e.code("mongosh")`. Pour un programme : `await e.importer("depot.js")`, `e.pilote()` (la base, par le pilote), `await e.redisNode()`, `await e.attendre(60)`, `e.dormir(20)`, `e.appels("mongo")`, `e.compte("observations", { … })`.
+
+**Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"nosql":{…}}'>` : un `<pre class="pseudo" data-f="mongosh">` par fichier, puis `<div class="at-vu at-java at-nosql" data-dit="…">` avec la réponse, une fois pour un écran large (`at-terminal bd-large`), une fois pour un téléphone (`bd-etroit`). `data-panne` annonce une erreur voulue.
+
+`node _verify_nosql.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node puis dans Chrome. `--vrai` rejoue exemples et solutions dans le vrai MongoDB, le vrai Redis et leurs vrais pilotes, avec Docker, puis des centaines d'ordres (`_outils/nosql/essais-mongo.txt`, `essais-redis.txt`). `--java` : la leçon 20, dans un vrai Spring. Ajouter un ordre que la page ne connaissait pas, c'est donc ajouter sa ligne dans ces fichiers.
 
 ---
 

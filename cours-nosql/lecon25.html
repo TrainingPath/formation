@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 25</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 25,
+  title: "Compter sans se tromper",
+  subtitle: "MULTI, WATCH, verrous, et une limite d'essais.",
+  theory: `
+<h3>1. Plusieurs commandes d'un bloc</h3>
+<p>Hugo note une observation. Il faut lui donner des points, compter l'observation, et l'annoncer. Entre deux commandes, une autre personne peut passer. <code>MULTI</code> met les commandes en attente. <code>EXEC</code> les lance <strong>toutes, d'affilée</strong>, sans que personne ne s'intercale.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">redis-cli</p><pre class="pseudo" data-f="redis-cli">MULTI
+ZINCRBY classement 2 hugo
+INCR observations:total
+EXEC</pre>
+<div class="at-vu at-java at-nosql" data-dit="Rangées, puis lancées ensemble"><pre class="at-terminal"><span class="bd-invite">redis&gt; MULTI
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; ZINCRBY classement 2 hugo
+</span><span class="bd-dit">QUEUED
+</span><span class="bd-invite">redis&gt; INCR observations:total
+</span><span class="bd-dit">QUEUED
+</span><span class="bd-invite">redis&gt; EXEC
+</span><span class="bd-dit">1) "2"
+2) (integer) 1
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Attention, ce n'est pas la transaction de MongoDB. Si une commande échoue au milieu, les autres sont <strong>quand même</strong> faites. Redis n'annule rien.</p>
+<pre class="pseudo">MULTI       # à partir d'ici, on met de côté
+EXEC        # tout lancer, d'affilée
+DISCARD     # finalement non : on oublie ce qui était de côté
+WATCH clé   # surveiller une clé, avant MULTI</pre>
+
+<h3>2. Si personne n'y a touché</h3>
+<p>« Le prix monte de 10 %, si personne ne l'a changé pendant que je calculais. » <code>WATCH</code> surveille la clé. Si elle bouge, <code>EXEC</code> ne fait <strong>rien</strong>, et répond <code>(nil)</code>.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">redis-cli</p><pre class="pseudo" data-f="redis-cli">SET prix:loupe 20
+WATCH prix:loupe
+GET prix:loupe
+Nour&gt; SET prix:loupe 25
+MULTI
+SET prix:loupe 22
+EXEC
+GET prix:loupe</pre>
+<div class="at-vu at-java at-nosql" data-dit="Nour est passée entre-temps"><pre class="at-terminal"><span class="bd-invite">redis&gt; SET prix:loupe 20
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; WATCH prix:loupe
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; GET prix:loupe
+</span><span class="bd-dit">"20"
+</span><span class="bd-invite">Nour&gt; SET prix:loupe 25
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; MULTI
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; SET prix:loupe 22
+</span><span class="bd-dit">QUEUED
+</span><span class="bd-invite">redis&gt; EXEC
+</span><span class="bd-dit">(nil)
+</span><span class="bd-invite">redis&gt; GET prix:loupe
+</span><span class="bd-dit">"25"
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le <code>(nil)</code> dit : « trop tard, recommence ». On relit, on recalcule, on réessaie. Sur cette page, <code>Nour&gt;</code> veut dire « dans la fenêtre de Nour ».</p>
+
+<h3>3. Un verrou bien fermé</h3>
+<p>À la leçon 24, le verrou valait <code>"1"</code>. Il a un défaut. Si ton travail dure plus longtemps que prévu, le verrou expire, quelqu'un d'autre le prend… et toi, en finissant, tu effaces <strong>le sien</strong>.</p>
+<p>On y met donc un <strong>jeton</strong>, un texte unique, et on ne l'efface que s'il est encore à nous.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">redis-cli</p><pre class="pseudo" data-f="redis-cli">SET verrou:rapport jeton-de-nour NX EX 30
+DELEX verrou:rapport IFEQ jeton-de-hugo
+DELEX verrou:rapport IFEQ jeton-de-nour</pre>
+<div class="at-vu at-java at-nosql" data-dit="Hugo n'ouvre pas la porte de Nour"><pre class="at-terminal"><span class="bd-invite">redis&gt; SET verrou:rapport jeton-de-nour NX EX 30
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; DELEX verrou:rapport IFEQ jeton-de-hugo
+</span><span class="bd-dit">(integer) 0
+</span><span class="bd-invite">redis&gt; DELEX verrou:rapport IFEQ jeton-de-nour
+</span><span class="bd-dit">(integer) 1
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<pre class="pseudo">SET verrou jeton NX EX 30      # le prendre, si personne ne l'a
+DELEX verrou IFEQ jeton        # le rendre, s'il est encore à nous</pre>
+<p><code>DELEX … IFEQ</code> : « efface, si la valeur est égale à ». Cette commande existe depuis Redis 8.4. Avant, il fallait un petit script. Dans Node, le jeton vient de <code>randomUUID()</code>.</p>
+
+<h3>4. Pas plus de cinq essais</h3>
+<p>Quelqu'un essaie mille codes à la suite. On compte ses essais, dans une clé qui s'efface après une minute.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">redis-cli</p><pre class="pseudo" data-f="redis-cli">INCR essais:hugo
+EXPIRE essais:hugo 60 NX
+INCR essais:hugo
+EXPIRE essais:hugo 60 NX
+TTL essais:hugo</pre>
+<div class="at-vu at-java at-nosql" data-dit="La minute part du premier essai"><pre class="at-terminal"><span class="bd-invite">redis&gt; INCR essais:hugo
+</span><span class="bd-dit">(integer) 1
+</span><span class="bd-invite">redis&gt; EXPIRE essais:hugo 60 NX
+</span><span class="bd-dit">(integer) 1
+</span><span class="bd-invite">redis&gt; INCR essais:hugo
+</span><span class="bd-dit">(integer) 2
+</span><span class="bd-invite">redis&gt; EXPIRE essais:hugo 60 NX
+</span><span class="bd-dit">(integer) 0
+</span><span class="bd-invite">redis&gt; TTL essais:hugo
+</span><span class="bd-dit">(integer) 60
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Ici, <code>NX</code> veut dire « seulement si elle n'a pas encore de limite ». Sans lui, chaque essai relancerait la minute. Au-delà de cinq, on refuse, et <code>TTL</code> dit combien de temps attendre.</p>
+
+<h3>5. Depuis Node</h3>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">app.js</p><pre class="pseudo" data-f="app.js">import { createClient } from "redis";
+
+const redis = await createClient({ url: process.env.REDIS_URL }).connect();
+
+const [essais] = await redis.multi()
+  .incr("essais:hugo")
+  .expire("essais:hugo", 60, "NX")
+  .exec();
+console.log("Essai n°", essais);
+
+await redis.close();</pre>
+<div class="at-vu at-java at-nosql" data-dit="Deux commandes, un seul voyage"><pre class="at-terminal"><span class="bd-dit">Essai n° 1
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><code>exec()</code> rend une liste : une réponse par commande, dans l'ordre. Et <code>multi()</code> fait un seul aller-retour, ce qui est aussi plus rapide.</p>
+
+<h3>6. Une seule fois</h3>
+<p>Une personne clique deux fois sur « Payer ». Deux demandes arrivent. La première prend une clé, la seconde trouve porte close.</p>
+<pre class="pseudo">SET fait:commande:812 1 NX EX 86400     # OK : je m'en occupe ; (nil) : déjà fait, je ne refais rien</pre>
+<p>On dit que l'action devient <strong>idempotente</strong> : la demander deux fois ne la fait pas deux fois.</p>`,
+  exercises: [
+    { type: "qcm", q: "Que fait Redis entre <code>MULTI</code> et <code>EXEC</code> ?", opts: ["Il met les commandes de côté", "Il les exécute une par une", "Il les refuse", "Il les envoie à MongoDB, qui les vérifie"], a: 0, exp: "Elles partiront toutes ensemble." },
+    { type: "input", q: "Pour lancer les commandes mises de côté : <code>______</code>.", a: ["EXEC"], ph: "quatre lettres", exp: "Pour les oublier : <code>DISCARD</code>." },
+    { type: "qcm", q: "Une commande échoue au milieu d'un <code>EXEC</code>. Que deviennent les autres ?", opts: ["Elles sont faites quand même", "Elles sont annulées", "Elles attendent une correction", "Celles d'avant restent, celles d'après sont annulées"], a: 0, exp: "Redis n'annule rien." },
+    { type: "qcm", q: "<code>EXEC</code> répond <code>(nil)</code>, après un <code>WATCH</code>. Que s'est-il passé ?", opts: ["La clé surveillée a changé", "La clé surveillée n'existe pas", "Toutes les commandes ont réussi", "Le délai de <code>WATCH</code> est dépassé d'une seconde"], a: 0, exp: "Rien n'a été fait. On relit, et on recommence." },
+    { type: "vf", q: "<code>WATCH</code> empêche les autres de modifier la clé.", a: false, exp: "Il ne bloque personne. Il prévient seulement que quelqu'un est passé." },
+    { type: "qcm", q: "Pourquoi mettre un jeton unique dans un verrou ?", opts: ["Pour n'effacer que le sien", "Pour qu'il soit plus long", "Pour le retrouver dans les sauvegardes", "Pour que Redis sache à qui envoyer un message"], a: 0, exp: "Le nôtre a pu expirer, et quelqu'un d'autre l'avoir pris." },
+    { type: "input", q: "« Efface, si la valeur est égale à… » : <code>DELEX clé ______ jeton</code>.", a: ["IFEQ"], ph: "quatre lettres", exp: "<em>If equal</em>." },
+    { type: "qcm", q: "<code>INCR essais:hugo</code>, puis <code>EXPIRE essais:hugo 60</code>, à chaque essai, sans <code>NX</code>. Quel est le défaut ?", opts: ["Chaque essai relance la minute", "Le compteur ne monte pas", "La clé disparaît tout de suite", "Redis refuse deux <code>EXPIRE</code> sur la même clé"], a: 0, exp: "Quelqu'un d'impatient resterait bloqué pour toujours." },
+    { type: "qcm", q: "Hugo a déjà fait cinq essais. Comment lui dire quand revenir ?", opts: ["Avec <code>TTL essais:hugo</code>", "Avec <code>GET essais:hugo</code>", "Avec <code>EXISTS essais:hugo</code>", "Impossible, seul Redis le sait"], a: 0, exp: "Le nombre de secondes restantes." },
+    { type: "qcm", q: "Dans Node, que rend <code>multi().incr(\"a\").incr(\"b\").exec()</code> ?", opts: ["Une liste de deux réponses", "Seulement la dernière réponse", "<code>\"OK\"</code>", "Un objet, avec les clés <code>a</code> et <code>b</code>"], a: 0, exp: "Une réponse par commande, dans l'ordre." },
+    { type: "qcm", q: "Une personne clique deux fois sur « Payer ». Quelle commande protège ?", opts: ["<code>SET fait:commande:812 1 NX EX 86400</code>", "<code>INCR commande:812</code>", "<code>GET commande:812</code>, puis <code>SET</code>", "<code>DEL fait:commande:812</code>, avant chaque paiement"], a: 0, exp: "La seconde reçoit <code>(nil)</code>." },
+    { type: "vf", q: "Une action idempotente peut être demandée deux fois sans dégât.", a: true, exp: "Comme appuyer deux fois sur le bouton de l'ascenseur." },
+    { type: "qcm", q: "Pourquoi un verrou doit-il toujours avoir une péremption ?", opts: ["Pour ne pas rester fermé si le programme tombe", "Pour économiser la mémoire", "Pour empêcher les autres de le voir", "Parce que <code>NX</code> ne marche pas sans <code>EX</code>"], a: 0, exp: "Sinon, tout le monde attend pour rien." },
+    { type: "qcm", q: "« Je lis le prix, je calcule, j'écris. » Comment savoir si quelqu'un est passé entre-temps ?", opts: ["<code>WATCH</code> avant de lire", "<code>MULTI</code> après avoir écrit", "<code>TTL</code> sur le prix", "Relire le prix deux fois, très vite"], a: 0, exp: "Puis <code>MULTI</code>, l'écriture, et <code>EXEC</code>." },
+    { type: "vf", q: "Pour ajouter 1 à un compteur, il faut <code>WATCH</code>, <code>GET</code>, puis <code>MULTI</code>.", a: false, exp: "<code>INCR</code> suffit : il est déjà d'un seul bloc." }
+  ],
+  final: {
+    title: "Exercice final — La billetterie",
+    intro: `<p>Un site vend des billets de concert. Chaque code promo sert une seule fois. Et des robots essaient des milliers de codes au hasard.</p>`,
+    questions: [
+      { type: "qcm", q: "Un code promo est utilisé. Comment être sûr qu'il ne serve qu'une fois ?", opts: ["<code>SET promo:ETE26 1 NX</code>", "<code>GET promo:ETE26</code>, puis <code>SET</code>", "<code>INCR promo</code>", "<code>EXPIRE promo:ETE26 1</code>"], a: 0, exp: "Vérifier et prendre, d'un seul geste." },
+      { type: "qcm", q: "Un robot essaie des codes sans arrêt. Que mettre en place ?", opts: ["Une limite d'essais par minute", "Un code promo plus joli", "Un classement des essais", "Un verrou général, qui bloque tous les visiteurs du site"], a: 0, exp: "<code>INCR</code> et <code>EXPIRE … NX</code>." },
+      { type: "qcm", q: "Une vente fait trois choses : baisser le stock, compter la vente, noter le client. Que gagne-t-on avec <code>MULTI</code> ?", opts: ["Personne ne s'intercale entre les trois", "Tout s'annule en cas d'erreur", "Les trois sont vérifiées par MongoDB", "Rien, Redis le fait sans qu'on le demande"], a: 0, exp: "D'affilée, sans interruption." },
+      { type: "vf", q: "Le programme tombe pendant qu'il tient le verrou. Avec <code>EX 30</code>, le site repart au bout de 30 secondes.", a: true, exp: "Le verrou se libère tout seul." },
+      { type: "input", q: "Le jeton d'un verrou, dans Node, vient de <code>random______()</code>.", a: ["UUID"], ph: "quatre lettres, en majuscules", exp: "Un texte que personne d'autre n'aura." }
+    ],
+    solution: `<pre class="pseudo">async function essayerCode(qui, code) {
+  const cle = "essais:" + qui;
+  const [essais] = await redis.multi().incr(cle).expire(cle, 60, "NX").exec();
+  if (essais &gt; 5) return "Trop d'essais. Attends " + await redis.ttl(cle) + " secondes.";
+
+  const pris = await redis.set("promo:" + code, qui, { condition: "NX" });
+  return pris ? "Code accepté" : "Ce code a déjà servi";
+}</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-25-1", title: "Le portier", level: 3,
+      statement: `Écris <code>portier.js</code>, avec trois fonctions qui protègent le site.
+<br>• <code>essayer(redis, qui)</code> : <strong>5</strong> essais par minute, à partir du premier. Elle rend <code>{ ok: true, reste: 4 }</code> après le premier essai, et <code>{ ok: false, attendre: 37 }</code> quand il n'en reste plus, avec les secondes à attendre.
+<br>• <code>uneFois(redis, cle, action)</code> : lance <code>action()</code> la première fois, et rend son résultat. Les fois suivantes, pendant <strong>24 heures</strong>, elle ne la lance pas et rend <code>"déjà fait"</code>.
+<br>• <code>avecVerrou(redis, nom, action)</code> : prend un verrou de <strong>30</strong> secondes, avec un jeton unique, lance <code>action()</code>, puis rend <strong>son</strong> verrou, même si l'action échoue. Si le verrou est déjà pris, elle rend <code>"occupé"</code>.`,
+      atelier: { depart: { "app.js": `import { createClient } from "redis";
+import { essayer, uneFois, avecVerrou } from "./portier.js";
+
+const redis = await createClient({ url: process.env.REDIS_URL }).connect();
+
+for (let i = 1; i <= 6; i++) console.log("Essai", i, await essayer(redis, "hugo"));
+
+const payer = async () => "payé";
+console.log(await uneFois(redis, "commande:812", payer));
+console.log(await uneFois(redis, "commande:812", payer));
+
+console.log(await Promise.all([
+  avecVerrou(redis, "rapport", async () => "rapport écrit"),
+  avecVerrou(redis, "rapport", async () => "rapport écrit")
+]));
+
+await redis.close();
+`, "portier.js": `import { randomUUID } from "node:crypto";
+
+export async function essayer(redis, qui) {
+
+}
+
+export async function uneFois(redis, cle, action) {
+
+}
+
+export async function avecVerrou(redis, nom, action) {
+
+}
+` }, lecture: ["app.js"], nosql: { donnees: "vide" },
+        buts: [
+          ["cinq essais passent, et le nombre restant descend jusqu'à 0", async e => { const { essayer } = await e.importer("portier.js"), r = await e.redisNode(), L = []; for (let i = 0; i < 5; i++) L.push(await essayer(r, "zoe")); return L.every((x, i) => x && x.ok === true && x.reste === 4 - i); }],
+          ["le sixième est refusé, avec le temps à attendre depuis le premier", async e => { const { essayer } = await e.importer("portier.js"), r = await e.redisNode(); for (let i = 0; i < 5; i++) { await essayer(r, "zoe"); await e.attendre(5); } const x = await essayer(r, "zoe"); return x.ok === false && x.attendre >= 34 && x.attendre <= 36; }],
+          ["une minute après, tout repart, et chacun a son compteur", async e => { const { essayer } = await e.importer("portier.js"), r = await e.redisNode(); for (let i = 0; i < 6; i++) await essayer(r, "zoe"); const autre = await essayer(r, "tom"); await e.attendre(61); const x = await essayer(r, "zoe"); return autre.ok === true && autre.reste === 4 && x.ok === true && x.reste === 4; }],
+          ["<code>uneFois</code> lance l'action une fois, même avec deux clics au même moment", async e => { const { uneFois } = await e.importer("portier.js"), r = await e.redisNode(); let n = 0; const L = await Promise.all([1, 2].map(() => uneFois(r, "z", async () => { n++; await e.dormir(20); return "payé"; }))); return n === 1 && L.slice().sort().join() === "déjà fait,payé"; }],
+          ["et de nouveau après 24 heures", async e => { const { uneFois } = await e.importer("portier.js"), r = await e.redisNode(); let n = 0; const f = () => uneFois(r, "y", async () => ++n); await f(); await e.attendre(86000); const a = await f(); await e.attendre(500); return a === "déjà fait" && await f() === 2; }],
+          ["deux actions en même temps : une passe, l'autre est « occupé », puis le verrou se rend", async e => { const { avecVerrou } = await e.importer("portier.js"), r = await e.redisNode(), f = () => avecVerrou(r, "x", async () => { await e.dormir(20); return "ok"; }), L = await Promise.all([f(), f()]); return L.slice().sort().join() === "occupé,ok" && await f() === "ok"; }],
+          ["l'action échoue : l'erreur passe, et le verrou est rendu", async e => { const { avecVerrou } = await e.importer("portier.js"), r = await e.redisNode(); try { await avecVerrou(r, "w", async () => { throw new Error("raté"); }); return false; } catch (x) { return x.message === "raté" && await avecVerrou(r, "w", async () => "ok") === "ok"; } }],
+          ["une action trop longue n'efface pas le verrou de quelqu'un d'autre", async e => { const { avecVerrou } = await e.importer("portier.js"), r = await e.redisNode(); let avant; await avecVerrou(r, "v", async () => { const [k] = (await r.keys("*v*")); avant = k; await e.attendre(31); await r.set(k, "celui-de-nour"); return "long"; }); return !!avant && await r.get(avant) === "celui-de-nour"; }]
+        ],
+        faux: [
+          ["portier.js", ".expire(cle, 60, \"NX\")", ".expire(cle, 60)"],
+          ["portier.js", "if (essais > 5)", "if (essais >= 5)"],
+          ["portier.js", "await redis.delEx(cle, { condition: \"IFEQ\", matchValue: jeton });", "await redis.del(cle);"],
+          ["portier.js", "  try {\n    return await action();\n  } finally {\n    await redis.delEx(cle, { condition: \"IFEQ\", matchValue: jeton });\n  }", "  const r = await action();\n  await redis.delEx(cle, { condition: \"IFEQ\", matchValue: jeton });\n  return r;"],
+          ["portier.js", "expiration: { type: \"EX\", value: 86400 }", "expiration: { type: \"EX\", value: 24 }"]
+        ] },
+      solution: { "portier.js": `import { randomUUID } from "node:crypto";
+
+export async function essayer(redis, qui) {
+  const cle = "essais:" + qui;
+  const [essais] = await redis.multi().incr(cle).expire(cle, 60, "NX").exec();
+  if (essais > 5) return { ok: false, attendre: await redis.ttl(cle) };
+  return { ok: true, reste: 5 - essais };
+}
+
+export async function uneFois(redis, cle, action) {
+  const libre = await redis.set("fait:" + cle, "1", {
+    condition: "NX",
+    expiration: { type: "EX", value: 86400 }
+  });
+  if (!libre) return "déjà fait";
+  return action();
+}
+
+export async function avecVerrou(redis, nom, action) {
+  const cle = "verrou:" + nom, jeton = randomUUID();
+  const libre = await redis.set(cle, jeton, {
+    condition: "NX",
+    expiration: { type: "EX", value: 30 }
+  });
+  if (!libre) return "occupé";
+  try {
+    return await action();
+  } finally {
+    await redis.delEx(cle, { condition: "IFEQ", matchValue: jeton });
+  }
+}
+` },
+      hints: ["<code>essayer</code> : la partie 5 donne les deux commandes. Le premier nombre rendu par <code>exec()</code> est le numéro de l'essai. Il reste <code>5 - essais</code>, et au-delà de 5, on demande <code>redis.ttl</code>.","<code>uneFois</code> : un <code>set</code> avec <code>condition: \"NX\"</code> et 86 400 secondes. S'il rend <code>null</code>, c'est déjà fait.","<code>avecVerrou</code> : même <code>set</code>, avec un <code>randomUUID()</code> comme valeur. Puis <code>try { return await action(); } finally { … }</code>, et dans le <code>finally</code> : <code>redis.delEx(cle, { condition: \"IFEQ\", matchValue: jeton })</code>."],
+      vrai: {"etapes":["Ouvre deux fenêtres redis-cli. Dans la première : <code>WATCH stock</code>, puis <code>MULTI</code>.","Dans la seconde, change <code>stock</code>. Reviens dans la première, et tape <code>EXEC</code>.","Ajoute une limite d'essais à la page de connexion d'un de tes projets. Essaie six fois."],"voir":"ton site te demande d'attendre, et tu sais dire combien de secondes."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

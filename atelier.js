@@ -1,7 +1,7 @@
 /* L'atelier : du code à écrire, dans un ou plusieurs fichiers, et l'écran qu'il dessine pour de vrai, dans un cadre à part.
    La page agit sur cet écran comme une personne (toucher un bouton, remplir un champ, lire) et dit ce qui marche.
      Atelier.poser({ depart: { "app.ts": "…" }, lecture: ["jeux.ts"], adresse: true, serveur: { jeux: […] }, buts: [[dit, async e => …], …] }, garde)
-     appareil: { position: [50.5, 4], refus: 1, delai: 200 } : une position d'essai, pour une application Angular. telephone: { … } : des pages, dans un téléphone (telephone.js). java: true : des classes Java, et ce que Main affiche (java.js).
+     appareil: { position: [50.5, 4], refus: 1, delai: 200 } : une position d'essai, pour une application Angular. telephone: { … } : des pages, dans un téléphone (telephone.js). java: true : des classes Java, et ce que Main affiche (java.js). nosql: { … } : des ordres pour MongoDB et Redis, ou une application qui leur parle (nosql.js).
      { tests: true, pannes: [[fichier, cherché, remplacé, dit], …] } : l'élève écrit des tests. Ils doivent passer sur le vrai code, et échouer sur chaque panne.
      Atelier.eprouver(atelier, fichiers) : les mêmes essais sans rien montrer, pour les contrôles du site.
    Le vrai Angular (angular.js, 1,7 Mo) n'est chargé qu'au premier lancement, et vient du site lui-même : ça marche sans connexion. */
@@ -88,6 +88,7 @@ var Atelier = (function () {
   const STYLE = "body{font:16px/1.5 system-ui,sans-serif;margin:14px;color:#1c2333;background:#fff}button,input,select,textarea{font:inherit;margin:2px 8px 2px 0}button{padding:4px 12px}a{color:#0b57a4}a:has(+a){margin-right:14px}img{max-width:100%}h1,h2,h3{margin:.4em 0;line-height:1.25}h1{font-size:1.8rem}h2{font-size:1.4rem}";
   function cadre(boite, x) {
     if (x.java) return Java.cadre(boite, x);
+    if (x.nosql) return NoSql.cadre(boite, x);
     if (x.telephone) return Telephone.cadre(boite, x, { dodo, serveur });                                    // des pages ordinaires, dans un téléphone d'essai
     const f = el("iframe", "at-cadre"); f.title = "L'écran de ton application"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-modals allow-forms");
     const C = { f, lignes: [], erreurs: [], serveur: null, surLigne: () => {}, surAdresse: () => {} }, minuteurs = new Set();
@@ -172,11 +173,13 @@ var Atelier = (function () {
   }
   async function juger(C, x, F) {
     if (x.java) { const r = x.buts ? await Java.essayer(F, x.buts) : { points: [] }; return r.premier ? [["ton programme ne démarre pas encore : Java bute sur la ligne " + r.premier.ligne + " de " + r.premier.fichier, false]] : r.points; }
+    if (x.nosql) return x.buts ? (await NoSql.essayer(F, x)).points : [];
     C.vitesse = x.telephone ? 25 : 1; C.muet = true;                                                           // au téléphone, une attente de cinq secondes n'en prend qu'un cinquième
     try { return x.tests && x.pannes ? await essayerTests(C, x, F) : x.buts ? await essayer(C, x, F) : []; } finally { C.vitesse = 1; C.muet = false; }
   }
   async function eprouver(x, fichiers) {
     if (x.java) return Java.eprouver(x, fichiers);
+    if (x.nosql) return NoSql.eprouver(x, fichiers);
     const boite = el("div"); boite.style.cssText = "position:fixed;left:0;top:0;width:700px;opacity:0;pointer-events:none;z-index:-1"; document.body.append(boite);
     try { const C = cadre(boite, x); await C.pret; const F = { ...x.depart, ...fichiers }, points = await juger(C, x, F); if (!points.length) await C.lancer(F); if (x.telephone) { C.vitesse = 25; await C.calme(); } for (const [g, ...a] of x.gestes || []) await main(C, F)[g](...a); if (x.apres) x.apres(C.W); return { points, erreurs: C.erreurs.slice(), lignes: C.lignes.slice(), texte: net(C.W.document.body.innerText), autour: net(boite.innerText), html: C.W.document.body.innerHTML }; } finally { boite.remove(); }
   }
@@ -198,7 +201,7 @@ var Atelier = (function () {
       if (e.key === "Escape") { sortir = true; return; }
       if (code.readOnly || e.isComposing) return;
       const inserer = (t, recul = 0) => { e.preventDefault(); const a = code.selectionStart, b = code.selectionEnd; code.setRangeText(t, a, b, "end"); if (recul) code.selectionStart = code.selectionEnd = code.selectionEnd - recul; code.dispatchEvent(new Event("input")); };
-      const cran = x.java ? "    " : "  ";
+      const cran = /\.java$/.test(ici) ? "    " : "  ";
       if (e.key === "Tab" && !e.shiftKey && !sortir) inserer(cran);
       else if (e.key === "Enter") { const debut = code.value.slice(0, code.selectionStart).split("\n").pop(), marge = debut.match(/^\s*/)[0], ouvre = /[{(\[]\s*$/.test(debut), ferme = ouvre && /^\s*[})\]]/.test(code.value.slice(code.selectionEnd)); inserer("\n" + marge + (ouvre ? cran : "") + (ferme ? "\n" + marge : ""), ferme ? marge.length + 1 : 0); }
       if (e.key !== "Tab") sortir = false;
@@ -215,7 +218,7 @@ var Atelier = (function () {
       const a = l.genre === "erreur" && (l.aide ?? aider(l.texte, x.telephone)); if (a) consoleBox.append(el("p", "at-aide", a)); consoleBox.hidden = false; };
     function preparer() {
       if (C) return C.pret;
-      const ecran = el("div", "at-ecran"), haut = el("div", "at-barre"), boite = el("div"), neuf = el("button", "", "⟳"); neuf.type = "button"; neuf.title = x.java ? "Relancer le programme" : "Recharger la page, comme dans un navigateur"; neuf.setAttribute("aria-label", x.java ? "Relancer le programme" : "Recharger la page");
+      const ecran = el("div", "at-ecran"), haut = el("div", "at-barre"), boite = el("div"), neuf = el("button", "", "⟳"); neuf.type = "button"; const relancer = x.java ? "Relancer le programme" : x.nosql ? "Relancer depuis le début" : "Recharger la page"; neuf.title = relancer; neuf.setAttribute("aria-label", relancer);
       neuf.addEventListener("click", async () => { const u = C.adresse(); consoleBox.replaceChildren(); consoleBox.hidden = true; await C.lancer(F, u, true); if (barre) barre.vider(); C.hauteur(); }); consoleBox = el("div", "at-console"); consoleBox.setAttribute("role", "log"); consoleBox.setAttribute("aria-label", "La console"); consoleBox.hidden = true;
       if (x.adresse) {
         const f = el("form"), champ = el("input"), passe = [], suivre = u => { champ.value = "http://localhost:4200" + u; };
@@ -223,7 +226,7 @@ var Atelier = (function () {
         barre = { suivre: (u, neuf) => { if (neuf) passe.push(u); else if (passe.length) passe[passe.length - 1] = u; else passe.push(u); suivre(u); retour.disabled = passe.length < 2; }, vider: () => { passe.length = 0; passe.push(C.adresse()); suivre(C.adresse()); retour.disabled = true; } };
         retour.addEventListener("click", async () => { passe.pop(); suivre(passe[passe.length - 1]); retour.disabled = passe.length < 2; await C.aller(passe[passe.length - 1]); });
         f.addEventListener("submit", async e => { e.preventDefault(); const u = champ.value.replace(/^https?:\/\/[^/]*/, "") || "/"; await C.lancer(F, u); barre.vider(); C.hauteur(); });
-      } else haut.append(el("span", "", x.java ? "Ce que ton programme affiche" : x.tests ? "Le rapport de tes tests" : x.telephone ? "Le téléphone d'essai" : "L'écran de ton application"), neuf);
+      } else haut.append(el("span", "", x.java ? "Ce que ton programme affiche" : x.nosql ? "Ce que répondent les bases" : x.tests ? "Le rapport de tes tests" : x.telephone ? "Le téléphone d'essai" : "L'écran de ton application"), neuf);
       ecran.append(haut, boite, consoleBox); vue.append(ecran); C = cadre(boite, x); if (C.telecommande) { ecran.classList.add("at-tel"); haut.after(C.telecommande(() => main(C, { ...F }))); } C.surAdresse = (u, neuf) => barre && barre.suivre(u, neuf);
       return C.pret;
     }
@@ -231,7 +234,7 @@ var Atelier = (function () {
     async function lancer() {
       await preparer(); C.surLigne = () => {}; if (C.attente) C.attente(); const points = await juger(C, x, { ...F }), premiere = C.erreurs[0];
       consoleBox.replaceChildren(); consoleBox.hidden = true; C.surLigne = ecrireLigne; const ok = await C.lancer({ ...F }); if (!C.lignes.some(l => l.genre === "erreur") && premiere && points.some(p => !p[1])) ecrireLigne({ genre: "erreur", texte: premiere });
-      if (barre) barre.vider(); C.hauteur(); if (!x.telephone && !x.java) new C.W.ResizeObserver(() => C.hauteur && C.f.isConnected && C.W.document.documentElement.scrollHeight > C.f.clientHeight && C.f.clientHeight < 560 && C.hauteur()).observe(C.W.document.body);
+      if (barre) barre.vider(); C.hauteur(); if (!x.telephone && !C.java) new C.W.ResizeObserver(() => C.hauteur && C.f.isConnected && C.W.document.documentElement.scrollHeight > C.f.clientHeight && C.f.clientHeight < 560 && C.hauteur()).observe(C.W.document.body);
       return { ok, points };
     }
     return { zone, vue, lancer, fichiers: () => ({ ...F }), remettre: () => { F = { ...x.depart }; montrer(ici); if (garde.ecrire) garde.ecrire(""); }, remplir: f => { F = { ...F, ...f }; montrer(ici); if (garde.ecrire) garde.ecrire(JSON.stringify(F)); } };

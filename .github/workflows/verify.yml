@@ -11,11 +11,22 @@ on:
 jobs:
   verify:
     name: verify (${{ matrix.partie }})
-    # Dix machines à la fois : les textes et les solutions, les jeux, ceux de SQL Server, ceux de Spring, ceux des projets, de Docker, du déploiement et de la sécurité (quatre machines), les pages, les ateliers de code. Chacune finit bien avant un quart d'heure.
+    # Onze machines à la fois : les textes et les solutions, les jeux, ceux de SQL Server, ceux de Spring, ceux des projets, de Docker, du déploiement et de la sécurité (quatre machines), les pages, les ateliers de code, le cours NoSQL. Chacune finit bien avant un quart d'heure.
     strategy:
       fail-fast: false
       matrix:
-        partie: [nosql]
+        partie: [textes, jeux, sqlserver, spring, projets, projets-2, projets-3, projets-4, pages, ateliers, nosql]
+        include:
+          - partie: projets
+            cours: cours-projet-java-pro
+          - partie: projets-2
+            cours: cours-projet-csharp-pro cours-projet-php-pro cours-projet-python-pro cours-projet-c-pro
+          - partie: projets-3
+            cours: cours-projet-cpp cours-projet-cpp-pro cours-cicd cours-securite
+            images: busybox python:3.14-slim registry:2
+          - partie: projets-4
+            cours: cours-docker
+            images: alpine busybox nginx:alpine python:3.14-slim mysql:8.4 registry:2
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Sur la branche de travail, un essai raté se lit dans son journal : il n'envoie pas de courrier. Partout ailleurs, sur main d'abord, il fait échouer la vérification.
@@ -32,7 +43,7 @@ jobs:
       # gcc, g++, python3 (avec le module sqlite3), php, dotnet et Chrome sont préinstallés sur ubuntu-latest.
       # java (mode fichier unique de _verify.js) nécessite un JDK : on l'installe.
       - name: Installer un JDK (pour la vérification Java)
-        if: matrix.partie == 'textes' || matrix.partie == 'jeux' || matrix.partie == 'spring' || matrix.partie == 'projets' || matrix.partie == 'ateliers'
+        if: matrix.partie == 'textes' || matrix.partie == 'jeux' || matrix.partie == 'spring' || matrix.partie == 'projets' || matrix.partie == 'ateliers' || matrix.partie == 'nosql'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -40,7 +51,7 @@ jobs:
 
       # Maven Central renvoie parfois les machines de GitHub (429, trop de demandes) : ce qu'il a déjà donné se garde d'une fois à l'autre.
       - name: Garder les bibliothèques de Maven
-        if: matrix.partie == 'spring' || matrix.partie == 'projets'
+        if: matrix.partie == 'spring' || matrix.partie == 'projets' || matrix.partie == 'nosql'
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
@@ -207,14 +218,6 @@ jobs:
           node _verify_jeu.js cours-sqlserver/jeu*.js
           node _verify_jeu.js cours-projet-csharp/jeu*.js
 
-      - name: NoSQL, essai
-        if: matrix.partie == 'nosql'
-        run: |
-          docker run --detach --name mongo --publish 27017:27017 mongo:9.0.9 --replSet haies --bind_ip_all
-          for i in $(seq 30); do docker exec mongo mongosh --quiet --eval 'rs.initiate({ _id: "haies", members: [{ _id: 0, host: "localhost:27017" }] }).ok' && break; sleep 1; done
-          sleep 3
-          node _outils/nosql/explorer.js
-
       # Les ~2 400 pages, ouvertes une par une dans Chrome, Internet coupé.
       - name: Ouvrir chaque page dans un navigateur (erreurs JavaScript, fichiers absents)
         if: matrix.partie == 'pages'
@@ -235,6 +238,16 @@ jobs:
       - name: Java dans la page (comparé au vrai JDK)
         if: matrix.partie == 'ateliers'
         run: node _verify_java.js
+
+      # mongo:9 et redis:8, les noms des leçons, désignent ici des versions précises : une nouvelle version ne casse pas la vérification un matin.
+      - name: Bases du cours NoSQL (la page répond comme le vrai MongoDB, le vrai Redis, leurs pilotes et le vrai Spring)
+        if: matrix.partie == 'nosql'
+        run: |
+          docker pull -q mongo:9.0.9 && docker tag mongo:9.0.9 mongo:9
+          docker pull -q redis:8.12.2 && docker tag redis:8.12.2 redis:8
+          node _verify_nosql.js
+          node _verify_nosql.js --vrai
+          node _verify_nosql.js --java
 
       - name: Vérifier qu'aucun artefact n'a été écrit dans le dépôt
         run: |

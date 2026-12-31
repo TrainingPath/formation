@@ -53,6 +53,7 @@ var CATALOGUE = {
 "cours-neerlandais-a2": ["🇳🇱","Néerlandais A2","nla2-j",30],
 "cours-neerlandais-b1": ["🇳🇱","Néerlandais B1","nlb1-j",30],
 "cours-neerlandais-b2": ["🇳🇱","Néerlandais B2","nlb2-j",30],
+"cours-nosql": ["🍃","NoSQL : MongoDB et Redis","nos28-l",28],
 "cours-patrons": ["🧱","Patrons de conception et SOLID","pat28-l",28],
 "cours-php": ["🐘","PHP","php21-l",31,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]],
 "cours-powerpoint": ["📊","PowerPoint","ppt21-j",21],

@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 12</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 12,
+  title: "Déplier, et joindre",
+  subtitle: "$unwind ouvre les listes, $lookup va chercher à côté.",
+  theory: `
+<h3>1. Compter dans une liste</h3>
+<p>« Quelle étiquette revient le plus souvent ? » Les étiquettes sont dans une liste. <code>$group</code> ne sait pas regrouper des morceaux de liste. Il faut d'abord les <strong>déplier</strong>.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.observations.aggregate([
+  { $match: { _id: 8 } },
+  { $unwind: "$tags" },
+  { $project: { espece: 1, tags: 1 } }
+])</pre>
+<div class="at-vu at-java at-nosql" data-dit="Un document entre, trois sortent"><pre class="at-terminal bd-large"><span class="bd-dit">[
+  { _id: 8, espece: "Martin-pêcheur d'Europe", tags: 'eau' },
+  { _id: 8, espece: "Martin-pêcheur d'Europe", tags: 'matin' },
+  { _id: 8, espece: "Martin-pêcheur d'Europe", tags: 'rare' }
+]
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-dit">[
+  {
+    _id: 8,
+    espece: "Martin-pêcheur d'Europe",
+    tags: 'eau'
+  },
+  {
+    _id: 8,
+    espece: "Martin-pêcheur d'Europe",
+    tags: 'matin'
+  },
+  {
+    _id: 8,
+    espece: "Martin-pêcheur d'Europe",
+    tags: 'rare'
+  }
+]
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><code>$unwind</code> fabrique une copie du document <strong>par élément</strong>. Dans chaque copie, <code>tags</code> n'est plus une liste, mais une seule valeur.</p>
+
+<h3>2. Déplier, puis regrouper</h3>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.observations.aggregate([
+  { $unwind: "$tags" },
+  { $group: { _id: "$tags", fois: { $sum: 1 } } },
+  { $sort: { fois: -1, _id: 1 } },
+  { $limit: 3 }
+])</pre>
+<div class="at-vu at-java at-nosql" data-dit="Les étiquettes préférées"><pre class="at-terminal"><span class="bd-dit">[
+  { _id: 'eau', fois: 10 },
+  { _id: 'matin', fois: 8 },
+  { _id: 'soir', fois: 6 }
+]
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Attention : une liste <strong>vide</strong> ne donne aucune copie. Le document disparaît du tapis. Pour le garder :</p>
+<pre class="pseudo">{ $unwind: "$tags" }                                                    // une liste vide disparaît
+{ $unwind: { path: "$tags", preserveNullAndEmptyArrays: true } }        // le document reste, sans le champ</pre>
+
+<h3>3. Aller chercher à côté</h3>
+<p>Chaque espèce rapporte des points, écrits dans sa fiche. Pour les ajouter à une observation, il faut une jointure : <code>$lookup</code>.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.observations.aggregate([
+  { $match: { _id: 21 } },
+  { $lookup: {
+    from: "especes",
+    localField: "espece",
+    foreignField: "_id",
+    as: "fiche"
+  } },
+  { $project: { espece: 1, fiche: 1 } }
+])</pre>
+<div class="at-vu at-java at-nosql" data-dit="La fiche arrive, dans une liste"><pre class="at-terminal"><span class="bd-dit">[
+  {
+    _id: 21,
+    espece: 'Chouette hulotte',
+    fiche: [
+      {
+        _id: 'Chouette hulotte',
+        latin: 'Strix aluco',
+        groupe: 'oiseau',
+        points: 4,
+        nocturne: true
+      }
+    ]
+  }
+]
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<pre class="pseudo">from: "especes"            // la collection d'à côté
+localField: "espece"       // le champ qu'on a ici
+foreignField: "_id"        // le champ auquel il correspond là-bas
+as: "fiche"                // le nom du champ où ranger ce qu'on trouve</pre>
+
+<h3>4. Toujours une liste</h3>
+<p><code>$lookup</code> rend <strong>toujours une liste</strong> : vide, d'un élément, ou de cent. Quand tu sais qu'il n'y en a qu'un, sors-le de sa boîte.</p>
+<pre class="pseudo">{ $unwind: "$fiche" }                          // déplier : une copie, avec la fiche
+{ $set: { fiche: { $first: "$fiche" } } }      // garder le premier élément</pre>
+<p>Il y a une différence. Si la fiche manque, <code>$unwind</code> <strong>fait disparaître</strong> l'observation, comme un <code>INNER JOIN</code>. <code>$first</code> la garde, comme un <code>LEFT JOIN</code>.</p>
+
+<h3>5. Le classement</h3>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.observations.aggregate([
+  { $lookup: { from: "especes", localField: "espece", foreignField: "_id", as: "fiche" } },
+  { $unwind: "$fiche" },
+  { $group: { _id: "$par", points: { $sum: "$fiche.points" } } },
+  { $sort: { points: -1 } }
+])</pre>
+<div class="at-vu at-java at-nosql" data-dit="Joindre, déplier, regrouper, trier"><pre class="at-terminal bd-large"><span class="bd-dit">[
+  { _id: 'Léonie', points: 16 },
+  { _id: 'Mireille', points: 13 },
+  { _id: 'Nour', points: 12 },
+  { _id: 'Bastien', points: 10 },
+  { _id: 'Samuel', points: 9 },
+  { _id: 'Hugo', points: 6 }
+]
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-dit">[
+  { _id: 'Léonie', points: 16 },
+  {
+    _id: 'Mireille',
+    points: 13
+  },
+  { _id: 'Nour', points: 12 },
+  {
+    _id: 'Bastien',
+    points: 10
+  },
+  { _id: 'Samuel', points: 9 },
+  { _id: 'Hugo', points: 6 }
+]
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le point de la leçon 5 marche aussi ici : <code>"$fiche.points"</code>.</p>
+
+<h3>6. Ce qui n'a personne</h3>
+<p>« Qui n'a encore rien noté ? » On part des membres, on joint leurs observations, et on garde les listes vides.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.membres.aggregate([
+  { $lookup: { from: "observations", localField: "nom", foreignField: "par", as: "vues" } },
+  { $match: { vues: { $size: 0 } } },
+  { $project: { nom: 1, depuis: 1 } }
+])</pre>
+<div class="at-vu at-java at-nosql" data-dit="Ysaline vient de s'inscrire"><pre class="at-terminal bd-large"><span class="bd-dit">[ { _id: 'ysaline', nom: 'Ysaline', depuis: 2026 } ]
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-dit">[
+  {
+    _id: 'ysaline',
+    nom: 'Ysaline',
+    depuis: 2026
+  }
+]
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Une jointure coûte cher : pour chaque document, une recherche à côté. Si tu en écris une à chaque écran, relis la leçon 8. Tes données sont peut-être mal rangées.</p>`,
+  exercises: [
+    { type: "qcm", q: "Que fait <code>$unwind</code> sur une liste de trois éléments ?", opts: ["Trois documents, un par élément", "Un document avec trois champs", "Une liste triée", "Il efface la liste et garde le nombre trois"], a: 0, exp: "Le reste du document est copié à l'identique." },
+    { type: "qcm", q: "Que devient un document dont la liste est vide ?", opts: ["Il disparaît", "Il reste, avec <code>null</code>", "Il provoque une erreur", "Il est copié une fois, avec une liste vide"], a: 0, exp: "Zéro élément, zéro copie. Sauf avec l'option de la partie 2." },
+    { type: "input", q: "L'option pour garder ces documents : <code>preserveNullAndEmpty______</code>.", a: ["Arrays"], ph: "six lettres", exp: "« Garde les vides et les absents. »" },
+    { type: "qcm", q: "Pourquoi déplier <code>tags</code> avant <code>$group</code> ?", opts: ["Pour regrouper par étiquette, et non par liste entière", "Pour aller plus vite", "Pour enlever les doublons dans chaque liste", "Parce que <code>$group</code> refuse les listes"], a: 0, exp: "Sinon, « eau, matin » et « eau, soir » seraient deux groupes différents." },
+    { type: "qcm", q: "Dans <code>$lookup</code>, que désigne <code>from</code> ?", opts: ["La collection où l'on va chercher", "Le champ du document de départ", "La base de données", "La date à partir de laquelle on cherche"], a: 0, exp: "On vient d'ici, on cherche là-bas." },
+    { type: "qcm", q: "Et <code>foreignField</code> ?", opts: ["Le champ de l'autre collection", "Le champ d'ici", "Un champ dans une langue étrangère", "Le nom du résultat, tel qu'il sera affiché"], a: 0, exp: "<em>Foreign</em> : étranger, là-bas." },
+    { type: "qcm", q: "Quelle forme a le résultat de <code>$lookup</code> ?", opts: ["Toujours une liste", "Un objet, s'il n'y en a qu'un", "<code>null</code>, s'il n'y a rien", "Une liste, sauf quand le champ de là-bas est <code>_id</code>"], a: 0, exp: "Même pour un seul élément, même pour aucun." },
+    { type: "qcm", q: "La fiche de l'espèce manque. Que fait <code>{ $unwind: \"$fiche\" }</code> ?", opts: ["L'observation disparaît", "Elle reste, sans fiche", "Il cherche une espèce au nom ressemblant", "Une erreur arrête le tapis"], a: 0, exp: "Comme un <code>INNER JOIN</code>." },
+    { type: "qcm", q: "On veut garder l'observation, même sans fiche. Que prendre ?", opts: ["<code>{ $set: { fiche: { $first: \"$fiche\" } } }</code>", "<code>{ $unwind: \"$fiche\" }</code>", "<code>{ $match: { fiche: { $size: 1 } } }</code>", "<code>{ $unset: \"fiche\" }</code>"], a: 0, exp: "Comme un <code>LEFT JOIN</code>." },
+    { type: "input", q: "Pour lire les points dans la fiche jointe : <code>\"$fiche.______\"</code>.", a: ["points"], ph: "six lettres", exp: "Un dollar devant, un point au milieu." },
+    { type: "qcm", q: "Comment trouver les membres qui n'ont rien noté ?", opts: ["Joindre leurs observations, garder les listes vides", "Compter les observations sans auteur", "Chercher <code>vues: null</code> dans les observations", "Comparer les deux collections à la main"], a: 0, exp: "<code>{ $match: { vues: { $size: 0 } } }</code>" },
+    { type: "vf", q: "<code>$lookup</code> est gratuit, on peut en mettre partout.", a: false, exp: "Une recherche par document. Sans index du bon côté, c'est même très lent." },
+    { type: "qcm", q: "Un écran demande une jointure à chaque affichage. Que se dire ?", opts: ["Mes données sont peut-être mal rangées", "C'est normal, il en faut toujours une", "Il faut un serveur plus puissant", "Il faut ajouter une seconde jointure pour équilibrer"], a: 0, exp: "Embarquer, ou copier une fiche courte : leçons 8 et 9." },
+    { type: "vf", q: "Après <code>$unwind: \"$tags\"</code>, <code>tags</code> contient une seule valeur.", a: true, exp: "Ce n'est plus une liste." },
+    { type: "qcm", q: "Dans quel ordre écrire « joindre, déplier, regrouper » ?", opts: ["<code>$lookup</code>, <code>$unwind</code>, <code>$group</code>", "<code>$group</code>, <code>$lookup</code>, <code>$unwind</code>", "<code>$unwind</code>, <code>$group</code>, <code>$lookup</code>", "Peu importe, MongoDB les remet en ordre"], a: 0, exp: "On ne peut pas additionner des points qu'on n'est pas encore allé chercher." }
+  ],
+  final: {
+    title: "Exercice final — Le festival de musique",
+    intro: `<p>Deux collections. <code>concerts</code> : <code>{ _id: 3, groupe: "Les Mouettes", scene: "B", styles: ["folk", "rock"], places: 400 }</code>. <code>scenes</code> : <code>{ _id: "B", nom: "La Grange", couverte: true }</code>.</p>`,
+    questions: [
+      { type: "qcm", q: "Combien de concerts par style ? Quelle est la première étape ?", opts: ["<code>{ $unwind: \"$styles\" }</code>", "<code>{ $group: { _id: \"$styles\" } }</code>", "<code>{ $lookup: { from: \"styles\" } }</code>", "<code>{ $match: { styles: 1 } }</code>"], a: 0, exp: "<code>styles</code> est une liste : on la déplie." },
+      { type: "qcm", q: "On veut le nom de la scène à côté de chaque concert. Quelle jointure ?", opts: ["<code>from: \"scenes\", localField: \"scene\", foreignField: \"_id\"</code>", "<code>from: \"concerts\", localField: \"_id\", foreignField: \"scene\"</code>", "<code>from: \"scenes\", localField: \"_id\", foreignField: \"scene\"</code>", "<code>from: \"scene\", localField: \"nom\", foreignField: \"B\"</code>"], a: 0, exp: "Ici, le champ <code>scene</code>. Là-bas, <code>_id</code>." },
+      { type: "qcm", q: "Un concert annonce la scène « Z », qui n'existe pas. On déplie la jointure avec <code>$unwind</code>. Où est-il passé ?", opts: ["Il a disparu du résultat", "Il est en premier", "Il porte le nom d'une autre scène", "Il est resté, avec un nom vide"], a: 0, exp: "Et personne n'est prévenu. À vérifier avant le festival." },
+      { type: "vf", q: "Un concert « folk » et « rock » compte une fois dans chacun des deux styles.", a: true, exp: "Déplié, il a donné deux documents." },
+      { type: "input", q: "Pour trouver les scènes sans aucun concert, on garde celles dont la liste jointe a une taille de ______.", a: ["0", "zéro", "zero"], ph: "un chiffre", exp: "<code>{ $size: 0 }</code>" }
+    ],
+    solution: `<pre class="pseudo">db.concerts.aggregate([
+  { $unwind: "$styles" },
+  { $group: { _id: "$styles", concerts: { $sum: 1 }, places: { $sum: "$places" } } },
+  { $sort: { concerts: -1, _id: 1 } }
+])
+db.scenes.aggregate([
+  { $lookup: { from: "concerts", localField: "_id", foreignField: "scene", as: "prevus" } },
+  { $match: { prevus: { $size: 0 } } },          // les scènes vides
+  { $project: { nom: 1 } }
+])</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-12-1", title: "Les remarques, les points, les absents", level: 3,
+      statement: `Trois tapis, trois jointures d'idées.
+<br>1. <strong>Qui reçoit le plus de mercis ?</strong> Pour chaque auteur de remarque : <code>_id</code> (son nom), <code>remarques</code> (combien il en a écrit) et <code>mercis</code> (combien il en a reçu). Du plus remercié au moins remercié ; à égalité, par nom.
+<br>2. <strong>Que vaut chaque lieu ?</strong> Pour chaque lieu : <code>_id</code> et <code>points</code>, la somme des points des espèces qu'on y a vues, une fois par observation. Du plus grand au plus petit.
+<br>3. <strong>Quelles espèces n'ont jamais été vues ?</strong> Seulement leur <code>_id</code> et leurs <code>points</code>.`,
+      atelier: { depart: { "mongosh": `// 1. les mercis
+db.observations.aggregate([
+  { $unwind: "$remarques" }
+
+])
+
+// 2. les points de chaque lieu
+
+
+// 3. jamais vues
+` }, nosql: {},
+        buts: [
+          ["les auteurs de remarques, avec leur nombre et leurs mercis", e => e.trouve(db => db.observations.aggregate([{ $unwind: "$remarques" }, { $group: { _id: "$remarques.par", remarques: { $sum: 1 }, mercis: { $sum: "$remarques.mercis" } } }, { $sort: { mercis: -1, _id: 1 } }]), 1)],
+          ["les points de chaque lieu", e => e.trouve(db => db.observations.aggregate([{ $lookup: { from: "especes", localField: "espece", foreignField: "_id", as: "fiche" } }, { $unwind: "$fiche" }, { $group: { _id: "$lieu", points: { $sum: "$fiche.points" } } }]), 2)],
+          ["du plus grand au plus petit", e => { const L = e.valeurs[1] || []; return L.length > 1 && L.every((x, i) => !i || L[i - 1].points >= x.points); }],
+          ["l'espèce que personne n'a jamais vue", e => e.trouve(db => db.especes.aggregate([{ $lookup: { from: "observations", localField: "_id", foreignField: "espece", as: "vues" } }, { $match: { vues: { $size: 0 } } }, { $project: { points: 1 } }]), 3)]
+        ],
+        faux: [
+          ["mongosh", "_id: \"$remarques.par\"", "_id: \"$par\""],
+          ["mongosh", "mercis: { $sum: \"$remarques.mercis\" }", "mercis: { $sum: 1 }"],
+          ["mongosh", "points: { $sum: \"$fiche.points\" } } },\n  { $sort: { points: -1 } }", "points: { $max: \"$fiche.points\" } } },\n  { $sort: { points: -1 } }"],
+          ["mongosh", "{ $size: 0 }", "{ $size: 1 }"],
+          ["mongosh", "localField: \"_id\", foreignField: \"espece\"", "localField: \"espece\", foreignField: \"_id\""]
+        ] },
+      solution: { "mongosh": `// 1. les mercis
+db.observations.aggregate([
+  { $unwind: "$remarques" },
+  { $group: { _id: "$remarques.par", remarques: { $sum: 1 }, mercis: { $sum: "$remarques.mercis" } } },
+  { $sort: { mercis: -1, _id: 1 } }
+])
+
+// 2. les points de chaque lieu
+db.observations.aggregate([
+  { $lookup: { from: "especes", localField: "espece", foreignField: "_id", as: "fiche" } },
+  { $unwind: "$fiche" },
+  { $group: { _id: "$lieu", points: { $sum: "$fiche.points" } } },
+  { $sort: { points: -1 } }
+])
+
+// 3. jamais vues
+db.especes.aggregate([
+  { $lookup: { from: "observations", localField: "_id", foreignField: "espece", as: "vues" } },
+  { $match: { vues: { $size: 0 } } },
+  { $project: { points: 1 } }
+])
+` },
+      hints: ["Une fois dépliées, les remarques se lisent avec un point : <code>\"$remarques.par\"</code> et <code>\"$remarques.mercis\"</code>.","Le deuxième ressemble au classement de la partie 5. Seul le regroupement change : par <code>\"$lieu\"</code>.","Le troisième part des <strong>espèces</strong>, et joint les observations : ici <code>_id</code>, là-bas <code>espece</code>. Garde les listes vides, comme dans la partie 6."],
+      vrai: {"etapes":["Dans ton mongosh, ajoute une observation d'une espèce qui n'a pas de fiche : « Loutre ».","Relance le classement avec <code>$unwind</code>, puis avec <code>$first</code>. Cherche la loutre dans les deux.","Compte aussi les documents à la sortie de chaque tapis, avec <code>{ $count: \"n\" }</code> à la fin."],"voir":"tu sais quelle écriture perd la loutre, et pourquoi c'est parfois ce qu'on veut."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

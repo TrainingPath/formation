@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 17</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 17,
+  title: "Trois serveurs plutôt qu'un",
+  subtitle: "Réplication, majorité, et partage en morceaux.",
+  theory: `
+<h3>1. Et s'il tombe en panne ?</h3>
+<p>Toutes les observations depuis 1994, sur un seul disque. Un dimanche, il lâche. La réponse s'appelle la <strong>réplication</strong> : le même contenu, sur plusieurs serveurs, tout le temps.</p>
+<svg viewBox="0 0 360 206" role="img" aria-label="Le site écrit sur le serveur primaire. Le primaire recopie chaque écriture sur deux serveurs secondaires." style="display:block;width:100%;max-width:480px;margin:14px auto;color:var(--ink)">
+<g fill="var(--accent-soft)" stroke="currentColor" stroke-width="1.5"><rect x="120" y="4" width="120" height="36" rx="8"/><rect x="105" y="80" width="150" height="44" rx="8" stroke-width="3"/><rect x="6" y="162" width="130" height="38" rx="8"/><rect x="224" y="162" width="130" height="38" rx="8"/></g>
+<g fill="none" stroke="currentColor" stroke-width="1.5"><path d="M180 40v32M140 124l-52 30M220 124l52 30"/></g><path d="M174 70h12l-6 9zM82 151l12-1-6 10zM278 151l-12-1 6 10z" fill="currentColor"/>
+<g fill="currentColor" font-size="15" text-anchor="middle" font-family="system-ui, sans-serif"><text x="180" y="27">ton site</text><text x="180" y="107" font-weight="700">primaire</text><text x="71" y="186">secondaire</text><text x="289" y="186">secondaire</text><text x="210" y="62" text-anchor="start" font-size="14">écrit</text><text x="180" y="150" font-size="14">recopie</text></g></svg>
+<p>L'ensemble s'appelle un <strong>jeu de réplicas</strong>. Le <strong>primaire</strong> reçoit toutes les écritures. Les <strong>secondaires</strong> les recopient, avec un léger retard.</p>
+
+<h3>2. Le vote</h3>
+<p>Le primaire ne répond plus. En une dizaine de secondes, les deux autres votent, et l'un d'eux prend sa place. Ton site n'a rien à changer : le pilote trouve le nouveau tout seul.</p>
+<p>Pourquoi <strong>trois</strong> ? Pour élire quelqu'un, il faut la <strong>majorité</strong> : deux voix sur trois. Avec seulement deux serveurs, celui qui survit a une voix sur deux. Il refuse alors les écritures.</p>
+<pre class="pseudo">1 serveur      # une panne : tout s'arrête
+2 serveurs     # une panne : plus de majorité, plus d'écriture
+3 serveurs     # une panne : on continue
+5 serveurs     # deux pannes : on continue encore</pre>
+
+<h3>3. « Bien reçu », mais par combien ?</h3>
+<p>Le primaire écrit, te répond « bien reçu », puis brûle avant d'avoir recopié. L'observation est perdue. D'où cette question : à partir de combien de serveurs dit-on que c'est fait ?</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.observations.insertOne(
+  { _id: 31, espece: "Renard roux", nombre: 1, par: "Hugo" },
+  { writeConcern: { w: "majority" } }
+)</pre>
+<div class="at-vu at-java at-nosql" data-dit="Gardé par la majorité"><pre class="at-terminal bd-large"><span class="bd-dit">{ acknowledged: true, insertedId: 31 }
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-dit">{
+  acknowledged: true,
+  insertedId: 31
+}
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<pre class="pseudo">w: "majority"     // la majorité l'a : une panne ne l'effacera pas. C'est le réglage normal.
+w: 1              // le primaire l'a : plus rapide, moins sûr
+w: 0              // on n'attend même pas de réponse</pre>
+
+<h3>4. Lire ailleurs</h3>
+<p>Par défaut, on lit aussi sur le primaire : la réponse est toujours fraîche. On peut lire sur un secondaire, avec <code>readPreference: "secondaryPreferred"</code>. Cela soulage le primaire, mais la réponse a parfois un petit retard.</p>
+<p>Pour un tableau de statistiques, parfait. Pour « je viens d'écrire, je relis » : surtout pas. Ton observation n'y est peut-être pas encore.</p>
+
+<h3>5. Couper en morceaux</h3>
+<p>La réplication garde <strong>le même</strong> contenu partout. Et si tout ne tient plus sur une machine ? On répartit : chaque groupe de serveurs reçoit <strong>une partie</strong>. En anglais, <em>sharding</em>.</p>
+<p>La plupart des sites n'en ont jamais besoin. Mais il faut connaître la question qui décide de tout : <strong>selon quel champ couper ?</strong> C'est la <strong>clé de répartition</strong>.</p>
+
+<h3>6. Choisir où couper</h3>
+<p>Une étape montre à quoi ressembleraient trois tas : <code>$bucketAuto</code>. Elle ne sépare jamais deux documents qui ont la même valeur. Le vrai partage non plus.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">mongosh</p><pre class="pseudo" data-f="mongosh">db.observations.aggregate([{ $bucketAuto: { groupBy: "$groupe", buckets: 3 } }])
+db.observations.aggregate([{ $bucketAuto: { groupBy: "$espece", buckets: 3 } }])</pre>
+<div class="at-vu at-java at-nosql" data-dit="Par groupe, puis par espèce"><pre class="at-terminal bd-large"><span class="bd-invite">carnet&gt; db.observations.aggregate([{ $bucketAuto: { groupBy: "$groupe", buckets: 3 } }])
+</span><span class="bd-dit">[
+  { _id: { min: 'amphibien', max: 'mammifère' }, count: 10 },
+  { _id: { min: 'mammifère', max: 'oiseau' }, count: 20 }
+]
+</span><span class="bd-invite">carnet&gt; db.observations.aggregate([{ $bucketAuto: { groupBy: "$espece", buckets: 3 } }])
+</span><span class="bd-dit">[
+  {
+    _id: { min: 'Amanite tue-mouches', max: 'Libellule déprimée' },
+    count: 12
+  },
+  {
+    _id: { min: 'Libellule déprimée', max: 'Renard roux' },
+    count: 11
+  },
+  { _id: { min: 'Renard roux', max: 'Écureuil roux' }, count: 7 }
+]
+</span></pre><pre class="at-terminal bd-etroit"><span class="bd-invite">carnet&gt; db.observations.aggregate([{ $bucketAuto: { groupBy: "$groupe", buckets: 3 } }])
+</span><span class="bd-dit">[
+  {
+    _id: {
+      min: 'amphibien',
+      max: 'mammifère'
+    },
+    count: 10
+  },
+  {
+    _id: {
+      min: 'mammifère',
+      max: 'oiseau'
+    },
+    count: 20
+  }
+]
+</span><span class="bd-invite">carnet&gt; db.observations.aggregate([{ $bucketAuto: { groupBy: "$espece", buckets: 3 } }])
+</span><span class="bd-dit">[
+  {
+    _id: {
+      min: 'Amanite tue-mouches',
+      max: 'Libellule déprimée'
+    },
+    count: 12
+  },
+  {
+    _id: {
+      min: 'Libellule déprimée',
+      max: 'Renard roux'
+    },
+    count: 11
+  },
+  {
+    _id: {
+      min: 'Renard roux',
+      max: 'Écureuil roux'
+    },
+    count: 7
+  }
+]
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Trois questions pour une bonne clé :</p>
+<ol>
+<li><strong>A-t-elle assez de valeurs différentes ?</strong> Cinq groupes d'animaux ne se partagent pas entre vingt serveurs.</li>
+<li><strong>Les nouveautés se répandent-elles ?</strong> Avec la date, tout ce qui arrive tombe sur le dernier serveur.</li>
+<li><strong>Est-elle dans les recherches fréquentes ?</strong> Sinon, il faut interroger tout le monde à chaque fois.</li>
+</ol>`,
+  exercises: [
+    { type: "qcm", q: "Que fait la réplication ?", opts: ["Elle garde le même contenu sur plusieurs serveurs", "Elle partage le contenu entre plusieurs serveurs", "Elle copie la base chaque nuit", "Elle accélère toutes les écritures"], a: 0, exp: "Si l'un tombe, les autres ont tout." },
+    { type: "qcm", q: "Qui reçoit les écritures ?", opts: ["Le primaire", "N'importe quel serveur", "Le secondaire le plus proche", "Les trois en même temps, depuis ton programme"], a: 0, exp: "Les secondaires recopient." },
+    { type: "qcm", q: "Le primaire tombe en panne. Que se passe-t-il ?", opts: ["Les autres en élisent un nouveau", "Il faut appeler quelqu'un", "Le site écrit sur les secondaires", "Toutes les écritures sont annulées depuis la veille"], a: 0, exp: "En une dizaine de secondes." },
+    { type: "qcm", q: "Pourquoi trois serveurs, et pas deux ?", opts: ["Pour garder une majorité après une panne", "Parce que MongoDB est vendu par trois", "Pour écrire trois fois plus vite", "Pour avoir un serveur par continent"], a: 0, exp: "Un sur deux n'est pas une majorité." },
+    { type: "input", q: "Pour élire un primaire, il faut la ______.", a: ["majorité", "majorite"], ph: "huit lettres", exp: "Deux sur trois." },
+    { type: "vf", q: "Un jeu de réplicas remplace une sauvegarde.", a: false, exp: "Un <code>deleteMany</code> malheureux est recopié partout, en un instant." },
+    { type: "qcm", q: "Que garantit <code>w: \"majority\"</code> ?", opts: ["L'écriture survit à la perte du primaire", "L'écriture est instantanée", "Tous les serveurs l'ont déjà", "L'écriture est vérifiée par la majorité des membres du groupe"], a: 0, exp: "Deux serveurs sur trois l'ont gardée." },
+    { type: "qcm", q: "<code>w: 1</code>. Quel est le risque ?", opts: ["Perdre l'écriture si le primaire tombe juste après", "Écrire deux fois", "Bloquer les autres écritures", "Bloquer les autres écritures, jusqu'à la réponse des secondaires"], a: 0, exp: "Un seul serveur l'avait." },
+    { type: "qcm", q: "On lit sur un secondaire. À quoi s'attendre ?", opts: ["À un petit retard, parfois", "À des réponses fausses", "À une erreur", "À recevoir la moitié des documents"], a: 0, exp: "Il recopie, donc il est un peu en retard." },
+    { type: "vf", q: "« J'écris, puis je relis aussitôt » : un secondaire est un bon choix.", a: false, exp: "Ton écriture n'y est peut-être pas encore arrivée." },
+    { type: "qcm", q: "Que fait le partage (<em>sharding</em>) ?", opts: ["Il met une partie des données sur chaque groupe de serveurs", "Il recopie tout partout", "Il coupe les documents trop longs", "Il partage les mots de passe entre serveurs"], a: 0, exp: "Quand tout ne tient plus sur une machine." },
+    { type: "qcm", q: "Pourquoi la date seule est-elle une mauvaise clé de répartition ?", opts: ["Tout ce qui arrive va au même endroit", "Il y a trop peu de dates", "On ne peut pas trier des dates", "MongoDB ne sait pas couper une collection avec une date"], a: 0, exp: "Le dernier serveur fait tout le travail." },
+    { type: "qcm", q: "Pourquoi le groupe d'animaux est-il une mauvaise clé ?", opts: ["Il a trop peu de valeurs différentes", "Il contient des accents", "Il change chaque année", "Il est placé après l'espèce dans le document"], a: 0, exp: "Deux documents du même groupe ne se séparent jamais." },
+    { type: "input", q: "L'étape qui répartit en tas de même taille : <code>$bucket______</code>.", a: ["Auto"], ph: "quatre lettres", exp: "Elle choisit les bornes elle-même." },
+    { type: "vf", q: "La plupart des applications ont besoin du partage dès le premier jour.", a: false, exp: "Un jeu de réplicas suffit très longtemps." }
+  ],
+  final: {
+    title: "Exercice final — La boulangerie en ligne",
+    intro: `<p>Une boulangerie prend ses commandes sur Internet. Elle a un jeu de trois serveurs. Un matin, à l'heure des croissants, le primaire s'éteint.</p>`,
+    questions: [
+      { type: "qcm", q: "Le site peut-il encore prendre des commandes ?", opts: ["Oui, après quelques secondes d'élection", "Non, jusqu'au retour du primaire", "Oui, sans la moindre attente", "Non, il faut restaurer la sauvegarde de la nuit"], a: 0, exp: "Deux sur trois : la majorité est là." },
+      { type: "qcm", q: "Une commande payée ne doit jamais se perdre. Quel réglage ?", opts: ["<code>w: \"majority\"</code>", "<code>w: 0</code>", "<code>w: 1</code>", "<code>readPreference: \"secondaryPreferred\"</code>"], a: 0, exp: "Gardée par deux serveurs avant de dire merci." },
+      { type: "qcm", q: "Le patron regarde les ventes du mois. Où lire ?", opts: ["Sur un secondaire, si l'on veut", "Sur le primaire, obligatoirement", "Nulle part, il faut attendre la nuit", "Sur les trois, puis faire la moyenne"], a: 0, exp: "Une seconde de retard ne change rien au mois." },
+      { type: "vf", q: "Si un deuxième serveur s'éteint, les commandes s'arrêtent.", a: true, exp: "Un sur trois : plus de majorité, plus d'écriture." },
+      { type: "input", q: "Quelqu'un efface toutes les commandes par erreur. Les secondaires les effacent aussi. Il reste la ______.", a: ["sauvegarde"], ph: "dix lettres", exp: "La leçon suivante en parle." }
+    ],
+    solution: `<pre class="pseudo">// l'adresse donne les trois serveurs : le pilote trouve le primaire
+mongodb://pain1,pain2,pain3/boulangerie?replicaSet=fournil&amp;w=majority
+
+// les statistiques, sur un secondaire
+db.commandes.find({ jour: aujourdhui }).readPref("secondaryPreferred")
+
+// qui est quoi, en ce moment
+rs.status().members.map(m => m.name + " : " + m.stateStr)</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-17-1", title: "Où couper le grand carnet ?", level: 2,
+      statement: `Tous les groupes du pays veulent un seul carnet, réparti sur trois serveurs. La collection <code>national</code> en est un échantillon : <code>region</code>, <code>par</code> (le code de la personne) et <code>quand</code>.
+<br>1. Pour chacun de ces trois champs, dans cet ordre, regarde à quoi ressembleraient <strong>3 tas</strong>, avec <code>$bucketAuto</code>.
+<br>2. Dix observations arrivent ce soir : ce sont les numéros <code>51</code> à <code>60</code>. Pour le tas de <code>quand</code>, ajoute à la troisième réponse un champ <code>nouvelles</code> : le nombre de ces dix-là dans chaque tas. Garde aussi <code>count</code>.
+<br>3. Note ton choix dans <code>decisions</code>, sous la forme <code>{ _id: "clé", champs: ["…", "…"] }</code>. Le premier champ répartit bien, répand les nouveautés, et sert à la page « Mes observations ». Le second permet encore de couper le tas de quelqu'un qui aurait <strong>énormément</strong> d'observations.`,
+      atelier: { depart: { "mongosh": `db.national.find().limit(3)
+
+// 1. par région, puis par personne
+
+
+// 2. par date, avec les nouvelles
+db.national.aggregate([
+  { $bucketAuto: {
+    groupBy: "$quand",
+    buckets: 3,
+    output: {
+      count: { $sum: 1 }
+
+    }
+  } }
+])
+
+// 3. la décision
+` }, nosql: { donnees: "vide", avant: "db.national.insertMany(Array.from({ length: 60 }, (_, i) => ({ _id: i + 1, region: ['Ardenne', 'Ardenne', 'Ardenne', 'Ardenne', 'Ardenne', 'Ardenne', 'Condroz', 'Fagne', 'Gaume', 'Hesbaye'][i * 7 % 10], par: 'obs-' + String(i * 11 % 20 + 1).padStart(2, '0'), quand: new Date(Date.UTC(2026, 0, 1 + i * 5)) })))" },
+        buts: [
+          ["les tas par région : tu vois le gros morceau ?", e => e.trouve(db => db.national.aggregate([{ $bucketAuto: { groupBy: "$region", buckets: 3 } }]), 2)],
+          ["les tas par personne", e => e.trouve(db => db.national.aggregate([{ $bucketAuto: { groupBy: "$par", buckets: 3 } }]), 3)],
+          ["les tas par date, et où tombent les dix nouvelles", e => e.trouve(db => db.national.aggregate([{ $bucketAuto: { groupBy: "$quand", buckets: 3, output: { count: { $sum: 1 }, nouvelles: { $sum: { $cond: [{ $gte: ["$_id", 51] }, 1, 0] } } } } }]), 4)],
+          ["le premier champ choisi répartit bien, et répand les nouveautés", e => { const d = e.db.decisions.findOne({ _id: "clé" }); return !!d && [].concat(d.champs)[0] === "par"; }],
+          ["le second permet de couper encore", e => { const d = e.db.decisions.findOne({ _id: "clé" }); return !!d && [].concat(d.champs).join() === "par,quand"; }]
+        ],
+        faux: [
+          ["mongosh", "[\"par\", \"quand\"]", "[\"quand\", \"par\"]"],
+          ["mongosh", "[\"par\", \"quand\"]", "[\"par\", \"region\"]"],
+          ["mongosh", "groupBy: \"$region\", buckets: 3", "groupBy: \"region\", buckets: 3"],
+          ["mongosh", "{ $gte: [\"$_id\", 51] }", "{ $gte: [\"$_id\", 50] }"]
+        ] },
+      solution: { "mongosh": `db.national.find().limit(3)
+
+// 1. par région, puis par personne
+db.national.aggregate([{ $bucketAuto: { groupBy: "$region", buckets: 3 } }])
+db.national.aggregate([{ $bucketAuto: { groupBy: "$par", buckets: 3 } }])
+
+// 2. par date, avec les nouvelles
+db.national.aggregate([
+  { $bucketAuto: {
+    groupBy: "$quand",
+    buckets: 3,
+    output: {
+      count: { $sum: 1 },
+      nouvelles: { $sum: { $cond: [{ $gte: ["$_id", 51] }, 1, 0] } }
+    }
+  } }
+])
+
+// 3. la décision
+db.decisions.insertOne({ _id: "clé", champs: ["par", "quand"] })
+` },
+      hints: ["La première : <code>db.national.aggregate([{ $bucketAuto: { groupBy: \"$region\", buckets: 3 } }])</code>. Regarde bien les nombres, et combien de tas il y a vraiment.","Pour compter seulement les nouvelles : <code>$sum</code> d'un <code>$cond</code>, qui vaut 1 si <code>\"$_id\"</code> est au moins 51, et 0 sinon. C'est la leçon 13.","La région fait un énorme tas. La date envoie toutes les nouvelles au même endroit. Il reste une bonne clé, et la date peut la compléter."],
+      vrai: {"etapes":["Cherche un service que tu utilises et qui n'est presque jamais en panne.","Imagine ses trois serveurs. Éteins-en un dans ta tête, puis un deuxième. Que se passe-t-il à chaque fois ?","Si tu as Docker, lance trois serveurs MongoDB, réunis-les avec <code>rs.initiate</code>, puis arrête le primaire et regarde <code>rs.status()</code>."],"voir":"tu sais expliquer « primaire », « majorité » et « partage » sans dire un mot d'anglais."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

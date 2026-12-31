@@ -86,7 +86,7 @@ async function ateliers(figer) {
   for (const x of (window.ECRITURE || { items: [] }).items.filter(x => x.atelier && !x.atelier.java)) {                  // le Java de la page, _verify_java.js s'en charge
     const a = x.atelier, nombre = a.tests ? 1 + a.pannes.length : a.buts.length, juste = { ...a.depart, ...x.solution }, rates = r => r.points.length < nombre ? ["l'application ne va pas au bout"] : r.points.filter(p => !p[1]).map(p => p[0]);
     if (!rates(await Atelier.eprouver(a, {})).length) ko.push("atelier « " + x.title + " » : gagné sans rien écrire");
-    const r = await Atelier.eprouver(a, juste), manque = rates(r).concat(r.erreurs); if (manque.length) ko.push("atelier « " + x.title + " » : la solution rate " + manque.join(" ; "));
+    const r = await Atelier.eprouver(a, juste), manque = rates(r).concat(a.nosql && a.nosql.erreur ? [] : r.erreurs); if (manque.length) ko.push("atelier « " + x.title + " » : la solution rate " + manque.join(" ; "));
     if (!a.faux || !a.faux.length || (x.hints || []).length !== 3) ko.push("atelier « " + x.title + " » : il faut des fautes à refuser, et trois indices");
     for (const [f, avant, apres] of a.faux || []) {
       if (juste[f].split(avant).length !== 2) ko.push("atelier « " + x.title + " » : « " + avant + " » n'est pas une fois dans " + f);

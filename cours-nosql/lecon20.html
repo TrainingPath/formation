@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 20</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 20,
+  title: "Depuis Java",
+  subtitle: "Spring Data MongoDB : le nom d'une méthode devient une recherche.",
+  theory: `
+<h3>1. Brancher Spring sur MongoDB</h3>
+<p>Si tu connais Spring Data JPA, tu connais déjà presque tout. Une dépendance, une adresse, et c'est parti.</p>
+<pre class="pseudo">spring-boot-starter-data-mongodb        // la dépendance, dans pom.xml
+spring.mongodb.uri=\${MONGO_URL}         // l'adresse, dans application.properties</pre>
+<p>Dans un projet Spring Boot 3, plus ancien, la seconde ligne s'appelle <code>spring.data.mongodb.uri</code>.</p>
+
+<h3>2. Un record pour un document</h3>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">Observation.java</p><pre class="pseudo" data-f="Observation.java">@Document("observations")
+public record Observation(
+        @Id Integer id,
+        String espece,
+        String groupe,
+        int nombre,
+        Instant quand,
+        String lieu,
+        String par,
+        List&lt;String&gt; tags,
+        List&lt;Remarque&gt; remarques) {
+
+    public record Remarque(String par, String texte, int mercis) {}
+}</pre>
+</div>
+<pre class="pseudo">@Document("observations")     // la collection
+@Id Integer id               // le champ _id
+Instant quand                // une date en heure universelle, comme dans MongoDB
+List&lt;Remarque&gt; remarques     // une liste d'objets, rangée dans le document</pre>
+<p>Pas de <code>@OneToMany</code>, pas de clé étrangère, pas de table en plus : le document contient déjà tout. Les <code>import</code> ne sont pas montrés ici. Ton éditeur les ajoute.</p>
+
+<h3>3. Un nom qui se traduit</h3>
+<p>Tu écris une <strong>interface</strong>, et rien dedans. Spring lit le <strong>nom</strong> de chaque méthode, et en fait une recherche.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">ObservationRepository.java</p><pre class="pseudo" data-f="ObservationRepository.java">public interface ObservationRepository extends MongoRepository&lt;Observation, Integer&gt; {
+
+    List&lt;Observation&gt; findByLieuOrderByQuandDesc(String lieu);
+
+    long countByGroupe(String groupe);
+}</pre>
+<p class="at-nom">Bilan.java</p><pre class="pseudo" data-f="Bilan.java">montrer(observations.findByLieuOrderByQuandDesc("mare Noire"));
+montrer(observations.countByGroupe("oiseau"));</pre>
+<div class="at-vu at-java at-nosql" data-dit="L'ordre envoyé, puis la réponse"><pre class="at-terminal"><span class="bd-invite">observations.findByLieuOrderByQuandDesc("mare Noire")
+</span><span class="bd-temps">→ db.observations.find({ lieu: "mare Noire" }).sort({ quand: -1 })
+</span><span class="bd-dit">  16 Héron cendré 1
+  13 Libellule déprimée 3
+  12 Grenouille rousse 5
+  1 Grenouille rousse 12
+</span><span class="bd-invite">observations.countByGroupe("oiseau")
+</span><span class="bd-temps">→ db.observations.countDocuments({ groupe: "oiseau" })
+</span><span class="bd-dit">  14
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<pre class="pseudo">And, Or                       // les deux conditions, ou l'une des deux
+GreaterThanEqual, LessThan    // $gte, $lt
+StartingWith, Containing      // commence par, contient
+OrderByQuandDesc              // .sort({ quand: -1 })
+findTop3By                    // .limit(3)
+findByRemarquesPar            // "remarques.par" : chaque majuscule peut être un point</pre>
+<p>Ici, <code>montrer</code> est une petite méthode qui affiche le numéro, l'espèce et le nombre. Et <code>findAll</code>, <code>findById</code>, <code>count</code> ou <code>save</code> existent déjà, sans rien écrire.</p>
+<p>Si un nom contient un champ inconnu, l'application <strong>refuse de démarrer</strong>. C'est une bonne nouvelle : la faute se voit tout de suite.</p>
+
+<h3>4. Le piège de Between</h3>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">ObservationRepository.java</p><pre class="pseudo" data-f="ObservationRepository.java">public interface ObservationRepository extends MongoRepository&lt;Observation, Integer&gt; {
+
+    List&lt;Observation&gt; findByNombreBetween(int de, int a);
+}</pre>
+<p class="at-nom">Bilan.java</p><pre class="pseudo" data-f="Bilan.java">montrer(observations.findByNombreBetween(4, 6));</pre>
+<div class="at-vu at-java at-nosql" data-dit="Ni 4, ni 6"><pre class="at-terminal"><span class="bd-temps">→ db.observations.find({ nombre: { $gt: 4, $lt: 6 } })
+</span><span class="bd-dit">  12 Grenouille rousse 5
+  17 Libellule déprimée 5
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>En SQL, <code>BETWEEN 4 AND 6</code> accepte 4 et 6. Ici, les bornes sont <strong>exclues</strong>. Pour les garder, écris la recherche toi-même.</p>
+
+<h3>5. Quand le nom ne suffit plus</h3>
+<p>Avec <code>@Query</code>, tu écris le filtre de tes propres mains. <code>?0</code> est le premier paramètre, <code>?1</code> le deuxième.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">ObservationRepository.java</p><pre class="pseudo" data-f="ObservationRepository.java">public interface ObservationRepository extends MongoRepository&lt;Observation, Integer&gt; {
+
+    @Query("{ remarques: { $elemMatch: { par: ?0, mercis: { $gte: ?1 } } } }")
+    List&lt;Observation&gt; remerciees(String auteur, int mercis);
+}</pre>
+<p class="at-nom">Bilan.java</p><pre class="pseudo" data-f="Bilan.java">montrer(observations.remerciees("Hugo", 3));</pre>
+<div class="at-vu at-java at-nosql" data-dit="La remarque de Hugo, et pas celle d'à côté"><pre class="at-terminal"><span class="bd-temps">→ db.observations.find({ remarques: { $elemMatch: { par: "Hugo", mercis: { $gte: 3 } } } })
+</span><span class="bd-dit">  18 Renard roux 3
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le nom de la méthode est alors libre. Au-delà de deux conditions, un <code>@Query</code> avec un nom clair se lit mieux qu'un nom de quarante lettres. Et pour un tapis roulant, il y a <code>@Aggregation</code>.</p>
+
+<h3>6. save réécrit tout</h3>
+<p>« Je lis l'observation, j'ajoute 1, je la sauve. » <code>save</code> remplace <strong>tout</strong> le document. Les champs que ton record ne connaît pas, comme <code>photo</code>, disparaissent. Et si quelqu'un l'a changée entre-temps, son travail aussi.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">ObservationRepository.java</p><pre class="pseudo" data-f="ObservationRepository.java">public interface ObservationRepository extends MongoRepository&lt;Observation, Integer&gt; {
+
+    @Query("{ _id: ?0 }")
+    @Update("{ $inc: { nombre: ?1 } }")
+    long ajouter(int id, int combien);
+}</pre>
+<p class="at-nom">Bilan.java</p><pre class="pseudo" data-f="Bilan.java">montrer(observations.ajouter(21, 1));</pre>
+<div class="at-vu at-java at-nosql" data-dit="Un seul champ change"><pre class="at-terminal"><span class="bd-temps">→ db.observations.updateMany({ _id: 21 }, { $inc: { nombre: 1 } })
+</span><span class="bd-dit">  1
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>C'est la leçon 7, en Java : on dit <strong>ce qui change</strong>, et on laisse le reste tranquille.</p>`,
+  exercises: [
+    { type: "qcm", q: "Quelle annotation relie une classe à une collection ?", opts: ["<code>@Document</code>", "<code>@Entity</code>", "<code>@Table</code>", "<code>@Collection</code>, suivie de son nom"], a: 0, exp: "<code>@Entity</code> et <code>@Table</code> sont pour SQL." },
+    { type: "input", q: "Le champ <code>_id</code> est marqué par l'annotation <code>@______</code>.", a: ["Id"], ph: "deux lettres", exp: "Comme avec JPA." },
+    { type: "qcm", q: "Que faut-il écrire dans <code>findByLieu(String lieu)</code> ?", opts: ["Rien, juste la déclaration", "Une boucle sur tous les documents", "Un <code>return null</code>", "Un appel à <code>db.observations.find</code>, comme dans mongosh"], a: 0, exp: "Spring traduit le nom." },
+    { type: "qcm", q: "Comment dire « de Hugo, au moins 3 » ?", opts: ["<code>findByParAndNombreGreaterThanEqual</code>", "<code>findByParOrNombre3</code>", "<code>findParNombre(3)</code>", "<code>getHugoWhereNombreIsMoreThanThree</code>"], a: 0, exp: "Les champs, reliés par <code>And</code>." },
+    { type: "qcm", q: "<code>findTop3ByOrderByNombreDesc()</code>. Que rend cette méthode ?", opts: ["Les 3 plus grands nombres", "Les 3 premières rangées, puis triées", "Le nombre 3", "Les observations dont le nombre vaut exactement 3"], a: 0, exp: "<code>.sort({ nombre: -1 }).limit(3)</code>" },
+    { type: "qcm", q: "Comment atteindre <code>par</code>, à l'intérieur des <code>remarques</code> ?", opts: ["<code>findByRemarquesPar</code>", "<code>findByPar</code>", "<code>findRemarquesInPar</code>", "<code>findByRemarques(\"par\")</code>, avec une boucle"], a: 0, exp: "<code>\"remarques.par\"</code>" },
+    { type: "qcm", q: "<code>findByLieux(String lieu)</code>, alors que le champ s'appelle <code>lieu</code>. Que se passe-t-il ?", opts: ["L'application ne démarre pas", "La liste est toujours vide", "Spring corrige tout seul", "La méthode rend tous les documents sans exception"], a: 0, exp: "« No property 'lieux' found for type 'Observation' »." },
+    { type: "vf", q: "Avec Spring Data MongoDB, <code>findByNombreBetween(4, 6)</code> trouve aussi 4 et 6.", a: false, exp: "Les bornes sont exclues." },
+    { type: "input", q: "Dans <code>@Query</code>, le premier paramètre s'écrit <code>______</code>.", a: ["?0"], ph: "deux signes", exp: "On compte à partir de zéro." },
+    { type: "qcm", q: "« Une remarque de Hugo, avec au moins 3 mercis, et c'est la même remarque. » Que choisir ?", opts: ["<code>@Query</code>, avec <code>$elemMatch</code>", "<code>findByRemarquesParAndRemarquesMercis</code>", "<code>findByHugo</code>", "<code>findAll()</code>, puis on trie à la main dans une boucle"], a: 0, exp: "Le piège de la leçon 5." },
+    { type: "qcm", q: "Que fait <code>save</code> sur un document qui existe déjà ?", opts: ["Il le remplace en entier", "Il ne change que les champs modifiés", "Il en crée une copie", "Il refuse, avec l'erreur 11000"], a: 0, exp: "Attention aux champs que le record ne connaît pas." },
+    { type: "qcm", q: "Comment ajouter 1 sans réécrire le document ?", opts: ["<code>@Update(\"{ $inc: { nombre: 1 } }\")</code>", "<code>save(o.nombre() + 1)</code>", "<code>findByNombrePlus1</code>", "<code>deleteById</code>, puis <code>save</code> avec la nouvelle valeur"], a: 0, exp: "On dit ce qui change, rien d'autre." },
+    { type: "vf", q: "<code>@OneToMany</code> sert à ranger les remarques dans l'observation.", a: false, exp: "Une simple liste suffit. C'est tout l'intérêt des documents." },
+    { type: "qcm", q: "Quel type choisir pour une date avec l'heure ?", opts: ["<code>Instant</code>", "<code>String</code>", "<code>int</code>", "<code>LocalTime</code>, plus une colonne pour le jour"], a: 0, exp: "L'heure universelle, comme dans MongoDB." },
+    { type: "qcm", q: "Une méthode <code>findBy…</code> annonce <code>Observation</code>, et la recherche trouve quatre documents. Que se passe-t-il ?", opts: ["Une erreur : un seul était promis", "Elle rend le premier", "Elle rend le plus récent", "Elle rend une liste, puisque Java s'adapte"], a: 0, exp: "Pour plusieurs : <code>List&lt;Observation&gt;</code>." }
+  ],
+  final: {
+    title: "Exercice final — Les recettes",
+    intro: `<p>Une application range des recettes : <code>record Recette(@Id String id, String titre, int minutes, int etoiles, List&lt;String&gt; ingredients)</code>.</p>`,
+    questions: [
+      { type: "qcm", q: "« Les recettes de moins de 20 minutes, les mieux notées d'abord. » Quel nom ?", opts: ["<code>findByMinutesLessThanOrderByEtoilesDesc</code>", "<code>findByMinutesOrderByEtoiles20</code>", "<code>findMinutesLessThan20AndEtoiles</code>", "<code>findByEtoilesDescAndMinutesLessThan</code>"], a: 0, exp: "La condition, puis le tri." },
+      { type: "qcm", q: "« Combien de recettes ont 5 étoiles ? » Quelle déclaration ?", opts: ["<code>long countByEtoiles(int etoiles);</code>", "<code>List&lt;Recette&gt; countByEtoiles(int etoiles);</code>", "<code>long findByEtoiles(int etoiles);</code>", "<code>int etoiles5();</code>"], a: 0, exp: "<code>count</code> rend un nombre." },
+      { type: "qcm", q: "<code>findByIngredientsContaining(\"citron\")</code>. Que cherche-t-elle ?", opts: ["Les recettes dont la liste contient « citron »", "Les ingrédients qui commencent par « c »", "Les recettes sans citron", "Les titres où l'on peut lire le mot « citron »"], a: 0, exp: "Sur une liste, c'est « contient cet élément »." },
+      { type: "vf", q: "Ajouter une étoile avec <code>findById</code>, puis <code>save</code>, peut effacer le travail d'une autre personne.", a: true, exp: "Le document entier est remplacé par ta version." },
+      { type: "input", q: "Pour les trois recettes les plus rapides : <code>find______ByOrderByMinutesAsc()</code>.", a: ["Top3", "First3"], ph: "quatre signes", exp: "<code>First3</code> marche aussi." }
+    ],
+    solution: `<pre class="pseudo">public interface RecetteRepository extends MongoRepository&lt;Recette, String&gt; {
+
+    List&lt;Recette&gt; findByMinutesLessThanOrderByEtoilesDesc(int minutes);
+
+    long countByEtoiles(int etoiles);
+
+    List&lt;Recette&gt; findByIngredientsContaining(String ingredient);
+
+    @Query("{ _id: ?0, etoiles: { $lt: 5 } }")      // jamais plus de cinq
+    @Update("{ $inc: { etoiles: 1 } }")
+    long ajouterUneEtoile(String id);
+}</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-20-1", title: "Le dépôt de Bastien", level: 3,
+      statement: `Bastien écrit le bilan en Java. À toi de <strong>déclarer</strong> chaque méthode dans <code>ObservationRepository</code>, puis de l'<strong>appeler</strong> dans <code>Bilan</code>, sous la bonne question, avec <code>montrer(observations.…)</code>.
+<br>1. Les observations d'un lieu, de la plus récente à la plus ancienne. Appelle-la pour <code>"étang des Joncs"</code>.
+<br>2. Celles d'un groupe, à partir d'un certain nombre. Pour <code>"oiseau"</code>, au moins <code>5</code>.
+<br>3. Combien d'observations pour une personne ? Pour <code>"Hugo"</code>.
+<br>4. Celles qui ont <strong>une remarque</strong> d'une personne, avec un minimum de mercis <strong>pour cette remarque-là</strong>. Pour <code>"Léonie"</code> et <code>3</code>.
+<br>5. Ajouter un nombre à l'observation d'un certain numéro, <strong>sans rien réécrire d'autre</strong>. Pour la <code>21</code>, ajoute <code>2</code>.`,
+      atelier: { depart: { "Observation.java": `@Document("observations")
+public record Observation(
+        @Id Integer id,
+        String espece,
+        String groupe,
+        int nombre,
+        Instant quand,
+        String lieu,
+        String par,
+        List<String> tags,
+        List<Remarque> remarques) {
+
+    public record Remarque(String par, String texte, int mercis) {}
+}
+`, "ObservationRepository.java": `public interface ObservationRepository extends MongoRepository<Observation, Integer> {
+
+    // une méthode par question
+
+}
+`, "Bilan.java": `@Component
+class Bilan implements CommandLineRunner {
+
+    private final ObservationRepository observations;
+
+    Bilan(ObservationRepository observations) {
+        this.observations = observations;
+    }
+
+    @Override
+    public void run(String... args) {
+        // 1. à l'étang des Joncs
+
+
+        // 2. les oiseaux, au moins 5
+
+
+        // 3. combien pour Hugo ?
+
+
+        // 4. une remarque de Léonie, au moins 3 mercis
+
+
+        // 5. deux de plus pour la 21
+
+    }
+
+    private void montrer(List<Observation> vues) {
+        vues.forEach(o -> System.out.println("  " + o.id() + " " + o.espece() + " " + o.nombre()));
+    }
+
+    private void montrer(Object reponse) {
+        System.out.println("  " + reponse);
+    }
+}
+` }, lecture: ["Observation.java"], nosql: {},
+        buts: [
+          ["l'étang des Joncs, du plus récent au plus ancien", e => e.trouve(db => db.observations.find({ lieu: "étang des Joncs" }).sort({ quand: -1 }), 1)],
+          ["les oiseaux, à partir de 5", e => e.trouve(db => db.observations.find({ groupe: "oiseau", nombre: { $gte: 5 } }), 2)],
+          ["le nombre d'observations de Hugo", e => e.trouve(db => db.observations.countDocuments({ par: "Hugo" }), 3)],
+          ["une remarque de Léonie, et c'est bien celle-là qui a 3 mercis", e => e.trouve(db => db.observations.find({ remarques: { $elemMatch: { par: "Léonie", mercis: { $gte: 3 } } } }), 4)],
+          ["la 21 a deux animaux de plus, et rien d'autre n'a bougé", e => { const d = e.db.observations.findOne({ _id: 21 }); return d.nombre === 3 && !!d.details && e.db.observations.countDocuments() === 30; }],
+          ["aucune valeur écrite d'avance dans le dépôt : tout passe par les paramètres", e => !/étang|oiseau|Hugo|Léonie|\b21\b/.test(e.code("ObservationRepository.java"))]
+        ],
+        faux: [
+          ["Bilan.java", "\"étang des Joncs\"", "\"mare Noire\""],
+          ["ObservationRepository.java", "{ remarques: { $elemMatch: { par: ?0, mercis: { $gte: ?1 } } } }", "{ 'remarques.par': ?0, 'remarques.mercis': { $gte: ?1 } }"],
+          ["ObservationRepository.java", "$inc: { nombre: ?1 }", "$set: { nombre: ?1 }"],
+          ["ObservationRepository.java", "_id: ?0 }", "_id: 21 }"],
+          ["Bilan.java", "GreaterThanEqual(\"oiseau\", 5)", "GreaterThanEqual(\"oiseau\", 6)"]
+        ] },
+      solution: { "ObservationRepository.java": `public interface ObservationRepository extends MongoRepository<Observation, Integer> {
+
+    // une méthode par question
+    List<Observation> findByLieuOrderByQuandDesc(String lieu);
+
+    List<Observation> findByGroupeAndNombreGreaterThanEqual(String groupe, int nombre);
+
+    long countByPar(String par);
+
+    @Query("{ remarques: { $elemMatch: { par: ?0, mercis: { $gte: ?1 } } } }")
+    List<Observation> remerciees(String auteur, int mercis);
+
+    @Query("{ _id: ?0 }")
+    @Update("{ $inc: { nombre: ?1 } }")
+    long ajouter(int id, int combien);
+}
+`, "Bilan.java": `@Component
+class Bilan implements CommandLineRunner {
+
+    private final ObservationRepository observations;
+
+    Bilan(ObservationRepository observations) {
+        this.observations = observations;
+    }
+
+    @Override
+    public void run(String... args) {
+        // 1. à l'étang des Joncs
+        montrer(observations.findByLieuOrderByQuandDesc("étang des Joncs"));
+
+        // 2. les oiseaux, au moins 5
+        montrer(observations.findByGroupeAndNombreGreaterThanEqual("oiseau", 5));
+
+        // 3. combien pour Hugo ?
+        montrer(observations.countByPar("Hugo"));
+
+        // 4. une remarque de Léonie, au moins 3 mercis
+        montrer(observations.remerciees("Léonie", 3));
+
+        // 5. deux de plus pour la 21
+        montrer(observations.ajouter(21, 2));
+    }
+
+    private void montrer(List<Observation> vues) {
+        vues.forEach(o -> System.out.println("  " + o.id() + " " + o.espece() + " " + o.nombre()));
+    }
+
+    private void montrer(Object reponse) {
+        System.out.println("  " + reponse);
+    }
+}
+` },
+      hints: ["Les trois premières n'ont besoin que d'un nom : <code>findBy…OrderBy…Desc</code>, <code>findBy…And…GreaterThanEqual</code>, <code>countBy…</code>. Les deux premières rendent <code>List&lt;Observation&gt;</code>, la troisième <code>long</code>.","La quatrième est l'exemple de la partie 5 : <code>@Query</code> avec <code>$elemMatch</code>. Le nom de la méthode est libre.","La cinquième est l'exemple de la partie 6 : <code>@Query(\"{ _id: ?0 }\")</code>, <code>@Update(\"{ $inc: { nombre: ?1 } }\")</code>, et une méthode qui rend <code>long</code>."],
+      vrai: {"etapes":["Crée un projet sur start.spring.io, avec « Spring Data MongoDB ».","Ajoute <code>logging.level.org.springframework.data.mongodb.core.MongoTemplate=DEBUG</code> dans <code>application.properties</code>.","Lance ton programme, et lis dans la console l'ordre que Spring envoie pour chaque méthode."],"voir":"tu sais prédire l'ordre MongoDB rien qu'en lisant le nom d'une méthode."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

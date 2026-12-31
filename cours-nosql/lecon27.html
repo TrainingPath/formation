@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 27</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 27,
+  title: "Quelle base pour quoi ?",
+  subtitle: "Les réglages de Redis, les licences, et l'art de choisir.",
+  theory: `
+<h3>1. Redis et le disque</h3>
+<p>Redis vit en mémoire vive. Et si la machine redémarre ? Il sait écrire sur le disque, de deux façons.</p>
+<pre class="pseudo">RDB        # une photo de temps en temps : légère, mais on perd ce qui a suivi la photo
+AOF        # un journal de chaque écriture : au pire, une seconde de perdue
+les deux   # le réglage prudent, quand les données comptent un peu
+aucun      # pour un simple cache : il repart vide, et ce n'est pas grave</pre>
+<p>Par défaut, Redis prend seulement des <strong>photos</strong>, au moins une fois par heure s'il y a eu un changement. Pour ajouter le journal : <code>appendonly yes</code>.</p>
+
+<h3>2. Quand la mémoire est pleine</h3>
+<p>Sans limite, Redis grossit jusqu'à étouffer la machine. On lui donne donc un plafond, et une <strong>règle</strong> pour faire de la place.</p>
+<div class="exemple" data-regle='{"nosql":{}}'>
+<p class="at-nom">redis-cli</p><pre class="pseudo" data-f="redis-cli">CONFIG SET maxmemory 256mb
+CONFIG SET maxmemory-policy allkeys-lru
+CONFIG GET maxmemory-policy</pre>
+<div class="at-vu at-java at-nosql" data-dit="Un plafond, et une règle"><pre class="at-terminal"><span class="bd-invite">redis&gt; CONFIG SET maxmemory 256mb
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; CONFIG SET maxmemory-policy allkeys-lru
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">redis&gt; CONFIG GET maxmemory-policy
+</span><span class="bd-dit">1) "maxmemory-policy"
+2) "allkeys-lru"
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<pre class="pseudo">noeviction      # refuser d'écrire : c'est la règle de départ
+allkeys-lru     # jeter ce qui n'a pas servi depuis longtemps : le bon choix pour un cache
+volatile-ttl    # jeter ce qui allait bientôt expirer</pre>
+<p>Attention au mélange : avec <code>allkeys-lru</code>, ton classement peut être jeté aussi. Un cache et des données qui comptent se rangent dans <strong>deux</strong> Redis séparés.</p>
+
+<h3>3. Chercher des clés sans tout bloquer</h3>
+<p>Redis fait <strong>une chose à la fois</strong>. Une commande lente, et tout le monde attend. La pire s'appelle <code>KEYS *</code> : elle lit toutes les clés. Sur ton ordinateur, rien ne se voit. Sur un site avec dix millions de clés, tout se fige.</p>
+<div class="exemple" data-regle='{"nosql":{"redis":"SET fiche:renard 1\\nSET fiche:heron 1\\nSET session:a7c3 1"}}'>
+<p class="at-nom">redis-cli</p><pre class="pseudo" data-f="redis-cli">SCAN 0 MATCH session:* COUNT 100</pre>
+<div class="at-vu at-java at-nosql" data-dit="Un numéro pour la suite, puis les clés trouvées"><pre class="at-terminal"><span class="bd-dit">1) "0"
+2) 1) "session:a7c3"
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><code>SCAN</code> avance par petits morceaux. La première réponse est le numéro à donner pour continuer. <code>"0"</code> veut dire « c'est fini ».</p>
+
+<h3>4. SQL, documents, ou clés ?</h3>
+<ul>
+<li><strong>SQL</strong>, quand les données sont pleines de <strong>liens</strong>, que les règles sont strictes, et qu'on veut poser demain des questions imprévues. Une comptabilité, une école, des commandes.</li>
+<li><strong>MongoDB</strong>, quand on lit des <strong>fiches entières</strong>, dont la forme varie d'une fiche à l'autre. Un catalogue, des articles, un carnet de terrain.</li>
+<li><strong>Redis</strong>, quand il faut répondre <strong>tout de suite</strong>, et qu'on saurait refaire la donnée. Un cache, des sessions, un classement, un compteur.</li>
+</ul>
+<p>La frontière est moins nette qu'on ne le dit. PostgreSQL range aussi des documents, et MongoDB fait des transactions. En cas de doute, <strong>commence par SQL</strong> : c'est le choix qu'on regrette le moins.</p>
+
+<h3>5. Les autres familles</h3>
+<ul>
+<li><strong>Graphes</strong>, comme Neo4j : « les amis des amis de mes amis ».</li>
+<li><strong>Colonnes</strong>, comme Cassandra : des milliards de mesures, écrites sans arrêt.</li>
+<li><strong>Recherche</strong>, comme Elasticsearch : des mots dans des millions de textes, fautes comprises.</li>
+</ul>
+<p>Tu n'as pas à les apprendre. Il suffit de savoir qu'elles existent, le jour où une question se posera.</p>
+
+<h3>6. Avant d'en ajouter une</h3>
+<p>Chaque base de plus, c'est une chose de plus à sauvegarder, à mettre à jour, à surveiller, et à garder d'accord avec les autres. Pose-toi trois questions :</p>
+<ol>
+<li>Qu'est-ce qui est trop lent, <strong>mesuré</strong> ?</li>
+<li>Un index ne suffirait-il pas ?</li>
+<li>Qui s'en occupera dans un an ?</li>
+</ol>
+<p>Un mot sur les <strong>licences</strong>. La version gratuite de MongoDB suit la SSPL : tu peux tout faire avec, sauf la revendre comme service. Redis 8 te laisse choisir entre trois licences, dont une libre, l'AGPL. Pour ton projet, cela ne change rien. Dans une entreprise, on pose la question.</p>`,
+  exercises: [
+    { type: "qcm", q: "Redis redémarre. Que retrouve-t-il, avec les réglages de départ ?", opts: ["Sa dernière photo", "Absolument tout", "Rien du tout", "Le journal complet de chaque écriture"], a: 0, exp: "Ce qui a été écrit après la photo est perdu." },
+    { type: "qcm", q: "Que fait le journal AOF ?", opts: ["Il note chaque écriture", "Il note chaque lecture", "Il prend une photo par heure", "Il envoie les écritures à MongoDB"], a: 0, exp: "Au pire, une seconde de perdue." },
+    { type: "input", q: "Pour donner un plafond à la mémoire : <code>CONFIG SET ______ 256mb</code>.", a: ["maxmemory"], ph: "neuf lettres", exp: "« Mémoire maximale »." },
+    { type: "qcm", q: "Un Redis sert seulement de cache, et sa mémoire est pleine. Quelle règle choisir ?", opts: ["<code>allkeys-lru</code>", "<code>noeviction</code>", "<code>appendonly</code>", "<code>KEYS *</code>, pour faire le ménage à la main"], a: 0, exp: "Il jette ce qui n'a pas servi depuis longtemps." },
+    { type: "qcm", q: "Avec <code>noeviction</code>, que se passe-t-il quand la mémoire est pleine ?", opts: ["Les écritures sont refusées", "Redis s'arrête", "Les plus vieilles clés partent", "Redis continue sur le disque, plus lentement"], a: 0, exp: "On peut encore lire, plus écrire." },
+    { type: "vf", q: "On peut mettre sans risque un cache et un classement important dans le même Redis, avec <code>allkeys-lru</code>.", a: false, exp: "Le classement peut être jeté pour faire de la place." },
+    { type: "qcm", q: "Pourquoi éviter <code>KEYS *</code> sur un vrai site ?", opts: ["Il bloque tout le monde pendant qu'il lit", "Il efface les clés", "Il est interdit par la licence", "Il ne montre que les dix premières clés"], a: 0, exp: "Redis fait une chose à la fois." },
+    { type: "input", q: "La commande qui avance par petits morceaux : <code>______</code>.", a: ["SCAN"], ph: "quatre lettres", exp: "Elle rend le numéro de la suite." },
+    { type: "qcm", q: "<code>SCAN</code> répond <code>\"0\"</code> comme premier élément. Que comprendre ?", opts: ["C'est fini", "Il n'y a rien trouvé", "Il faut recommencer à zéro", "La base est vide"], a: 0, exp: "Un autre numéro voudrait dire « continue »." },
+    { type: "qcm", q: "Une école : classes, profs, locaux, horaires, et des liens partout. Quelle base ?", opts: ["SQL", "Redis", "MongoDB, avec tout dans un document", "Une base de recherche"], a: 0, exp: "Des liens et des règles strictes." },
+    { type: "qcm", q: "Des fiches de produits : une chaussure, un frigo, un livre. Pourquoi MongoDB convient-il ?", opts: ["Chaque fiche a ses propres champs", "Les prix sont plus justes", "Il n'y a rien à sauvegarder", "Les fiches ne changent jamais"], a: 0, exp: "La pointure de l'une, les litres de l'autre." },
+    { type: "qcm", q: "Un code à six chiffres, valable dix minutes. Où le ranger ?", opts: ["Dans Redis, avec une péremption", "Dans SQL, avec une tâche de nuit", "Dans un document, avec les autres codes", "Dans l'adresse de la page, pour ne pas l'oublier"], a: 0, exp: "Il disparaît tout seul." },
+    { type: "vf", q: "En cas de doute, SQL est un bon point de départ.", a: true, exp: "Il répond bien aux questions qu'on n'a pas encore imaginées." },
+    { type: "qcm", q: "Une page est lente. Que faire <strong>en premier</strong> ?", opts: ["Mesurer, puis regarder s'il manque un index", "Ajouter Redis", "Passer à MongoDB", "Acheter un serveur deux fois plus puissant"], a: 0, exp: "Un index règle souvent tout." },
+    { type: "vf", q: "Chaque base de plus demande des sauvegardes et des mises à jour de plus.", a: true, exp: "Et quelqu'un pour s'en occuper." }
+  ],
+  final: {
+    title: "Exercice final — Le site d'une ferme",
+    intro: `<p>Une ferme vend ses paniers en ligne. Elle a besoin de : commandes et paiements ; fiches de légumes, chacune avec ses propres détails ; paniers en cours d'achat ; et le nombre de visiteurs en direct.</p>`,
+    questions: [
+      { type: "qcm", q: "Les commandes et les paiements. Quelle base ?", opts: ["SQL", "Redis", "Aucune, un tableur suffit", "Une base de graphes"], a: 0, exp: "Des liens, des totaux, et zéro erreur permise." },
+      { type: "qcm", q: "Le panier en cours, abandonné la plupart du temps. Quel choix est raisonnable ?", opts: ["Redis, avec une péremption", "SQL, gardé pour toujours", "Une photo par jour", "Un document par clic de souris"], a: 0, exp: "Il s'efface tout seul après quelques jours." },
+      { type: "qcm", q: "Cette ferme a trois commandes par jour. Combien de bases lui conseiller ?", opts: ["Une seule", "Quatre, une par besoin", "Deux, au minimum", "Aucune, tant qu'elle n'a pas cent clients"], a: 0, exp: "À cette taille, une seule base sait tout faire. On ajoute quand on mesure un vrai besoin." },
+      { type: "vf", q: "« Tout le monde utilise Redis » est une bonne raison de l'ajouter.", a: false, exp: "Une bonne raison est une mesure : trop lent, et l'index ne suffit pas." },
+      { type: "input", q: "Avant de changer de base, on vérifie s'il ne manque pas un ______.", a: ["index"], ph: "cinq lettres", exp: "Souvent, le vrai remède." }
+    ],
+    solution: `<pre class="pseudo">commandes, clients, paiements       # SQL
+fiches de légumes, recettes         # SQL aussi : une colonne en JSON suffit à cette taille
+panier en cours                     # une table, avec une date, et un ménage chaque nuit
+
+# un an plus tard, 3 000 commandes par jour, et la page d'accueil mesurée à 900 ms :
+accueil gardé 60 secondes           # voilà une bonne raison d'ajouter Redis</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-27-1", title: "Chacun chez soi", level: 1,
+      statement: "Dix besoins, trois bases. Range chaque besoin là où il sera <strong>le mieux</strong>.<br>• <strong>SQL</strong> : des liens partout, des règles strictes, des totaux justes ;<br>• <strong>MongoDB</strong> : des fiches entières, dont la forme varie ;<br>• <strong>Redis</strong> : tout de suite, pour peu de temps, ou facile à refaire.",
+  tableau: { depart: `# À ranger
+Les comptes et les virements d'une banque
+Les personnes connectées en ce moment
+Des fiches de produits : une chaussure, un frigo, un livre
+Le code à six chiffres, valable dix minutes
+Les classes, les profs, les locaux et les horaires
+Les réponses à des formulaires tous différents
+Le classement en direct d'un jeu
+Les factures, leurs lignes, leurs produits et leurs clients
+La réponse d'une page lente, gardée une minute
+Les articles d'un journal : texte, photos, encadrés, vidéos
+# SQL
+# MongoDB
+# Redis`, outils: "deplacer",
+    but: [["ce qui est plein de liens, et qui ne supporte pas l'erreur, est dans SQL", t => ["Les comptes et les virements d'une banque", "Les classes, les profs, les locaux et les horaires", "Les factures, leurs lignes, leurs produits et leurs clients"].every(c => t.ou(c) === "SQL") && t.dans("SQL").length === 3],
+      ["les fiches aux formes variées sont dans MongoDB", t => ["Des fiches de produits : une chaussure, un frigo, un livre", "Les réponses à des formulaires tous différents", "Les articles d'un journal : texte, photos, encadrés, vidéos"].every(c => t.ou(c) === "MongoDB") && t.dans("MongoDB").length === 3],
+      ["ce qui doit aller vite, ou disparaître tout seul, est dans Redis", t => ["Les personnes connectées en ce moment", "Le code à six chiffres, valable dix minutes", "Le classement en direct d'un jeu", "La réponse d'une page lente, gardée une minute"].every(c => t.ou(c) === "Redis") && t.dans("Redis").length === 4],
+      ["il ne reste rien à ranger", t => !t.dans("À ranger").length]] },
+  solution: `Déplacer « Les comptes et les virements d'une banque » vers « SQL »
+Déplacer « Les classes, les profs, les locaux et les horaires » vers « SQL »
+Déplacer « Les factures, leurs lignes, leurs produits et leurs clients » vers « SQL »
+Déplacer « Des fiches de produits : une chaussure, un frigo, un livre » vers « MongoDB »
+Déplacer « Les réponses à des formulaires tous différents » vers « MongoDB »
+Déplacer « Les articles d'un journal : texte, photos, encadrés, vidéos » vers « MongoDB »
+Déplacer « Les personnes connectées en ce moment » vers « Redis »
+Déplacer « Le code à six chiffres, valable dix minutes » vers « Redis »
+Déplacer « Le classement en direct d'un jeu » vers « Redis »
+Déplacer « La réponse d'une page lente, gardée une minute » vers « Redis »`,
+  hints: ["Commence par Redis. Demande-toi : est-ce que ça peut disparaître dans une heure sans que personne ne pleure ?","Pour MongoDB, cherche les mots « tous différents », ou une liste de choses qui n'ont pas les mêmes détails.","Le reste est plein de liens : une facture a des lignes, un horaire a une classe, un prof et un local."],
+  vrai: { etapes: ["Choisis une grande application que tu utilises : une boutique, une messagerie, un réseau de transport.","Écris cinq données qu'elle garde, et la base que tu choisirais pour chacune.","Barre ensuite tout ce qui pourrait tenir dans une seule base. Regarde ce qui reste."], reussi: "tu peux défendre chaque base ajoutée par un besoin précis, pas par une mode." } }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>
