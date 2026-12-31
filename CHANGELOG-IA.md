@@ -9628,3 +9628,25 @@ Coupe-Court, un château vide. Le roi a loué, ou vendu, tout ce qui pourrait bl
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 856 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Dix-sept pannes provoquées une par une, dans le banc et les épisodes : dix-sept vues.
+
+## Les jeux du projet C pro : « Le client d'en bas », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Port-au-Sec. Il n'a pas plu depuis trois ans, et Mme Embellie y loue des parapluies. Elle en a quatre mille, et pas un client. Un lundi, une bouteille tombe sur le toit : quelqu'un, au fond de la mer, voudrait louer un parapluie. Un client est un client. On y va, dans une cocotte en cuivre.
+
+- **De vrais outils, jusqu'au bout** : gcc et ses surveillants, gcov et gcovr, cppcheck, le vrai MySQL, la vraie libsodium, Docker et Docker Compose, et un vrai runner de GitHub Actions rejoué sur place. 244 programmes, dont 62 qui demandent Docker ou GitHub Actions, et ne se jouent donc que sur GitHub.
+- **Trois ajouts au moteur, au banc et à la vérification, d'une ligne chacun** : `lang: "gitignore"` compare un `.gitignore` ligne pour ligne (une explication au bout d'un nom en fait partie, comme pour Git) ; `#include <sodium.h>` donne la vraie libsodium au banc du C ; une preuve qui n'a rien à percer se joue telle quelle (celle de l'épisode 4 ne jouait rien du tout, et le vrai Docker l'a dit).
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 1 (vérifié avec le vrai Git), **le `.gitignore` ne protège rien** : il porte une explication au bout de chaque ligne, et Git la prend pour la suite du nom. `.env` part avec le reste. Même défaut dans Git 6, CI/CD 1, Docker 6 (`.dockerignore`) et Projet C++ pro 1. L'exercice de la leçon, lui, est juste ;
+  - leçon 2 (vérifié avec le vrai Docker), **la base ne démarre pas** : `mysql:8.4` exige `MYSQL_ROOT_PASSWORD`, que la leçon oublie. L'exercice l'a ;
+  - leçon 17 (vérifié avec le vrai Docker), **l'image ne se construit pas** : `libmysqlclient-dev` et `libmysqlclient21` n'existent pas dans Debian 12. Il y faut `default-libmysqlclient-dev`, ou partir d'Ubuntu. L'exercice a le même défaut ;
+  - leçon 12 (vérifié), `gcov services.c` répond « cannot open notes file » : compilé d'un seul coup avec `-o tests`, le fichier s'appelle `tests-services.gcno`. `gcovr`, lui, s'y retrouve ;
+  - leçon 3 (vérifié), « avec -Wall -Wextra, un simple avertissement peut faire échouer le build » : non, il faut `-Werror` ;
+  - leçon 20 (vérifié), `docker compose pull ludotheque:v1.3.4` répond « no such service » : `pull` attend le nom d'un service, pas celui d'une image ; et `up -d` reprendra le numéro écrit dans `compose.yaml` ;
+  - lu : leçon 9, `crypto_pwhash_str` peut échouer (mémoire), et `sodium_init()` n'est pas appelé ; leçon 19, `mysqladmin ping -h localhost` répond pendant que MySQL se prépare encore, comme dans les autres projets pro.
+
+### Contrôles
+
+- 84 étapes ; 164 bonnes réponses acceptées, 312 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 876 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une, dans le moteur et les épisodes : dix-sept vues.

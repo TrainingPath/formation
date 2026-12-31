@@ -20,7 +20,7 @@ var JEU = {
         { t: "avant", non: "C'est lui. Il s'appelle, et il ne répond pas." },
         { t: "mysql:8.4", non: "C'est le modèle de la boîte. Pas le nom qu'on lui a donné." }
       ],
-      preuve: { lang: "compose", dans: ["# compose.yaml", "@", "  cale:", "    image: alpine:3.22", "    command: nc -lk -p 3306 -e echo \"ici la cale, j'écoute\"", "# Dockerfile", "FROM alpine:3.22", "CMD [\"sh\", \"-c\", \"sleep 1; nc -w 2 $DB_HOST 3306\"]", "# terminal", "docker compose up -d cale > /dev/null 2>&1", "docker compose run --rm avant 2> /dev/null"], sortie: "ici la cale, j'écoute" },
+      preuve: { lang: "compose", dans: ["# compose.yaml", "@", "  cale:", "    image: alpine:3.22", "    command: nc -lk -p 3306 -e echo \"ici la cale, j'écoute\"", "# Dockerfile", "FROM alpine:3.22", "CMD [\"sh\", \"-c\", \"sleep 1; nc -w 2 $DB_HOST 3306\"]", "# terminal", "docker compose up -d cale > /dev/null 2>&1", "docker compose build avant > /dev/null 2>&1", "docker compose run --rm avant 2> /dev/null"], sortie: "ici la cale, j'écoute" },
       indices: [
         "Chaque service a son propre « chez moi ».",
         "Compose met tout le monde sur le même réseau, et donne à chacun une adresse.",

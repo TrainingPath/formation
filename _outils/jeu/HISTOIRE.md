@@ -43,6 +43,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Pas l'ombre d'un dragon | `cours-projet-python` | Cuit-sur-Place, ville toute blanche, sans un nuage ni un morceau de bois, et sa boutique « Aux Ombres portées » ; du vendredi 3 au jeudi 23 septembre 2027 | `cagnard-…` : `porte`, `plafond`, `place`, `cadran`, `prune`, `plouf`, `messieurs`, `toit`, `route`, `rire`, `pluie`, `calendrier`, `machine`, `brouette`, `fiche`, `couvercle`, `file`, `silence`, `serrure`, `couture`, `retard`, `peuplier`, `vitrine`, `quatorze`, `armoire`, `trappe`, `affiches`, `reste`, `registre`, `ligne`, `cri`, `valise`, `manuel`, `seau`, `repetition`, `chaud`, `journal`, `compte`, `veille`, `pied`, `midi`, `doigt` |
 | Frapper avant d'entrer | `cours-projet-python-pro` | Vent-Coulis, une seule rue qui monte sous la pluie, trois cents portes de couleur, et tout en haut la boutique « À la Porte d'à côté » ; du lundi 11 au dimanche 31 octobre 2027 | `toc-…` : `boutique`, `verte`, `balais`, `verre`, `portier`, `vert`, `registre`, `croix`, `maree`, `soupe`, `quai`, `horloge`, `liste`, `calendrier`, `mouette`, `cadenas`, `serrurier`, `cave`, `cidre`, `chaises`, `dimanche`, `sifflet`, `huit`, `soixante`, `seize`, `briques`, `cles`, `papier`, `trottoir`, `crounch`, `titre`, `rendue`, `recette`, `cordes`, `neuve`, `cour`, `repetition`, `demandes`, `tempete`, `louche`, `murs`, `entrez` |
 | Le vingt et unième don | `cours-projet-c` | Coupe-Court, un château au milieu de sa douve, vidé de tout ce qui a un coin, une pointe ou une marche, et le Garde-Meuble royal, qui loue et vend le reste ; du lundi 1er au dimanche 21 novembre 2027 | `don-…` : `baquet`, `tableau`, `copie`, `berceau`, `panier`, `parrains`, `fiches`, `malice`, `sablier`, `fenetre`, `baron`, `griffes`, `piece`, `jeux`, `valet`, `couloir`, `douve`, `escalier`, `experts`, `nage`, `porte`, `canard`, `ficelles`, `canons`, `courbe`, `invitations`, `ecoute`, `scene`, `liste`, `bougie`, `crayon`, `grille`, `puree`, `etoiles`, `mouchoirs`, `oubliette`, `journal`, `flamme`, `orage`, `saut`, `defense`, `rire` |
+| Le client d'en bas | `cours-projet-c-pro` | La Cocotte, un sous-marin de cuivre, au bout de toutes les cordes à linge de Port-au-Sec, et la mer qu'on appelle la Doublure ; du lundi 22 novembre au dimanche 12 décembre 2027 | `bas-…` : `boutique`, `depart`, `chaudiere`, `goutte`, `pepin`, `hublot`, `biscuits`, `lecture`, `balance`, `soupiere`, `contrat`, `nuit`, `relecture`, `veillee`, `soupe`, `manche`, `coin`, `gouter`, `flotte`, `eteint`, `retourne`, `marmite`, `plafond`, `corde`, `manometre`, `ruban`, `chaussette`, `louer`, `relire`, `tourne`, `mains`, `lueur`, `lest`, `fanon`, `coques`, `adresse`, `cuillere`, `couvercle`, `quai`, `jetee`, `flaque`, `rendu` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -797,6 +798,27 @@ Après 22 h 14, portes perdues : quinze par nuit jusqu'au 8 (120), rien les 9, 1
 
 Un épisode, un jour : le *n* est le *n* novembre 2027 (le 1er est un lundi, le 21 un dimanche). La page du jour s'ouvre le matin ; la vingt et unième, à dix-huit heures.
 La demi-moustache du capitaine Qui-Vive date du 7 : il l'a perdue au jeu. Les autres la voient toujours, lui aussi.
+
+## Le secret de Le client d'en bas
+
+**La mer a deux surfaces.** Elle s'appelle la Doublure. À 1 050 brasses, tout devient léger, puis tout se renverse : après, « descendre », c'est monter. De l'autre côté, il y a un autre ciel, un autre port, et il y pleut depuis trois ans. **Le client d'en bas nous appelle « les gens d'en bas ».**
+
+- **L'étiquette de la bouteille** (1) a deux lignes : *Aux Quatre Mille Parapluies. Au fond de la mer.* On lit : pour nous, de la part du fond de la mer. C'était une seule adresse, la nôtre (18).
+- **Tout ce qu'il écrit est vrai, au pied de la lettre** : *ici, tout est mouillé* (1) ; *la gouttière a lâché*, *je ne suis pas sorti depuis mardi*, *quel temps !* (4) ; *jusqu'à ce que ça s'arrête* (6) ; *vous, là en bas* (7) ; *on passe en barque*, *ça tombe* (15). « Une façon de parler », dit Maître Beaufixe.
+- **C'est notre pluie.** Maître Beaufixe a chassé la pluie de Port-au-Sec, le 11 novembre 2024, et il en est très fier (1). La première lettre est du lendemain (4). « Et elle est partie où ? — Dehors » (1, 8, 14). *Ce qui déborde ne tombe pas dans le vide, il tombe chez le voisin* (8, 13). Dehors, c'est chez M. Giboulée (21).
+- **L'eau des lettres n'est pas salée** (9). La chaussette non plus (14).
+- **« C'est la pression »**, dit-il à chaque bizarrerie : 1, 2, 4, 9 (moins fort), 10, 11, 16 (il ne finit pas). Au 20, il dit autre chose : « Cette pluie, c'est la mienne. »
+- **Après le milieu**, tout ment à l'envers : le manomètre baisse (13), Gontran le tournesol se tourne vers le fond (14, 15), il fait jour (16), on accélère en se délestant (17), les bateaux flottent, vus par-dessous (18). Le journal du capitaine disait tout : la pression monte jusqu'à 1 050, puis redescend (20).
+- **Le passager sans nom** (5) : Cresson, huit ans. Plic, c'était l'arrosage de Gontran. Lui aussi écrit au fond de la mer : il voudrait louer un arrosoir. **La dame de l'autre sous-marin** (11), c'est Mlle Averse, qui le lui apporte. Elle arrive chez nous pendant que nous arrivons chez elle : c'est elle qui loue les quatre mille parapluies, quand la pluie rentre à la maison (21).
+- **La corde** tire, puis mollit (12) : en passant, Averse a noué la sienne à la nôtre. D'où la chaussette à rayures, qui n'est à personne (14) : M. Giboulée n'en a plus qu'une (19).
+- **La baleine est le facteur.** Elle respire des deux côtés : voilà pourquoi une lettre « du fond de la mer » tombe sur le toit (1). Elle tinte (6), elle a l'air de faire sa tournée (3). Au Grand-Pépin, il manque une *baleine* : elle en donne une vraie, un fanon (17).
+- **Pour qui, le parapluie ?** Pour Flammèche, dragonne de feu, toute petite, qui n'est pas sortie depuis trois ans. Il voudrait lui montrer la mer (20). Il ne le loue que pour un jour (21).
+- **L'allumette 42** (10) : la dernière. Cresson en rallume Tison.
+- **Dimanche, Mme Embellie avait mis l'écriteau À LOUER** sur sa boutique (14).
+- **Louer**, dernière lecture : *Acheter un parapluie, c'est croire qu'il pleuvra toujours.* Jamais avant le 21. Dernier geste : il le secoue, il le plie, et il le rend.
+
+Un épisode, un jour, cent brasses : le *n* est le 21 novembre 2027 + *n* jours (le 22 est un lundi, le 12 décembre un dimanche), à *n* × 100 brasses. La corde en fait 2 100. Pression = distance à la surface la plus proche.
+Dans les dessins, la cabine se retourne à partir du 11 : le plancher est en haut, la lampe pousse par terre. La mer noircit jusqu'au 11, et s'éclaircit ensuite.
 
 ## Ce que chaque épisode a promis
 
@@ -1556,8 +1578,29 @@ La demi-moustache du capitaine Qui-Vive date du 7 : il l'a perdue au jeu. Les au
 | Projet C 19 | « 35 signes lus, 12 gardés » ; « tout le monde pleurait déjà » ; elle brûle le mot de passe | leçon 20 : une feuille blanche, mouillée des deux côtés |
 | Projet C 20 | *Elle tombera toujours sur ses pieds* ; des confettis | leçon 21 : « Les blagues. C'était toi » |
 | Projet C 21 | le bout de la ligne n'est pas le bout du texte ; « Encore » | rien : le livre est fini |
+| Projet C pro 1 | deux lignes sur l'étiquette ; la bouteille est tombée sur le toit ; « Dehors » | leçon 2 : la Doublure ; « ici, tout est mouillé » |
+| Projet C pro 2 | plic, à 20 h 12, sur la capuche de Tison | leçon 3 : « Et si elle revient demain ? » |
+| Projet C pro 3 | « Il nous en manque une » ; sept baleines sur huit | leçon 4 : elle nous suit ; « elle a surtout l'air de faire sa tournée » |
+| Projet C pro 4 | la première lettre, le lendemain du chef-d'œuvre ; la gouttière a lâché | leçon 5 : six biscuits de moins |
+| Projet C pro 5 | vingt et un kilos, et pas de nom ; plic, c'était l'arrosage | leçon 6 : il a écrit au fond de la mer, pour louer un arrosoir |
+| Projet C pro 6 | *jusqu'à ce que ça s'arrête* ; « Même le beau temps. — Pas le mien » | leçon 7 : la baleine tinte |
+| Projet C pro 7 | *vous, là en bas* ; « on est en bas de quoi ? » | leçon 8 : la lampe baisse |
+| Projet C pro 8 | ce qui déborde tombe chez le voisin ; « Dehors », répète le capitaine, trempé | leçon 9 : un rivet a bougé |
+| Projet C pro 9 | la lettre n'est pas salée ; la pieuvre et ses huit montres | leçon 10 : il met très longtemps à redescendre |
+| Projet C pro 10 | l'allumette 42, « je ne sais pas encore » ; plouf, et le noir | leçon 11 : « Je vous en devrai une » |
+| Projet C pro 11 | tout tombe au plafond ; un sous-marin, la tête en bas | leçon 12 : « Elle avait un arrosoir. C'est pour moi » |
+| Projet C pro 12 | *Haut. Ne pas marcher dessus* ; la corde tire, puis mollit | leçon 13 : sans corde, on ne rentre pas |
+| Projet C pro 13 | le manomètre baisse ; *C'est vrai qu'il fait sec, chez vous ?* | leçon 14 : quelque chose de rayé, dans le tas de corde |
+| Projet C pro 14 | la chaussette n'est à personne, et pas salée ; *À LOUER* | leçon 15 : Gontran se tourne vers le fond |
+| Projet C pro 15 | *la route est coupée, on passe en barque* ; *ça tombe* | leçon 16 : il s'ouvre |
+| Projet C pro 16 | il voit ses mains ; la lumière vient d'en haut | leçon 17 : « Un escalier qui monte » |
+| Projet C pro 17 | on se déleste, et l'on accélère ; des centaines de bouteilles | leçon 18 : une vraie baleine, pour le Grand-Pépin |
+| Projet C pro 18 | des bateaux, vus par-dessous ; « C'est une adresse. C'est la nôtre » | leçon 19 : « La baleine, c'est le facteur » |
+| Projet C pro 19 | ping, et l'on répond ; il pleut | leçon 20 : une seule chaussette ; « Vous venez de si bas ! » |
+| Projet C pro 20 | 1 050, le milieu ; Flammèche ; « Viens » | leçon 21 : « Cette pluie, c'est la mienne » |
+| Projet C pro 21 | « Dehors, c'est chez moi » ; quatre mille parapluies loués ; un jour | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer » et « Le vingt et unième don » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don » et « Le client d'en bas » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
