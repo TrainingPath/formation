@@ -83,7 +83,7 @@ async function jouer(cours, n) {
    une erreur, chaque écran dessiné d'avance dans la théorie dit la même chose que l'application qui tourne, et chaque téléphone d'essai marche. */
 async function ateliers(figer) {
   const ko = [], boite = html => { const d = document.createElement("div"); d.innerHTML = html; return d; }, net = s => s.replace(/\s+/g, " ").trim();
-  for (const x of (window.ECRITURE || { items: [] }).items.filter(x => x.atelier)) {
+  for (const x of (window.ECRITURE || { items: [] }).items.filter(x => x.atelier && !x.atelier.java)) {                  // le Java de la page, _verify_java.js s'en charge
     const a = x.atelier, nombre = a.tests ? 1 + a.pannes.length : a.buts.length, juste = { ...a.depart, ...x.solution }, rates = r => r.points.length < nombre ? ["l'application ne va pas au bout"] : r.points.filter(p => !p[1]).map(p => p[0]);
     if (!rates(await Atelier.eprouver(a, {})).length) ko.push("atelier « " + x.title + " » : gagné sans rien écrire");
     const r = await Atelier.eprouver(a, juste), manque = rates(r).concat(r.erreurs); if (manque.length) ko.push("atelier « " + x.title + " » : la solution rate " + manque.join(" ; "));
@@ -95,7 +95,7 @@ async function ateliers(figer) {
   }
   for (const ex of boite(DAY.theory).querySelectorAll(".exemple")) {
     const fichiers = Object.fromEntries([...ex.querySelectorAll("pre[data-f]")].map(p => [p.dataset.f, p.dataset.tout || p.textContent])), regle = JSON.parse(ex.dataset.regle || "{}");
-    for (const vu of ex.querySelectorAll(".at-vu")) {
+    for (const vu of ex.querySelectorAll(".at-vu:not(.at-java)")) {
       let html = ""; const panne = vu.querySelector(".at-console"), sortie = vu.nextElementSibling; if (panne) panne.remove();
       const r = await Atelier.eprouver({ depart: {}, ...regle, gestes: JSON.parse(vu.dataset.gestes || "[]"), apres: W => { html = figer(W, regle.adresse ? W.NG.adresse() : ""); } }, fichiers);
       if (net(boite(html).textContent) !== net(vu.textContent)) ko.push("l'écran « " + vu.dataset.dit + " » de " + Object.keys(fichiers)[0] + " dit « " + net(vu.textContent).slice(0, 80) + " », le vrai « " + net(boite(html).textContent).slice(0, 80) + " »");
@@ -125,6 +125,7 @@ const CONTROLE = `(async () => {
   avant.innerHTML = DAY.theory;
   if (window.Tableau) avant.querySelectorAll(".tb-texte").forEach(Tableau.figure);        // un tableau, un graphique se lisent une fois dessinés
   if (window.JQL) avant.querySelectorAll(".graphe-texte").forEach(JQL.graphe);
+  if (window.Schema) avant.querySelectorAll(".sc-texte").forEach(Schema.figure);
   const apres = Parcours.etapes.find(e => e.id === "decouverte").ecrans.map(s => { const c = s.cloneNode(true); c.querySelectorAll(".exo, .a-toi, .conseil, .lien, .mb").forEach(x => x.remove()); return c.textContent; }).join("");
   if (lettres(avant.textContent) !== lettres(apres)) ko.push("un morceau de la théorie se perd en route");
   Parcours.remettre(true);
@@ -133,6 +134,7 @@ const CONTROLE = `(async () => {
   const [, cours, numero] = Carnet.LECON, jeu = (CATALOGUE[cours][4] || []).includes(+numero);
   if (jeu) ko.push(...await (${jouer})(cours, +numero));
   else if (window.Jeu || Parcours.etapes.some(e => e.id === "jeu")) ko.push("un jeu se charge alors que la leçon n'en a pas");
+  if (document.querySelector(".sc-texte")) ko.push("un schéma est resté en texte");
   if (window.Atelier) ko.push(...await (${ateliers})(${require("./_outils/angular/figer.js")}));
   return ko;
 })()`;

@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone)
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java)
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -205,6 +205,31 @@ La page charge en plus `../web.js` et `../telephone.js`, avant `../atelier.js`. 
 **Dans la théorie**, l'écran d'un exemple est un téléphone qui marche : `<div class="at-vif" data-dit="…" data-gestes="…">`, allumé quand on arrive dessus. `data-console` montre aussi la console, `data-panne` annonce une erreur voulue. Un `<pre data-f="index.html" data-tout="…">` montre un morceau de `<body>`, et garde la page entière dans `data-tout`.
 
 `node _verify_mobile.js 19` refait la leçon 19 dans le vrai Chrome : un vrai serveur, un vrai service worker, le réseau coupé pour de bon, et les mêmes buts. Ce qui demande un vrai téléphone (répondre à une question, la feuille d'appel, l'installation) est compté à part. Il compare aussi « Écouter la page » à l'arbre d'accessibilité de Chrome. `--java` : le code de la leçon 16, dans un vrai Spring, sur un vrai MySQL.
+
+### Du Java dans la page, et des schémas de classes (cours « Patrons de conception et SOLID »)
+
+La page charge `../java.js`, `../schema.js`, puis `../atelier.js`. Avec `java: true`, l'atelier est un petit programme de plusieurs fichiers `.java`, sans paquet, compilé et lancé dans la page par `java-moteur.js` (javac et TeaVM en WebAssembly, 5,9 Mo, chargés au premier essai). Il faut un navigateur à jour (WebAssembly GC : Chrome 119, Firefox 120, Safari 18.2) ; sur un autre, la page le dit.
+
+| Champ | Ce que c'est |
+| --- | --- |
+| `depart`, `lecture`, `faux` | comme pour Angular. `Main.java` est lancé, et ce qu'il affiche se voit |
+| `buts` | `["ce qu'on doit voir", "return …;"]` : du Java qui répond vrai ou faux, à côté des classes de l'élève. Un troisième texte ajoute des classes : c'est **la demande du lendemain**, `"static class TarifNuit implements Tarif { … }"`, qui doit se brancher sans rien rouvrir. `proche(a, b)` compare deux `double`, `ecrit(() -> …)` rend ce qui s'affiche |
+| `buts`, en JavaScript | `["…", e => …]` lit le code : `e.code("Caisse.java")` sans commentaires ni textes entre guillemets, `e.fichiers["Caisse.java"]` tel quel, `e.sortie` ce que `Main` affiche. Pour ce qu'aucun essai ne montre (« plus de `static` ») |
+
+Le Java de la page n'a ni fichiers, ni réseau, ni fenêtres. Trois différences avec le vrai, à éviter dans un but : un appel sur `null`, une case hors d'un tableau et une pile trop haute arrêtent le programme sans qu'un `catch` les voie ; un mauvais changement de type rend `null` au lieu d'une `ClassCastException` ; une liste modifiée pendant son parcours ne tombe pas toujours au même moment.
+
+**Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"java":true}'>` : un `<pre class="pseudo" data-f="Caisse.java">` par fichier, puis `<div class="at-vu at-java" data-dit="Ce que Main affiche"><pre class="at-terminal">`, la sortie du vrai JDK. Un schéma est `<pre class="sc-texte" data-dit="la légende">`, une ligne de boîtes par rangée, puis les traits (le format est en tête de `schema.js`) :
+
+```
+Caisse : + total(age: int): int
+Tarif (i) : + prix(age: int): int
+TarifPlein | TarifNuit (+)
+Caisse o--> Tarif
+TarifPlein ..|> Tarif
+TarifNuit ..|> Tarif
+```
+
+`node _verify_java.js 12` refait la leçon 12 par le vrai JDK (21 ou plus), puis par le Java de la page, dans Chrome, et compare tout : ce que chaque exemple affiche, et chaque but, pour le départ, les fautes et la solution. Changer de version du moteur : le numéro en tête de `_outils/java/fabriquer.sh`, puis `bash _outils/java/fabriquer.sh`, et relancer ce contrôle.
 
 ---
 

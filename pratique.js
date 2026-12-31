@@ -88,7 +88,7 @@
     Object.entries(typeof x.solution === "string" ? { "": x.solution } : x.solution).forEach(([f, texte]) => { if (f) solution.append(el("p", "at-nom", f)); const code = el("pre", "pseudo"); code.textContent = texte.trim(); solution.append(code); }); if (x.note) solution.append(el("p", "note", "💬 " + x.note));
     exo.append(voir, solution);
 
-    if (x.vrai) { const v = el("div", "vrai-outil"); v.append(el("h3", "", "🧭 Dans le vrai " + (ECRITURE.outil || "outil")), el("ol", "", x.vrai.etapes.map(e => "<li>" + e + "</li>").join("")), el("p", "", "<strong>Tu as réussi si :</strong> " + x.vrai.voir), el("p", "note", "La page ne voit pas ce que tu fais là-bas : ici, c'est toi qui vérifies.")); exo.append(v); }
+    if (x.vrai) { const v = el("div", "vrai-outil"); v.append(el("h3", "", "🧭 " + (ECRITURE.ou || "Dans le vrai " + (ECRITURE.outil || "outil"))), el("ol", "", x.vrai.etapes.map(e => "<li>" + e + "</li>").join("")), el("p", "", "<strong>Tu as réussi si :</strong> " + x.vrai.voir), el("p", "note", "La page ne voit pas ce que tu fais là-bas : ici, c'est toi qui vérifies.")); exo.append(v); }
     document.querySelector(".wrap").append(s);
   });
 })();

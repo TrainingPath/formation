@@ -143,7 +143,7 @@ Carnet.pret(function () {
   }
   wrap.addEventListener("click", e => {
     const b = e.target.closest("button.reveal, .ex-btn.sol"), bloc = b && b.closest(".ecriture, .ex, .filrouge"), zone = bloc && bloc.querySelector("textarea");
-    if (!zone || zone.value.trim() || zone.dataset.prevenu) return;
+    if (!zone || zone.value.trim() || zone.dataset.prevenu || zone.matches(".at-code")) return;       // un atelier a plusieurs fichiers, dont un peut être vide : pratique.js s'en occupe
     zone.dataset.prevenu = "1"; e.stopPropagation();
     b.insertAdjacentElement("afterend", el("p", "conseil", "Essaie d'abord, même deux lignes : c'est en cherchant qu'on retient. Tu peux aussi appuyer encore une fois pour la voir."));
   }, true);

@@ -9948,3 +9948,24 @@ Dans « Spécialisations », après Angular. Fil rouge : Roue Libre, l'applicati
 ### Corrigé en passant, dans ce qui n'est pas encore en ligne
 
 - `.gitignore` écarte les `.txt` et les `.csv`. La liste à importer de la leçon 11 de Jira et les licences des bibliothèques d'Angular n'étaient donc pas dans le dépôt. Elles y sont, et `_coherence.js` vérifie maintenant qu'un fichier à télécharger existe.
+
+## Un cours « Patrons de conception et principes SOLID » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Analyse », après UML. Fil rouge : le Parc des Lanternes, un petit parc d'attractions inventé, dont la directrice a une nouvelle idée chaque lundi. Une seule question revient à chaque leçon : combien de classes faut-il rouvrir ?
+
+- **Quatre semaines** : les cinq principes SOLID et la composition ; les patrons de comportement (Itérateur, Stratégie, Observateur, Commande, État, Patron de méthode) ; ceux de création et de structure (Fabrique, Monteur, Singleton, Adaptateur, Décorateur, Façade, Mandataire, Composite) ; puis les couches et le dépôt, MVC, les patrons cachés dans Java, Spring et le navigateur, le vieux code à réparer, l'art de ne pas mettre de patron, et des choix à défendre devant un jury. Chaque patron est donné avec son problème **et son prix**.
+- **Du vrai Java dans la page** : `java.js` (nouveau) compile et lance des programmes de plusieurs fichiers, sans réseau, avec `java-moteur.js` (javac d'OpenJDK 25 et TeaVM, réunis en WebAssembly par le paquet `@live-codes/java-wasm`, licences dans `java-licences.txt`). Les messages du compilateur sont expliqués en français, et un bouton mène à la ligne fautive. Le moteur pèse 5,9 Mo, chargés au premier essai seulement. Avant de le choisir, un autre paquet a été essayé et écarté : il échouait sur du code ordinaire.
+- **La demande du lendemain** : presque chaque exercice finit par une classe que la page ajoute elle-même. Si le code est bien rangé, elle se branche sans rien rouvrir.
+- **`schema.js`** (nouveau) : un schéma de classes dessiné dans la leçon, depuis quelques lignes de texte. La classe nouvelle est en vert, la classe à rouvrir en rouge, et chaque schéma se lit aussi à voix haute.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 29 ateliers, 51 exemples, 20 schémas. La bonne réponse est la plus longue dans 21 % des questions à choix.
+- **Tout le Java refait deux fois** (`_verify_java.js`, nouveau) : par le vrai JDK, puis par le Java de la page, dans Chrome. Chaque exemple affiche ce que montre la leçon ; chaque départ perd, chacune des 124 fautes prévues perd, chaque solution gagne ; et les deux Java donnent le même verdict, but par but. Une différence a été trouvée ainsi (une liste modifiée pendant qu'on la parcourt), et l'essai réécrit pour ne pas en dépendre.
+- Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 29 sur 29, trois fois.
+- 756 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone et Firefox.
+
+### Corrigé en passant
+
+- Un atelier dont le fichier ouvert est vide refusait de montrer la solution au premier clic (`parcours.js`). Les onglets de fichiers passent maintenant à la ligne au lieu de se cacher à droite, sur ordinateur aussi.
