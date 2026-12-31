@@ -73,7 +73,7 @@ const JUGES = {
     if (e.comme === "code" && /^(php|typescript|laravel)$/.test((e.preuve || {}).lang)) accepter(e, e.reponses[0].replace(/"([\w .,:!]*)"/g, "'$1'") + " // fini", "la même réponse, avec des apostrophes et un commentaire");
     if (e.comme === "code" && /^(c|cpp)$/.test((e.preuve || {}).lang)) accepter(e, "/* moi */ " + e.reponses[0].replace(/\+\+(\w+)\)/g, "$1++)").replace(/\\n";/g, e.preuve.lang === "cpp" ? '" << std::endl;' : '\\n";') + " // fini", "la même réponse, avec un commentaire");
     if (e.comme === "code" && (e.preuve || {}).lang === "asm") {
-      accepter(e, e.reponses[0].split("\n").map(l => "  " + l.replace(/^\w+/, m => m.toUpperCase()) + "   ; ici").join("\n\n"), "la même réponse, avec des majuscules et des notes");
+      accepter(e, e.reponses[0].split("\n").map(l => "  " + l.replace(/^\w+\b(?!:)/, m => m.toUpperCase()) + "   ; ici").join("\n\n"), "la même réponse, avec des majuscules et des notes");
       if (/\n/.test(e.reponses[0])) refuser(e, e.reponses[0].replace(/\n/g, " "), "tout sur une seule ligne");
     }
     if (e.comme === "code" && /^(yaml|compose|actions)$/.test((e.preuve || {}).lang)) {
