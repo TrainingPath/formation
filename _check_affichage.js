@@ -41,6 +41,7 @@ const DANS_PRE = new Set(EN_LIGNE.split(" "));
 const PARTOUT = new Set((EN_LIGNE + " " + BLOCS).split(" "));
 const ATTRIBUTS = /^(\s+[a-zA-Z-]+(=("[^"]*"|'[^']*'))?)*\s*\/?$/;
 function balisePerdue(texte) {
+  texte = texte.replace(/<button type="button" class="at-essayer">([^<]*)<\/button>/g, "$1");          // « ▶ Essayer cet exemple », d'atelier.js
   const ouvertes = [];
   for (const [tout, ferme, nom, reste] of texte.matchAll(/<(\/?)([a-zA-Z][\w:.-]*)([^<>]*)>|<[a-zA-Z\/!?]/g)) {
     const permises = ouvertes.includes("pre") && nom !== "pre" ? DANS_PRE : PARTOUT;
@@ -98,7 +99,7 @@ function visiter(ou, racine, champ, valeur) {
     if (perdue) ko("BALISE", ou, perdue);
     lireProse(ou, valeur);
   } else if (valeur && typeof valeur === "object") {
-    for (const k in valeur) visiter(ou + "." + k, racine, Array.isArray(valeur) ? champ : k, valeur[k]);
+    for (const k in valeur) if (k !== "preuve") visiter(ou + "." + k, racine, Array.isArray(valeur) ? champ : k, valeur[k]);
   }
 }
 for (const dossier of ["", ...fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, "index.html")))]) {

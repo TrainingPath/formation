@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 21</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 21,
+  title: "Juste ce qu'il faut de RxJS",
+  subtitle: "Des valeurs qui arrivent dans le temps : attendre, filtrer, enchaîner.",
+  theory: `
+<h3>1. Un robinet, plutôt qu'une boîte</h3>
+<p>Un signal est une boîte : il a toujours une valeur, là, maintenant. Un <strong>Observable</strong> est un robinet : des valeurs en sortiront peut-être, plus tard, une ou plusieurs. La réponse d'un serveur, les secondes qui passent, les lettres qu'on tape arrivent dans le temps.</p>
+<p>Les Observables viennent d'une bibliothèque nommée <strong>RxJS</strong>, qu'Angular utilise depuis toujours. Tu t'en es déjà servie : <code>http.post(…)</code> rend un Observable, et <code>subscribe</code> ouvre le robinet.</p>
+<div class="exemple">
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, signal } from '@angular/core';
+import { interval } from 'rxjs';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+
+@Component({ selector: 'app-root', template: \`&lt;p&gt;Partie commencée depuis {{ n() }} dixièmes de seconde&lt;/p&gt;\` })
+export class App {
+  protected readonly n = signal(0);
+
+  constructor() {
+    interval(100)                              // un nombre toutes les 100 millisecondes
+      .pipe(takeUntilDestroyed())              // et on ferme quand le composant disparaît
+      .subscribe(x =&gt; this.n.set(x + 1));      // à chaque nombre, on le range
+  }
+}</pre>
+<div class="at-vu" data-dit="Quelques instants plus tard" data-gestes='[["attendre","340"]]'><p>Partie commencée depuis 3 dixièmes de seconde</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>2. pipe : des étapes sur le tuyau</h3>
+<p>Entre le robinet et le verre, on place des <strong>opérateurs</strong>. Chacun reçoit les valeurs une par une, et les laisse passer, les transforme ou les retient.</p>
+<pre class="pseudo">map(j => j.titre)          // transforme chaque valeur
+filter(t => t.length > 2)  // ne laisse passer que celles qui conviennent
+tap(x => console.log(x))   // regarde passer, sans rien changer
+debounceTime(300)          // attend 300 ms de silence avant de laisser passer
+distinctUntilChanged()     // retient une valeur identique à la précédente
+switchMap(t => demande(t)) // lance une demande, et abandonne la précédente</pre>
+<p>Tu reconnais <code>map</code> et <code>filter</code> des tableaux. Ici, ils travaillent sur des valeurs qui arrivent l'une après l'autre. Ne confonds pas non plus avec les pipes de la leçon 16 : même mot, autre outil.</p>
+
+<h3>3. Une recherche qui ne harcèle pas le serveur</h3>
+<p>Quelqu'un tape « phare ». Sans précaution, cinq demandes partent, une par lettre, et les quatre premières ne servent à rien. Pire : si la réponse à « ph » arrive après celle de « phare », l'écran montre la mauvaise liste. Trois opérateurs règlent tout.</p>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare"},{"id":2,"titre":"Radeau"},{"id":3,"titre":"Dragon Frileux"}]}}'>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+
+interface Jeu { id: number; titre: string }
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    &lt;label&gt;Chercher &lt;input #c (input)="mot.set(c.value.trim())"&gt;&lt;/label&gt;
+    @for (j of jeux(); track j.id) { &lt;p&gt;{{ j.titre }}&lt;/p&gt; }
+  \`,
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly mot = signal('');
+
+  protected readonly jeux = toSignal(
+    toObservable(this.mot).pipe(                        // du signal vers le robinet
+      debounceTime(300),                                // attendre une pause
+      distinctUntilChanged(),                           // ignorer le même mot
+      switchMap(q =&gt; this.http.get&lt;Jeu[]&gt;('/api/jeux', { params: { q } })),  // demander
+    ),
+    { initialValue: [] as Jeu[] },                      // et revenir à un signal
+  );
+}</pre>
+<div class="at-vu" data-dit="Après avoir tapé « ra », et une petite pause" data-gestes='[["ecrire","Chercher","ra"],["attendre","400"]]'>Chercher <span class="at-champ">ra</span> <p>Radeau</p><p>Dragon Frileux</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>4. switchMap : seule la dernière compte</h3>
+<p>Le nom veut dire « changer pour un autre ». Quand un nouveau mot arrive, <code>switchMap</code> abandonne la demande en cours, et passe à la nouvelle. Impossible de recevoir une vieille réponse en retard.</p>
+<p>C'est parfait pour lire. C'est dangereux pour écrire : si l'on clique deux fois sur « Payer », on ne veut pas que le premier paiement soit abandonné en route. Pour un envoi, utilise un simple <code>subscribe</code>, comme à la leçon 20, avec un bouton grisé.</p>
+<p>Tu l'as peut-être remarqué : <code>httpResource</code> se comporte déjà ainsi quand son adresse change. Il ne lui manque que l'attente entre deux lettres.</p>
+
+<h3>5. D'un monde à l'autre</h3>
+<pre class="pseudo">toSignal(obs, { initialValue: [] })  // du robinet à la boîte : la dernière valeur reçue
+toObservable(this.mot)               // de la boîte au robinet : chaque changement
+obs.subscribe(v => this.x.set(v))    // à la main, quand on veut faire autre chose en plus
+firstValueFrom(obs)                  // attendre une seule valeur, avec await</pre>
+<p><code>toSignal</code> a besoin d'une valeur de départ : un signal ne peut pas être vide, et le robinet n'a encore rien donné. Sans elle, il vaut <code>undefined</code> en attendant.</p>
+<p>La règle de bon sens : <strong>les signaux pour l'état, RxJS pour le temps</strong>. Si ta question contient « après », « pendant », « au bout de » ou « seulement le dernier », RxJS a sûrement un opérateur. Sinon, un signal suffit.</p>
+
+<h3>6. Fermer le robinet</h3>
+<p>Un composant disparaît, mais son <code>interval</code> continue : il compte pour personne, et garde le composant en mémoire. Au bout d'une heure, l'application rame. C'est une <strong>fuite</strong>.</p>
+<p><code>takeUntilDestroyed()</code> ferme l'abonnement en même temps que le composant. <code>toSignal</code> et <code>httpResource</code> le font tout seuls. Et une demande HTTP se ferme d'elle-même : elle ne donne qu'une réponse. Il ne reste à surveiller que ce qui ne finit jamais : <code>interval</code>, les événements, les messages reçus en continu.</p>`,
+  exercises: [
+    { type: "qcm", q: "Quelle image convient à un Observable ?", opts: ["Un robinet, d'où sortiront des valeurs", "Une boîte qui a toujours une valeur", "Une liste triée", "Un bouton gris"], a: 0, exp: "Une ou plusieurs valeurs, plus tard." },
+    { type: "input", q: "Pour ouvrir le robinet, on appelle ______.", a: ["subscribe"], ph: "neuf lettres, « s'abonner »", exp: "Sans lui, rien ne coule." },
+    { type: "qcm", q: "Que fait <code>debounceTime(300)</code> ?", opts: ["Il attend une pause de 300 ms", "Il répète chaque valeur 300 fois", "Il coupe après 300 valeurs", "Il ralentit le serveur"], a: 0, exp: "Tant que les lettres se suivent, rien ne passe." },
+    { type: "qcm", q: "Deux mots sont cherchés coup sur coup. Que devient la première demande avec <code>switchMap</code> ?", opts: ["Elle est abandonnée", "Elle passe après la seconde", "Elle est envoyée deux fois", "Elle bloque la seconde"], a: 0, exp: "Seule la dernière compte." },
+    { type: "vf", q: "<code>map</code> de RxJS et <code>map</code> des tableaux font le même genre de travail.", a: true, exp: "L'un sur des valeurs qui arrivent, l'autre sur des valeurs déjà là." },
+    { type: "qcm", q: "Pour quel geste <code>switchMap</code> est-il dangereux ?", opts: ["Envoyer un paiement", "Chercher un jeu", "Afficher une fiche", "Lire une liste"], a: 0, exp: "On ne veut pas abandonner un envoi en route." },
+    { type: "input", q: "Pour passer d'un Observable à un signal : <code>______(obs, { initialValue: [] })</code>", a: ["toSignal"], ph: "deux mots anglais collés", exp: "Et toObservable pour le chemin inverse." },
+    { type: "qcm", q: "Pourquoi <code>toSignal</code> demande-t-il <code>initialValue</code> ?", opts: ["Rien n'est encore arrivé, et un signal a toujours une valeur", "Pour savoir quand s'arrêter", "Pour limiter le nombre de réponses du serveur", "Pour choisir la langue"], a: 0, exp: "Sans elle, il vaut undefined en attendant." },
+    { type: "qcm", q: "Un <code>interval</code> continue après la disparition du composant. Comment cela s'appelle-t-il ?", opts: ["Une fuite", "Un doublon", "Un signal", "Une projection"], a: 0, exp: "Il travaille pour personne, et retient de la mémoire." },
+    { type: "vf", q: "Il faut absolument fermer à la main une demande <code>http.get</code> une fois la réponse reçue.", a: false, exp: "Elle ne donne qu'une réponse, puis se ferme." },
+    { type: "qcm", q: "Que fait <code>tap(x => console.log(x))</code> ?", opts: ["Il montre chaque valeur, sans la changer", "Il retient la valeur", "Il tape une touche", "Il remplace la valeur par un texte"], a: 0, exp: "Pratique pour comprendre ce qui se passe dans le tuyau." },
+    { type: "qcm", q: "« Le nombre de jeux dans le panier ». Signal ou Observable ?", opts: ["Signal", "Observable", "Les deux, toujours", "Ni l'un ni l'autre : un fichier"], a: 0, exp: "C'est un état : il a une valeur à tout moment." },
+    { type: "qcm", q: "« Prévenir si rien n'a été tapé depuis dix secondes ». Signal ou Observable ?", opts: ["Observable", "Signal", "Un pipe d'affichage", "Un composant"], a: 0, exp: "« Depuis dix secondes » : c'est une question de temps." },
+    { type: "vf", q: "<code>distinctUntilChanged()</code> évite de demander deux fois de suite le même mot.", a: true, exp: "On tape une lettre, on l'efface : le mot est le même." },
+    { type: "qcm", q: "« phare » est tapé d'un trait, sans précaution. Combien de demandes partent ?", opts: ["Cinq", "Une", "Deux", "Aucune"], a: 0, exp: "Une par lettre : ph, pha… et les quatre premières ne servent à rien." }
+  ],
+  final: {
+    title: "Exercice final — La recherche qui clignote",
+    intro: `<p>La recherche de Tom marche, mais la liste clignote, et montre parfois les résultats du mot d'avant. Voici sa méthode, appelée à chaque lettre.</p>
+<div class="exemple">
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">protected chercher(mot: string): void {
+  this.http.get&lt;Jeu[]&gt;('/api/jeux', { params: { q: mot } })
+    .subscribe(l =&gt; this.jeux.set(l));
+}</pre>
+</div>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi voit-on parfois les résultats du mot d'avant ?", opts: ["Une vieille réponse arrive en dernier", "subscribe garde toujours la première", "Le signal jeux est trop lent pour suivre le clavier", "Le serveur mélange les mots"], a: 0, exp: "Rien ne garantit l'ordre d'arrivée des réponses." },
+      { type: "qcm", q: "Quel opérateur garantit que seule la dernière demande compte ?", opts: ["<code>switchMap</code>", "<code>map</code>", "<code>tap</code>", "<code>filter</code>"], a: 0, exp: "Il abandonne la demande précédente." },
+      { type: "qcm", q: "Et pour éviter une demande par lettre ?", opts: ["<code>debounceTime</code>", "<code>initialValue</code>", "<code>takeUntilDestroyed</code>", "<code>interval</code>"], a: 0, exp: "On attend une petite pause." },
+      { type: "vf", q: "Avec ces deux opérateurs, la recherche devient plus rapide pour le serveur, mais plus lente pour la personne.", a: false, exp: "Trois dixièmes de seconde ne se sentent pas, et l'écran cesse de clignoter." },
+      { type: "qcm", q: "Où placer <code>debounceTime</code> ?", opts: ["Avant switchMap", "Après switchMap", "À la place de subscribe", "Dans le modèle, sur l'input"], a: 0, exp: "On attend d'abord, on demande ensuite." }
+    ],
+    solution: `<p>La recherche, avec l'attente, et sans vieilles réponses. Ici, un <code>httpResource</code> suit un mot « calmé » :</p>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare"},{"id":2,"titre":"Radeau"}]}}'>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime } from 'rxjs';
+
+interface Jeu { id: number; titre: string }
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    &lt;label&gt;Chercher &lt;input #c (input)="mot.set(c.value.trim())"&gt;&lt;/label&gt;
+    @if (jeux.hasValue()) { @for (j of jeux.value(); track j.id) { &lt;p&gt;{{ j.titre }}&lt;/p&gt; } @empty { &lt;p&gt;Rien de ce nom.&lt;/p&gt; } }
+  \`,
+})
+export class App {
+  protected readonly mot = signal('');
+  private readonly calme = toSignal(toObservable(this.mot).pipe(debounceTime(300)), { initialValue: '' });
+  protected readonly jeux = httpResource&lt;Jeu[]&gt;(() =&gt; ({ url: '/api/jeux', params: { q: this.calme() } }));
+}</pre>
+<div class="at-vu" data-dit="Après avoir tapé « phare »" data-gestes='[["ecrire","Chercher","phare"],["attendre","400"]]'>Chercher <span class="at-champ">phare</span> <p>Le Phare</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>`
+  }
+};
+</script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Angular",
+  items: [
+    { id: "angular-21-1", title: "La recherche patiente", level: 3,
+      statement: `La recherche demande le serveur à chaque lettre. Rends-la patiente, dans <code>jeux</code> :
+<br>• elle attend 300 ms de silence ;
+<br>• elle ignore un mot identique au précédent ;
+<br>• elle abandonne une demande dépassée ;
+<br>• elle garde dans <code>jeux</code> un signal, vide au départ.`,
+      atelier: { depart: { "app.ts": `import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+
+interface Jeu {
+  id: number;
+  titre: string;
+}
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    <label>Chercher <input #champ (input)="chercher(champ.value.trim())"></label>
+    @for (j of jeux(); track j.id) { <p class="jeu">{{ j.titre }}</p> }
+  \`,
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly jeux = signal<Jeu[]>([]);
+
+  protected chercher(q: string): void {
+    this.http.get<Jeu[]>('/api/jeux', { params: { q } })
+      .subscribe(liste => this.jeux.set(liste));
+  }
+}
+` }, serveur: { jeux: [{ id: 1, titre: "Le Phare" }, { id: 2, titre: "Radeau" }, { id: 3, titre: "Dragon Frileux" }] },
+        buts: [
+          ["« radeau », tapé d'un trait, ne fait qu'une demande", async e => { await e.attendre(450); const avant = e.journal().length; for (const t of ["r", "ra", "rad", "rade", "radea", "radeau"]) await e.ecrire("Chercher", t); await e.attendre(450); const l = e.journal().slice(avant); return l.length === 1 && /q=radeau$/.test(l[0]); }],
+          ["Et la liste montre le bon jeu", async e => { await e.ecrire("Chercher", "radeau"); await e.attendre(450); return e.tous(".jeu").map(p => p.innerText.trim()).join() === "Radeau"; }],
+          ["Une lettre tapée puis effacée ne redemande rien", async e => { await e.ecrire("Chercher", "phare"); await e.attendre(450); const n = e.journal().length; await e.ecrire("Chercher", "pharex"); await e.ecrire("Chercher", "phare"); await e.attendre(450); return n > 0 && e.journal().length === n; }],
+          ["Une réponse en retard n'écrase pas la nouvelle", async e => { await e.attendre(450); const f = e.serveur.fetch; let lente = true; e.serveur.fetch = async (...a) => { const r = await f(...a); if (/q=ra$/.test((a[0].url || a[0]) + "") && lente) { lente = false; await new Promise(x => setTimeout(x, 700)); } return r; }; e.taper("Chercher", "ra"); await new Promise(x => setTimeout(x, 380)); e.taper("Chercher", "phare"); await new Promise(x => setTimeout(x, 1100)); await e.calme(); return e.tous(".jeu").map(p => p.innerText.trim()).join() === "Le Phare"; }]
+        ],
+        faux: [
+          ["app.ts", "      debounceTime(300),\n", ""],
+          ["app.ts", "      distinctUntilChanged(),\n", ""],
+          ["app.ts", "debounceTime(300)", "debounceTime(3000)"],
+          ["app.ts", "switchMap } from 'rxjs'", "mergeMap as switchMap } from 'rxjs'"]
+        ] },
+      solution: { "app.ts": `import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { toObservable, toSignal } from '@angular/core/rxjs-interop';
+import { debounceTime, distinctUntilChanged, switchMap } from 'rxjs';
+
+interface Jeu {
+  id: number;
+  titre: string;
+}
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    <label>Chercher <input #champ (input)="mot.set(champ.value.trim())"></label>
+    @for (j of jeux(); track j.id) { <p class="jeu">{{ j.titre }}</p> }
+  \`,
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly mot = signal('');
+
+  protected readonly jeux = toSignal(
+    toObservable(this.mot).pipe(
+      debounceTime(300),
+      distinctUntilChanged(),
+      switchMap(q => this.http.get<Jeu[]>('/api/jeux', { params: { q } })),
+    ),
+    { initialValue: [] as Jeu[] },
+  );
+}
+` },
+      hints: ["La méthode <code>chercher</code> disparaît. À sa place, un signal <code>mot</code>, que le champ remplit à chaque lettre.","<code>jeux</code> devient <code>toSignal(…, { initialValue: [] as Jeu[] })</code>, et ce qu'il reçoit est <code>toObservable(this.mot).pipe(…)</code>.","Dans <code>pipe</code>, trois étapes, dans l'ordre : <code>debounceTime(300)</code>, <code>distinctUntilChanged()</code>, puis <code>switchMap(q => this.http.get&lt;Jeu[]>(…))</code>."] },
+    { id: "angular-21-2", title: "Le sablier", level: 2,
+      statement: `Le composant <code>Sablier</code> compte les dixièmes de seconde, et écrit « tic » dans la console à chaque fois. Quand on le ferme, il continue pour rien. Fais-le s'arrêter en même temps que le composant. Et convertis en secondes avec <code>map</code> : l'écran montre « 0,3 s », avec une virgule, à partir du flux, sans changer <code>interval</code>.`,
+      atelier: { depart: { "sablier.ts": `import { Component, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval, map, tap } from 'rxjs';
+
+@Component({
+  selector: 'app-sablier',
+  template: \`<p>{{ temps() }}</p>\`,
+})
+export class Sablier {
+  protected readonly temps = signal('0,0 s');
+
+  constructor() {
+    interval(100)
+      .pipe(
+        tap(() => console.log('tic')),
+      )
+      .subscribe(n => this.temps.set(n + ' s'));
+  }
+}
+`, "app.ts": `import { Component, signal } from '@angular/core';
+import { Sablier } from './sablier';
+
+@Component({
+  selector: 'app-root',
+  imports: [Sablier],
+  template: \`
+    <button type="button" (click)="ouvert.update(o => !o)">{{ ouvert() ? 'Fermer' : 'Ouvrir' }}</button>
+    @if (ouvert()) { <app-sablier /> }
+  \`,
+})
+export class App {
+  protected readonly ouvert = signal(true);
+}
+` }, lecture: ["app.ts"],
+        buts: [
+          ["Le temps s'affiche en secondes, avec une virgule", async e => { await e.attendre(350); return /^0,[2-6] s$/.test(e.texte("app-sablier")); }],
+          ["Le sablier avance tant qu'il est ouvert", async e => { await e.attendre(250); const a = e.console().filter(l => l === "tic").length; await e.attendre(250); return a > 0 && e.console().filter(l => l === "tic").length > a; }],
+          ["Une fois fermé, plus aucun « tic »", async e => { await e.attendre(250); await e.clic("Fermer"); const a = e.console().filter(l => l === "tic").length; await e.attendre(350); return a > 0 && e.console().filter(l => l === "tic").length === a; }],
+          ["Rouvert, il repart de zéro", async e => { await e.attendre(450); await e.clic("Fermer"); await e.clic("Ouvrir"); await e.attendre(150); return /^0,[0-3] s$/.test(e.texte("app-sablier")); }]
+        ],
+        faux: [
+          ["sablier.ts", "        takeUntilDestroyed(),\n", ""],
+          ["sablier.ts", ".replace('.', ',')", ""],
+          ["sablier.ts", "(n + 1) / 10", "(n + 1)"]
+        ] },
+      solution: { "sablier.ts": `import { Component, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { interval, map, tap } from 'rxjs';
+
+@Component({
+  selector: 'app-sablier',
+  template: \`<p>{{ temps() }}</p>\`,
+})
+export class Sablier {
+  protected readonly temps = signal('0,0 s');
+
+  constructor() {
+    interval(100)
+      .pipe(
+        takeUntilDestroyed(),
+        tap(() => console.log('tic')),
+        map(n => ((n + 1) / 10).toFixed(1).replace('.', ',') + ' s'),
+      )
+      .subscribe(t => this.temps.set(t));
+  }
+}
+` },
+      hints: ["Pour l'arrêt : <code>takeUntilDestroyed()</code>, tout au début de <code>pipe</code>.","Pour l'affichage : <code>map(n => …)</code> reçoit 0, 1, 2… et doit rendre un texte. Un dixième de seconde, c'est <code>(n + 1) / 10</code>.","<code>toFixed(1)</code> garde un chiffre après la virgule, mais écrit un point : <code>.replace('.', ',')</code> le corrige."],
+      vrai: {"etapes":["Ajoute l'attente de 300 ms à la recherche de ton projet.","Ouvre l'onglet « Réseau », et tape un mot d'un trait.","Compte les demandes : une seule doit partir."],"voir":"une seule ligne apparaît dans « Réseau » pour un mot entier."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

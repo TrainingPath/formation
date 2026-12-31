@@ -10,11 +10,12 @@ est appris revient en révision au bon moment.
 | --- | --- | --- |
 | 💻 Programmation | 39 | Algorithmique, langages (Java, C#, PHP, Python, C, C++, assembleur), frameworks, bases de données, projets full-stack, outillage et sécurité |
 | 🧠 Analyse | 2 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) |
+| 📋 Gestion de projet | 2 | Trello, puis Jira, de novice à expérimenté, avec des tableaux et des recherches à faire dans la page |
 | 🖥️ Système d'exploitation | 3 | Linux · Active Directory (interface graphique et scripts PowerShell) |
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
 | 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
 | 🗣️ Langues | 16 | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
-| 🎓 Spécialisations | 7 | Terminal, TypeScript, SGBD avancé, Git (bases et avancé), GitHub (débutant et avancé) |
+| 🎓 Spécialisations | 8 | Terminal, TypeScript, Angular, SGBD avancé, Git (bases et avancé), GitHub (débutant et avancé) |
 | 📚 Cours | 3 | Initiation aux bases de données, projet SGBD en Java et en C# |
 
 ## Par où commencer ? (un parcours à la fois)
@@ -37,7 +38,7 @@ un parcours unique avec un planning réaliste. Reviens-y quand ton objectif chan
 | 🎵 Gammes | relier, compléter, reconstruire, puis retrouver de mémoire les exemples de la leçon |
 | 🏆 Défi | l'exercice final |
 | ✍️ Pratique | les exercices d'écriture, l'entraînement et le fil rouge |
-| 🐉 Jeu | en SQL, Java, C# et algorithmique, et dans une leçon d'anglais : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
+| 🐉 Jeu | en SQL, algorithmique, Java, C#, Python, web, PHP, TypeScript, C, C++, assembleur, Git, tests, API, MySQL, Django et son ORM, ASP.NET Core, EF Core, Laravel, SQL Server, Eloquent, Spring, Hibernate, Docker, déploiement, sécurité, Merise, UML, Linux, des projets Java, C#, PHP, Python, C et C++ et de leurs versions pro, du projet assembleur, et dans une leçon d'anglais : un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon |
 | 🎯 Bilan | les étoiles, l'essentiel à retenir, une fiche à imprimer |
 
 On reprend là où on s'était arrêté. « Voir la leçon sur une seule page », en bas, rend l'ancienne présentation.
@@ -56,6 +57,13 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `exercices.js` | fabrique les gammes à partir des exemples de la théorie |
 | `jeu.js` | joue l'épisode d'une leçon (`cours-xxx/jeuNN.js`) ; chargé seulement là où il y en a un |
 | `pseudo.js` | exécute le pseudocode du cours d'algorithmique, dans la page et dans la vérification |
+| `python.js` | fait tourner le Python des jeux, et dit ses erreurs en français |
+| `web.js` | dessine les pages des jeux du cours Web dans un cadre à part, et dit leurs fautes en français |
+| `tableau.js`, `tableau.css` | un petit tableau de cartes, dessiné dans la théorie et manipulé dans la pratique (Trello, Jira) |
+| `jql.js` | la langue de recherche de Jira, exécutée dans la page sur `cours-jira/tickets.js`, et les graphiques de ses rapports |
+| `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier ; celle d'Angular aussi |
+| `atelier.js`, `atelier.css` | un petit éditeur, plusieurs fichiers, et l'application qu'ils font tourner dans la page, avec un serveur d'essai (Angular) |
+| `angular.js`, `angular-licences.txt` | le vrai Angular, réuni en un fichier par `_outils/angular/fabriquer.sh`, et les licences de ce qu'il contient |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -77,6 +85,8 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 - **Chaque jeu se gagne, et refuse le faux** : `_verify_jeu.js` exécute ses requêtes et ses programmes, donne à
   chaque étape la bonne réponse, une réponse vide et des réponses fausses, et refuse un indice qui dirait la
   réponse. `_check_navigateur.js` le joue ensuite de bout en bout dans Chrome.
+- **Chaque atelier de code se gagne aussi** : `_check_navigateur.js` lance la solution, le départ et des fautes, et relit les
+  écrans dessinés dans la théorie. `_verify_angular.js` repasse tout le code par le vrai compilateur d'Angular.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux
@@ -109,10 +119,10 @@ page neuve la ligne qui charge le thème et la barre du haut : `publier.bat` le 
 
 Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercices auto-corrigés,
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
-directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL),
+directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL ou du Python),
 car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
-et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, lui, s'exécute sans connexion :
-son interpréteur, `pseudo.js`, fait partie du site.
+et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, les pages des jeux du cours Web
+et les applications du cours Angular s'exécutent sans connexion : `pseudo.js`, `web.js` et `angular.js` font partie du site.
 
 ### Ouvrir le site en local
 

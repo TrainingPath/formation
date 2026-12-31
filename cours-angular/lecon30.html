@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 30</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 30,
+  title: "Relier à l'API Java, et mettre en ligne",
+  subtitle: "Deux programmes qui se parlent, puis des fichiers que tout le monde peut ouvrir.",
+  theory: `
+<h3>1. Deux programmes, deux adresses</h3>
+<p>Pendant le travail, deux programmes tournent sur ton ordinateur. <code>ng serve</code> donne l'écran, à l'adresse <code>localhost:4200</code>. L'API en Java, avec Spring, donne les données, à <code>localhost:8080</code>. L'écran demande <code>http://localhost:8080/api/jeux</code>, et le navigateur refuse :</p>
+<pre class="pseudo">Access to fetch at 'http://localhost:8080/api/jeux' from origin 'http://localhost:4200'
+has been blocked by CORS policy</pre>
+<p>Rien n'est cassé. Le navigateur protège les visiteurs : par défaut, une page n'a pas le droit de lire les réponses d'un autre site. Deux ports différents comptent comme deux sites. Cette règle s'appelle <strong>CORS</strong>.</p>
+
+<h3>2. Le relais, pendant le travail</h3>
+<p>La solution la plus simple : l'écran demande tout à sa propre adresse, <code>/api/jeux</code>, et <code>ng serve</code> transmet à Java. Le navigateur ne voit qu'un seul site. On décrit ce relais dans un petit fichier, à la racine du projet :</p>
+<pre class="pseudo">{
+  "/api": { "target": "http://localhost:8080" }
+}</pre>
+<pre class="pseudo">ng serve --proxy-config proxy.conf.json   # démarre avec le relais
+"proxyConfig": "proxy.conf.json"          # dans angular.json, partie serve : pour ne plus le taper</pre>
+<p>Dans ton code, les adresses restent courtes : <code>'/api/jeux'</code>, jamais <code>'http://localhost:8080/api/jeux'</code>. Le jour de la mise en ligne, tu n'auras rien à changer.</p>
+<p>L'autre solution se trouve côté Java : <code>@CrossOrigin</code>, ou une configuration CORS, qui dit quels sites ont le droit de lire. Elle est nécessaire quand l'écran et l'API vivent vraiment à deux adresses différentes, une fois en ligne.</p>
+
+<h3>3. Ce que Java envoie, ce que l'écran attend</h3>
+<p>Les deux équipes doivent s'accorder sur la forme du JSON. L'interface TypeScript est ta copie de ce contrat, et personne ne vérifie qu'elle est à jour. Trois surprises reviennent toujours :</p>
+<pre class="pseudo">LocalDate retour    → "2027-01-09"             // un texte : le pipe date sait le lire
+BigDecimal prix     → 2.50                      // un nombre
+Page&lt;Jeu>           → { content: […], page: { number, totalPages, … } }   // la liste est dans content</pre>
+<p>La troisième surprend le plus. Pour un long catalogue, Spring n'envoie pas une liste, mais une <strong>page</strong> de résultats : les jeux sont dans <code>content</code>, et <code>page</code> dit où l'on en est. La première page porte le numéro 0.</p>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare"},{"id":2,"titre":"Radeau"},{"id":3,"titre":"Mille Moulins"}]},"reglages":{"pages":2}}'>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu { id: number; titre: string }
+interface Page&lt;T&gt; { content: T[]; page: { number: number; totalPages: number; totalElements: number } }
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    @if (jeux.hasValue()) {
+      &lt;p&gt;{{ jeux.value().page.totalElements }} jeux, page {{ jeux.value().page.number + 1 }} sur {{ jeux.value().page.totalPages }}&lt;/p&gt;
+      @for (j of jeux.value().content; track j.id) { &lt;p&gt;{{ j.titre }}&lt;/p&gt; }
+    }
+  \`,
+})
+export class App {
+  protected readonly jeux = httpResource&lt;Page&lt;Jeu&gt;&gt;(() =&gt; '/api/jeux?page=0');
+}</pre>
+<div class="at-vu" data-dit="À l'écran"><p>3 jeux, page 1 sur 2</p><p>Le Phare</p><p>Radeau</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>4. ng build : des fichiers, et rien d'autre</h3>
+<p>En ligne, <code>ng serve</code> n'existe plus. <code>ng build</code> transforme ton projet en quelques fichiers que n'importe quel serveur web peut donner :</p>
+<pre class="pseudo">ng build                          # vérifie tout, compresse, écrit dans dist/
+dist/ludotheque/browser/          # le dossier à mettre en ligne
+main-ZQF3T3Z5.js                  # le nom change à chaque version : le navigateur ne garde pas l'ancienne
+ng build --base-href /ludotheque/ # si le site vit dans un sous-dossier</pre>
+<p><code>ng build</code> surveille aussi le poids. Au-delà de 500 ko pour le premier écran, il prévient. Au-delà de 1 Mo, il refuse. Ces limites se règlent dans <code>angular.json</code>, à la ligne <code>budgets</code>.</p>
+
+<h3>5. Le piège du rechargement</h3>
+<p>L'application est en ligne, tout marche. Un visiteur ouvre <code>/compte/emprunts</code>, recharge la page, et reçoit une erreur 404. Pourquoi ? Le serveur a cherché un fichier <code>compte/emprunts</code>, qui n'existe pas. Seul le routeur d'Angular connaît cette adresse, et il est dans <code>index.html</code>.</p>
+<p>La règle à donner au serveur : « si le fichier n'existe pas, donne <code>index.html</code> ». Avec nginx, un serveur web très courant :</p>
+<pre class="pseudo">location / {
+  try_files $uri $uri/ /index.html;    # le fichier demandé, ou à défaut l'application
+}
+location /api/ {
+  proxy_pass http://localhost:8080;    # et tout ce qui commence par /api/ va vers Java
+}</pre>
+<p>Ce petit fichier règle deux problèmes d'un coup : le rechargement, et CORS, puisque l'écran et l'API ont maintenant la même adresse. Le cours Docker montre comment mettre nginx et ton API chacun dans sa boîte.</p>
+
+<h3>6. Des réglages qui changent, et des secrets qui n'en sont pas</h3>
+<p>Une adresse d'API, un nom affiché : certains réglages diffèrent entre ton ordinateur et le vrai site. <code>ng generate environments</code> crée deux fichiers, et l'outil prend le bon tout seul.</p>
+<pre class="pseudo">src/environments/environment.development.ts   # utilisé par ng serve
+src/environments/environment.ts               # utilisé par ng build</pre>
+<p>Attention : <strong>rien de ce que contient une application Angular n'est secret</strong>. Tout part dans le navigateur des visiteurs, qui peuvent le lire. Un mot de passe de base de données ou une clé privée écrits là sont publics le jour même. Les secrets restent côté Java.</p>`,
+  exercises: [
+    { type: "qcm", q: "Le navigateur dit « blocked by CORS policy ». Que se passe-t-il ?", opts: ["La page lit une réponse d'une autre adresse, sans permission", "Le serveur Java est arrêté, ou n'a pas encore fini de démarrer", "Le JSON est mal écrit", "Angular n'est pas à jour"], a: 0, exp: "Deux ports différents comptent comme deux sites." },
+    { type: "qcm", q: "Pendant le travail, quelle est la solution la plus simple ?", opts: ["Un relais, avec proxy.conf.json", "Désactiver la sécurité du navigateur", "Copier les données dans le projet", "Travailler sans serveur"], a: 0, exp: "L'écran demande tout à sa propre adresse." },
+    { type: "input", q: "Dans le code, on demande <code>______/jeux</code>, sans nom de machine.", a: ["/api"], ph: "quatre signes, avec une barre", exp: "Le relais s'occupe du reste." },
+    { type: "qcm", q: "Spring renvoie une page de résultats. Où se trouve la liste ?", opts: ["Dans <code>content</code>", "À la racine", "Dans <code>page</code>", "Dans <code>totalElements</code>"], a: 0, exp: "Et page dit où l'on en est." },
+    { type: "vf", q: "La première page de Spring porte le numéro 1.", a: false, exp: "Le numéro 0. À l'écran, on ajoute 1." },
+    { type: "qcm", q: "Que contient <code>dist/ludotheque/browser</code> ?", opts: ["Les fichiers à mettre en ligne", "Le code TypeScript d'origine, compressé", "Les tests", "Une copie de node_modules"], a: 0, exp: "Du HTML, du JavaScript et du CSS, prêts à être servis." },
+    { type: "qcm", q: "Un visiteur recharge <code>/compte/emprunts</code> et reçoit une erreur 404. Que régler ?", opts: ["Le serveur : donner index.html à défaut", "Le routeur : ajouter une route pour chaque onglet", "Le navigateur du visiteur", "Le CSS de la page"], a: 0, exp: "Le serveur cherche un fichier qui n'existe pas." },
+    { type: "input", q: "Avec nginx, « le fichier demandé, ou à défaut l'application » s'écrit <code>try_files $uri $uri/ /______;</code>", a: ["index.html"], ph: "un fichier", exp: "C'est lui qui contient le routeur." },
+    { type: "vf", q: "On peut cacher un mot de passe dans <code>environment.ts</code>.", a: false, exp: "Tout part dans le navigateur du visiteur, qui peut le lire." },
+    { type: "qcm", q: "Pourquoi <code>main-ZQF3T3Z5.js</code> change-t-il de nom à chaque version ?", opts: ["Pour que le navigateur ne garde pas l'ancien", "Pour tromper les pirates", "Pour compter les versions", "C'est une erreur de l'outil, sans conséquence"], a: 0, exp: "Nouveau nom, nouveau téléchargement." },
+    { type: "qcm", q: "Que fait <code>ng build</code> quand le premier écran dépasse 1 Mo ?", opts: ["Il refuse", "Il découpe le fichier tout seul, en silence", "Il envoie un courriel", "Rien de spécial"], a: 0, exp: "C'est la limite « budgets » d'angular.json." },
+    { type: "vf", q: "Une date <code>LocalDate</code> de Java arrive en JSON sous forme de texte.", a: true, exp: "« 2027-01-09 », que le pipe date sait lire." },
+    { type: "qcm", q: "L'écran et l'API seront à deux adresses différentes, une fois en ligne. Que faut-il ?", opts: ["Autoriser l'écran côté Java, avec CORS", "Rien, CORS n'existe qu'en développement", "Un relais dans le navigateur du visiteur", "Mettre l'API dans dist/"], a: 0, exp: "Une configuration CORS qui nomme le site de l'écran." },
+    { type: "qcm", q: "Quelle commande crée les fichiers de réglages ?", opts: ["<code>ng generate environments</code>", "<code>ng new environment</code>", "<code>ng build --secret</code>", "<code>npm install environment</code>"], a: 0, exp: "Un pour ng serve, un pour ng build." },
+    { type: "qcm", q: "Le site est à l'adresse <code>exemple.be/ludotheque/</code>, et la page est blanche. Que manque-t-il au build ?", opts: ["<code>--base-href /ludotheque/</code>", "<code>--watch</code>", "<code>--open</code>", "Un deuxième index.html"], a: 0, exp: "Sinon, les fichiers sont cherchés à la racine du site." }
+  ],
+  final: {
+    title: "Exercice final — La mise en ligne du vendredi",
+    intro: `<p>Vendredi, 16 h 30. Zoé copie tout son projet, dossier <code>src</code> compris, sur le serveur. La page est blanche. Elle avait aussi écrit <code>'http://localhost:8080/api/jeux'</code> dans son service.</p>`,
+    questions: [
+      { type: "qcm", q: "Que devait-elle copier ?", opts: ["Le contenu de dist/ludotheque/browser", "Le dossier src seulement", "Les dossiers node_modules et src, avec package.json", "Le fichier app.ts"], a: 0, exp: "Un navigateur ne sait pas lire du TypeScript." },
+      { type: "qcm", q: "Que fallait-il lancer avant ?", opts: ["<code>ng build</code>", "<code>ng serve</code>", "<code>ng test</code> suffit", "<code>ng new</code>"], a: 0, exp: "Il vérifie, compresse, et écrit les fichiers." },
+      { type: "qcm", q: "Avec son adresse <code>localhost:8080</code>, que se passe-t-il chez un visiteur ?", opts: ["Son navigateur cherche l'API sur son propre ordinateur", "L'API de Zoé répond, plus lentement", "Le visiteur voit le code de Zoé", "Tout marche, sauf le samedi"], a: 0, exp: "« localhost », c'est toujours la machine de celui qui regarde." },
+      { type: "vf", q: "Avec <code>'/api/jeux'</code> et un relais sur le serveur, la même version marche partout.", a: true, exp: "L'adresse suit le site, où qu'il soit." },
+      { type: "qcm", q: "Et la dernière erreur de Zoé ?", opts: ["Mettre en ligne un vendredi à 16 h 30", "Avoir choisi Angular", "Avoir écrit des tests", "Avoir prévenu l'équipe trop tôt dans la semaine"], a: 0, exp: "S'il faut réparer, tout le monde est parti." }
+    ],
+    solution: `<p>La liste de Zoé, collée au mur depuis ce jour-là :</p>
+<pre class="pseudo">ng test --watch=false       # 1. tout est vert
+ng build                    # 2. aucun avertissement de poids
+dist/ludotheque/browser/    # 3. ce dossier, et lui seul, part sur le serveur
+/compte/emprunts            # 4. ouvrir cette adresse, puis recharger
+mardi matin                 # 5. jamais un vendredi</pre>`
+  }
+};
+</script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Angular",
+  items: [
+    { id: "angular-30-1", title: "Le catalogue, page par page", level: 3,
+      statement: `L'API envoie les jeux trois par trois, à la façon de Spring : <code>{ content, page: { number, totalPages, totalElements } }</code>. Complète le service et le modèle :
+<br>• la page demandée dépend du signal <code>numero</code>, avec <code>?page=…</code> ;
+<br>• on lit « Page 1 sur 3 », et « 7 jeux » ;
+<br>• « Précédente » est grisée sur la première page, « Suivante » sur la dernière.`,
+      atelier: { depart: { "catalogue.ts": `import { Service, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+export interface Jeu {
+  id: number;
+  titre: string;
+}
+
+export interface Page<T> {
+  content: T[];
+  page: { number: number; totalPages: number; totalElements: number };
+}
+
+@Service()
+export class Catalogue {
+  readonly numero = signal(0);
+  readonly page = httpResource<Page<Jeu>>(() => '/api/jeux');
+}
+`, "app.html": `<h1>Catalogue</h1>
+<button type="button">Précédente</button>
+<button type="button">Suivante</button>
+`, "app.ts": `import { Component, inject } from '@angular/core';
+import { Catalogue } from './catalogue';
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly catalogue = inject(Catalogue);
+
+  protected changer(pas: number): void {
+    this.catalogue.numero.update(n => n + pas);
+  }
+}
+` }, lecture: ["app.ts"], serveur: { jeux: [{ id: 1, titre: "Le Phare" }, { id: 2, titre: "Radeau" }, { id: 3, titre: "Mille Moulins" }, { id: 4, titre: "Dragon Frileux" }, { id: 5, titre: "Tour de Sable" }, { id: 6, titre: "Marché de Nuit" }, { id: 7, titre: "Potion Mystère" }] }, reglages: { pages: 3 },
+        buts: [
+          ["La première page montre trois jeux, « 7 jeux » et « Page 1 sur 3 »", e => e.tous("li").map(l => l.innerText.trim()).join() === "Le Phare,Radeau,Mille Moulins" && e.voit("7 jeux") && e.voit("Page 1 sur 3")],
+          ["« Suivante » demande la page suivante au serveur", async e => { await e.clic("Suivante"); return e.voit("Page 2 sur 3") && e.tous("li")[0].innerText.trim() === "Dragon Frileux" && /page=1/.test(e.journal().at(-1)); }],
+          ["« Précédente » est grisée sur la première page seulement", async e => { const gris = e.bouton("Précédente").disabled; await e.clic("Suivante"); return gris && !e.bouton("Précédente").disabled; }],
+          ["« Suivante » est grisée sur la dernière, qui n'a qu'un jeu", async e => { await e.clic("Suivante"); await e.clic("Suivante"); return e.voit("Page 3 sur 3") && e.bouton("Suivante").disabled && e.tous("li").length === 1 && e.voit("Potion Mystère"); }],
+          ["Et l'on peut revenir en arrière", async e => { await e.clic("Suivante"); await e.clic("Précédente"); return e.voit("Page 1 sur 3") && e.voit("Le Phare"); }]
+        ],
+        faux: [
+          ["app.html", "{{ p.number + 1 }}", "{{ p.number }}"],
+          ["app.html", "p.number + 1 === p.totalPages", "p.number === p.totalPages"],
+          ["catalogue.ts", "params: { page: this.numero() }", "params: { page: 0 }"]
+        ] },
+      solution: { "catalogue.ts": `import { Service, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+export interface Jeu {
+  id: number;
+  titre: string;
+}
+
+export interface Page<T> {
+  content: T[];
+  page: { number: number; totalPages: number; totalElements: number };
+}
+
+@Service()
+export class Catalogue {
+  readonly numero = signal(0);
+  readonly page = httpResource<Page<Jeu>>(() => ({ url: '/api/jeux', params: { page: this.numero() } }));
+}
+`, "app.html": `<h1>Catalogue</h1>
+@if (catalogue.page.hasValue()) {
+  @let p = catalogue.page.value().page;
+  <p>{{ p.totalElements }} jeux</p>
+  <ul>
+    @for (j of catalogue.page.value().content; track j.id) { <li>{{ j.titre }}</li> }
+  </ul>
+  <p>Page {{ p.number + 1 }} sur {{ p.totalPages }}</p>
+  <button type="button" (click)="changer(-1)" [disabled]="p.number === 0">Précédente</button>
+  <button type="button" (click)="changer(1)" [disabled]="p.number + 1 === p.totalPages">Suivante</button>
+} @else if (catalogue.page.error()) {
+  <p>Le serveur ne répond pas.</p>
+}
+` },
+      hints: ["L'adresse doit lire le signal : <code>httpResource&lt;Page&lt;Jeu>>(() => ({ url: '/api/jeux', params: { page: this.numero() } }))</code>.","La liste est dans <code>catalogue.page.value().content</code>, et le reste dans <code>catalogue.page.value().page</code>. Un <code>@let p = …</code> évite de tout répéter.","Les numéros commencent à 0 : on affiche <code>p.number + 1</code>, et la dernière page est celle où <code>p.number + 1 === p.totalPages</code>."],
+      vrai: {"etapes":["Lance ton API du cours Spring (ou API REST) sur le port 8080, puis crée <code>proxy.conf.json</code> à la racine de ton projet Angular.","Lance <code>ng serve --proxy-config proxy.conf.json</code>, et affiche une de tes listes avec <code>httpResource</code>.","Lance <code>ng build</code>, et ouvre le dossier <code>dist</code> : trouve <code>index.html</code>, et les fichiers au nom changeant."],"voir":"ton écran montre des données qui viennent de Java, et la console ne parle pas de CORS."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

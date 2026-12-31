@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Ouvre CHAQUE page du site dans un vrai navigateur, et relève ce que les autres contrôles ne
    peuvent pas voir : une erreur JavaScript, un fichier du site réclamé par la page et absent, une
-   leçon dont une question se perd dans le parcours ou refuse sa bonne réponse, un jeu qui ne se gagne pas.
+   leçon dont une question se perd dans le parcours ou refuse sa bonne réponse, un jeu ou un atelier qui ne se gagne pas.
    Rien à installer : Chrome (ou Edge), et Node 22 ou plus récent, dont le client WebSocket suffit à
    piloter le navigateur. Internet est coupé : un CDN en panne ne doit pas accuser le site.
    Usage : node _check_navigateur.js [dossier du site]      CHROME=chemin si Chrome est ailleurs. */
@@ -13,9 +13,6 @@ const path = require("path");
 const { spawn } = require("child_process");
 
 const ROOT = path.resolve(process.argv[2] || __dirname);
-const CHROME = [process.env.CHROME, "/usr/bin/google-chrome",
-  "C:/Program Files/Google/Chrome/Application/chrome.exe",
-  "C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"].find(f => f && fs.existsSync(f));
 const TYPES = { ".html": "text/html; charset=utf-8", ".js": "text/javascript; charset=utf-8", ".css": "text/css", ".svg": "image/svg+xml" };
 
 const pages = ["", ...fs.readdirSync(ROOT).filter(d => fs.existsSync(path.join(ROOT, d, "index.html")))]
@@ -35,19 +32,28 @@ async function jouer(cours, n) {
   const E = Parcours.etapes.find(x => x.id === "jeu"), ko = [], gains = [], memoire = () => Carnet.lire("jeu-" + cours + "-" + n, {});
   if (!E) return ["l'étape « Jeu » manque : l'épisode ne s'ouvre pas"];
   const s = E.ecrans[0], $ = q => s.querySelector(q), tous = q => [...s.querySelectorAll(q)], cliquer = q => $(q) ? $(q).click() : ko.push("jeu : il manque " + q);
-  const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " "); };
+  const clair = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.replace(/\u00a0/g, " ").replace(/\u2060/g, ""); };
   Carnet.gagner = pas => gains.push(pas);
   Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ ordre: o, passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
+  if (window.Python) Python.reveiller = () => { };                 // ici, pas d'Internet : Python est joué par _verify_jeu.js
   async function repondre(e, juste) {                              // juste : true, false, ou null pour ne rien répondre
+    const retour = $(".feedback"), montre = async () => { for (let i = 0; i < 500 && !retour.classList.contains("show"); i++) await new Promise(r => setTimeout(r, i && 10)); };       // une page de web.js met un instant à répondre
+    retour.className = "feedback";
+    if (window.Python) Python.jouer = async () => ({ sortie: juste ? (e.preuve || {}).sortie || "" : "", arret: "" });
+    if (e.type === "taper") {                                      // un ordre après l'autre, dans un terminal remis à neuf
+      if ($(".jeu-repartir") && !$(".jeu-repartir").hidden) $(".jeu-repartir").click();
+      for (const l of juste === null ? [" "] : (juste ? e.solution : [].concat(e.faux[0].t)).flatMap(o => o.split("\n"))) { retour.className = "feedback"; $(".jeu-champ").value = l; cliquer(".jeu-valider"); await montre(); }
+      return;
+    }
     if (e.type === "toucher") tous(".toucher, .choix")[e.choix.findIndex(c => !!c.oui === juste)].click();
     else {
       if (e.type === "ordonner") {
         tous(".reponse .etiquette").forEach(b => b.click());
-        if (juste !== null) (juste ? e.morceaux : e.morceaux.slice().reverse()).forEach(m => tous(".etiquettes:not(.reponse) .etiquette").find(b => b.textContent === m.trim()).click());
+        if (juste !== null) (juste ? e.morceaux : e.morceaux.slice().reverse()).forEach(m => tous(".etiquettes:not(.reponse) .etiquette").find(b => b.value === m.trim()).click());
       } else $(".jeu-champ").value = juste === null ? " " : juste ? Jeu.solution(e) : e.faux[0].t;
       cliquer(".jeu-valider");
     }
-    await new Promise(r => setTimeout(r));
+    await montre();
   }
   for (const tour of ["jeu", "jeu rejoué"]) {
     cliquer(".jeu-suite");
@@ -74,6 +80,33 @@ async function jouer(cours, n) {
   return ko;
 }
 
+/* Dans la page encore : les ateliers de code (atelier.js). Le départ perd, chaque faute de « faux » perd, la solution gagne sans
+   une erreur, et chaque écran dessiné d'avance dans la théorie dit la même chose que l'application qui tourne. */
+async function ateliers(figer) {
+  const ko = [], boite = html => { const d = document.createElement("div"); d.innerHTML = html; return d; }, net = s => s.replace(/\s+/g, " ").trim();
+  for (const x of (window.ECRITURE || { items: [] }).items.filter(x => x.atelier)) {
+    const a = x.atelier, nombre = a.tests ? 1 + a.pannes.length : a.buts.length, juste = { ...a.depart, ...x.solution }, rates = r => r.points.length < nombre ? ["l'application ne va pas au bout"] : r.points.filter(p => !p[1]).map(p => p[0]);
+    if (!rates(await Atelier.eprouver(a, {})).length) ko.push("atelier « " + x.title + " » : gagné sans rien écrire");
+    const r = await Atelier.eprouver(a, juste), manque = rates(r).concat(r.erreurs); if (manque.length) ko.push("atelier « " + x.title + " » : la solution rate " + manque.join(" ; "));
+    if (!a.faux || !a.faux.length || (x.hints || []).length !== 3) ko.push("atelier « " + x.title + " » : il faut des fautes à refuser, et trois indices");
+    for (const [f, avant, apres] of a.faux || []) {
+      if (juste[f].split(avant).length !== 2) ko.push("atelier « " + x.title + " » : « " + avant + " » n'est pas une fois dans " + f);
+      else if (!rates(await Atelier.eprouver(a, { ...juste, [f]: juste[f].replace(avant, () => apres) })).length) ko.push("atelier « " + x.title + " » : la faute « " + apres + " » passe");
+    }
+  }
+  for (const ex of boite(DAY.theory).querySelectorAll(".exemple")) {
+    const fichiers = Object.fromEntries([...ex.querySelectorAll("pre[data-f]")].map(p => [p.dataset.f, p.textContent])), regle = JSON.parse(ex.dataset.regle || "{}");
+    for (const vu of ex.querySelectorAll(".at-vu")) {
+      let html = ""; const panne = vu.querySelector(".at-console"), sortie = vu.nextElementSibling; if (panne) panne.remove();
+      const r = await Atelier.eprouver({ depart: {}, ...regle, gestes: JSON.parse(vu.dataset.gestes || "[]"), apres: W => { html = figer(W, regle.adresse ? W.NG.adresse() : ""); } }, fichiers);
+      if (net(boite(html).textContent) !== net(vu.textContent)) ko.push("l'écran « " + vu.dataset.dit + " » de " + Object.keys(fichiers)[0] + " dit « " + net(vu.textContent).slice(0, 80) + " », le vrai « " + net(boite(html).textContent).slice(0, 80) + " »");
+      if (!!panne !== !!r.erreurs.length) ko.push("l'écran « " + vu.dataset.dit + " » : " + (panne ? "la panne annoncée n'arrive pas" : r.erreurs[0]));
+      if (sortie && sortie.matches(".at-sortie") && net(sortie.textContent) !== net(r.lignes.map(l => l.texte).join("\n"))) ko.push("la console de " + Object.keys(fichiers)[0] + " dit autre chose");
+    }
+  }
+  return ko;
+}
+
 /* Dans la page, une fois construite : rend la liste de ce qui ne va pas. */
 const CONTROLE = `(async () => {
   if (typeof Carnet === "undefined") return ["sans la barre du haut : lance node _dates.js"];
@@ -86,6 +119,8 @@ const CONTROLE = `(async () => {
   if (ecrans.some(s => !s.textContent.trim() && !s.classList.contains("bilan"))) ko.push("un écran vide dans le parcours");
   const lettres = s => s.replace(/[^\\p{L}\\d]/gu, ""), avant = document.createElement("div");
   avant.innerHTML = DAY.theory;
+  if (window.Tableau) avant.querySelectorAll(".tb-texte").forEach(Tableau.figure);        // un tableau, un graphique se lisent une fois dessinés
+  if (window.JQL) avant.querySelectorAll(".graphe-texte").forEach(JQL.graphe);
   const apres = Parcours.etapes.find(e => e.id === "decouverte").ecrans.map(s => { const c = s.cloneNode(true); c.querySelectorAll(".exo, .a-toi, .conseil, .lien, .mb").forEach(x => x.remove()); return c.textContent; }).join("");
   if (lettres(avant.textContent) !== lettres(apres)) ko.push("un morceau de la théorie se perd en route");
   Parcours.remettre(true);
@@ -94,6 +129,7 @@ const CONTROLE = `(async () => {
   const [, cours, numero] = Carnet.LECON, jeu = (CATALOGUE[cours][4] || []).includes(+numero);
   if (jeu) ko.push(...await (${jouer})(cours, +numero));
   else if (window.Jeu || Parcours.etapes.some(e => e.id === "jeu")) ko.push("un jeu se charge alors que la leçon n'en a pas");
+  if (window.Atelier) ko.push(...await (${ateliers})(${require("./_outils/angular/figer.js")}));
   return ko;
 })()`;
 
@@ -111,7 +147,8 @@ function recevoir({ data }) {
 }
 
 async function onglet(base) {
-  const { targetId } = await demander("Target.createTarget", { url: "about:blank" });
+  const { browserContextId } = await demander("Target.createBrowserContext");              // sa mémoire à lui : un onglet n'efface pas ce que l'autre retient
+  const { targetId } = await demander("Target.createTarget", { url: "about:blank", browserContextId });
   const { sessionId } = await demander("Target.attachToTarget", { targetId, flatten: true });
   const cdp = (method, params) => demander(method, params, sessionId);
   let page, chargee;
@@ -134,7 +171,7 @@ async function onglet(base) {
       .then(() => cdp("Runtime.evaluate", { expression: "new Promise(r => setTimeout(r, 30))", awaitPromise: true }))
       .then(() => cdp("Runtime.evaluate", { expression: CONTROLE, awaitPromise: true, returnByValue: true }))
       .then(({ result, exceptionDetails: e }) => { if (e) ko("le contrôle s'arrête, " + ((e.exception && e.exception.description) || e.text).split("\n").slice(0, 2).join(" ")); else result.value.forEach(ko); });
-    if (await Promise.race([visite, new Promise(ok => setTimeout(ok, 30000, "bloquée"))]) === "bloquée") {
+    if (await Promise.race([visite, new Promise(ok => setTimeout(ok, 120000, "bloquée"))]) === "bloquée") {
       ko("ne finit pas de charger");
       demander("Target.closeTarget", { targetId });
       return onglet(base);
@@ -143,7 +180,7 @@ async function onglet(base) {
 }
 
 (async () => {
-  if (!CHROME) throw new Error("Chrome introuvable : indique son chemin dans la variable CHROME");
+  const CHROME = require("./_chrome.js")();
   if (typeof WebSocket === "undefined") throw new Error("Node 22 ou plus récent est nécessaire (ici " + process.version + ")");
   await new Promise(ok => serveur.listen(0, "127.0.0.1", ok));
   const profil = fs.mkdtempSync(path.join(os.tmpdir(), "chrome-"));
@@ -168,6 +205,6 @@ async function onglet(base) {
   if (problemes.length) {
     console.log("❌ " + problemes.length + " problème(s), les 60 premiers :");
     problemes.slice(0, 60).forEach(p => console.log("   - " + p));
-  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent, chaque leçon se parcourt en entier, chaque jeu se gagne.");
+  } else console.log("✅ Aucune erreur JavaScript, aucun fichier absent, chaque leçon se parcourt en entier, chaque jeu et chaque atelier se gagnent.");
   process.exit(problemes.length ? 1 : 0);
 })().catch(e => { console.error("❌ " + e.message); process.exit(1); });

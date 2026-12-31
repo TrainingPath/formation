@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 27</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 27,
+  title: "Vérifier et envoyer",
+  subtitle: "Des règles à soi, un envoi au serveur, et des refus bien expliqués.",
+  theory: `
+<h3>1. Écrire sa propre règle</h3>
+<p>Aucune règle toute prête ne dit « pas seulement des espaces », ni « le samedi uniquement ». <code>validate</code> prend un champ et une fonction. La fonction rend <code>undefined</code> si tout va bien, ou un petit objet qui décrit le problème.</p>
+<div class="exemple">
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, signal } from '@angular/core';
+import { FormField, form, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  template: \`
+    &lt;label&gt;Jour de retrait &lt;input type="date" [formField]="f.jour"&gt;&lt;/label&gt;
+    @for (e of f.jour().errors(); track e.kind) { &lt;p&gt;{{ e.message }}&lt;/p&gt; }
+  \`,
+})
+export class App {
+  protected readonly fiche = signal({ jour: '2027-01-08' });          // un vendredi
+
+  protected readonly f = form(this.fiche, c =&gt; {
+    validate(c.jour, ({ value }) =&gt;
+      new Date(value()).getDay() === 6                                // 6 : samedi
+        ? undefined                                                   // rien à dire
+        : { kind: 'samedi', message: 'On n\\'ouvre que le samedi' });  // le problème
+  });
+}</pre>
+<div class="at-vu" data-dit="À l'écran">Jour de retrait <span class="at-champ">2027-01-08</span> <p>On n'ouvre que le samedi</p></div>
+<div class="at-vu" data-dit="Après avoir choisi le 9 janvier 2027" data-gestes='[["ecrire","Jour de retrait","2027-01-09"]]'>Jour de retrait <span class="at-champ">2027-01-09</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><code>kind</code> est un nom court, pour le code. <code>message</code> est la phrase, pour la personne.</p>
+
+<h3>2. Deux champs qui se répondent</h3>
+<p>« La fin vient après le début » concerne deux champs. La règle se pose sur celui où l'on veut voir le message, et lit l'autre avec <code>valueOf</code>. Si l'on change le premier, elle est revérifiée toute seule.</p>
+<pre class="pseudo">validate(c.fin, ({ value, valueOf }) =>            // la règle se pose sur la fin
+  value() >= valueOf(c.debut) ? undefined          // elle lit aussi le début
+    : { kind: 'ordre', message: 'La fin vient avant le début' });</pre>
+<p>Petite chance : les dates écrites <code>2027-01-09</code> se comparent comme des textes. L'année d'abord, puis le mois, puis le jour : l'ordre alphabétique est aussi l'ordre du temps.</p>
+
+<h3>3. Des règles qui dépendent d'une réponse</h3>
+<p>Le numéro de téléphone n'est utile que si l'on veut un SMS. On peut rendre une règle conditionnelle, ou griser un champ, selon le reste de la fiche.</p>
+<pre class="pseudo">required(c.telephone, { when: ({ valueOf }) => valueOf(c.rappel) === 'sms', message: 'Ton numéro ?' })
+disabled(c.telephone, ({ valueOf }) => valueOf(c.rappel) !== 'sms')   // grisé, et sans règle
+debounce(c.nom, 300)   // attend une pause avant de prendre ce qui est tapé</pre>
+<p>Un champ grisé par <code>disabled</code> n'empêche jamais d'envoyer : ses règles sont mises de côté.</p>
+
+<h3>4. Envoyer</h3>
+<p>On décrit l'envoi avec le formulaire, dans <code>submission</code>. Dans le modèle, <code>[formRoot]</code> sur la balise <code>&lt;form></code> s'occupe du reste : il empêche la page de se recharger, montre les erreurs restées cachées, et n'appelle ton action que si tout est en règle.</p>
+<div class="exemple" data-regle='{"serveur":{"membres":[{"id":1,"nom":"Inès"}]}}'>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField, FormRoot],
+  template: \`
+    &lt;form [formRoot]="f"&gt;
+      &lt;label&gt;Nom &lt;input [formField]="f.nom"&gt;&lt;/label&gt;
+      &lt;button [disabled]="f().submitting()"&gt;Devenir membre&lt;/button&gt;
+    &lt;/form&gt;
+    @if (f.nom().touched()) { @for (e of f.nom().errors(); track e.kind) { &lt;p&gt;{{ e.message }}&lt;/p&gt; } }
+    &lt;p&gt;{{ merci() }}&lt;/p&gt;
+  \`,
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly merci = signal('');
+  protected readonly fiche = signal({ nom: '' });
+
+  protected readonly f = form(this.fiche, c =&gt; { required(c.nom, { message: 'Ton nom ?' }); }, {
+    submission: {
+      action: async () =&gt; {                                        // seulement si tout est en règle
+        const m = await firstValueFrom(                            // attendre l'unique réponse
+          this.http.post&lt;{ id: number }&gt;('/api/membres', this.fiche()));
+        this.merci.set(\`Bienvenue ! Ta carte porte le numéro \${m.id}.\`);
+      },
+    },
+  });
+}</pre>
+<div class="at-vu" data-dit="Quand on envoie sans rien écrire" data-gestes='[["clic","Devenir membre"]]'>Nom <span class="at-champ vide"></span> <span class="at-b">Devenir membre</span> <p>Ton nom ?</p><p></p></div>
+<div class="at-vu" data-dit="Quand on envoie avec un nom" data-gestes='[["ecrire","Nom","Zoé"],["clic","Devenir membre"]]'>Nom <span class="at-champ">Zoé</span> <span class="at-b">Devenir membre</span> <p>Bienvenue ! Ta carte porte le numéro 2.</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Au premier essai, aucune demande n'est partie : le formulaire a vu l'oubli avant. <code>firstValueFrom</code> transforme la réponse en promesse, pour pouvoir écrire <code>await</code>.</p>
+<p>Et <code>submitting()</code> reste vrai pendant toute l'attente. Un deuxième clic est ignoré.</p>
+
+<h3>5. Le serveur a le dernier mot</h3>
+<p>Le nom est bien écrit, mais il est déjà pris. L'écran ne peut pas le savoir ; le serveur, si. L'action peut <strong>rendre une erreur</strong>, en disant sur quel champ la poser. Elle s'affiche alors comme les autres.</p>
+<pre class="pseudo">action: async (champs) => {
+  try {
+    await firstValueFrom(this.http.post('/api/membres', this.fiche()));
+    return undefined;                                // tout s'est bien passé
+  } catch {
+    return { fieldTree: champs.nom, kind: 'pris', message: 'Ce nom est déjà pris' };
+  }
+}</pre>
+<p>Dès que la personne corrige le champ, cette erreur disparaît d'elle-même. Elle peut réessayer.</p>
+<p>Et l'inverse est vrai aussi : même si l'écran a tout vérifié, le serveur doit tout vérifier de nouveau. Tes règles d'écran aident les gens honnêtes. Celles du serveur protègent les données.</p>
+
+<h3>6. Après l'envoi</h3>
+<p>Dis clairement que c'est fait, puis rends le formulaire prêt pour la suite. <code>f().reset({ … })</code> remet une fiche vide, et oublie que les champs ont été touchés : sinon, un formulaire tout neuf s'ouvrirait avec ses messages d'erreur.</p>
+<p>Sur un long formulaire, pense aussi à amener la personne au premier problème : <code>f().errorSummary()</code> donne la liste de toutes les erreurs, et <code>f.nom().focusBoundControl()</code> place le curseur dans le champ.</p>`,
+  exercises: [
+    { type: "qcm", q: "Que rend une règle écrite avec <code>validate</code> quand tout va bien ?", opts: ["<code>undefined</code>", "<code>true</code>", "<code>'ok'</code>", "<code>0</code>"], a: 0, exp: "Rien à signaler." },
+    { type: "qcm", q: "La règle « la fin vient après le début » se pose sur <code>c.fin</code>. Comment lit-elle le début ?", opts: ["Avec <code>valueOf(c.debut)</code>", "Avec <code>c.debut.value</code>", "Elle ne peut pas", "Avec document.querySelector, en cherchant le champ dans la page"], a: 0, exp: "Et elle est revérifiée si le début change." },
+    { type: "input", q: "L'écriture à poser sur la balise form pour gérer l'envoi : <code>[______]=\"f\"</code>", a: ["formRoot"], ph: "deux mots anglais collés, « racine du formulaire »", exp: "Elle empêche aussi la page de se recharger." },
+    { type: "qcm", q: "Le formulaire a une erreur, et l'on clique sur « Envoyer ». Que se passe-t-il ?", opts: ["Les messages apparaissent, et rien ne part", "La demande part quand même, avec un avertissement", "La page se recharge", "Le bouton disparaît"], a: 0, exp: "L'action n'est appelée que si tout est en règle." },
+    { type: "vf", q: "Pendant l'envoi, <code>f().submitting()</code> est vrai.", a: true, exp: "Pratique pour griser le bouton." },
+    { type: "qcm", q: "Le serveur répond « nom déjà pris ». Où montrer ce message ?", opts: ["Sur le champ du nom", "Dans une fenêtre qui s'ouvre au milieu", "Dans la console", "Nulle part : on recommence"], a: 0, exp: "L'action rend une erreur, avec fieldTree." },
+    { type: "qcm", q: "À quoi sert <code>firstValueFrom</code> ?", opts: ["À attendre une réponse avec await", "À lire le premier champ du formulaire", "À choisir la première erreur", "À envoyer deux fois"], a: 0, exp: "Il change un Observable en promesse." },
+    { type: "input", q: "Pour une règle qui ne vaut que dans certains cas : <code>required(c.tel, { ______: … })</code>", a: ["when"], ph: "quatre lettres, « quand »", exp: "Sa fonction dit vrai quand la règle s'applique." },
+    { type: "vf", q: "Si l'écran a tout vérifié, le serveur peut faire confiance.", a: false, exp: "N'importe qui peut envoyer une demande sans passer par ton écran." },
+    { type: "qcm", q: "Dans une erreur, à quoi sert <code>kind</code> ?", opts: ["À la nommer, pour le code", "À choisir sa couleur", "À dire qui l'a faite", "À la traduire en français avant de l'afficher"], a: 0, exp: "message est pour la personne." },
+    { type: "qcm", q: "Un champ est grisé avec <code>disabled</code>. Ses règles empêchent-elles l'envoi ?", opts: ["Non, elles sont mises de côté", "Oui, toujours", "Seulement s'il est vide", "Seulement la nuit"], a: 0, exp: "On ne peut pas reprocher un champ qu'on ne peut pas remplir." },
+    { type: "qcm", q: "Pourquoi appeler <code>f().reset({ nom: '' })</code> après un envoi réussi ?", opts: ["Pour repartir d'une fiche vide, sans message d'erreur", "Pour effacer le membre du serveur", "Pour recharger la page", "Pour refaire l'envoi, au cas où le premier aurait échoué"], a: 0, exp: "touched redevient faux." },
+    { type: "vf", q: "Les dates <code>'2027-01-09'</code> et <code>'2027-02-01'</code> se comparent correctement avec <code>&lt;</code>.", a: true, exp: "Année, mois, jour : l'ordre alphabétique est l'ordre du temps." },
+    { type: "qcm", q: "Le champ contient trois espaces, et <code>required</code> l'accepte. Que faire ?", opts: ["Une règle à soi, avec <code>trim()</code>", "Rien : c'est un nom valable", "Interdire la touche espace", "Remplacer required par email"], a: 0, exp: "validate, et value().trim() === ''." },
+    { type: "qcm", q: "Un long formulaire a une erreur tout en haut, hors de l'écran. Que faire à l'envoi ?", opts: ["Amener la personne à ce champ", "Attendre qu'elle remonte la page d'elle-même", "Mettre le bouton en rouge", "Effacer le formulaire"], a: 0, exp: "Avec le curseur dedans, prêt à corriger." }
+  ],
+  final: {
+    title: "Exercice final — La réservation impossible",
+    intro: `<p>Une visiteuse remplit le formulaire de réservation : du 16 au 9 janvier. Rien ne se passe quand elle clique, et aucun message ne s'affiche. Voici ce qu'a écrit Zoé.</p>
+<div class="exemple">
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">f = form(this.fiche, c =&gt; {
+  validate(c.debut, ({ value }) =&gt; value() ? undefined : { kind: 'vide' });
+  validate(c.fin, ({ value, valueOf }) =&gt;
+    value() &gt;= valueOf(c.debut) ? undefined : { kind: 'ordre' });
+});</pre>
+</div>`,
+    questions: [
+      { type: "qcm", q: "La règle de l'ordre fonctionne-t-elle ?", opts: ["Oui : c'est elle qui bloque l'envoi", "Non : elle compare des textes, et jamais des dates", "Non, valueOf n'existe pas", "Oui, mais seulement le samedi"], a: 0, exp: "Le 9 vient avant le 16 : l'erreur est bien là." },
+      { type: "qcm", q: "Pourquoi la visiteuse ne voit-elle rien ?", opts: ["Les erreurs n'ont pas de <code>message</code>", "Elle n'a pas quitté le champ", "Le serveur ne répond pas", "Le bouton est de la mauvaise couleur"], a: 0, exp: "Le modèle affiche e.message, qui est vide." },
+      { type: "qcm", q: "Quel message écrire ?", opts: ["« La fin vient avant le début »", "« ordre »", "« Erreur de validation du champ fin »", "« Non »"], a: 0, exp: "Ce qui ne va pas, avec des mots de tous les jours." },
+      { type: "vf", q: "Si elle corrige la date de <em>début</em>, l'erreur posée sur la fin disparaît aussi.", a: true, exp: "La règle lit les deux champs : elle est revérifiée." },
+      { type: "qcm", q: "Une réservation ne peut pas dépasser 28 jours. Où l'écrire ?", opts: ["Dans une autre règle, sur c.fin", "Dans le CSS", "Dans le texte d'aide seulement, en espérant qu'il soit lu", "Dans le bouton"], a: 0, exp: "Et une deuxième fois sur le serveur." }
+    ],
+    solution: `<p>Les mêmes règles, qui parlent :</p>
+<div class="exemple">
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, signal } from '@angular/core';
+import { FormField, form, required, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  template: \`
+    &lt;label&gt;Du &lt;input type="date" [formField]="f.debut"&gt;&lt;/label&gt;
+    &lt;label&gt;Au &lt;input type="date" [formField]="f.fin"&gt;&lt;/label&gt;
+    @for (e of f().errorSummary(); track e.kind) { &lt;p&gt;{{ e.message }}&lt;/p&gt; }
+  \`,
+})
+export class App {
+  protected readonly fiche = signal({ debut: '2027-01-16', fin: '2027-01-09' });
+
+  protected readonly f = form(this.fiche, c =&gt; {
+    required(c.debut, { message: 'Choisis le jour du début' });
+    validate(c.fin, ({ value, valueOf }) =&gt; value() &gt;= valueOf(c.debut)
+      ? undefined : { kind: 'ordre', message: 'La fin vient avant le début' });
+  });
+}</pre>
+<div class="at-vu" data-dit="À l'écran">Du <span class="at-champ">2027-01-16</span> Au <span class="at-champ">2027-01-09</span> <p>La fin vient avant le début</p></div>
+<div class="at-vu" data-dit="Après avoir mis le début au 2 janvier" data-gestes='[["ecrire","Du","2027-01-02"]]'>Du <span class="at-champ">2027-01-02</span> Au <span class="at-champ">2027-01-09</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>`
+  }
+};
+</script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Angular",
+  items: [
+    { id: "angular-27-1", title: "Réserver un jeu", level: 2,
+      statement: `Écris les règles de la réservation, avec exactement ces messages :
+<br>• début et fin sont nécessaires : « Choisis un jour » pour chacun ;
+<br>• « La fin vient avant le début » ;
+<br>• « Quatre semaines au plus » si l'on dépasse 28 jours ;
+<br>• le téléphone est nécessaire seulement si le rappel est « sms » : « Ton numéro ? ». Sinon, son champ est grisé.`,
+      atelier: { depart: { "app.html": `<p><label>Du <input type="date" [formField]="f.debut"></label></p>
+<p><label>Au <input type="date" [formField]="f.fin"></label></p>
+<p><label>Rappel <select [formField]="f.rappel"><option value="aucun">Aucun</option><option value="sms">Par SMS</option></select></label></p>
+<p><label>Téléphone <input [formField]="f.telephone"></label></p>
+@for (e of f().errorSummary(); track $index) { <p class="err">{{ e.message }}</p> }
+<p class="etat">{{ f().valid() ? 'Prêt' : 'À corriger' }}</p>
+`, "app.ts": `import { Component, signal } from '@angular/core';
+import { FormField, disabled, form, required, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly fiche = signal({ debut: '', fin: '', rappel: 'aucun', telephone: '' });
+
+  protected readonly f = form(this.fiche, c => {
+
+  });
+}
+` }, lecture: ["app.html"],
+        buts: [
+          ["Sans dates : deux fois « Choisis un jour ». Avec le début seul : une fois, et rien d'autre", async e => { const lu = () => e.tous(".err").map(p => p.innerText.trim()).join(); const deux = lu() === "Choisis un jour,Choisis un jour"; await e.ecrire("Du", "2027-01-16"); return deux && lu() === "Choisis un jour"; }],
+          ["Du 16 au 9 : « La fin vient avant le début »", async e => { await e.ecrire("Du", "2027-01-16"); await e.ecrire("Au", "2027-01-09"); return e.tous(".err").map(p => p.innerText.trim()).join() === "La fin vient avant le début"; }],
+          ["28 jours sont permis, 29 non", async e => { await e.ecrire("Du", "2027-01-02"); await e.ecrire("Au", "2027-01-30"); const oui = e.texte(".etat") === "Prêt"; await e.ecrire("Au", "2027-01-31"); return oui && e.tous(".err").map(p => p.innerText.trim()).join() === "Quatre semaines au plus"; }],
+          ["Sans rappel, le téléphone est grisé, et n'empêche rien", async e => { await e.ecrire("Du", "2027-01-09"); await e.ecrire("Au", "2027-01-16"); return e.champ("Téléphone").disabled && e.texte(".etat") === "Prêt"; }],
+          ["Avec un SMS, le numéro devient nécessaire", async e => { await e.ecrire("Du", "2027-01-09"); await e.ecrire("Au", "2027-01-16"); await e.choisir("Rappel", "Par SMS"); const non = !e.champ("Téléphone").disabled && e.voit("Ton numéro ?"); await e.ecrire("Téléphone", "0470 00 00 00"); return non && e.texte(".etat") === "Prêt"; }]
+        ],
+        faux: [
+          ["app.ts", "jours > 28", "jours >= 28"],
+          ["app.ts", "fin < debut", "fin > debut"],
+          ["app.ts", "    disabled(c.telephone, ({ valueOf }) => valueOf(c.rappel) !== 'sms');\n", ""],
+          ["app.ts", "      if (!debut || !fin) return undefined;\n", ""]
+        ] },
+      solution: { "app.ts": `import { Component, signal } from '@angular/core';
+import { FormField, disabled, form, required, validate } from '@angular/forms/signals';
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField],
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly fiche = signal({ debut: '', fin: '', rappel: 'aucun', telephone: '' });
+
+  protected readonly f = form(this.fiche, c => {
+    required(c.debut, { message: 'Choisis un jour' });
+    required(c.fin, { message: 'Choisis un jour' });
+    validate(c.fin, ({ value, valueOf }) => {
+      const debut = valueOf(c.debut), fin = value();
+      if (!debut || !fin) return undefined;
+      if (fin < debut) return { kind: 'ordre', message: 'La fin vient avant le début' };
+      const jours = (Date.parse(fin) - Date.parse(debut)) / 86400000;
+      return jours > 28 ? { kind: 'long', message: 'Quatre semaines au plus' } : undefined;
+    });
+    disabled(c.telephone, ({ valueOf }) => valueOf(c.rappel) !== 'sms');
+    required(c.telephone, { message: 'Ton numéro ?' });
+  });
+}
+` },
+      hints: ["Les champs nécessaires sont deux <code>required</code>. La règle des deux dates se pose sur <code>c.fin</code>, avec <code>validate</code>, et lit le début avec <code>valueOf(c.debut)</code>.","Dans cette règle, sors d'abord si une date manque : ce problème-là a déjà son message. Puis l'ordre, puis la durée. Un jour dure 86 400 000 millisecondes.","Pour le téléphone, deux lignes : <code>disabled(c.telephone, …)</code> quand le rappel n'est pas « sms », et un <code>required</code>. Un champ grisé oublie ses règles."] },
+    { id: "angular-27-2", title: "L'inscription, de bout en bout", level: 3,
+      statement: `Branche ce formulaire au serveur, qui refuse un nom déjà pris (réponse 409).
+<br>• l'envoi part avec <code>POST /api/membres</code>, une seule fois, et seulement si le nom est rempli (« Ton nom ? » sinon) ;
+<br>• réussi : « Bienvenue Zoé, carte n° 2 », et le champ se vide, sans message d'erreur ;
+<br>• refusé : « Ce nom est déjà pris », sur le champ, et le nom reste écrit ;
+<br>• le bouton est grisé pendant l'envoi.`,
+      atelier: { depart: { "app.html": `<form>
+  <label>Nom <input></label>
+  <button>S'inscrire</button>
+</form>
+<p class="err"></p>
+<p class="merci">{{ merci() }}</p>
+`, "app.ts": `import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
+
+interface Membre {
+  id: number;
+  nom: string;
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField, FormRoot],
+  templateUrl: './app.html',
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly merci = signal('');
+  protected readonly fiche = signal({ nom: '' });
+
+}
+` }, serveur: { membres: [{ id: 1, nom: "Inès" }] }, reglages: { unique: "nom" },
+        buts: [
+          ["Un envoi vide montre « Ton nom ? », et rien ne part", async e => { await e.clic("S'inscrire"); return e.texte(".err") === "Ton nom ?" && e.journal().length === 0; }],
+          ["Zoé s'inscrit : une seule demande, et sa carte porte le numéro 2", async e => { await e.ecrire("Nom", "Zoé"); await e.clic("S'inscrire"); return e.texte(".merci") === "Bienvenue Zoé, carte n° 2" && e.journal().join() === "POST /api/membres"; }],
+          ["Ensuite, le champ est vide, sans reproche", async e => { await e.ecrire("Nom", "Zoé"); await e.clic("S'inscrire"); return e.voit("carte n° 2") && e.champ("Nom").value === "" && e.texte(".err") === ""; }],
+          ["Inès est déjà prise : le message est sur le champ, et le nom reste", async e => { await e.ecrire("Nom", "Inès"); await e.clic("S'inscrire"); return e.texte(".err") === "Ce nom est déjà pris" && e.champ("Nom").value === "Inès" && e.texte(".merci") === ""; }],
+          ["Pendant l'envoi, le bouton est grisé", async e => { e.serveur.delai = 250; await e.ecrire("Nom", "Tom"); const p = e.clic("S'inscrire"); await new Promise(r => setTimeout(r, 100)); const gris = e.un("button").disabled; await p; return gris && !e.un("button").disabled; }]
+        ],
+        faux: [
+          ["app.ts", "          this.f().reset({ nom: '' });\n", "          this.fiche.set({ nom: '' });\n"],
+          ["app.ts", "return { fieldTree: champs.nom, kind: 'pris', message: 'Ce nom est déjà pris' };", "return undefined;"],
+          ["app.html", " [disabled]=\"f().submitting()\"", ""],
+          ["app.html", "<form [formRoot]=\"f\">", "<form>"]
+        ] },
+      solution: { "app.html": `<form [formRoot]="f">
+  <label>Nom <input [formField]="f.nom"></label>
+  <button [disabled]="f().submitting()">S'inscrire</button>
+</form>
+<p class="err">@if (f.nom().touched()) { @for (e of f.nom().errors(); track e.kind) { {{ e.message }} } }</p>
+<p class="merci">{{ merci() }}</p>
+`, "app.ts": `import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { FormField, FormRoot, form, required } from '@angular/forms/signals';
+import { firstValueFrom } from 'rxjs';
+
+interface Membre {
+  id: number;
+  nom: string;
+}
+
+@Component({
+  selector: 'app-root',
+  imports: [FormField, FormRoot],
+  templateUrl: './app.html',
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly merci = signal('');
+  protected readonly fiche = signal({ nom: '' });
+
+  protected readonly f = form(this.fiche, c => { required(c.nom, { message: 'Ton nom ?' }); }, {
+    submission: {
+      action: async champs => {
+        try {
+          const m = await firstValueFrom(this.http.post<Membre>('/api/membres', this.fiche()));
+          this.merci.set(\`Bienvenue \${m.nom}, carte n° \${m.id}\`);
+          this.f().reset({ nom: '' });
+          return undefined;
+        } catch {
+          return { fieldTree: champs.nom, kind: 'pris', message: 'Ce nom est déjà pris' };
+        }
+      },
+    },
+  });
+}
+` },
+      hints: ["La balise <code>&lt;form [formRoot]=\"f\"></code> et le champ <code>[formField]=\"f.nom\"</code> relient tout. Le troisième argument de <code>form</code> est <code>{ submission: { action: async champs => { … } } }</code>.","Dans l'action, un <code>try</code> : <code>await firstValueFrom(this.http.post&lt;Membre>('/api/membres', this.fiche()))</code>, puis le message, puis <code>this.f().reset({ nom: '' })</code>.","Dans le <code>catch</code>, rends l'erreur au lieu de l'écrire toi-même : <code>{ fieldTree: champs.nom, kind: 'pris', message: '…' }</code>."],
+      vrai: {"etapes":["Branche le formulaire « Proposer un jeu » de ton projet sur ton API, ou sur une adresse qui n'existe pas encore.","Coupe le réseau dans les outils du navigateur (onglet « Réseau », « Hors ligne »), et envoie.","Lis ton écran comme si tu ne connaissais pas l'application : comprend-on ce qui s'est passé, et quoi faire ?"],"voir":"un envoi raté garde ce qui a été tapé, explique le problème, et permet de réessayer."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

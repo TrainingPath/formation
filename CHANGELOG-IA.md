@@ -8977,3 +8977,950 @@ ce matin-là a été mis en ligne à 15 h 38 ; les trois cours ci-dessous, le so
 ### Pas vérifié
 
 - Firefox, et un vrai téléphone. Aucune personne n'a encore joué ces trois livres.
+
+---
+
+## « La Ville qui mue » : l'étape « Jeu » de tout le cours de Python
+
+Demandé : tous les cours de programmation, l'un après l'autre. Python est le premier. **Rien n'est en ligne** : tout est sur la
+branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 85 étapes. La première phrase du cours, `print("Bonjour le monde !")`, est aussi la dernière du livre.
+- **Python tourne pour de vrai dans la page.** `python.js` se sert de l'interpréteur des exercices d'écriture, à la même adresse.
+  La page montre ce que fait le programme, juste ou faux, et dit en français ce qui l'arrête : 65 messages, du guillemet oublié à
+  la clé absente. Une boucle sans fin s'arrête toute seule. La vérification lance le même programme avec python3.
+- Au clavier, une ligne nouvelle garde le décalage de la précédente, et en gagne un après « : ». Au téléphone, une touche ⇥.
+- Six décors de plus.
+
+### Contrôles
+
+- 95 bonnes réponses acceptées, 351 vides ou fausses refusées avec un message utile, 281 programmes joués.
+- 63 programmes joués par python3 et par la page : même affichage, à deux détails d'écriture près.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic ; contraste le plus
+  bas, 4,98, dans les deux thèmes. Le fichier unique se gagne aussi sans Internet : là, la page compare, et le dit.
+- Huit pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- Le résultat d'un programme arrivait après le message, et le poussait sous le bas de l'écran. Un contrôle l'a vu ; corrigé.
+
+---
+
+## « La Fenêtre de fil » : l'étape « Jeu » de tout le cours Web
+
+Deuxième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 86 étapes : la charpente (HTML), les couleurs (CSS), puis le fil qui répond (JavaScript).
+- **Les pages écrites sont dessinées pour de vrai, sans Internet.** `web.js` les pose dans un cadre à part, qui ne va rien
+  chercher dehors, montre la page, et dit en français ce qu'un navigateur répare ou ignore en silence : balise pas refermée,
+  propriété inconnue, image sans `alt`, point-virgule oublié. Une boucle sans fin s'arrête toute seule.
+- `_chrome.js` : l'adresse de Chrome, pour les deux contrôles qui l'ouvrent.
+- Neuf décors de plus.
+
+### Contrôles
+
+- 97 bonnes réponses acceptées, 336 vides ou fausses refusées avec un message utile, 477 pages jouées.
+- 45 pages piégées, même verdict dans Chrome et dans le moteur de Safari ; rien n'est demandé à un serveur du dehors.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique sans Internet. 2 920 gestes, rien de caché ; contraste le plus bas, 4,96, dans les deux thèmes.
+- Dix pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- Une fois sur quelques centaines, une page ne répondait pas : le navigateur ralentit les minuteries d'un cadre qu'on ne voit
+  pas. Corrigé, puis plus de 3 000 pages jouées sans une perte.
+- La page dessinée grandit après coup, et poussait le message sous le bas de l'écran : 57 fois sur 2 920. Le contrôle l'a vu ; corrigé.
+
+---
+
+## « Le Col-qui-Gronde » : l'étape « Jeu » de tout le cours de PHP
+
+Troisième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Trente et un épisodes**, 154 étapes, du premier `echo` au livre d'or.
+- **La page n'exécute pas le PHP, et ne fait pas semblant** : elle compare, sans compter les espaces, les commentaires, ni le
+  guillemet choisi quand il ne change rien. La vérification, elle, lance chaque réponse avec le vrai PHP : `_outils/jeu/banc.php`.
+- Pour les leçons sur le web, ce banc est un vrai serveur : formulaires, cookies, sessions, redirections, codes de statut. Ce que la
+  page montre après la réussite vient de là. Les bases sont de vraies bases SQLite.
+- Au téléphone, une touche `$`, et les noms de variables de la consigne à poser du doigt.
+- Onze décors de plus.
+
+### Contrôles
+
+- 300 bonnes réponses acceptées, 590 vides ou fausses refusées avec un message utile, 1 869 programmes joués.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique. 5 176 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Sept pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **Dix étapes avaient deux bonnes réponses** : la vérification les a trouvées en essayant tous les ordres et toutes les
+  réponses fausses. Chacune a été réécrite.
+- Mon petit remplaçant de PHPUnit comptait comme réussi un test arrêté par une exception sans message. Une étape l'a montré ; corrigé.
+
+---
+
+## « La Frontière du Vague » : l'étape « Jeu » de tout le cours de TypeScript
+
+Quatrième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Trente et un épisodes**, 126 étapes, de la première annotation à la migration d'un projet.
+- **La page n'exécute pas TypeScript, et ne fait pas semblant** : elle compare, sans compter les espaces, les commentaires, le guillemet
+  choisi, ni `;` ou `,` entre deux cases. La vérification, elle, demande chaque verdict au vrai compilateur, puis lance ce qu'il accepte :
+  `_outils/jeu/banc-ts.js`. « Touche la ligne que TypeScript refuse » : une ligne refusée, et une seule.
+- `Egal<A, B>` prouve « quel type est deviné ? » ; `// @ts-expect-error` prouve qu'un type refuse ce qu'il doit refuser.
+- Des décors qui ne se dessinent qu'au moment d'être montrés : ils sont une trentaine pour ce livre.
+- La vérification sur GitHub installe TypeScript 6.0.3.
+
+### Contrôles
+
+- 232 bonnes réponses acceptées, 518 vides ou fausses refusées avec un message utile, 461 programmes jugés.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique. 4 280 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Neuf pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **La vérification du cours de PHP a échoué sur GitHub**, deux fois, alors qu'elle passait ici. La première : PHP 8.5 ajoute une trace après
+  ses erreurs fatales, et le banc d'essai ne trouvait plus le numéro de ligne. La seconde : le contrôle des pages ne reconnaissait pas le signe
+  invisible qui empêche `?>` d'être coupé en deux. Les jeux étaient justes ; les deux contrôles sont corrigés.
+
+---
+
+## « Le Casse à l'envers » : l'étape « Jeu » de tout le cours de C
+
+Cinquième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 85 étapes, de `int main(void)` à `return 0;`.
+- **La page n'exécute pas le C, et ne fait pas semblant** : elle compare, sans compter les espaces ni les commentaires. La vérification, elle,
+  compile chaque réponse avec `gcc -Wall -Wextra`, puis la lance sous surveillance : `_outils/jeu/banc-c.js`. Une case de trop, une place jamais
+  rendue ou rendue deux fois, et la réponse rate. C'est ce qu'apprend la leçon 19, et tout le livre y est soumis.
+- « Quelle ligne le compilateur remarque-t-il ? » : les avertissements sont ceux du vrai compilateur. « À quelle ligne tombe-t-il ? » aussi.
+- Des programmes de plusieurs fichiers (`.h` et `.c`), et une commande `gcc` où il faut choisir les bons.
+- Sept décors de plus.
+
+### Contrôles
+
+- 149 bonnes réponses acceptées, 344 vides ou fausses refusées avec un message utile, 371 programmes compilés et lancés.
+- Chaque épisode gagné dans Chrome et dans le moteur de Safari, rechargé au milieu, rejoué, gagné sans souris, ouvert par
+  double-clic, et dans le fichier unique. 2 888 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Neuf pannes de plus provoquées une par une : chacune a été vue.
+
+### Ce qui n'a pas marché
+
+- **La vérification du cours de C a échoué sur GitHub** alors qu'elle passait ici : son compilateur est plus récent (`gcc` 15), et refuse un paramètre
+  sans type, là où le mien se contentait d'un avertissement. L'étape le demande maintenant dans les deux cas. Je vérifie désormais avec deux versions de `gcc`.
+
+---
+
+## « La Dragonne aux vingt et un fils » : l'étape « Jeu » de tout le cours de C++ moderne
+
+Sixième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 84 étapes, de `std::cout` au destructeur.
+- **La page n'exécute pas le C++, et ne fait pas semblant** : elle compare. `i++` seul vaut `++i`, `std::endl` vaut `"\n"`, deux textes envoyés
+  l'un après l'autre valent un seul texte. La vérification, elle, compile et lance chaque réponse, avec le même banc d'essai que le C, en C++17.
+- Le dessin change à chaque épisode : on y voit ce que raconte l'histoire. Il n'est fait qu'au moment d'être montré.
+
+### Contrôles
+
+- 157 bonnes réponses acceptées, 327 vides ou fausses refusées avec un message utile, 310 programmes compilés et lancés, avec `gcc` 13 et 14.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Cinq pannes de plus provoquées une par une : chacune a été vue.
+
+---
+
+## « Escarbille et Escarbille » : l'étape « Jeu » de tout le cours de C++ bas niveau
+
+Septième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 84 étapes, de `std::cout` à la règle de trois et au tableau dynamique écrit à la main.
+- Même règle que pour le C : la page compare et ne fait pas semblant d'exécuter ; la vérification compile et lance chaque réponse sous surveillance.
+  Une fuite, un double `delete`, un `delete` sans ses crochets, et la réponse rate, même quand l'affichage est juste.
+- Cinq décors de plus.
+
+### Contrôles
+
+- 164 bonnes réponses acceptées, 323 vides ou fausses refusées avec un message utile, 354 programmes compilés et lancés, avec `gcc` 13 et 14.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+
+### Ce qui n'a pas marché
+
+- **La vérification du C++ moderne a échoué sur GitHub** : son épisode 10 portait le même titre qu'un épisode de PHP. Renommé. Je ne contrôlais ici
+  que le cours que j'écrivais ; les titres de tous les cours sont maintenant comparés avant chaque envoi.
+
+---
+
+## « Pendant qu'Enclume tombe » : l'étape « Jeu » de tout le cours d'assembleur
+
+Huitième cours de programmation, et le dernier des langages. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Vingt et un épisodes**, 89 étapes, du premier `mov` au programme complet qui appelle `printf`. NASM sert de fil ; l'écriture AT&T et ARM64 reviennent
+  aux épisodes 1, 17 et 21, où l'histoire en a besoin.
+- La page compare, elle ne fait pas semblant d'exécuter. La vérification, elle, traduit, relie et lance chaque réponse : `_outils/jeu/banc-asm.js`, avec `nasm` et `ld`
+  (ou `gcc` dès qu'il y a un `main`), l'outil GNU pour l'AT&T, et un processeur ARM64 imité par `qemu`. Il rend aussi l'assembleur que `gcc -S` fait d'une fonction en C.
+- Il y a souvent plusieurs façons justes d'écrire la même chose : les `mov` d'un appel système dans un autre ordre, `xor rax, rax` ou `mov rax, 0`, `inc` ou
+  `add … 1`. La page les accepte toutes, et la vérification lance chaque ordre que la page accepterait.
+- Une soixantaine de dessins, faits par la même poignée de fonctions : l'horloge y compte les secondes qui restent.
+- Ce que les bancs du C et de l'assembleur ont en commun est dans `_outils/jeu/banc-commun.js`.
+- La vérification automatique installe deux outils de plus, l'assembleur ARM64 et `qemu`.
+
+### Contrôles
+
+- 120 bonnes réponses acceptées, 353 vides ou fausses refusées avec un message utile, 515 programmes lancés.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  3 016 gestes, rien de caché ; contraste le plus bas, 4,98, dans les deux thèmes.
+- Les 303 épisodes du fichier unique gagnés dans le moteur de Safari.
+- Huit pannes de plus provoquées une par une : chacune a été vue.
+
+### Remarqué, pas corrigé
+
+- Leçon 20 : `main` se sert de `rbx` et de `r12` sans les rendre, alors que la leçon 11 apprend à le faire. Le programme marche ; l'épisode 20 les rend.
+
+---
+
+## « Un dragon au brouillon » : l'étape « Jeu » de tout le cours de Git
+
+Neuvième cours de programmation. **Rien n'est en ligne** : tout est sur la branche `onglet-jeu`.
+
+- **Dix épisodes**, 41 étapes, du premier « pourquoi » à `git clone` quand tout a brûlé.
+- La page compare, elle ne fait pas semblant d'exécuter. La vérification joue chaque commande avec le vrai Git, dans un dossier vide : `_outils/jeu/banc-bash.js`.
+- **Les écrans montrés sont ceux de Git.** `git status`, `git log`, `git show` : la vérification relance les commandes et compare, ligne par ligne. La date et l'auteur
+  sont fixés, les numéros des commits aussi.
+- Dans un terminal, une espace compte : `git add.` est refusé, `git  add  .` accepté.
+- Onze décors, dont un moulin.
+
+### La vérification automatique, en trois parties
+
+Elle durait 9 min 24 avec 303 épisodes, et la limite est de 15. Elle se fait maintenant sur trois machines à la fois : les textes et les solutions, les jeux, les pages.
+
+### Contrôles
+
+- 69 bonnes réponses acceptées, 129 vides ou fausses refusées avec un message utile, 138 programmes lancés.
+- Chaque épisode gagné dans Chrome, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  1 392 gestes, rien de caché ; contraste le plus bas, 4,96, dans les deux thèmes.
+- Quatre pannes de plus provoquées une par une : chacune a été vue.
+
+## Les jeux de Tests logiciels : « Les Presque », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un petit port, un lac trop lisse, et des gens justes presque tout le temps. On les démasque avec des tests ; puis on apprend à poser la question avant.
+
+- **On écrit de vrais tests, et ils sont vraiment joués.** `python.js` contient maintenant un petit pytest. Le jeu demande une fiche, la joue sur la bonne règle et sur
+  celui qui se trompe, et vérifie qu'elle est verte pour l'un et rouge pour l'autre : toute fiche juste est acceptée, quelle que soit sa forme.
+- **Le petit pytest est comparé au vrai** à chaque vérification, sur 27 tests verts et rouges (`_outils/jeu/essai_pytest.py`).
+- **Les comptes rendus sont ceux des vrais outils** : pytest, sa couverture, flake8, black. Les leçons 15 et 16 sont prouvées par un vrai Django (`_outils/jeu/banc-django.py`), avec
+  une vraie base ; la page, elle, compare, et le dit.
+- `cours-tests/exo-ecriture.js` : deux lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python, comme dans `cours-python`. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 90 étapes ; 128 bonnes réponses acceptées, 281 vides ou fausses refusées avec un message utile, 259 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  3 048 gestes, rien de caché ; contraste le plus bas, 4,96, sur 896 écrans, dans les deux thèmes.
+- Une vraie panne trouvée en jouant dans le navigateur : Python ne se chargeait pas dans ce cours. Réparée, et la vérification automatique la voit maintenant.
+- Six pannes provoquées une par une : chacune a été vue.
+
+## Les jeux de l'API : « La Tour des choses perdues », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Au bout de la jetée, une tour sans porte. On y glisse une lettre, une réponse tombe. Personne n'a jamais lu le haut des réponses.
+
+- **On écrit de vraies requêtes, et un vrai petit serveur répond.** `http.js` (nouveau, à la racine) lit la requête, ou la commande curl, et répond dans la page : codes, en-têtes, filtres,
+  tri, pages, jetons, rôles, versions, cache et ETag, trop de requêtes, origines. L'épisode décrit les données et les règles dans son champ `serveur`. Aucun réseau.
+- **Ce petit serveur est comparé à un vrai** à chaque vérification : `_outils/jeu/banc-http.js` envoie les mêmes requêtes à un vrai serveur, par une vraie connexion ou avec le vrai curl.
+  Ce qui touche au navigateur (les origines, leçon 18) n'est pas comparé : seul un navigateur le fait, et la règle suivie est écrite dans `http.js`.
+- La leçon 14 se joue en YAML : la page compare le décalage des lignes, et la vérification relit chaque morceau avec un vrai lecteur de YAML.
+- `cours-api/exo-ecriture.js` : deux lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python (leçon 20). Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 89 étapes ; 98 bonnes réponses acceptées, 270 vides ou fausses refusées avec un message utile, 231 programmes et échanges lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  3 016 gestes, rien de caché ; contraste le plus bas, 4,96, sur 874 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le petit serveur et dans les épisodes : chacune a été vue.
+
+## Les jeux de MySQL : « Personne au numéro 47 », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Une nuit, un train tiré par une dragonne, quarante-sept passagers. Et le dernier billet porte le numéro 48.
+
+- **On parle à un vrai petit MySQL.** `mysql.js` (nouveau, à la racine) lit le SQL de MySQL et répond comme lui, dans la page, sans réseau : `AUTO_INCREMENT` et ses trous, `DECIMAL` au
+  centime, InnoDB et MyISAM, clés étrangères, vues, transactions, procédures, déclencheurs, et les messages d'erreur, mot pour mot, avec leur sens en français. SQLite, que le site utilise
+  ailleurs, ne connaît rien de tout cela.
+- **Il est comparé à un vrai serveur** à chaque vérification : `_outils/jeu/banc-mysql.js` rejoue chaque ordre, juste ou faux, et compare les lignes, les colonnes, les comptes et les refus.
+  Avant d'écrire les épisodes, 355 ordres de plus, dont tous les extraits des 21 leçons, ont été joués des deux côtés.
+- `EXPLAIN` (leçon 16) n'y est pas : il dépend de ce que le vrai serveur sait de ses tables. L'épisode le fait lire, sans l'exécuter.
+- Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 84 bonnes réponses acceptées, 308 vides ou fausses refusées avec un message utile, 306 ordres joués sur les deux serveurs.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes ; une seule chose dépasse de l'écran d'un petit téléphone : la solution de l'épisode 20, qui a seize lignes. Contraste le plus bas, 4,98, sur 882 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans le petit MySQL et dans un épisode : chacune a été vue.
+
+## Les jeux de Django : « Un château avant ce soir », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Tison a écrit à sa grand-mère qu'il avait un château. Elle arrive ce soir. Il faut donc un château.
+
+- **Le vrai Django prouve tout.** La page compare la réponse, elle ne fait pas semblant d'exécuter ; à chaque vérification, `_outils/jeu/banc-django.py` monte un projet neuf par réponse, juste ou fausse,
+  avec un visiteur qui garde ses cookies, renvoie ses jetons, suit les redirections et recharge la page. Les commandes `startproject`, `runserver`, `makemigrations` et `migrate` sont lancées pour de vrai.
+- **On voit la page.** Quand une réponse juste fabrique une page, le jeu la dessine, dans une fenêtre, telle que Django l'a produite.
+- **Touche la ligne fautive** : une nouvelle façon de jouer. Un programme de plusieurs fichiers, une page blanche, une ligne à trouver. La vérification prouve que c'est bien celle-là : corrigée, tout marche.
+- La vérification installe une bibliothèque de plus sur GitHub, Django REST Framework, pour la leçon 18. Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 85 étapes ; 112 bonnes réponses acceptées, 286 vides ou fausses refusées avec un message utile, 387 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 862 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de Django ORM : « La Langue fourchue », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Deux peuples de part et d'autre d'une table de pierre, un seul interprète, et un traité à signer dans vingt et un jours. L'interprète traduit bien. Peut-être un peu trop bien.
+
+- **Le vrai Django prouve tout**, avec le banc du livre précédent : chaque réponse, juste ou fausse, est jouée dans un projet neuf. Un mot de plus, `dire(qs)`, écrit le SQL que Django enverrait,
+  abrégé comme dans les leçons : on apprend à lire ce que l'ORM traduit.
+- **Parfois, on le dit soi-même** : deux étapes se jouent en SQL, dans la page, sur une vraie base SQLite.
+- **Une panne réparée** : la vérification de Django a échoué une fois sur GitHub, sans que rien soit faux. Le banc écrivait ses résultats pendant que ses ouvriers se remplaçaient ; l'un d'eux, né au
+  mauvais instant, les écrivait une seconde fois (11 fois sur 150 quand on ralentit la machine exprès). Ils s'écrivent maintenant une fois les ouvriers partis : 0 fois sur 150.
+- Le terminal des épreuves a droit à vingt secondes par réponse au lieu de cinq : créer un projet, le migrer deux fois et l'interroger, c'est huit programmes Python à la suite.
+- Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 112 bonnes réponses acceptées, 275 vides ou fausses refusées avec un message utile, 251 programmes lancés, 8 requêtes jouées.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de .NET : « Le méchant ne salue pas », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un théâtre ne joue qu'une pièce depuis cinquante ans : tous les soirs, au cinquième acte, un dragon meurt. On te confie la régie. Sur ta table, un papier : « Un soir, il ne se relèvera pas. »
+
+- **Le vrai ASP.NET Core prouve tout.** Un nouveau banc, `_outils/jeu/BancWeb.cs`, compile chaque réponse, juste ou fausse, ouvre un vrai serveur, lui parle avec un vrai client, garde ses cookies, porte de
+  vrais jetons signés, et lit une vraie base SQLite par EF Core. Les pages Razor sont compilées par le vrai compilateur, les migrations écrites par le vrai outil. Dix programmes à la seconde.
+- **On voit la page** que Razor a produite, comme pour Django. Et deux étapes se jouent sur le petit serveur HTTP de la page, qui répond pour de vrai.
+- **Quatre mauvais choix récrits, parce qu'ils marchaient** : ASP.NET Core exige tout seul un texte non nul, pose tout seul l'étage qui lit les billets, et une méthode sans étiquette répond à tous les gestes.
+  Le vrai serveur le savait mieux que moi.
+- EF Core, les jetons et l'usine de tests ne sont pas dans le SDK : la vérification les prend sur NuGet, une fois. Rien de plus dans le site. xUnit y est remplacé par une trentaine de lignes, comme en C#.
+- Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 85 étapes ; 116 bonnes réponses acceptées, 292 vides ou fausses refusées avec un message utile, 399 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 860 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux d'EF Core : « Encore mardi », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un village de potiers, la veille d'un mariage. À minuit, un four-dragon cuit la journée, et ce qui est cuit reste. Sauf que la journée éclate, le coq chante, et c'est de nouveau mardi.
+
+- **Le vrai EF Core prouve tout**, sur une vraie base. Le banc d'ASP.NET Core sait maintenant écouter : les étapes « quel ordre la base reçoit-elle ? » et « combien d'ordres ? » sont vérifiées
+  sur ce qu'EF Core a vraiment envoyé, pas sur ce qu'on croit. L'exception des deux enregistrements qui s'attendent, celle qui explique toute l'histoire, est la vraie.
+- **SQL Server est remplacé par SQLite** dans les preuves : Microsoft ne le laisse pas télécharger sans accepter sa licence. Les épisodes n'emploient que ce qui est vrai pour les deux.
+- Le contrôle d'affichage ne lit plus les preuves des épisodes, qui ne s'affichent jamais.
+- Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 123 bonnes réponses acceptées, 297 vides ou fausses refusées avec un message utile, 278 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
+- Cinq pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de Laravel : « Cap sur nulle part », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Tu te réveilles dans un hamac, sur un navire qui parle, sans aucun souvenir d'y être monté. « On va où ? — Nulle part. » Une voile blanche vous suit.
+
+- **Le vrai Laravel prouve tout.** Un nouveau banc, `_outils/jeu/banc-laravel.php`, monte un vrai projet pour chaque réponse, juste ou fausse : ses routes, ses vues, sa base, ses tests. Il le visite comme un navigateur,
+  avec ses cookies, son jeton, ses redirections. Chaque requête repart de zéro, comme sur un vrai serveur. Quatorze programmes à la seconde.
+- **Un mauvais choix récrit, parce qu'il marchait** : quand on écrit `['habitant', 'auth']`, Laravel remet tout seul `auth` en premier.
+- Laravel n'est pas installé sur les machines de GitHub : la vérification le prend une fois, avec composer.
+- Rien de plus dans le site. Aucune page de leçon n'a changé.
+
+### Contrôles
+
+- 84 étapes ; 175 bonnes réponses acceptées, 295 vides ou fausses refusées avec un message utile, 306 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 854 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans le banc et dans les épisodes : chacune a été vue.
+
+## Les jeux de SQL Server : « Où tombe la fièvre », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+- Les 21 leçons de `cours-sqlserver` ont leur épisode : 84 étapes, 42 dessins. Une infirmerie pour dragons, seule dans la neige, où plus personne ne guérit.
+- **Un petit SQL Server dans la page.** `sqlserver.js` (sans réseau, bâti sur `mysql.js`) lit le T-SQL des leçons et répond comme le vrai : mêmes lignes, mêmes messages, mêmes numéros d'erreur, même ligne fautive. Chaque refus fréquent est
+  expliqué en français sous la phrase anglaise.
+- **Le vrai SQL Server prouve tout**, sur GitHub seulement : une quatrième machine le lance dans sa boîte Docker (licence acceptée pour cette vérification, avec l'accord de la propriétaire du site) et rejoue chaque ordre des jeux, juste ou faux, plus
+  570 essais écrits pour l'occasion. Les réglages ont corrigé environ 170 différences. Rien ne s'installe sur l'ordinateur.
+- `jeu.js` : les explications des erreurs de MySQL ont rejoint `mysql.js` ; une réponse refusée ne s'affiche plus deux fois ; « 32 767 » ne se coupe plus en fin de ligne ; « @@ » n'est plus pris pour la place d'une réponse, ce qui répare
+  l'affichage de `git diff` dans les épisodes 4 et 5 de Git (un crayon s'y glissait).
+
+## Les jeux d'Eloquent : « Compte jusqu'à un milliard », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Un village au pied d'une muraille d'ardoise. Derrière, une voix énorme compte, depuis trois cent dix-sept ans. Dans vingt jours, elle aura fini.
+
+- Les 21 leçons de `cours-eloquent` ont leur épisode : 84 étapes, 42 dessins. Le vrai Laravel prouve tout, avec le banc du livre précédent.
+- **Chaque livre range ses dessins chez lui**, dans `cours-X/decors.js`, chargé seulement avec ses épisodes. Ceux d'ASP.NET Core, d'EF Core, de Laravel et de SQL Server y sont passés aussi : `jeu.js`, que chaque jeu charge, perd un tiers de son
+  poids (389 Ko, puis 255). Les 707 dessins ont été comparés avant et après : tous identiques.
+- **Les petites tables tiennent sur un téléphone.** Quatorze étapes montraient une table trop large, qui se cassait en morceaux. Elles sont récrites, et la vérification refuse les prochaines.
+
+### Contrôles
+
+- 84 étapes ; 147 bonnes réponses acceptées, 262 vides ou fausses refusées avec un message utile, 264 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 860 écrans, dans les deux thèmes.
+- Six pannes provoquées une par une, dans les épisodes et les dessins : chacune a été vue.
+
+## Les jeux de Spring : « Le Bureau du printemps », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Sous une colline, un bureau sans fenêtre. Trois cent douze employés tout blancs, avec deux petites feuilles sur la tête, ont vingt jours pour préparer le printemps. Et dans la vallée, tout le monde se plaint de la même chose.
+
+- **Le vrai Spring prouve tout**, sur GitHub seulement : une cinquième machine prend Spring Boot 4.2.1 avec Maven, et monte une vraie application pour chaque réponse, juste ou fausse, avec son conteneur, son Tomcat, sa base H2, ses règles de sécurité et ses tests.
+  Environ 280 applications en deux minutes. Rien ne s'installe sur l'ordinateur ; dans la page, le jeu compare, et le dit.
+- Rien de plus dans le site : deux langages de plus dans `jeu.js`, deux lignes dans `commun.css`. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé** : leçon 8, l'erreur « No default constructor » n'arrive pas au démarrage, mais à la première lecture ; leçon 18, `th:href="@{/livres/${id}}"` écrit `${id}` tel quel dans l'adresse (il faut `@{/livres/{id}(id=${livre.id})}`).
+
+### Contrôles
+
+- 86 étapes ; 98 bonnes réponses acceptées, 250 vides ou fausses refusées avec un message utile, 273 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 920 gestes, rien de caché ; contraste le plus bas, 4,98, sur 880 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans le banc et dans les épisodes. Sept ont été vues tout de suite ; la huitième, un verdict de test posé sur le mauvais choix, passait. `_verify_jeu.js` la refuse maintenant, dans tous les livres (aucun autre cas).
+
+## Les jeux d'Hibernate : « Séance tenante », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Tison a acheté une maison : treize pièces, pour une seule. Elle est hantée. Douze fantômes, un majordome qui s'endort au milieu de ses phrases, et une question : qui a éteint la lumière, le 21 novembre 1926 ?
+
+- **Le vrai Hibernate, sur le vrai MySQL**, prouve tout, sur la machine de Spring : Hibernate 7.4.18, une base neuve pour chaque réponse, juste ou fausse. 395 programmes en une minute. Les rebondissements de l'histoire sont eux aussi joués : deux séances ouvertes en même temps, une transaction jamais validée.
+- Un champ de plus dans les épisodes, `projet` : les fichiers que partagent leurs preuves, au lieu de les répéter à chaque étape. Deux lignes dans `commun.css`. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec le vrai Hibernate :
+  - leçon 2, le `persistence.xml` montré ne suffit plus : sans `<class>…</class>` pour chaque entité (ou la dépendance `hibernate-scan-jandex`), la version 7 répond « Unknown entity type » ;
+  - leçon 3, « `dateSortie` → `date_sortie` par défaut » n'est vrai qu'avec Spring Boot ; Hibernate seul cherche la colonne `dateSortie` ;
+  - leçons 5, 7, 17 et 21, avec `IDENTITY`, l'`INSERT` part dès `persist`, pas au `commit` (rien n'est acquis avant, mais l'ordre est envoyé) ;
+  - leçon 7, `em.contains` répond `false` pour une entité supprimée ; leçon 1, il manque `rs.next()` ; leçon 9, la table inventée s'appelle `Jeu_Location`, pas `jeu_locations`.
+
+### Contrôles
+
+- 86 étapes ; 105 bonnes réponses acceptées, 263 vides ou fausses refusées avec un message utile, 395 programmes lancés.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 920 gestes, rien de caché ; contraste le plus bas, 4,96, sur 870 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans le banc et dans les épisodes : huit vues.
+
+## Les jeux du projet Java : « Ne vous levez pas », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Une cordonnerie qui n'était pas là hier, où l'on ne vend presque rien : on y loue des envies, pour sept jours. Dehors, village après village, les gens ont cessé de sortir. Ils sont en pantoufles, ils sourient, et un monsieur très poli leur conseille de ne pas se lever.
+
+- **Toute l'application est vraie** : Spring Boot 4.2.1, le vrai MySQL, les vraies migrations Flyway, Spring Security, les tests JUnit et Mockito, et même un `mvn clean package` qui construit un vrai jar. Chaque réponse, juste ou fausse, a sa base neuve. 316 programmes.
+- Deux oublis réparés dans le moteur : « `jdbc:mysql://…` » n'est plus pris pour un commentaire, et « `@{/louer}` » n'est plus pris pour le trou de l'exercice. Deux lignes dans `commun.css`. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçons 3 et 4, le projet tel qu'il est écrit **ne démarre pas** avec `ddl-auto=validate` : Spring Boot cherche `categorie.id_categorie`, pas `CATEGORIE.idCategorie`, et `private Long` attend un `BIGINT`, pas un `INT`. Il faut des colonnes en `id_categorie BIGINT`, ou le réglage `spring.jpa.hibernate.naming.physical-strategy` *et* des `BIGINT` ;
+  - leçon 10, avec la chaîne de filtres montrée, **aucune écriture ne passe**, pas même celles de l'administrateur : la protection CSRF est active, et l'API ne la désactive pas (`http.csrf(c -> c.disable())`, ou l'exclure pour `/api/**`) ;
+  - leçon 18, pour la même raison, `isForbidden()` serait vert même sans aucune règle sur les rôles.
+
+### Contrôles
+
+- 85 étapes ; 120 bonnes réponses acceptées, 266 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,98, sur 860 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans le banc, le moteur et les épisodes : huit vues.
+
+## Les jeux du projet Java pro : « Dragons à louer », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+En haut d'une colline, un vieux relais, des têtes qui dépassent du toit, et une enseigne : DRAGONS À LOUER. Un magicien qui mesure tout veut le refaire « en professionnels ». Le soir même, les dragons commencent à rapetisser.
+
+- **De vrais outils, et pas leur imitation** : Docker 29, Docker Compose, Maven, GitHub Actions rejoué sur place (avec `act`), gitleaks, GPG et `mysqldump`, en plus de Spring Boot 4.2.1 et du vrai MySQL. 304 programmes.
+- Un « atelier » dans la vérification : une preuve écrit ses fichiers (`# compose.yaml`, `# Dockerfile`, `# src/App.java`…), puis lance ses commandes. Il a sa partie à lui sur GitHub, « projets », et resservira pour Docker, le déploiement et la sécurité.
+- La page est plus juste avec les réponses tapées : en YAML, une liste s'écrit entre crochets ou un mot par ligne, mais `needs:tests`, sans espace, est refusé ; dans un Dockerfile, `['java','-jar']` est refusé (Docker n'y voit pas une liste) ; dans un terminal, les guillemets d'un simple mot ne comptent pas, et `'$X'` n'est pas `"$X"`.
+- **Deux pannes de la vérification comprises et réparées.** Un test de Spring tombait de temps en temps, sans raison : Spring voulait endormir l'application du programme d'avant, déjà fermée. Le cache de Docker manquait quand deux constructions commençaient ensemble : cette preuve-là attend maintenant que les autres aient fini. La vérification dit aussi, désormais, *pourquoi* un test est rouge, et ne prend plus pour « rouge » un test qui n'a pas pu commencer.
+- Les essais ratés de la branche `onglet-jeu` n'envoient plus de courrier. Ceux de `main`, si.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 2, `mysqladmin ping -h localhost` répond « healthy » pendant le premier démarrage, provisoire, de MySQL : l'application a été refusée quatre fois sur quatre (en interrogeant chaque seconde). `-h 127.0.0.1` attend le vrai ;
+  - leçon 7, la CI ne donne que `SPRING_DATASOURCE_URL`, alors que les réglages demandent aussi le nom et le mot de passe : le travail est rouge ;
+  - leçons 10, 11 et 16, `@AuthenticationPrincipal Utilisateur u` vaut `null` si `Utilisateur` ne réalise pas `UserDetails` (la leçon ne le dit pas), et toujours avec `@WithMockUser`. Le test d'accès croisé de la leçon 10 est donc vert même quand le propriétaire, lui aussi, reçoit 404 ; il faut `.with(user(…))` ;
+  - leçon 15, le test `forEach(Jeu::getCategorie)` reste vert sans `@EntityGraph` : lire la catégorie ne la charge pas, il faut lire son nom ; et une `Page` pleine ajoute une requête de comptage ;
+  - leçons 9, 17 et 19, `/actuator/health` n'est pas dans la liste publique : il renvoie vers `/login` (302), et `curl -fs` s'en contente. Le contrôle du déploiement est vert quoi qu'il arrive.
+
+### Contrôles
+
+- 85 étapes ; 118 bonnes réponses acceptées, 262 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 888 gestes, rien de caché ; contraste le plus bas, 4,91, sur 850 écrans, dans les deux thèmes.
+- Huit pannes provoquées une par une, dans l'atelier, le banc, le moteur et les épisodes : huit vues.
+
+## Les jeux du projet C# : « L'habit fait le dragon », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Comme-Il-Faut, ville très convenable : NI ÉCAILLES, NI AILES, NI FEU. Tison se cache chez Madame Popeline, qui loue des costumes ; et dans un costume de la maison, pour tout le monde, on *est* ce qu'on porte. Un comte tout gris cherche un dragon, un vrai, « client chez vous ». Ce n'est pas Tison.
+
+- **Le vrai SQL Server répond.** Les programmes d'EF Core qui l'emploient (catalogue, locations, achats, transactions) tournent sur GitHub contre SQL Server 2025, dans une base créée pour chacun et effacée après lui. ASP.NET Core Identity, Moq et `dotnet publish` sont les vrais, eux aussi. 287 programmes.
+- La vérification dit pourquoi un test de .NET est rouge, comme elle le faisait déjà pour Spring.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec le vrai .NET :
+  - leçon 12, la transaction seule n'empêche pas de louer deux fois le dernier exemplaire : deux clients en même temps, sur le vrai SQL Server, donnent deux locations et un stock à 0. Il faut un verrou, ou un jeton de concurrence ;
+  - leçon 9, `AppDbContext : DbContext` avec `AddEntityFrameworkStores` échoue au premier compte ; il faut `IdentityDbContext<IdentityUser>`. Et les règles par défaut d'un mot de passe demandent aussi un chiffre, une majuscule et un signe ;
+  - leçon 14, l'application ne connaît que le jeton JWT : dans un navigateur, `User.Identity!.Name!` est vide, et le bouton « Louer » répond 500. De même leçon 16, `/Client` répond 401 à tout le monde. Des pages demandent un cookie de connexion ;
+  - leçons 5 et 19, sans `Include`, `Categorie` vaut `null` (le programme tombe) : ce n'est pas « N+1 », car rien ne se charge tout seul par défaut. Et la leçon 19 lit `j.Categorie.Nom`, alors que la propriété s'appelle `Libelle` ;
+  - leçon 19, la connexion s'appelle `Ludotheque`, et leçon 2 `Default` : la variable de l'une ne remplace pas la valeur de l'autre ;
+  - leçon 20, `dotnet Ludotheque.dll` : le projet créé leçon 2 s'appelle `Ludotheque.Api`, et son fichier `Ludotheque.Api.dll`.
+
+### Contrôles
+
+- 84 étapes ; 111 bonnes réponses acceptées, 272 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 842 écrans, dans les deux thèmes.
+- Sept pannes provoquées une par une, dans le banc et les épisodes : sept vues. L'une d'elles donne un mauvais mot de passe à SQL Server : c'est donc bien lui qui répond.
+
+## Les jeux du projet C# pro : « Contre vents et petites marées », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+La Grande Régate de la Mer Ronde. *Au vainqueur : la mer. La vraie.* À bord de la *Coquille*, on loue des vents en bouteille ; une vieille capitaine est montée par erreur ; une petite fille, en haut du mât, voit des choses que personne n'écoute. Et quelque chose, la nuit, boit la mer.
+
+- **Le vrai MySQL, le vrai Docker, les vrais outils.** Les programmes d'EF Core parlent à MySQL 8.4 par Pomelo, avec un vrai `FOR UPDATE` ; les images sont construites et lancées ; `act` lit les workflows ; `gitleaks` fouille un vrai dépôt ; `docker compose pull` tire une image d'un vrai registre. FluentAssertions et Moq sont les vrais. 273 programmes.
+- **Un défaut de la vérification, trouvé et réparé.** De temps en temps, un test de Spring (projet Java pro, épisode 16) échouait sur GitHub sans raison visible. Spring Boot retient l'application par le nom de son paquet : un test pouvait recevoir celle d'un programme d'avant, déjà fermée. Le banc la lui fait maintenant oublier. Et `gitleaks` laissait passer un faux mot de passe sur quinze, quand on le tirait au hasard : il est inventé une fois pour toutes. Les jeux, eux, n'avaient rien.
+- **Trois défauts d'affichage, trouvés en regardant les écrans, et réparés pour tous les livres.** Dans « range les morceaux », une balise s'écrivait en toutes lettres (sept morceaux, dans les deux projets C#) ; « Voir la solution » faisait de même (cinquante-trois étapes, dans quinze cours) ; et un choix de code sur deux lignes les collait en une seule, au point que deux choix se ressemblaient (dix-huit morceaux, dans huit cours).
+- **Vu ailleurs, pas corrigé** : `cours-php`, leçon 28, un test de l'entraînement attend « 7 sur 60 » caractères communs entre deux empreintes. Une fois sur soixante-quatre, le hasard en donne 8, et la vérification du site échoue sans raison.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 2, `Pomelo.EntityFrameworkCore.MySql` s'arrête à la version 9 : avec EF Core 10, l'application tombe au démarrage (`MissingMethodException`). Il faut les paquets EF Core 9, qui marchent sous .NET 10 ;
+  - leçons 4 et 9, `OnModelCreating` n'appelle pas `base.OnModelCreating(b)` : dès qu'Identity arrive, plus rien ne démarre ;
+  - leçon 4, `docker compose exec app dotnet ef database update` : l'image de production n'a pas `dotnet ef` ;
+  - leçon 8, `[Required] long CategorieId` ne refuse pas une catégorie absente : elle vaut 0, et la réponse est 201. Il faut `long?` ;
+  - leçon 9, douze signes ne suffisent pas : par défaut, Identity veut encore un chiffre et une majuscule ;
+  - leçon 12, `/p:Threshold=80` ne fait rien avec `--collect:"XPlat Code Coverage"` : vert à 12,5 % de couverture. Il faut le paquet `coverlet.msbuild` et `/p:CollectCoverage=true` ;
+  - leçon 14, l'ordre des couches : une variable d'environnement passe *devant* `user-secrets`, et non derrière ;
+  - leçon 16, avec les cookies d'Identity, un client sur `/Gestion` est renvoyé vers une page de connexion (302), pas refusé (403) : le test de la leçon est rouge ;
+  - leçon 17, le Dockerfile ne copie que le projet du site : avec la solution et ses tests, `dotnet restore` échoue. Et `dotnet new sln` crée maintenant un `.slnx`, que `COPY *.sln .` ne trouve pas ;
+  - leçon 19, `AddDbContextCheck` demande un paquet que la leçon ne nomme pas (`Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore`).
+
+### Contrôles
+
+- 84 étapes ; 125 bonnes réponses acceptées, 286 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 858 écrans, dans les deux thèmes.
+- Les épisodes de tous les livres rejoués sur un écran de téléphone, à la recherche de balises en toutes lettres et de choix jumeaux : 649 épisodes, 5 330 états, six signalements regardés un par un, aucun défaut.
+- Neuf pannes provoquées une par une, dans le banc et les épisodes : neuf vues. L'une d'elles donne un mauvais nom à MySQL : c'est donc bien lui qui répond.
+
+## Les jeux du projet PHP : « Chut, elle dort », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Une ville qui s'appelle Chut, et où, depuis trois cents ans, personne ne fait de bruit : une dragonne dort sous la colline. On y loue des silences en bocal. Le 21, le roi arrive avec trois cents trompettes. Et Tison connaît une histoire drôle.
+
+- **Un vrai projet Laravel à chaque programme** (Laravel 13, PHP 8.3, SQLite) : routes, contrôleurs, services, Form Requests, Resources, Gates, Policies, vues Blade, tests PHPUnit, et les vraies commandes d'Artisan. 272 programmes.
+- **Le banc Laravel sait trois choses de plus.** Un épisode peut écrire son propre modèle `User` et son propre `AppServiceProvider` (jusqu'ici, ceux du projet partagé passaient devant, sans le dire) ; une Form Request, une Resource, une Policy ou un service
+  peuvent se réduire à leurs méthodes ; et une erreur fatale ne déborde plus dans la réponse du banc. Les 42 épisodes de Laravel et d'Eloquent ont été rejoués : rien n'a changé.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec le vrai Laravel :
+  - leçon 4, le modèle `Jeu` cherche la table `jeus`, et non `jeux` : Laravel fait ses pluriels en anglais. Il manque `protected $table = 'jeux';` ;
+  - leçon 7, `Route::apiResource('jeux', …)` fabrique `/jeux/{jeux}`, pas `{jeu}` : `show(Jeu $jeu)` reçoit un modèle vide, et répond 200 avec `"id": null`, même pour un jeu qui n'existe pas. Il faut `->parameters(['jeux' => 'jeu'])` ;
+  - leçon 7, `routes/api.php` n'existe plus d'office depuis Laravel 11 : `php artisan install:api` ;
+  - leçon 8, `app/Exceptions/Handler.php` n'existe plus depuis Laravel 11 : c'est `withExceptions`, dans `bootstrap/app.php` ;
+  - leçon 9, `User::create` sans `name` est refusé par la base, et `role`, absent de la liste blanche, est ignoré sans un mot : un vendeur resterait client ;
+  - leçons 11 et 16, `$this->authorize(…)` n'existe plus dans un contrôleur depuis Laravel 11 : `Gate::authorize(…)`, ou le trait `AuthorizesRequests` ;
+  - leçon 5, `with('categorie')` charge tout « en une seule requête » : deux, comme le dit bien la leçon 19 ;
+  - leçon 17, `Jeu::factory()` demande `use HasFactory;` dans le modèle, et une fabrique ; et `louer(1, …)` échoue si `client_id` est une vraie clé étrangère, car le client 1 n'existe pas ;
+  - leçon 18, `$this->post('/louer/1')` sans `actingAs` est renvoyé vers la page de connexion : aucune location n'est créée.
+
+### Contrôles
+
+- 84 étapes ; 130 bonnes réponses acceptées, 281 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 844 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Onze pannes provoquées une par une, dans le banc et les épisodes : onze vues.
+
+## Les jeux du projet PHP pro : « Qui a mangé l'âge du capitaine ? », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Ridule-les-Bains, un lac tiède, quarante pédalos, et une pâtisserie où un gâteau est un âge : on souffle les bougies, et on l'a. Un capitaine vient reprendre ses soixante-dix-neuf ans. La boîte est vide. Il reste des miettes, et une feuille de laitue.
+
+- **De vrais outils, jusqu'au bout.** Laravel 13 et ses tests, Pint, la couverture mesurée par `php artisan test --coverage`, SSH, Git ; et, sur GitHub, le vrai Docker, Compose, et `composer install`. 263 programmes.
+- **Le banc Laravel parle au vrai MySQL**, quand un programme le demande (`// mysql`), et sait faire agir deux personnes à la même seconde (`ensemble`) : on voit donc pour de vrai un verrou oublié louer deux fois le même gâteau. SQLite ne le montrerait pas.
+- **La vérification garde les bibliothèques de Maven d'une fois à l'autre.** Le jour même, Maven Central avait renvoyé la machine de GitHub (« trop de demandes »), et une partie avait échoué sans que rien soit cassé.
+- Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 17, le `Dockerfile` ne se construit pas : avec PHP 8.5, OPcache est déjà dans l'image, et `docker-php-ext-install … opcache` échoue. Il suffit d'enlever ce mot ;
+  - leçons 14 et 17, `.dockerignore` oublie `vendor` : si l'on construit l'image chez soi, `COPY . .` rapporte PHPUnit et Pint dans la boîte, malgré `--no-dev` ;
+  - leçon 7, le travail de CI goûte sur SQLite, pas sur MySQL : il manque `DB_CONNECTION: mysql` (et l'utilisateur, et son mot de passe). Les tests sont verts, un fichier nommé `ludotheque` est créé, et le vrai MySQL attend pour rien ;
+  - leçon 19, `${GITHUB_REF_NAME#v}` est entre apostrophes : la variable part telle quelle sur le serveur, qui ne la connaît pas, et `.env.version` contient `VERSION=`, vide. La même ligne est dans les projets Java pro, C# pro et Python pro ;
+  - leçon 2, `mysqladmin ping -h localhost` répond « vivant » pendant deux secondes, au tout premier démarrage, alors que la vraie base n'est pas encore ouverte. Avec `-h 127.0.0.1`, il attend. La même ligne est dans sept autres leçons (CI/CD 10, Docker 13 et 20, C pro 19, C# pro 2, Java pro 2, Python pro 2 et 7) ;
+  - leçon 5, `Jeu` cherche la table `jeus`, et `Jeu::factory()` demande `use HasFactory;` ;
+  - leçon 8, le test attend 422, mais reçoit 403 : `authorize()` demande la permission `gerer-catalogue`, qui n'est définie qu'à la leçon 10 ;
+  - leçon 9, `User::create` sans `name` est refusé par la base ;
+  - leçon 10, `$this->authorize(…)` n'existe plus dans un contrôleur depuis Laravel 11 : `Gate::authorize(…)` ;
+  - leçon 13, `grep "{!!" resources/views` répond « est un dossier » : il manque `-r` ;
+  - leçon 16, le test demande `GET /gestion`, qu'aucune route ne déclare : 404, et non 403 ;
+  - leçon 20, un commentaire après la barre oblique inverse (`\   # exporte…`) casse la commande : recopiée telle quelle, elle s'arrête sur une erreur de syntaxe.
+
+### Contrôles
+
+- 84 étapes ; 153 bonnes réponses acceptées, 302 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 874 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt-deux pannes provoquées une par une, dans le banc et les épisodes, dont huit sur GitHub avec le vrai Docker : vingt-deux vues.
+
+## Les jeux du projet Python : « Pas l'ombre d'un dragon », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Cuit-sur-Place, quarante et un degrés, pas un nuage. Une boutique y loue des ombres, quatre écus les sept jours. Un matin, au plafond de la réserve, il y en a une de trop : immense, deux ailes, un long cou. On vient de la rendre. On ne l'a jamais prêtée.
+
+- **De vrais outils, jusqu'au bout.** Django 6.1 et ses tests, Django REST framework, gunicorn, Git. 249 programmes.
+- **Le banc Django parle au vrai MySQL**, quand un programme le demande (`# mysql`), et sait faire agir deux personnes à la même seconde (`ensemble`) : on voit donc pour de vrai la dernière ombre louée deux fois.
+- `cours-projet-python/exo-ecriture.js` : trois lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python, comme dans les cours Tests et API. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 15, **la page 2 du catalogue tombe** : `cat = request.GET.get("cat")` donne `None`, le lien écrit `&cat=None`, et Django refuse (`Field 'id' expected a number but got 'None'`). La solution de l'exercice a la bonne forme : `get("cat", "")` ;
+  - leçon 12, sans le verrou, le stock ne « finit pas à −1 » : avec ce code-là, sur le vrai MySQL, on obtient deux locations et un stock à 0, ou une étreinte fatale (erreur 1213) pour l'un des deux. La base, elle, refuse un stock négatif ;
+  - leçon 20, `collectstatic` s'arrête : `STATIC_ROOT` n'est écrit nulle part ;
+  - leçon 17, `@patch("catalogue.services.envoyer_email")` : cette fonction n'existe pas dans le projet, et le test s'arrête sur `AttributeError` ;
+  - leçon 9, la table de liaison s'appelle `auth_user_groups`, pas `django_auth` ; et la migration des rôles ne dit pas qu'elle a besoin de `auth` : `python manage.py migrate catalogue`, seul, sur une base neuve, échoue (`migrate` tout court marche) ;
+  - leçon 10, le cookie de session n'est pas signé : c'est la clé de session, telle quelle. Et l'exercice renvoie vers `next` sans le vérifier : n'importe quelle adresse du dehors passe ;
+  - leçon 8, un prix négatif entre dans la base : `PositiveIntegerField` ne protège que les stocks ;
+  - leçons 11 et 16, `{% if est_vendeur %}` reste vide tant qu'aucune vue ne donne cette variable au template ;
+  - leçons 2 et 3, Django 6.1 demande MySQL 8.4 au moins ; la leçon ne le dit pas ;
+  - leçon 14 (lu, pas essayé), des `<tr>` ne sont pas dans une `<table>` : le navigateur les jette.
+
+### Contrôles
+
+- 84 étapes ; 139 bonnes réponses acceptées, 313 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 864 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Seize pannes provoquées une par une, dans le banc et les épisodes : seize vues.
+
+## Les jeux du projet Python pro : « Frapper avant d'entrer », 21 épisodes (30 décembre 2026, branche `onglet-jeu`)
+
+Vent-Coulis, une rue qui monte, trois cents portes de couleur, et la pluie. Une boutique y loue des portes : on en pose une contre un mur, on tourne la clenche, et l'on est ailleurs. Un soir, à 22 h 14, on frappe. On ouvre. Derrière, il n'y a qu'un mur.
+
+- **De vrais outils, jusqu'au bout** : Django 6.1 et ses tests, Docker et Docker Compose, un vrai runner de GitHub Actions rejoué sur place, gitleaks, ruff, coverage, GPG, le vrai MySQL. 266 programmes, dont 37 qui demandent Docker ou GitHub Actions, et ne se jouent donc que sur GitHub.
+- Le vrai Docker en avait refusé trois, à la première passe : un conteneur ne peut pas s'appeler `a` (deux caractères au moins), une étape de GitHub Actions qui n'a pas fait `actions/checkout` n'a aucun fichier, et gitleaks ne dit rien de ce qu'il trouve sans `-v`. Corrigés, et rejoués.
+- `cours-projet-python-pro/exo-ecriture.js` : trois lignes ajoutées à la fin, pour que l'exercice et le jeu partagent le même Python, comme dans les cours Tests, API et Projet Python. Aucune page de leçon n'a changé.
+- **Vu dans les leçons, pas corrigé**, et vérifié avec les vrais outils :
+  - leçon 3, **la première vérification automatique ne peut pas être verte** : `python manage.py check` n'a que `DJANGO_SECRET_KEY`, et les réglages de la leçon 2 réclament `DB_PASSWORD` (`KeyError`) ; avec lui, Django 6.1 cherche encore la base, qui n'existe pas dans ce travail-là. Et `ruff check .` est rouge sur une application toute neuve : quatre imports inutiles, écrits par `startapp` ;
+  - leçon 17, **l'image ne se construit pas** : `collectstatic` s'arrête sur `KeyError: 'DJANGO_SECRET_KEY'`, puis sur `STATIC_ROOT`, qui n'est écrit nulle part ; et l'essai de l'image s'arrête pour la même raison que la leçon 3 ;
+  - leçon 13, django-csp 4.0 refuse `CSP_DEFAULT_SRC` et `CSP_SCRIPT_SRC` : il veut `CONTENT_SECURITY_POLICY`. L'exercice a la bonne forme ;
+  - leçon 20, `logger.info(…)` n'écrit rien par défaut (seulement à partir de WARNING), et la leçon ne donne pas de réglage `LOGGING` ; et `user.delete()` est refusé (`ProtectedError`) tant que ses locations tiennent à lui ;
+  - leçon 5, `objects = JeuQuerySet.as_manager()` est écrit au-dessus de `class JeuQuerySet` : dans cet ordre-là, `NameError` ;
+  - leçon 8, « en base (contraintes) » : aucune contrainte n'est écrite, et −5 y entre ;
+  - leçons 5 et 7, `manage.py test` avec l'utilisateur de `MYSQL_USER` : erreur 1044, il n'a pas le droit de créer `test_ludotheque` (vérifié avec les mêmes droits, pas avec l'image elle-même) ;
+  - lu, pas essayé : leçon 16, `promouvoir` dit « POST » et ne le vérifie pas, un simple lien suffit ; leçon 17, `rm -rf /wheels` n'allège pas l'image, la couche d'avant reste ; leçons 2 et 7, `mysqladmin ping -h localhost` passe pendant que MySQL se prépare encore ; leçons 18 et 19, `${GITHUB_REF_NAME#v}` entre apostrophes, comme dans les trois autres projets pro ; `mysqlclient`, `argon2-cffi` et `django-csp` ne sont dans aucun requirements.txt.
+
+### Contrôles
+
+- 84 étapes ; 132 bonnes réponses acceptées, 311 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 870 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une, dans le banc et les épisodes : dix-sept vues. L'une d'elles a montré qu'une preuve était trop lâche (une vue de santé qui n'interrogeait pas la base passait) : elle compte maintenant les questions posées.
+
+## Les jeux du projet C : « Le vingt et unième don », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Coupe-Court, un château vide. Le roi a loué, ou vendu, tout ce qui pourrait blesser sa fille : les escaliers, les fourchettes, les coins des tables. À son baptême, vingt parrains lui ont fait chacun un don. Une vieille machine les affiche, et ce sont vingt malédictions. Et il y en a un vingt et unième.
+
+- **Une mécanique de plus au banc du C** : `#include "base.h"` ouvre le vrai MySQL au programme, par sa bibliothèque pour le C ; chaque programme a sa base, créée, remplie, puis effacée. Un résultat qu'on oublie de rendre (`mysql_free_result`) fait rater la réponse, comme n'importe quelle fuite. GitHub installe `libmysqlclient-dev`.
+- 276 programmes compilés et lancés avec gcc, dont ceux qui parlent au vrai MySQL, et 17 requêtes jouées comme dans la page. Ni bibliothèque ni page de plus pour le site : `requete` est jouée par `mysql.js`, déjà là ; le C est comparé, et le jeu ne fait pas semblant de le lancer.
+- La vérification joue désormais aussi les réponses `comme: "sql"` d'une étape prouvée en C : elles étaient crues sur parole. Et elle dit ce que répond un banc d'essai qui ne répond pas comme prévu.
+- Le banc de Laravel arrête son réveil quand le programme a fini : il pouvait sonner au milieu de la réponse, et faire rater la vérification au hasard (une fois, le 30 décembre).
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 20 (vérifié), **`make test` ne peut pas se construire** : `tests.c` et `services.o` seuls, il manque `dao_ajouter_stock` à l'édition de liens (`undefined reference`) ;
+  - leçon 4 (vérifié), `char nom[100]` pour un `VARCHAR(100)` : un nom de cent lettres perd la dernière ; pareil, lu, pour `char login[50]` en leçon 9. Il faut une case de plus, celle du `'\0'` ;
+  - leçon 6 (vérifié), l'exemple `x'); DROP TABLE jeu;--` ne détruit rien : `mysql_query` refuse deux ordres d'un coup (erreur 1064), et MySQL veut une espace après `--`. Une injection à l'intérieur du même INSERT, elle, marche ;
+  - leçon 15 (vérifié), « même avec un % » : l'injection est bien neutralisée, mais un `%` ou un `_` tapé par le client reste un joker dans `LIKE CONCAT('%', ?, '%')`, et ramène tout le catalogue ;
+  - lu, pas essayé : `service_reappro` rend `ERR_SAISIE` pour un droit qui manque en leçon 7, `ERR_DROIT` en leçon 11 ; la transaction est dans le DAO dans l'exercice de la leçon 1, dans le service en leçon 12.
+
+### Contrôles
+
+- 84 étapes ; 151 bonnes réponses acceptées, 304 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 856 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une, dans le banc et les épisodes : dix-sept vues.
+
+## Les jeux du projet C pro : « Le client d'en bas », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Port-au-Sec. Il n'a pas plu depuis trois ans, et Mme Embellie y loue des parapluies. Elle en a quatre mille, et pas un client. Un lundi, une bouteille tombe sur le toit : quelqu'un, au fond de la mer, voudrait louer un parapluie. Un client est un client. On y va, dans une cocotte en cuivre.
+
+- **De vrais outils, jusqu'au bout** : gcc et ses surveillants, gcov et gcovr, cppcheck, le vrai MySQL, la vraie libsodium, Docker et Docker Compose, et un vrai runner de GitHub Actions rejoué sur place. 244 programmes, dont 62 qui demandent Docker ou GitHub Actions, et ne se jouent donc que sur GitHub.
+- **Trois ajouts au moteur, au banc et à la vérification, d'une ligne chacun** : `lang: "gitignore"` compare un `.gitignore` ligne pour ligne (une explication au bout d'un nom en fait partie, comme pour Git) ; `#include <sodium.h>` donne la vraie libsodium au banc du C ; une preuve qui n'a rien à percer se joue telle quelle (celle de l'épisode 4 ne jouait rien du tout, et le vrai Docker l'a dit).
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 1 (vérifié avec le vrai Git), **le `.gitignore` ne protège rien** : il porte une explication au bout de chaque ligne, et Git la prend pour la suite du nom. `.env` part avec le reste. Même défaut dans Git 6, CI/CD 1, Docker 6 (`.dockerignore`) et Projet C++ pro 1. L'exercice de la leçon, lui, est juste ;
+  - leçon 2 (vérifié avec le vrai Docker), **la base ne démarre pas** : `mysql:8.4` exige `MYSQL_ROOT_PASSWORD`, que la leçon oublie. L'exercice l'a ;
+  - leçon 17 (vérifié avec le vrai Docker), **l'image ne se construit pas** : `libmysqlclient-dev` et `libmysqlclient21` n'existent pas dans Debian 12. Il y faut `default-libmysqlclient-dev`, ou partir d'Ubuntu. L'exercice a le même défaut ;
+  - leçon 12 (vérifié), `gcov services.c` répond « cannot open notes file » : compilé d'un seul coup avec `-o tests`, le fichier s'appelle `tests-services.gcno`. `gcovr`, lui, s'y retrouve ;
+  - leçon 3 (vérifié), « avec -Wall -Wextra, un simple avertissement peut faire échouer le build » : non, il faut `-Werror` ;
+  - leçon 20 (vérifié), `docker compose pull ludotheque:v1.3.4` répond « no such service » : `pull` attend le nom d'un service, pas celui d'une image ; et `up -d` reprendra le numéro écrit dans `compose.yaml` ;
+  - lu : leçon 9, `crypto_pwhash_str` peut échouer (mémoire), et `sodium_init()` n'est pas appelé ; leçon 19, `mysqladmin ping -h localhost` répond pendant que MySQL se prépare encore, comme dans les autres projets pro.
+
+### Contrôles
+
+- 84 étapes ; 164 bonnes réponses acceptées, 312 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 876 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une, dans le moteur et les épisodes : dix-sept vues.
+
+## Les jeux du projet C++ : « Sans filet », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Le cirque Patatras a planté son chapiteau dans la neige. Tous les soirs, depuis vingt ans, Avalanche saute : dragonne, onze tonnes, pas d'ailes, les yeux fermés. Et tous les soirs, quelqu'un la rattrape. Personne ne l'a jamais vu. Lundi soir : BOUM. *Qui était là tous les soirs, et pas lundi ?*
+
+- **De vrais outils, jusqu'au bout** : g++ et ses surveillants, CMake, le vrai MySQL par son connecteur C++, la vraie libsodium, GoogleTest. 272 programmes compilés ou lancés, 21 requêtes. Rien n'est simulé, et tout se joue ici comme sur GitHub.
+- **Au banc du C++** : `#include "base.h"` ouvre le vrai MySQL, `<gtest/gtest.h>` et `<catch2/…>` donnent les vrais outils de test. Un essai qui n'affirme rien est toujours vert : la preuve de l'épisode 18 rejoue donc l'essai sur une règle abîmée, et exige qu'il devienne rouge.
+- **Une huitième machine pour la vérification** (`projets-3`) : une minute et demie. Les autres n'ont pas bougé.
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 2 (vérifié avec le vrai connecteur), le programme de la partie 3 ne compile pas avec les trois `#include` montrés : il y manque `<cppconn/statement.h>` et `<cppconn/resultset.h>`. L'exercice, lui, les a ;
+  - leçons 7, 13, 17 et 18 (vérifié), la classe `Jeu` n'est plus celle de la leçon 4 : `stockVente()`, `prixAchat()` et `setStockLocation()` n'y existent pas, et `Jeu j(1, "Catan", 4.0, 30.0)` ou `make_unique<Jeu>(id, "Catan", 3.0, 30.0)` ne compilent pas avec son constructeur à six valeurs ;
+  - leçon 14 (vérifié), `lireEntier` tourne sans fin quand l'entrée se termine (Ctrl+D) : `clear()` puis `ignore()` recommencent pour toujours. Même chose dans l'exercice ;
+  - lu : leçon 12, le texte dit de vérifier le stock *dans* la transaction, le code le vérifie avant d'ouvrir le garde ; leçon 15, un `%` tapé par la personne reste un joker dans `LIKE`.
+
+### Contrôles
+
+- 84 étapes ; 137 bonnes réponses acceptées, 296 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 866 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une dans les épisodes : dix-sept vues.
+
+## Les jeux du projet C++ professionnel : « Un mont et une merveille », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Plate-Couture, le village le plus plat du monde, a loué une montagne pour trois semaines. On la livre un lundi, sur le dos d'un géant. Le soir, une petite fille crie « Bonjour ! », et l'écho répond « …jour ! ». Et, dans la nuit, quand plus personne ne crie, l'écho demande : « C'est qui ? » *Un écho, ça répète. Celui-ci a posé une question.*
+
+- **De vrais outils, jusqu'au bout** : g++ et ses surveillants, CMake, ctest, gcovr, clang-tidy, le vrai MySQL par son connecteur C++, la vraie libsodium, GoogleTest, et, sur GitHub, le vrai Docker et un vrai runner. 248 programmes compilés ou lancés, 20 requêtes. Rien n'est simulé. Sur un poste sans Docker, 56 essais sont ignorés, et la vérification le dit.
+- **Sur la machine `projets-3`**, avec le projet C++ : quatre minutes pour les deux. Les autres n'ont pas bougé.
+- **Au banc de MySQL** : une étape de SQL sans base de départ l'arrêtait. Vu sur GitHub, réparé en un mot.
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 1 (vérifié avec le vrai Git), le `.gitignore` porte ses explications au bout des lignes : Git les prend pour la fin du nom, et n'ignore rien. Même chose dans quatre autres leçons (Git 6, CI/CD 1, Docker 6, projet C pro 1) ;
+  - leçon 5 (vérifié avec le vrai CMake), l'extrait de `CMakeLists.txt` oublie `find_package(GTest REQUIRED)` : « links to GTest::gtest_main but the target was not found » ;
+  - leçons 15 et 18 (vérifié, clang-tidy 18 et 21), `clang-tidy` rend 0 même quand il trouve quelque chose : le contrôle ne devient jamais rouge. Il lui faut `--warnings-as-errors='*'` ;
+  - leçon 17, texte et exercice (vérifié avec le vrai Docker, Debian 13), le paquet `libmysqlcppconn7` n'existe pas : l'image ne se construit pas. C'est `libmysqlcppconn7t64` ;
+  - leçon 18, exercice (vérifié avec un vrai runner), le travail `test` lance `ctest --test-dir build` sur une machine neuve, où rien n'a été construit : « Failed to change working directory » ;
+  - leçon 18 (vérifié), `${GIT_SHA}` n'existe pas dans GitHub Actions, c'est `GITHUB_SHA` : l'étiquette est vide, et Docker refuse ;
+  - lu : leçon 13, `lireEntier` tourne sans fin quand l'entrée se termine (vérifié à la leçon 14 du projet C++) ; leçon 20, `> backup-$(date).sql.enc` donne un nom plein d'espaces, que bash refuse sans guillemets.
+
+### Contrôles
+
+- 84 étapes ; 153 bonnes réponses acceptées, 293 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 862 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-huit pannes provoquées une par une dans les épisodes : dix-huit vues.
+
+## Les jeux du projet assembleur : « La guerre de midi », 8 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Garde-à-Vous est en guerre depuis trois cents ans. Tous les jours, à midi pile, un ennemi que personne n'a jamais vu tire des boulets, à travers le brouillard. En trois cents ans : pas un blessé. *Comment fait-on pour rater une ville, tous les jours, pendant trois cents ans ?*
+
+- **De vrais programmes** : nasm, ld et le noyau Linux. 134 programmes traduits, liés et lancés, sans bibliothèque. La machine à compter de la leçon 8 tourne en entier, sur les listes du jeu.
+- **Dans la vérification** : une réponse qui pose une étiquette (`_start:`) était rejouée en majuscules, ce que nasm refuse à raison. Elle garde maintenant sa casse. Et une preuve de MySQL peut se passer d'une base de départ.
+- **Vu dans les leçons** : rien à signaler. Les huit programmes marchent comme elles le disent.
+
+### Contrôles
+
+- 33 étapes ; 62 bonnes réponses acceptées, 116 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  1 120 gestes, rien de caché ; contraste le plus bas, 4,98, sur 336 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Quatorze pannes provoquées une par une dans les épisodes : quatorze vues.
+
+## Les jeux de Docker : « L'adresse est à l'intérieur », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+La maison Tout-en-Caisse déménage tout, partout, à dos de dragonne. La plus petite de ses caisses est rouge. Sur l'étiquette : « Ne pas ouvrir avant d'être arrivé. » Et derrière : « L'adresse est à l'intérieur. » *Où livrer une caisse dont l'adresse est dedans, et qu'on n'a pas le droit d'ouvrir ?*
+
+- **Le vrai Docker, partout** : presque chaque réponse est lancée pour de bon, avec Docker, Compose, un vrai MySQL et un vrai registre, sur les machines de GitHub. Ici, dans la page, rien n'est exécuté : le jeu compare, et il le dit.
+- **Les options dans l'ordre qu'on veut** : `docker run -d --name pain` et `docker run --name pain --detach` sont la même réponse, dans tous les livres. La vérification le contrôle pour chaque commande attendue.
+- **Un atelier joué seul range derrière lui** : conteneurs, volumes, réseaux et images. Le suivant trouve la place nette.
+- **Une neuvième machine** dans la vérification automatique, `projets-4`, pour Docker.
+- **Un contrôle affiné** : le « 1 » d'une version (« 1.1.0 ») n'est plus pris pour la réponse « 1 » déjà écrite.
+- **L'écriture d'une enfant** est tracée, lettre par lettre : la même sur tous les écrans, avec un petit rond sur chaque i.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 4 : `python:3.14-slim` et `mysql:8.4` ne reposent pas sur la même Debian. La seconde est une Oracle Linux 9 : leurs premières couches diffèrent.
+- Leçons 4 (exercice), 5, 7 et 15 : `pip install mysqlclient` échoue dans `python:3.14-slim` (« Can not find valid pkg-config name ») : il y manque un compilateur et les en-têtes de MySQL. L'image de la Ludothèque ne se construit donc pas telle quelle, si ses `requirements.txt` le demandent.
+- Leçon 6 : dans le `.dockerignore`, les explications au bout des lignes font partie des noms. Rien n'est exclu : le `.env` part dans l'image.
+- Leçons 7, 8 et 11 : une explication après la barre `\` de fin de ligne coupe la commande en deux (« docker: invalid reference format »).
+- Leçon 13 : la sonde de l'application appelle `curl`, absent de `python:3.14-slim` : elle ne serait jamais saine. Et `mysqladmin ping -h localhost` répond oui pendant que MySQL s'installe encore.
+
+### Contrôles
+
+- 84 étapes ; 122 bonnes réponses acceptées, 289 vides ou fausses refusées avec un message utile ; 209 programmes lancés pour de vrai sur GitHub, aucun ignoré.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 858 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-huit pannes provoquées une par une dans les épisodes, avec le vrai Docker : dix-huit vues.
+
+## Les jeux du déploiement : « On livre demain », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Derrière l'horizon, au rez-de-chaussée d'un immeuble aux volets fermés, une équipe de magiciens fabrique demain. Toutes les nuits. À minuit, on le déroule sur le monde, et l'on n'a jamais raté un jour. Ce soir est arrivée la commande du 14 mars. Un seul mot : « Rien. » *Qui commande un jour où il n'y a rien ?*
+
+- **De vrais outils** : Git, ruff, coverage, MySQL, Docker, un vrai registre, et `act`, qui joue pour de bon les fichiers `.github/workflows/`. Ici, dans la page, rien n'est exécuté : le jeu compare, et il le dit.
+- **Le Python du cours s'exécute dans la page**, comme dans les exercices : trois lignes ajoutées à la fin de `exo-ecriture.js`, les mêmes que dans quatre autres cours.
+- **`exige` se vérifie aussi quand la page ne fait que comparer** : `A && B` et `A ; B` se ressemblent, et ne disent pas la même chose.
+- **Dans les preuves, quelques remplaçants, et c'est dit** : `ssh`, `docker login`, le site qu'on interroge, et les trois commandes du contrat de l'épisode 8 sont de petits programmes écrits pour l'occasion. Le reste est vrai.
+- La machine `projets-3` de la vérification automatique joue aussi ce livre.
+- **Un hasard ôté chez Docker** (épisode 19) : Docker dit parfois l'arrêt du four avant d'en savoir la cause. La vérification attend, et le lui redemande.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 1 : dans le `.gitignore`, les explications au bout des lignes font partie des noms.
+- Leçon 4 : après un envoi refusé, `git pull` seul s'arrête (« Need to specify how to reconcile divergent branches »), sauf si `pull.rebase` est réglé. Essayé avec Git 2.43. Le refus se lit alors `(fetch first)`, pas `(non-fast-forward)`.
+- Leçon 10 : dans les `options:` du service, les explications au bout des lignes deviennent une partie des options.
+- Leçon 10 : « attendu != obtenu » est à l'envers. Dans l'exemple, le premier nombre, 39,99, est ce qu'on a obtenu.
+- Leçon 10 : `mysqladmin ping -h localhost` peut répondre oui pendant que MySQL s'installe encore.
+- Leçons 12, 13, 16 et 17 : une explication après la barre `\` de fin de ligne coupe la commande en deux.
+
+### Contrôles
+
+- 82 étapes ; 118 bonnes réponses acceptées, 275 vides ou fausses refusées avec un message utile ; 154 programmes et 4 requêtes lancés pour de vrai sur GitHub, aucun ignoré.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 792 gestes, rien de caché ; contraste le plus bas, 4,98, sur 840 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt et une pannes provoquées une par une dans les épisodes, avec les vrais outils : vingt et une vues.
+
+## Les jeux de la sécurité : « Dragon méchant », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Deux villages, une haie. D'un côté, un dragon terrible, qui rugit tous les soirs à huit heures. De l'autre, trois mille soldats. Le 4 avril à midi, le traité de cent ans finit, et chacun montre ce qu'il a. On t'engage comme mage de sûreté, on ferme la porte, on ferme les volets, et l'on souffle : « Il n'y en a pas. » *Comment garder un zéro vingt jours de suite ?*
+
+- **Chaque faille se montre, puis se ferme, avec les vrais outils** : Django, MySQL, Docker, `act`, `gitleaks`, `bandit`, `gpg`, `nh3`, `django-ratelimit`. Tout se passe entre un projet et lui-même, sur la machine de la vérification. Dans la page, rien de cela n'est exécuté : le jeu compare, et il le dit.
+- **Le vrai Chrome** : `chrome("https://…")`, dans les preuves de Django, ouvre les pages de deux sites différents dans le vrai navigateur. C'est lui qui dit si un cookie part (épisode 4), si une formule peut le lire (épisode 6), et ce qu'arrêtent la CSP et `X-Frame-Options` (épisode 15).
+- **SQL et Python s'exécutent dans la page**, comme dans les exercices : trois lignes ajoutées à la fin de `exo-ecriture.js`, les mêmes que dans cinq autres cours.
+- **Quand on répond par un mot ou un nombre, la réponse doit maintenant se lire dans ce que la preuve affiche.** Une panne provoquée (« treize silhouettes » au lieu de douze) n'avait pas été vue : plus rien ne reliait les deux. La règle vaut pour tous les livres. Deux preuves plus anciennes en disent un peu plus (déploiement 12, Laravel 18) ; leurs réponses étaient justes.
+- La machine `projets-3` de la vérification automatique joue aussi ce livre.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 4 : l'exercice dit qu'une image, sur la page piège, envoie la demande « avec le cookie de session ». Avec `SameSite=Lax`, le réglage que la leçon conseille et que Django pose déjà, le vrai Chrome ne l'envoie pas. Un clic sur un lien, si. L'image ne marche qu'avec `SameSite=None`.
+- Leçon 17 : `actions/checkout` ne rapporte que le dernier commit. `gitleaks` ne voit donc pas l'histoire, contrairement à ce que dit le commentaire : il manque `fetch-depth: 0`. Vérifié sur une machine de GitHub : un seul commit dans le dépôt.
+- Leçon 17 : `gitleaks` et `trivy` ne sont pas installés d'avance sur les machines de GitHub. Telle quelle, l'étape s'arrête sur « command not found ». Vérifié aussi.
+
+### Contrôles
+
+- 84 étapes ; 116 bonnes réponses acceptées, 289 vides ou fausses refusées avec un message utile ; 121 programmes et 23 requêtes lancés pour de vrai sur GitHub, aucun ignoré.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 846 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt et une pannes provoquées une par une dans les épisodes, avec les vrais outils : vingt et une vues.
+
+## Les jeux de Merise : « Ça vient d'en haut », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Une tour, et autour, une file : quatre cent douze créatures qui attendent « une case » depuis trente ans. Au mur, l'ordre n° 1 : « Que personne ne reste sans case. » Le 25 avril à minuit, toute demande sans réponse sera classée sans suite. On te donne le bureau du rez-de-chaussée, un tiroir coincé, et vingt et un jours. *Qui a donné l'ordre ?* « Ça vient d'en haut », dit chaque chef, en montrant le plafond.
+
+- **Le modèle qu'on écrit répond pour de vrai.** `merise.js` (nouveau, à la racine, sans réseau) lit la notation des leçons, du MCD aux tables, et y fait passer la file : Gaspard dort dans la tente 4, « ✓ » ; il dort aussi dans la 9, « ⛔ déjà une fois dans DORMIR : côté CREATURE, le maxi est 1 ». On ne lit pas « faux » : on voit qui reste dehors, et pourquoi.
+- **Il est comparé à un vrai MySQL** à chaque vérification : les tables que donne le modèle, et chaque ligne de la file, y sont rejouées.
+- **Chaque épisode annonce qui le bon modèle doit refuser** (`non: true`), et la vérification compare. Sans cela, une solution fausse aurait défini elle-même ce qu'on attend.
+- **Chaque bonne réponse a été abîmée d'un signe, 330 fois** : un `#` de moins, une flèche oubliée, un mini à l'envers. 53 passaient encore : il manquait des faits à la file, dans huit étapes. Il en reste 20, qui sont des façons équivalentes d'écrire la même chose.
+- Pas de réseau, pas de bibliothèque, aucune page de leçon touchée. Les deux étapes de l'épisode 19 qui demandent du vrai SQL parlent à `mysql.js`, comme le cours sur MySQL.
+
+### Vu dans les leçons, pas corrigé
+
+La leçon 5 dit comment lire une cardinalité : l'étiquette collée à une entité dit combien de fois *cette entité-là* participe. Six exemples plus loin se lisent dans l'autre sens :
+
+- Leçon 6 : `PAYS 0,1 --( AVOIR_CAPITALE )-- 1,1 VILLE` dit que toute ville est une capitale. Il faudrait `PAYS 1,1 … 0,1 VILLE`. Son exercice, `UTILISATEUR 1,1 --( POSSEDER )-- 0,1 ABONNEMENT`, a le même défaut. Le type, 1:1, reste juste.
+- Leçon 9, partie 5 : `CLIENT 1,1 -- VENTE`, `JEU 1,1 -- VENTE`, `VENDEUR 1,1 -- VENTE`. Le `1,1` va du côté de VENTE.
+- Leçon 16 : `JEU 0,n --( APPARTENIR )-- 1,1 CATEGORIE` (la leçon 5 écrit l'inverse), `EMPLOYE 0,n --( TRAVAILLER )-- 0,1 SERVICE`, `PERSONNE 1,1 --( POSSEDER )-- 0,1 PASSEPORT`, et les deux associations de l'exercice.
+
+Les jeux suivent la leçon 5 partout. Et aussi :
+
+- Leçon 18 : `LOUER( #idClient, #idJeu, dateDebut )` a perdu la date de sa clé, que la leçon 16 venait d'y mettre (la 20 la remet).
+- Leçons 10 et 14 à 18 : `#` marque à la fois la clé primaire et la clé étrangère. On ne les distingue que par la place, ou par la flèche.
+
+### Contrôles
+
+- 84 étapes ; 138 bonnes réponses acceptées, 270 vides ou fausses refusées avec un message utile ; 166 programmes et modèles joués, les modèles aussi sur le vrai MySQL.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 844 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt et une pannes provoquées une par une dans les épisodes : vingt et une vues.
+
+## Les jeux d'UML : « Il ne manque rien », 31 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+À la Banque des Vœux, chaque matin, six cent quarante tiroirs sont mal refermés. On compte : il ne manque rien. Quelqu'un ouvre donc tout, lit tout, range tout, et ne prend rien, sauf un biscuit. Il reste trente et une nuits. Le dernier mage avait construit un piège avant de dessiner quoi que ce soit ; on te demande de commencer par un crayon.
+
+- **Le plan qu'on dessine répond pour de vrai.** `uml.js` (nouveau, à la racine, sans réseau) lit PlantUML, l'écriture des exercices du cours, et joue le plan : le jeton avance dans l'activité et attend à la jonction, la machine change d'état, le message part vers un objet qui sait ou ne sait pas le recevoir, le vœu détruit emporte la chevelure. Une erreur se voit : « ⛔ privé », « ⛔ 2 pour un seul », « le jeton reste sur le losange ».
+- **Il est comparé au vrai PlantUML** à chaque vérification : éléments, liens, nombres, membres, messages. Les machines à états sont rejouées par une bibliothèque Python faite pour cela, et comparées état par état.
+- **Chaque épisode annonce ce que le bon plan doit refuser** (`non: true`), et la vérification compare.
+- **Chaque bonne réponse a été abîmée d'un signe, 886 fois** : une flèche à la place d'un trait, un nombre changé de côté, un mot-clé oublié. 180 passaient encore au premier essai : il manquait des faits à la file, et `uml.js` était trop poli. Il en reste 71, qui sont des façons équivalentes d'écrire la même chose, ou que la leçon laisse libres.
+- Le Python de l'épisode 13 est celui des exercices (trois lignes à la fin de `cours-uml/exo-ecriture.js`, comme dans six autres cours). L'épisode 14 parle à `mysql.js`. Aucune page de leçon touchée.
+
+### Vu dans les leçons, pas corrigé
+
+Toutes les solutions PlantUML du cours ont été données au vrai PlantUML 1.2026.8. Il les accepte, sauf quatre écritures :
+
+- Leçons 16 et 17 : `loop(1,10)`. Il faut une espace : `loop 1,10`.
+- Leçon 19 : `[H]` seul sur sa ligne, dans un état composite.
+- Leçon 20 : `EX has Disponible, Reserve, Loue, EnRetard`. Pas d'espace après les virgules.
+- Leçon 24 : `[resa : Reservation [0..*]] as RESA`, des crochets dans des crochets. `component "resa : Reservation [0..*]" as RESA` marche.
+
+Et aussi :
+
+- `Jeu` et `Exemplaire` sont en composition aux leçons 10, 13, 14 et 26 ; la leçon 30 les met en agrégation, et dit que la composition serait une erreur.
+- Leçon 30 : un acteur n'est « ni un matériel ». La leçon 3 compte justement le matériel parmi les acteurs qu'on oublie.
+- Leçon 29 : l'exemple de l'abîme se discute ; avec les multiplicités données, le chemin existe toujours.
+- Leçon 25, étape « Relier » : les mots s'affichent `&laquo;device&raquo;`, `&laquo;create&raquo;`… à la place des guillemets.
+
+### Contrôles
+
+- 124 étapes ; 189 bonnes réponses acceptées, 381 vides ou fausses refusées avec un message utile ; 288 programmes et plans joués.
+- Cinquante-quatre réponses de plans sont écrites en toutes lettres dans les épisodes, relues une par une : une solution qui se tromperait ne ferait plus sa propre loi.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  4 216 gestes, rien de caché ; contraste le plus bas, 4,89, sur 1 258 écrans, dans les deux thèmes ; aucune balise en toutes lettres.
+- Trente et une pannes provoquées une par une dans les épisodes, trois dans `uml.js` : trente-quatre vues.
+
+## Les jeux de Linux : « Un train peut en cacher un autre », 31 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Une petite annonce : « Gare de Vagabonde cherche chef de poste. Se présenter de nuit. » Un seul long couloir, des vitres noires, et quarante-sept personnes qui attendent un train depuis trente et un ans. Il passe toutes les nuits, à 3 h 07. Il ne s'arrête jamais. Et la ligne ferme dans un mois.
+
+- **La page est un vrai petit terminal.** On tape, la machine répond, les fichiers bougent, et c'est ce qui en reste qui est jugé : deux façons différentes de faire la même chose sont justes toutes les deux. `terminal.js` (nouveau, à la racine, sans réseau, 219 Ko) joue Bash, ses tubes, ses boucles, ses droits, ses processus, et une centaine de commandes. Ce qu'il ne sait pas, il le dit : « 🔧 », jamais un faux résultat. Les erreurs sont celles d'un vrai Linux, en anglais, suivies d'une phrase en français.
+- **Il est comparé au vrai Bash** à chaque vérification : une racine Ubuntu à part, de vrais fichiers, de vrais comptes, de vrais processus avec les mêmes numéros. Tous les ordres des épisodes, justes ou faux, et une liste de mille ordres, où l'on se trompe souvent : même affichage, au signe près. Les horaires de `cron` sont recalculés par une bibliothèque Python.
+- **Ce qui est simulé, et n'est pas comparé** : `apt`, `systemctl`, `journalctl`, `ping`, `ssh`, `scp`. Il faudrait un dépôt, un vrai système démarré, une deuxième machine.
+- **Chaque bonne réponse a été abîmée, 1 360 fois** : une option en moins, un mot échangé, des guillemets oubliés. Soixante-dix passaient encore ; ce sont d'autres écritures du même geste. Un but était trop lâche, et le petit terminal deux fois trop gentil : corrigés. Ces réponses abîmées ont aussi été tapées dans le vrai Bash : 135 messages différaient sur 1 298, il en reste une dizaine, où deux ordres d'un tube parlent en même temps.
+- Aucune page de leçon touchée.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 27 : « tu n'es pas « dans » ton dossier personnel ». Si : `cron` lance chaque tâche depuis le dossier personnel de son propriétaire (essayé avec le vrai `cron` d'Ubuntu 24.04). C'est le `PATH`, réduit à `/usr/bin:/bin`, qui fait échouer `sauvegarde.sh` tout court. Le conseil, des chemins absolus partout, reste bon.
+- Leçon 20 : `find . -size -1k`, « fichiers de moins de 1 Ko », ne trouve que les fichiers vides : `find` arrondit au kilo-octet supérieur.
+
+### Contrôles
+
+- 124 étapes ; 287 bonnes réponses acceptées, 441 vides ou fausses refusées avec un message utile ; 591 séances jouées dans le vrai Bash.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  4 216 gestes, rien de caché ; contraste le plus bas, 4,98, sur 1 362 écrans, dans les deux thèmes ; aucune balise en toutes lettres.
+- Trente et une pannes provoquées une par une dans les épisodes, cinq dans `terminal.js` : trente-six vues.
+- `_check_navigateur.js` ne savait pas taper dans un terminal : il a appris. Les 2 448 pages du site s'ouvrent sans erreur, et chaque jeu s'y gagne deux fois de suite. Entrée sans rien avoir écrit : un message, pas un essai.
+- Deux contrôles pouvaient échouer par hasard, plus maintenant : l'ordre des lignes d'une requête sans `ORDER BY` (Hibernate, épisode 18 : `desordre: true`), et une heure lue à cheval sur deux secondes.
+
+## Un cours Trello, de novice à expérimenté : 21 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Nouvelle catégorie « Gestion de projet ». Fil rouge : la fête du jeu, son affiche, sa sono, et Bernard.
+
+- **Trois semaines** : les gestes de base ; travailler à plusieurs et retrouver ses cartes ; automatiser, concevoir, administrer. Chaque leçon a sa théorie, quinze questions, un exercice final, et une pratique en deux temps : un tableau à manipuler dans la page, qui sait dire si c'est juste, puis les mêmes gestes dans le vrai Trello, que la page ne peut pas contrôler. Elle le dit.
+- **`tableau.js`** (nouveau, 330 lignes, sans réseau) : un petit tableau de cartes, dessiné dans la théorie, manipulé dans la pratique, au doigt, à la souris ou au clavier. Il exécute les règles « quand…, alors… » et les recherches de Trello avec leurs opérateurs. `pratique.js` l'accompagne. Le format est dans `_regles-ajout.md`, § 6.
+- **Sources** : le site et l'aide de Trello, lus le 31 décembre 2026 (offres, limites, opérateurs de recherche, automatisation, droits, Boîte de réception, Planificateur). Quelques libellés de boutons en français viennent de la connaissance de l'outil, pas d'un écran vérifié ce jour-là : la leçon 1 prévient qu'un mot peut différer.
+
+### Contrôles
+
+- 21 leçons, 420 questions, 25 exercices de pratique. La bonne réponse est la plus longue dans 27 % des questions à choix, la plus courte dans 24 % : elle ne se devine pas à sa taille.
+- `_verify_pratique.js` (nouveau) rejoue chaque corrigé, et enlève ses lignes une par une : chacune compte. Huit pannes provoquées, huit vues.
+- Chaque exercice a été fait avec les vrais boutons de la page, à la largeur d'un ordinateur puis d'un téléphone : 25 sur 25, deux fois. 477 écrans mesurés dans les deux thèmes, aucun débordement.
+
+## Un cours Jira, de novice à expérimenté : 31 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Fil rouge : l'application de la ludothèque, trente-six tickets, et Inès, Tom, Zoé et Malik. L'élève est Zoé.
+
+- **Quatre semaines** : tickets et espaces ; Kanban et Scrum ; chercher en JQL et lire les rapports ; workflows, champs, droits, automatisation, lien avec le code. La leçon 31 confie un projet neuf, à monter de bout en bout.
+- **`jql.js`** (nouveau, 190 lignes, sans réseau) : la langue de recherche de Jira, exécutée dans la page sur `cours-jira/tickets.js` : textes, dates relatives, fonctions, cases vides, `WAS` et `CHANGED`. Les erreurs sont expliquées en français, avec le message que donnerait Jira. Chaque réponse est rejouée sur un deuxième projet, mélangé : recopier des numéros ne suffit pas. Il dessine aussi les graphiques de rapport.
+- **`tableau.js`** apprend Jira : clés, types, un seul responsable par ticket, passages interdits par le workflow, sprints que l'on démarre et que l'on termine, règles avec condition. **`pratique.js`** a trois exercices de plus : une requête JQL, un workflow à écrire et vu dessiné, un message à `{{valeurs}}` rempli pour deux tickets.
+- `cours-jira/ludotheque.csv` : trente-trois de ces tickets, à importer dans son propre Jira (leçon 11).
+- **Sources** : l'aide d'Atlassian, lue le 31 décembre 2026 (vocabulaire de 2026, offres et limites, JQL, import, accès, automatisation comptée en étapes). Quelques libellés de boutons en français viennent de la connaissance de l'outil : le sommaire prévient qu'un mot peut différer.
+
+### Contrôles
+
+- 31 leçons, 620 questions, 51 exercices de pratique. La bonne réponse est la plus longue dans 27 % des questions à choix, la plus courte dans 25 %.
+- La lecture du JQL comparée à l'analyseur d'Atlassian lui-même (paquet `@atlaskit/jql-ast`), sur 2 298 requêtes justes ou abîmées : 2 286 verdicts identiques. Les douze autres sont des phrases sans queue ni tête, qu'aucune leçon n'approche.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone, et dans le moteur de Safari : 51 sur 51, trois fois. Trello aussi : 25 sur 25.
+- Douze pannes provoquées dans les corrigés, douze vues.
+- 1 080 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,11, aucun débordement. La mesure des débordements ne regardait que la page entière ; elle regarde maintenant chaque élément, et elle a trouvé onze écrans à corriger.
+- Les guillemets et les apostrophes courbes du clavier d'un téléphone sont compris.
+- Un échec de hasard supprimé dans le contrôle des jeux (Projet PHP pro, épisode 12) : deux mesures de couverture lancées au même instant s'effaçaient l'une l'autre. Elles passent à tour de rôle : 36 échecs sur 48 sous forte charge, puis un sur 36, faute de temps.
+
+## Un cours Angular : 31 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Spécialisations », après TypeScript. Fil rouge : le site d'une ludothèque de quartier, avec Inès, Tom, Zoé et Malik.
+
+- **Cinq semaines** : l'essentiel d'un composant ; plusieurs composants ; les services et le serveur ; plusieurs pages et la connexion ; les formulaires, les tests, l'ancien code, la mise en ligne. La leçon 31 assemble le tout. Le cours enseigne l'Angular d'aujourd'hui, la version 22 (signaux, `@if`, `httpResource`, formulaires à signaux), et la leçon 29 apprend à lire celui d'avant.
+- **`angular.js`** (nouveau, fabriqué par `_outils/angular/fabriquer.sh`) : le vrai Angular 22.3.4 et RxJS, réunis en un fichier de 1,8 Mo, chargé au premier essai seulement, sans connexion. **`atelier.js`** (nouveau, 228 lignes) : un éditeur, plusieurs fichiers, l'application qui tourne à côté, un serveur d'essai, une barre d'adresse, et une aide en français sous vingt-cinq erreurs courantes. Le format est dans `_regles-ajout.md`, § 6.
+- Presque chaque exemple de la théorie a son écran dessiné et un bouton « ▶ Essayer cet exemple, et le changer ».
+- La page exécute le code sans contrôler ses types : une faute que seul le compilateur verrait passe ici, et serait refusée par `ng serve`. La leçon 2 le dit.
+
+### Contrôles
+
+- 31 leçons, 620 questions, 55 ateliers. La bonne réponse est la plus longue dans 20 % des questions à choix, la plus courte dans 11 %.
+- **Le vrai compilateur d'Angular**, réglages stricts, accepte les 170 exemples et solutions, et refuse celui qui doit l'être (`_verify_angular.js`, nouveau). Les tests de la leçon 28 passent aussi avec le vrai `ng test` : 13 sur 13.
+- `_check_navigateur.js` joue maintenant les ateliers et refait chaque écran dessiné de la théorie. Quatre pannes provoquées, quatre vues.
+- Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 55 sur 55, trois fois. Safari a montré un défaut qu'aucun autre ne voyait : il ralentit à une seconde les minuteurs qui changent un écran hors de vue, et un exercice durait plus de trente secondes. Corrigé.
+- 1 176 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,26, aucun débordement après correction de la barre d'adresse.
+- La leçon 30 (serveur Java, relais, mise en ligne) a été suivie avec un vrai projet : `ng build`, nginx, rechargement d'une adresse profonde, dossier `dist`.

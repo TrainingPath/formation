@@ -1,0 +1,449 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 25</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 25,
+  title: "Se connecter : jeton, intercepteur et garde",
+  subtitle: "Savoir qui est là, le dire au serveur, et protéger une page.",
+  theory: `
+<h3>1. Trois métiers différents</h3>
+<p>« Il faut être connecté pour voir ses emprunts. » Derrière cette phrase, il y a trois questions. Qui est là ? Comment le serveur le sait-il ? Que faire si quelqu'un tape directement l'adresse de la page ? Angular a une pièce pour chacune : un <strong>service</strong>, un <strong>intercepteur</strong>, une <strong>garde</strong>.</p>
+<p>Le principe, lui, vient du serveur. La personne donne son nom et son code. Si c'est juste, le serveur renvoie un <strong>jeton</strong> : un long texte impossible à deviner. À chaque demande suivante, l'écran montre ce jeton, comme un bracelet à l'entrée d'une fête.</p>
+
+<h3>2. Le service : qui est là ?</h3>
+<div class="exemple" data-regle='{"serveur":{"emprunts":[{"id":1,"titre":"Le Phare"}]},"reglages":{"jeton":"abc","proteges":["emprunts"],"comptes":{"zoe":"radeau"}}}'>
+<p class="at-nom">session.ts</p><pre class="pseudo" data-f="session.ts">import { Service, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+interface Entree { jeton: string; prenom: string }
+
+@Service()
+export class Session {
+  private readonly http = inject(HttpClient);
+  private readonly _entree = signal&lt;Entree | null&gt;(null);          // personne, au départ
+
+  readonly prenom = computed(() =&gt; this._entree()?.prenom ?? '');
+  readonly jeton = computed(() =&gt; this._entree()?.jeton ?? '');
+  readonly connecte = computed(() =&gt; this._entree() !== null);
+  readonly refus = signal(false);
+
+  entrer(nom: string, code: string): void {
+    this.http.post&lt;Entree&gt;('/api/connexion', { nom, code }).subscribe({
+      next: e =&gt; { this._entree.set(e); this.refus.set(false); },
+      error: () =&gt; this.refus.set(true),
+    });
+  }
+
+  sortir(): void { this._entree.set(null); }
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, inject } from '@angular/core';
+import { Session } from './session';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    @if (session.connecte()) {
+      &lt;p&gt;Bonjour {{ session.prenom() }}&lt;/p&gt;
+      &lt;button type="button" (click)="session.sortir()"&gt;Se déconnecter&lt;/button&gt;
+    } @else {
+      &lt;label&gt;Nom &lt;input #nom&gt;&lt;/label&gt; &lt;label&gt;Code &lt;input #code type="password"&gt;&lt;/label&gt;
+      &lt;button type="button" (click)="session.entrer(nom.value, code.value)"&gt;Entrer&lt;/button&gt;
+      @if (session.refus()) { &lt;p&gt;Nom ou code inconnu.&lt;/p&gt; }
+    }
+  \`,
+})
+export class App { protected readonly session = inject(Session); }</pre>
+<div class="at-vu" data-dit="Avec un mauvais code" data-gestes='[["ecrire","Nom","zoe"],["ecrire","Code","pirate"],["clic","Entrer"]]'>Nom <span class="at-champ">zoe</span> Code <span class="at-champ">pirate</span> <span class="at-b">Entrer</span> <p>Nom ou code inconnu.</p></div>
+<div class="at-vu" data-dit="Avec le bon code" data-gestes='[["ecrire","Nom","zoe"],["ecrire","Code","radeau"],["clic","Entrer"]]'><p>Bonjour zoe</p><span class="at-b">Se déconnecter</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>On ne dit jamais si c'est le nom ou le code qui est faux : ce serait aider quelqu'un qui essaie des noms au hasard. Et le code n'est gardé nulle part : une fois le jeton reçu, on n'en a plus besoin.</p>
+
+<h3>3. L'intercepteur : montrer le bracelet à chaque fois</h3>
+<p>Ajouter le jeton à la main dans chaque demande, c'est l'oublier une fois sur dix. Un <strong>intercepteur</strong> est une fonction par laquelle passent toutes les demandes, juste avant de partir.</p>
+<pre class="pseudo">export const jetonInterceptor: HttpInterceptorFn = (demande, suite) => {
+  const jeton = inject(Session).jeton();              // le bracelet, s'il y en a un
+  if (!jeton) return suite(demande);                  // personne : on laisse partir telle quelle
+  return suite(demande.clone({                        // une copie, avec une ligne de plus
+    setHeaders: { Authorization: \`Bearer \${jeton}\` },
+  }));
+};
+
+provideHttpClient(withInterceptors([jetonInterceptor]))   // à brancher dans app.config.ts</pre>
+<p>Une demande ne se modifie pas : on en fait une copie, avec <code>clone</code>. Tu reconnais la règle des listes. Et l'on a le droit d'appeler <code>inject</code> dans un intercepteur : Angular l'appelle au bon moment.</p>
+
+<h3>4. La garde : cette page n'est pas pour tout le monde</h3>
+<p>Une <strong>garde</strong> est une fonction que le routeur interroge avant d'ouvrir une page. Elle répond « oui », ou donne une autre adresse.</p>
+<pre class="pseudo">export const connexionGuard: CanActivateFn = (route, etat) => {
+  if (inject(Session).connecte()) return true;                 // entre, je t'en prie
+  return inject(Router).createUrlTree(['/connexion'], {        // sinon, va d'abord par là
+    queryParams: { retour: etat.url },                         // et rappelle-toi d'où tu viens
+  });
+};
+
+{ path: 'compte', component: Compte, canActivate: [connexionGuard] }   // la page gardée</pre>
+<p>Le petit <code>retour</code> change tout pour la personne : après s'être connectée, elle arrive là où elle voulait aller, et non sur l'accueil.</p>
+
+<h3>5. La garde ne protège pas les données</h3>
+<p>C'est l'idée la plus importante de cette leçon. Tout le code d'Angular est dans le navigateur du visiteur. Il peut le lire, l'arrêter, le modifier. Une garde évite qu'un honnête visiteur tombe sur un écran vide. Elle n'arrête pas un curieux qui appelle <code>/api/emprunts</code> sans passer par ton écran.</p>
+<p><strong>La vraie serrure est sur le serveur.</strong> C'est lui qui vérifie le jeton, à chaque demande, et qui répond 401 s'il manque. L'écran, lui, est poli. Les deux sont nécessaires, mais un seul protège.</p>
+
+<h3>6. Quand le bracelet expire</h3>
+<p>Un jeton ne dure pas toujours. Un jour, une demande revient avec 401 alors que l'écran croit la personne connectée. L'intercepteur est l'endroit idéal pour s'en occuper, une fois pour toutes :</p>
+<pre class="pseudo">return suite(avecJeton).pipe(
+  catchError((e: HttpErrorResponse) => {
+    if (e.status === 401) session.sortir();     // le bracelet n'est plus valable
+    return throwError(() => e);                 // et l'erreur continue sa route
+  }),
+);</pre>
+<p>Où garder le jeton entre deux visites ? Beaucoup de projets le mettent dans <code>localStorage</code>. C'est simple, mais n'importe quel script de la page peut l'y lire. Le choix le plus sûr est un cookie que le serveur pose lui-même, marqué <code>HttpOnly</code>, et que le JavaScript ne voit pas. Le cours de sécurité en parle longuement.</p>`,
+  exercises: [
+    { type: "qcm", q: "Qu'est-ce qu'un jeton ?", opts: ["Un texte donné par le serveur, qui prouve qu'on s'est connecté", "Le mot de passe, écrit à l'envers", "Le numéro de la page", "Une pièce d'Angular qui garde les adresses"], a: 0, exp: "Comme un bracelet à l'entrée d'une fête." },
+    { type: "qcm", q: "Quelle pièce ajoute le jeton à toutes les demandes ?", opts: ["L'intercepteur", "La garde", "Le pipe", "Le router-outlet"], a: 0, exp: "Toutes les demandes passent par lui avant de partir." },
+    { type: "qcm", q: "Quelle pièce décide si l'on peut ouvrir une page ?", opts: ["La garde", "L'intercepteur", "L'effet", "Le modèle"], a: 0, exp: "Le routeur l'interroge avant d'ouvrir." },
+    { type: "input", q: "Dans une route, la liste des gardes s'écrit <code>______: [connexionGuard]</code>", a: ["canActivate"], ph: "deux mots anglais collés, « peut activer »", exp: "Il peut y en avoir plusieurs : toutes doivent dire oui." },
+    { type: "vf", q: "Une garde suffit à protéger les données du serveur.", a: false, exp: "Elle guide l'écran. Le serveur doit vérifier lui-même." },
+    { type: "qcm", q: "Pourquoi copier la demande avec <code>clone</code> ?", opts: ["Une demande ne se modifie pas", "Pour l'envoyer deux fois", "Pour en garder une trace dans le navigateur", "Pour la rendre plus courte"], a: 0, exp: "On en fabrique une nouvelle, avec une ligne de plus." },
+    { type: "qcm", q: "Le serveur répond 401. Que veut-il dire ?", opts: ["Je ne sais pas qui tu es", "Cette adresse n'existe pas", "Je suis en panne", "Tout va bien"], a: 0, exp: "Le jeton manque, ou n'est plus valable." },
+    { type: "qcm", q: "Quel message afficher quand la connexion échoue ?", opts: ["« Nom ou code inconnu »", "« Ce nom n'existe pas »", "« Le code est faux d'une lettre »", "« Erreur 401 »"], a: 0, exp: "Ne pas aider quelqu'un qui essaie au hasard." },
+    { type: "input", q: "L'en-tête qui transporte le jeton s'appelle ______.", a: ["Authorization"], ph: "un mot anglais, avec un « z »", exp: "Sa valeur commence par « Bearer », le porteur." },
+    { type: "vf", q: "Il faut garder le code de la personne dans un signal, pour le renvoyer à chaque demande.", a: false, exp: "Le jeton suffit. Le code ne sert qu'une fois." },
+    { type: "qcm", q: "À quoi sert <code>queryParams: { retour: etat.url }</code> dans la garde ?", opts: ["À revenir où l'on voulait aller", "À cacher l'adresse", "À compter les visites de la page de connexion", "À garder le code"], a: 0, exp: "Après la connexion, on lit « retour » et l'on y va." },
+    { type: "qcm", q: "Un curieux supprime la garde dans son navigateur. Que voit-il ?", opts: ["Une page vide : le serveur refuse ses demandes", "Les emprunts de tout le monde", "Rien de changé, la garde revient toute seule après un instant", "Le code de Zoé"], a: 0, exp: "À condition que le serveur vérifie le jeton." },
+    { type: "qcm", q: "Où brancher un intercepteur ?", opts: ["Dans <code>provideHttpClient(withInterceptors([…]))</code>", "Dans chaque service", "Dans <code>canActivate</code>", "Dans <code>&lt;app-root></code>"], a: 0, exp: "Une fois, dans app.config.ts." },
+    { type: "vf", q: "On peut appeler <code>inject</code> dans une garde et dans un intercepteur.", a: true, exp: "Angular les appelle au bon moment pour cela." },
+    { type: "qcm", q: "Pourquoi un cookie <code>HttpOnly</code> est-il plus sûr que localStorage pour un jeton ?", opts: ["Le JavaScript de la page ne peut pas le lire", "Il est plus petit", "Il ne quitte jamais l'ordinateur du visiteur", "Il change de couleur s'il est volé"], a: 0, exp: "Un script malveillant ne pourrait pas l'emporter." }
+  ],
+  final: {
+    title: "Exercice final — La page Compte",
+    intro: `<p>Zoé, sans être connectée, tape <code>/compte</code>. La page s'ouvre, vide, avec « Bonjour ». Voici les morceaux.</p>
+<div class="exemple">
+<p class="at-nom">app.routes.ts</p><pre class="pseudo" data-f="app.routes.ts">{ path: 'compte', component: Compte },
+{ path: 'connexion', component: Connexion, canActivate: [connexionGuard] },</pre>
+<p class="at-nom">connexion-guard.ts</p><pre class="pseudo" data-f="connexion-guard.ts">export const connexionGuard: CanActivateFn = () =&gt; inject(Session).connecte();</pre>
+</div>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi la page Compte s'ouvre-t-elle ?", opts: ["La garde est sur la mauvaise route", "La garde répond toujours oui", "Le jeton est encore bon", "Zoé a changé l'adresse trop vite pour le routeur"], a: 0, exp: "Elle garde la page de connexion, où il faudrait pouvoir entrer librement." },
+      { type: "qcm", q: "On déplace la garde sur Compte. Que voit alors Zoé ?", opts: ["Rien ne change : elle reste où elle était", "La page de connexion", "Une erreur 401", "La page Compte, grisée"], a: 0, exp: "La garde répond « non », sans proposer d'autre adresse." },
+      { type: "qcm", q: "Que devrait-elle rendre quand la personne n'est pas connectée ?", opts: ["Une adresse, avec createUrlTree", "<code>null</code>", "<code>'connexion'</code>, tout simplement", "Le composant Connexion"], a: 0, exp: "Le routeur y emmène la personne." },
+      { type: "vf", q: "Même avec une bonne garde, le serveur doit refuser <code>/api/emprunts</code> sans jeton.", a: true, exp: "C'est lui, la serrure." },
+      { type: "qcm", q: "Après la connexion, où emmener Zoé ?", opts: ["Là où elle voulait aller : /compte", "Toujours à l'accueil", "Sur la page de connexion", "À la dernière page qu'un autre membre a visitée"], a: 0, exp: "Grâce au « retour » que la garde a mis dans l'adresse." }
+    ],
+    solution: `<p>La garde, au bon endroit, avec une porte de sortie :</p>
+<div class="exemple" data-regle='{"adresse":true,"depart_adresse":"/compte"}'>
+<p class="at-nom">session.ts</p><pre class="pseudo" data-f="session.ts">import { Service, signal } from '@angular/core';
+
+@Service()
+export class Session { readonly connecte = signal(false); }</pre>
+<p class="at-nom">connexion-guard.ts</p><pre class="pseudo" data-f="connexion-guard.ts">import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Session } from './session';
+
+export const connexionGuard: CanActivateFn = (route, etat) =&gt;
+  inject(Session).connecte()
+    || inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: etat.url } });</pre>
+<p class="at-nom">pages.ts</p><pre class="pseudo" data-f="pages.ts">import { Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { Session } from './session';
+
+@Component({ template: \`&lt;h1&gt;Mes emprunts&lt;/h1&gt;\` })
+export class Compte {}
+
+@Component({ template: \`&lt;h1&gt;Connexion&lt;/h1&gt;&lt;button type="button" (click)="entrer()"&gt;Entrer&lt;/button&gt;\` })
+export class Connexion {
+  readonly retour = input('/');                            // lu dans l'adresse
+  private readonly session = inject(Session);
+  private readonly router = inject(Router);
+
+  protected entrer(): void {
+    this.session.connecte.set(true);
+    this.router.navigateByUrl(this.retour());
+  }
+}</pre>
+<p class="at-nom">app.config.ts</p><pre class="pseudo" data-f="app.config.ts">import { ApplicationConfig } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { connexionGuard } from './connexion-guard';
+import { Compte, Connexion } from './pages';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter([
+    { path: 'compte', component: Compte, canActivate: [connexionGuard] },
+    { path: 'connexion', component: Connexion },
+  ], withComponentInputBinding())],
+};</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component } from '@angular/core';
+import { RouterOutlet } from '@angular/router';
+
+@Component({ selector: 'app-root', imports: [RouterOutlet], template: \`&lt;router-outlet /&gt;\` })
+export class App {}</pre>
+<div class="at-vu" data-dit="Quand on tape /compte sans être connecté"><span class="at-adresse">http://localhost:4200/connexion?retour=%2Fcompte</span><span class="at-t1">Connexion</span><span class="at-b">Entrer</span></div>
+<div class="at-vu" data-dit="Puis, après un clic sur « Entrer »" data-gestes='[["clic","Entrer"]]'><span class="at-adresse">http://localhost:4200/compte</span><span class="at-t1">Mes emprunts</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>`
+  }
+};
+</script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Angular",
+  items: [
+    { id: "angular-25-1", title: "Montrer son jeton", level: 2,
+      statement: `Le serveur protège <code>/api/emprunts</code>, et laisse <code>/api/jeux</code> ouvert à tous. Le service <code>Session</code> est écrit. À toi l'intercepteur, dans <code>jeton-interceptor.ts</code> :
+<br>• connecté, il ajoute <code>Authorization: Bearer …</code> à chaque demande ;
+<br>• non connecté, il n'ajoute rien ;
+<br>• si le serveur répond 401, il appelle <code>session.sortir()</code>, et l'erreur continue sa route.
+<br>Branche-le ensuite dans <code>app.config.ts</code>. Pour entrer : nom <code>zoe</code>, code <code>radeau</code>.`,
+      atelier: { depart: { "jeton-interceptor.ts": `import { inject } from '@angular/core';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { catchError, throwError } from 'rxjs';
+import { Session } from './session';
+
+export const jetonInterceptor: HttpInterceptorFn = (demande, suite) => {
+  return suite(demande);
+};
+`, "app.config.ts": `import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+
+export const appConfig: ApplicationConfig = {
+  providers: [],
+};
+`, "session.ts": `import { Service, computed, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+
+interface Entree {
+  jeton: string;
+  prenom: string;
+}
+
+@Service()
+export class Session {
+  private readonly http = inject(HttpClient);
+  private readonly _entree = signal<Entree | null>(null);
+
+  readonly prenom = computed(() => this._entree()?.prenom ?? '');
+  readonly jeton = computed(() => this._entree()?.jeton ?? '');
+
+  entrer(nom: string, code: string): void {
+    this.http.post<Entree>('/api/connexion', { nom, code }).subscribe({
+      next: e => this._entree.set(e),
+      error: () => this._entree.set(null),
+    });
+  }
+
+  sortir(): void {
+    this._entree.set(null);
+  }
+}
+`, "app.ts": `import { Component, inject, signal } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Session } from './session';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    <p class="qui">{{ session.prenom() ? 'Connecté : ' + session.prenom() : 'Personne' }}</p>
+    <button type="button" (click)="session.entrer('zoe', 'radeau')">Se connecter</button>
+    <button type="button" (click)="voir('jeux')">Voir les jeux</button>
+    <button type="button" (click)="voir('emprunts')">Voir mes emprunts</button>
+    <p class="vu">{{ vu() }}</p>
+  \`,
+})
+export class App {
+  private readonly http = inject(HttpClient);
+  protected readonly session = inject(Session);
+  protected readonly vu = signal('');
+
+  protected voir(quoi: string): void {
+    this.http.get<{ titre: string }[]>(\`/api/\${quoi}\`).subscribe({
+      next: l => this.vu.set(l.map(x => x.titre).join(', ')),
+      error: () => this.vu.set('Refusé'),
+    });
+  }
+}
+` }, lecture: ["session.ts","app.ts"], serveur: { jeux: [{ id: 1, titre: "Le Phare" }], emprunts: [{ id: 1, titre: "Radeau" }] }, reglages: { jeton: "bracelet-7", proteges: ["emprunts"], comptes: { zoe: "radeau" } },
+        buts: [
+          ["Sans connexion, les emprunts sont refusés, les jeux sont visibles", async e => { await e.clic("Voir mes emprunts"); const non = e.texte(".vu") === "Refusé"; await e.clic("Voir les jeux"); return non && e.texte(".vu") === "Le Phare"; }],
+          ["Et aucun jeton n'est envoyé", async e => { await e.clic("Voir les jeux"); return e.serveur.journal.length > 0 && e.serveur.journal.every(l => l.autorisation === ""); }],
+          ["Connectée, Zoé voit ses emprunts", async e => { await e.clic("Se connecter"); await e.clic("Voir mes emprunts"); return e.voit("Connecté : zoe") && e.texte(".vu") === "Radeau"; }],
+          ["Le jeton part avec chaque demande, sous la forme « Bearer … »", async e => { await e.clic("Se connecter"); await e.clic("Voir les jeux"); await e.clic("Voir mes emprunts"); return e.serveur.journal.slice(-2).every(l => l.autorisation === "Bearer bracelet-7"); }],
+          ["Quand le jeton expire, la personne est déconnectée", async e => { await e.clic("Se connecter"); e.serveur.jeton = "un-autre"; await e.clic("Voir mes emprunts"); return e.texte(".vu") === "Refusé" && e.texte(".qui") === "Personne"; }]
+        ],
+        faux: [
+          ["app.config.ts", "provideHttpClient(withInterceptors([jetonInterceptor]))", "provideHttpClient()"],
+          ["jeton-interceptor.ts", "`Bearer ${jeton}`", "jeton"],
+          ["jeton-interceptor.ts", "      if (e.status === 401) session.sortir();\n", ""],
+          ["jeton-interceptor.ts", "const envoi = jeton ? demande.clone({ setHeaders: { Authorization: `Bearer ${jeton}` } }) : demande;", "const envoi = demande.clone({ setHeaders: { Authorization: `Bearer ${jeton}` } });"]
+        ] },
+      solution: { "jeton-interceptor.ts": `import { inject } from '@angular/core';
+import { HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
+import { catchError, throwError } from 'rxjs';
+import { Session } from './session';
+
+export const jetonInterceptor: HttpInterceptorFn = (demande, suite) => {
+  const session = inject(Session);
+  const jeton = session.jeton();
+  const envoi = jeton ? demande.clone({ setHeaders: { Authorization: \`Bearer \${jeton}\` } }) : demande;
+
+  return suite(envoi).pipe(
+    catchError((e: HttpErrorResponse) => {
+      if (e.status === 401) session.sortir();
+      return throwError(() => e);
+    }),
+  );
+};
+`, "app.config.ts": `import { ApplicationConfig } from '@angular/core';
+import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { jetonInterceptor } from './jeton-interceptor';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideHttpClient(withInterceptors([jetonInterceptor]))],
+};
+` },
+      hints: ["Commence par demander le service : <code>const session = inject(Session);</code>. Son jeton est un texte vide quand personne n'est connecté.","Pour ajouter une ligne : <code>demande.clone({ setHeaders: { Authorization: `Bearer ${jeton}` } })</code>. Et c'est cette copie que l'on donne à <code>suite(…)</code>.","Pour l'expiration : <code>.pipe(catchError(e => { …; return throwError(() => e); }))</code>, avec le test <code>e.status === 401</code> à l'intérieur."] },
+    { id: "angular-25-2", title: "La page réservée", level: 2,
+      statement: `Écris la garde <code>connexionGuard</code>, et pose-la sur la bonne route.
+<br>• connecté, on entre dans <code>/compte</code> ;
+<br>• sinon, on arrive à <code>/connexion?retour=/compte</code> ;
+<br>• complète <code>entrer()</code> dans la page de connexion : après l'entrée, on va là où l'on voulait aller, ou à l'accueil.`,
+      atelier: { depart: { "connexion-guard.ts": `import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Session } from './session';
+
+export const connexionGuard: CanActivateFn = (route, etat) => {
+  return true;
+};
+`, "app.config.ts": `import { ApplicationConfig } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { connexionGuard } from './connexion-guard';
+import { Accueil, Compte } from './pages';
+import { Connexion } from './connexion';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter([
+    { path: '', component: Accueil },
+    { path: 'compte', component: Compte },
+    { path: 'connexion', component: Connexion },
+  ], withComponentInputBinding())],
+};
+`, "connexion.ts": `import { Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { Session } from './session';
+
+@Component({
+  selector: 'app-connexion',
+  template: \`<h1>Connexion</h1><button type="button" (click)="entrer()">Entrer</button>\`,
+})
+export class Connexion {
+  private readonly session = inject(Session);
+  private readonly router = inject(Router);
+
+  protected entrer(): void {
+    this.session.entrer();
+  }
+}
+`, "session.ts": `import { Service, signal } from '@angular/core';
+
+@Service()
+export class Session {
+  private readonly _connecte = signal(false);
+  readonly connecte = this._connecte.asReadonly();
+
+  entrer(): void { this._connecte.set(true); }
+  sortir(): void { this._connecte.set(false); }
+}
+`, "pages.ts": `import { Component } from '@angular/core';
+
+@Component({ selector: 'app-accueil', template: \`<h1>Accueil</h1>\` })
+export class Accueil {}
+
+@Component({ selector: 'app-compte', template: \`<h1>Mes emprunts</h1>\` })
+export class Compte {}
+`, "app.ts": `import { Component, inject } from '@angular/core';
+import { RouterLink, RouterOutlet } from '@angular/router';
+import { Session } from './session';
+
+@Component({
+  selector: 'app-root',
+  imports: [RouterLink, RouterOutlet],
+  template: \`
+    <nav><a routerLink="/">Accueil</a> <a routerLink="/compte">Mon compte</a> <a routerLink="/connexion">Se connecter</a>
+      @if (session.connecte()) { <button type="button" (click)="session.sortir()">Sortir</button> }</nav>
+    <router-outlet />
+  \`,
+})
+export class App { protected readonly session = inject(Session); }
+` }, lecture: ["session.ts","pages.ts","app.ts"], adresse: true,
+        buts: [
+          ["Sans connexion, « Mon compte » mène à la page de connexion", async e => { await e.clic("Mon compte"); return e.texte("h1") === "Connexion" && /^\/connexion\?retour=(\/|%2F)compte$/i.test(e.adresse()); }],
+          ["Taper /compte à la main n'y change rien", async e => { await e.aller("/compte"); return e.texte("h1") === "Connexion"; }],
+          ["Après « Entrer », on arrive sur « Mes emprunts »", async e => { await e.clic("Mon compte"); await e.clic("Entrer"); return e.adresse() === "/compte" && e.texte("h1") === "Mes emprunts"; }],
+          ["Venu de « Se connecter », on arrive à l'accueil", async e => { await e.clic("Se connecter"); await e.clic("Entrer"); return e.adresse() === "/" && e.texte("h1") === "Accueil"; }],
+          ["Une fois sorti, la page est de nouveau fermée", async e => { await e.clic("Mon compte"); await e.clic("Entrer"); await e.clic("Accueil"); await e.clic("Sortir"); await e.clic("Mon compte"); return e.texte("h1") === "Connexion"; }]
+        ],
+        faux: [
+          ["connexion-guard.ts", ", { queryParams: { retour: etat.url } }", ""],
+          ["app.config.ts", ", canActivate: [connexionGuard]", ""],
+          ["connexion.ts", "this.retour() ?? '/'", "'/compte'"],
+          ["connexion-guard.ts", "  if (inject(Session).connecte()) return true;\n", ""]
+        ] },
+      solution: { "connexion-guard.ts": `import { inject } from '@angular/core';
+import { CanActivateFn, Router } from '@angular/router';
+import { Session } from './session';
+
+export const connexionGuard: CanActivateFn = (route, etat) => {
+  if (inject(Session).connecte()) return true;
+  return inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: etat.url } });
+};
+`, "app.config.ts": `import { ApplicationConfig } from '@angular/core';
+import { provideRouter, withComponentInputBinding } from '@angular/router';
+import { connexionGuard } from './connexion-guard';
+import { Accueil, Compte } from './pages';
+import { Connexion } from './connexion';
+
+export const appConfig: ApplicationConfig = {
+  providers: [provideRouter([
+    { path: '', component: Accueil },
+    { path: 'compte', component: Compte, canActivate: [connexionGuard] },
+    { path: 'connexion', component: Connexion },
+  ], withComponentInputBinding())],
+};
+`, "connexion.ts": `import { Component, inject, input } from '@angular/core';
+import { Router } from '@angular/router';
+import { Session } from './session';
+
+@Component({
+  selector: 'app-connexion',
+  template: \`<h1>Connexion</h1><button type="button" (click)="entrer()">Entrer</button>\`,
+})
+export class Connexion {
+  readonly retour = input<string>();
+  private readonly session = inject(Session);
+  private readonly router = inject(Router);
+
+  protected entrer(): void {
+    this.session.entrer();
+    this.router.navigateByUrl(this.retour() ?? '/');
+  }
+}
+` },
+      hints: ["La garde rend <code>true</code>, ou une adresse : <code>inject(Router).createUrlTree(['/connexion'], { queryParams: { retour: etat.url } })</code>.","Elle se pose sur la route à protéger : <code>canActivate: [connexionGuard]</code>.","Dans la page de connexion, l'entrée <code>retour = input&lt;string>()</code> se remplit toute seule. Après l'entrée : <code>this.router.navigateByUrl(this.retour() ?? '/')</code>."],
+      vrai: {"etapes":["Crée la garde et l'intercepteur de ton projet avec <code>ng g guard connexion</code> et <code>ng g interceptor jeton</code>.","Pose la garde sur une page, et essaie d'y entrer en tapant l'adresse.","Ouvre l'onglet « Réseau », et cherche la ligne <code>Authorization</code> dans les en-têtes d'une demande."],"voir":"la page te renvoie à la connexion, et le jeton part avec chaque demande sans que tu l'aies écrit deux fois."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>
