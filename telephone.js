@@ -47,7 +47,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
 .doux { color: #566077; }
 .alerte { padding: 12px 16px; border-radius: 12px; background: #fdecd8; }
 `, "guichet.css": `* { box-sizing: border-box; }
-body { margin: 0; padding: 16px; font: 1rem/1.5 system-ui, sans-serif; color: #1d2433; background: white; }
+body { margin: 0; padding: 16px; font: 1rem/1.5 system-ui, sans-serif; color: #1d2433; background: white; overflow-wrap: anywhere; }
 h1 { margin: 0 0 12px; font-size: 1.6rem; line-height: 1.2; }
 h2 { margin: 24px 0 8px; font-size: 1.2rem; line-height: 1.3; }
 p { margin: 0 0 12px; }
