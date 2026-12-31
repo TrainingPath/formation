@@ -19,7 +19,7 @@ var JEU = {
         { t: "DATABASE", non: "Presque. Tous ses mots à elle commencent de la même façon. Regarde celui du dessus." },
         { t: "MYSQL_DATABASE", oui: true }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "prete() { until docker exec greffe mysql -h 127.0.0.1 -uroot -p$1 -e 'SELECT 1' > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "{", "@", "} > /dev/null", "prete principes", "demander \"SHOW DATABASES LIKE 'liste'\""], sortie: "liste" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "prete() { until command docker exec greffe mysqladmin -h 127.0.0.1 ping > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "{", "@", "} > /dev/null", "prete", "demander \"SHOW DATABASES LIKE 'liste'\""], sortie: "liste" },
       indices: [
         "Regarde comment s'appelle l'autre variable.",
         "Ses mots commencent tous par <code>MYSQL_</code>.",
@@ -39,7 +39,7 @@ var JEU = {
         { t: "7", non: "Elle n'a rien ajouté non plus : le dossier <code>init</code>, elle ne l'ouvre que devant un volume vide." },
         { t: "0", non: "La caisse a été jetée. Le volume, non." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# init/gens.sql", "CREATE TABLE liste.gens (nom VARCHAR(40));", "INSERT INTO liste.gens VALUES ('Perron'), ('Targette');", "# terminal", "prete() { until docker exec greffe mysql -h 127.0.0.1 -uroot -p$1 -e 'SELECT 1' > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "ouvrir() {", "  command docker run -d --name greffe -v liste:/var/lib/mysql -v ./init:/docker-entrypoint-initdb.d -e MYSQL_ROOT_PASSWORD=principes -e MYSQL_DATABASE=liste mysql:8.4 > /dev/null", "  prete principes", "  echo \"INSERT INTO liste.gens VALUES ('Miche'), ('Cartable'), ('Baluchon');\" >> init/gens.sql", "}", "docker() { if [ $1 = rm ]; then command docker \"$@\" > /dev/null; else command docker \"$@\"; fi; }", "@"] },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# init/gens.sql", "CREATE TABLE liste.gens (nom VARCHAR(40));", "INSERT INTO liste.gens VALUES ('Perron'), ('Targette');", "# terminal", "prete() { until command docker exec greffe mysqladmin -h 127.0.0.1 ping > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "ouvrir() {", "  command docker run -d --name greffe -v liste:/var/lib/mysql -v ./init:/docker-entrypoint-initdb.d -e MYSQL_ROOT_PASSWORD=principes -e MYSQL_DATABASE=liste mysql:8.4 > /dev/null", "  prete", "  echo \"INSERT INTO liste.gens VALUES ('Miche'), ('Cartable'), ('Baluchon');\" >> init/gens.sql", "}", "docker() { if [ $1 = rm ]; then command docker \"$@\" > /dev/null; else command docker \"$@\"; fi; }", "@"] },
       indices: [
         "Quand ouvre-t-elle le dossier <code>init</code> ? Elle l'a dit elle-même.",
         "La première fois seulement : quand son volume est vide.",
@@ -58,7 +58,7 @@ var JEU = {
         { t: "<code>silence</code>, le nouveau", non: "Elle l'a entendu, et elle n'en a rien fait. Son registre avait déjà un maître." },
         { t: "Aucun des deux : elle est vexée", non: "Vexée, oui. Mais elle a toujours ses comptes, tels qu'ils étaient." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "prete() { until docker exec greffe mysql -h 127.0.0.1 -uroot -p$1 -e 'SELECT 1' > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "docker() { command docker \"$@\" > /dev/null; if [ $1 = run ]; then unset -f docker; prete principes; docker() { command docker \"$@\" > /dev/null; }; fi; }", "@", "unset -f docker", "for mot in principes silence; do docker exec greffe mysql -h 127.0.0.1 -uroot -p$mot -N -e \"SELECT 'ouvert avec $mot'\" 2> /dev/null || true; done"], sortie: "ouvert avec principes" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "prete() { until command docker exec greffe mysqladmin -h 127.0.0.1 ping > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "docker() { command docker \"$@\" > /dev/null; if [ $1 = run ]; then prete; fi; }", "@", "unset -f docker", "for mot in principes silence; do docker exec greffe mysql -h 127.0.0.1 -uroot -p$mot -N -e \"SELECT 'ouvert avec $mot'\" 2> /dev/null || true; done"], sortie: "ouvert avec principes" },
       indices: [
         "Où sont rangés les comptes ? Dans la caisse, ou dans le volume ?",
         "Ce qu'on souffle au départ ne compte que devant un volume vide.",
@@ -78,7 +78,7 @@ var JEU = {
         { t: "-v /var/lib/mysql:liste -v /docker-entrypoint-initdb.d:./init", non: "Tout est à l'envers : d'abord ce qui est à toi, ensuite sa place dans la caisse." },
         { t: "-v ./init:/docker-entrypoint-initdb.d", non: "Elle lira. Mais tout ce qu'elle écrit partira avec la caisse." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# init/gens.sql", "CREATE TABLE liste.gens (nom VARCHAR(40));", "INSERT INTO liste.gens VALUES ('Perron'), ('Targette'), ('Miche');", "# terminal", "prete() { until docker exec greffe mysql -h 127.0.0.1 -uroot -p$1 -e 'SELECT 1' > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "{", "@", "} > /dev/null", "prete principes", "demander \"SELECT CONCAT(COUNT(*), ' noms') FROM liste.gens\"", "docker volume ls -q | grep -x liste"], sortie: "3 noms\nliste" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# init/gens.sql", "CREATE TABLE liste.gens (nom VARCHAR(40));", "INSERT INTO liste.gens VALUES ('Perron'), ('Targette'), ('Miche');", "# terminal", "prete() { until command docker exec greffe mysqladmin -h 127.0.0.1 ping > /dev/null 2>&1; do sleep 1; done; }", "demander() { docker exec greffe mysql -h 127.0.0.1 -uroot -pprincipes -N -e \"$1\" 2> /dev/null; }", "{", "@", "} > /dev/null", "prete", "demander \"SELECT CONCAT(COUNT(*), ' noms') FROM liste.gens\"", "docker volume ls -q | grep -x liste"], sortie: "3 noms\nliste" },
       indices: [
         "Deux fois la même option, celle du levain.",
         "Un nom tout simple pour le volume. Un point et une barre pour ton dossier.",

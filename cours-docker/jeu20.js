@@ -50,14 +50,14 @@ var JEU = {
     {
       type: "ecrire", comme: "sortie",
       recit: "Le plan est le même partout. Ce qui change est dans de petits fichiers à part, que l'on ne montre à personne. Il y en a deux dans ta poche : un pour l'atelier, un pour la colline.",
-      demande: "Quelle image cette commande va-t-elle ouvrir ?",
-      montre: ["# compose.yaml", "services:", "  village:", "    image: village:${VERSION}", "# .env", "VERSION=brouillon", "# .env.prod", "VERSION=1.1.0", "", "# terminal", "docker compose --env-file .env.prod up -d"],
+      demande: "Quelle image va s'ouvrir avec <code>docker compose --env-file .env.prod up -d</code> ?",
+      montre: ["# compose.yaml", "services:", "  village:", "    image: village:${VERSION}", "# .env", "VERSION=brouillon", "# .env.prod", "VERSION=1.1.0"],
       reponses: ["village:1.1.0"],
       faux: [
         { t: "village:brouillon", non: "<code>.env</code>, c'est celui qu'il prend quand on ne lui dit rien. Là, on lui a dit." },
         { t: "village:${VERSION}", non: "Le dollar et les accolades attendent une valeur. Va la chercher." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "for v in brouillon 1.1.0; do printf 'FROM alpine\\nCMD [\"sleep\", \"600\"]\\n' | docker build -q -t village:$v - > /dev/null 2>&1; done", "docker() { command docker \"$@\" > /dev/null 2>&1; }", "@", "command docker ps --filter name=village --format '{{.Image}}'"] },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["@", "# terminal", "for v in brouillon 1.1.0; do printf 'FROM alpine\\nCMD [\"sleep\", \"600\"]\\n' | docker build -q -t village:$v - > /dev/null 2>&1; done", "docker compose --env-file .env.prod up -d > /dev/null 2>&1", "docker compose --env-file .env.prod ps --format '{{.Image}}'"] },
       indices: [
         "La commande nomme un fichier. Lequel ?",
         "Que vaut <code>VERSION</code>, dans celui-là ?",

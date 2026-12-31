@@ -40,7 +40,7 @@ var JEU = {
         { t: "test: [\"CMD-SHELL\", \"test -f /baisse\"]", oui: true },
         { t: "test: [\"CMD-SHELL\", \"exit 1\"]", non: "Celle-là voit tout en noir. Le pont est en bas, et l'on attend encore." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["@", "# terminal", "printf 'FROM alpine\\nCMD [\"sh\", \"-c\", \"sleep 4; touch /baisse; exec sleep 600\"]\\n' | docker build -q -t pont-levis - > /dev/null 2>&1", "docker compose up -d --wait > /dev/null 2>&1", "docker compose exec -T pont ls /baisse"], sortie: "/baisse" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["@", "# compose.override.yaml", "services:", "  pont: { healthcheck: { retries: 9 } }", "# terminal", "printf 'FROM alpine\\nCMD [\"sh\", \"-c\", \"sleep 4; touch /baisse; exec sleep 600\"]\\n' | docker build -q -t pont-levis - > /dev/null 2>&1", "docker compose up -d --wait > /dev/null 2>&1", "docker compose exec -T pont ls /baisse"], sortie: "/baisse" },
       indices: [
         "Laquelle regarde vraiment quelque chose ?",
         "Une sonde doit pouvoir dire oui, et pouvoir dire non.",

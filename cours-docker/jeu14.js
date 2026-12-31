@@ -38,7 +38,7 @@ var JEU = {
         { t: "soleil", non: "Il est toujours dans le moule. Mais on a posé le cahier devant." },
         { t: "clocher\nsoleil", non: "Les deux ne se mélangent pas. Le cahier prend toute la place." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# cahier/clocher", "un clocher", "# terminal", "printf 'FROM alpine\\nRUN mkdir /mur && echo soleil > /mur/soleil\\n' | docker build -q -t abri:0.2 - > /dev/null 2>&1", "@"] },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "mkdir cahier && echo \"un clocher\" > cahier/clocher", "printf 'FROM alpine\\nRUN mkdir /mur && echo soleil > /mur/soleil\\n' | docker build -q -t abri:0.2 - > /dev/null 2>&1", "@"] },
       indices: [
         "Brancher un dossier, c'est le poser devant ce qu'il y avait.",
         "Ce qui est derrière n'est pas effacé. On ne le voit plus, c'est tout.",
@@ -77,7 +77,7 @@ var JEU = {
         { t: "volumes: ./cahier:/mur\ncommand: cat /mur/dessin", non: "On peut en brancher plusieurs. C'est donc une liste, même quand il n'y en a qu'un." },
         { t: "volumes:\n  - cahier:/mur\ncommand: cat /mur/dessin", non: "Sans le point et la barre, <code>cahier</code> est un volume, pas ton dossier." }
       ],
-      preuve: { lang: "compose", options: { seul: true }, dans: ["@", "# compose.yaml", "services:", "  abri:", "    image: alpine", "    command: echo \"mur blanc\"", "# cahier/dessin", "la place", "# terminal", "docker compose up > /dev/null 2>&1 || true", "docker compose logs --no-log-prefix abri 2>&1"], sortie: "la place" },
+      preuve: { lang: "compose", options: { seul: true }, dans: ["@", "# compose.yaml", "services:", "  abri:", "    image: alpine", "    command: echo \"mur blanc\"", "# terminal", "mkdir cahier && echo \"la place\" > cahier/dessin", "docker compose up > /dev/null 2>&1 || true", "docker compose logs --no-log-prefix abri 2>&1"], sortie: "la place" },
       indices: [
         "Deux mots du plan, l'un sous l'autre : <code>volumes:</code> et <code>command:</code>.",
         "Sous <code>volumes:</code>, un tiret, puis ton dossier, deux-points, le mur.",

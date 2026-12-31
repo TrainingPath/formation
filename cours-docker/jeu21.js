@@ -40,7 +40,7 @@ var JEU = {
         { t: "PPP", non: "Ce qui est rangé à côté de la caisse ne part pas avec elle." },
         { t: "PRP", non: "Le cahier est à toi. Il est dehors, il n'a même pas remarqué qu'on repliait." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# compose.yaml", "services:", "  village:", "    image: alpine", "    init: true", "    command: sleep 600", "    volumes: [\"registre:/registre\", \"./cahier:/cahier\"]", "volumes:", "  registre:", "# terminal", "docker compose up -d > /dev/null 2>&1", "docker() { command docker \"$@\" 2> /dev/null; }", "@", "docker compose exec -T village sh -c 'for f in /mur /registre/mot /cahier/mot; do if [ -f $f ]; then printf R; else printf P; fi; done'"] },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# compose.yaml", "services:", "  village:", "    image: alpine", "    init: true", "    command: sleep 600", "    volumes: [\"registre:/registre\", \"./cahier:/cahier\"]", "volumes:", "  registre:", "# terminal", "docker compose up -d > /dev/null 2>&1", "docker() { command docker \"$@\" 2> /dev/null; }", "@", "docker compose exec -T village sh -c 'for f in /mur /registre/mot /cahier/mot; do if [ -f $f ]; then printf R; else printf P; fi; done'"], sortie: "PRR" },
       indices: [
         "Un par un : lequel est écrit dans la caisse elle-même ?",
         "<code>down</code>, sans <code>-v</code> : les volumes restent.",

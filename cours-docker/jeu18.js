@@ -28,14 +28,14 @@ var JEU = {
     {
       type: "ecrire", comme: "sortie",
       recit: "On écoute. Le four a deux façons de parler : il dit certaines choses tout haut, et il en note d'autres, dans un carnet, au fond.",
-      demande: "Qu'entend-on ?",
-      montre: ["# four.sh", "echo \"il fait chaud\"", "echo \"la voûte craque\" > /carnet", "sleep 600", "", "# terminal", "docker run -d --name four four:1.4", "docker logs four"],
+      demande: "Que montre <code>docker logs four</code> ?",
+      montre: ["# four.sh", "echo \"il fait chaud\"", "echo \"la voûte craque\" > /carnet", "sleep 600"],
       reponses: ["il fait chaud"],
       faux: [
         { t: "la voûte craque", non: "C'est le plus important, et il ne l'a pas dit. Il l'a noté, au fond du four, là où personne ne va." },
         { t: "il fait chaud\nla voûte craque", non: "Docker n'entend que ce qui est dit tout haut. Le chevron, lui, envoie tout dans un carnet." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# Dockerfile", "FROM alpine", "COPY four.sh /four.sh", "CMD [\"sh\", \"/four.sh\"]", "# terminal", "docker build -q -t four:1.4 . > /dev/null 2>&1", "docker() { if [ $1 = run ]; then command docker \"$@\" > /dev/null; sleep 1; else command docker \"$@\"; fi; }", "@"] },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["@", "# Dockerfile", "FROM alpine", "COPY four.sh /four.sh", "CMD [\"sh\", \"/four.sh\"]", "# terminal", "docker build -q -t four:1.4 . > /dev/null 2>&1", "docker run -d --name four four:1.4 > /dev/null", "sleep 1", "docker logs four"] },
       indices: [
         "Une de ces deux lignes a un chevron.",
         "Ce qui part dans un fichier ne s'entend pas.",

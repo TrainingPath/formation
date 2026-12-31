@@ -19,7 +19,7 @@ var JEU = {
         { t: "Il allait trop vite, on l'a ralenti", non: "Ralentir, c'est pour le processeur. On n'en meurt pas." },
         { t: "Il a voulu plus que sa part de mémoire : on l'a coupé net", oui: true }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "printf 'FROM python:3.14-slim\\nCMD [\"python\", \"-c\", \"x = bytearray(300_000_000)\"]\\n' | docker build -q -t four:2.0 - > /dev/null 2>&1", "@"], sortie: "137 true" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "printf 'FROM python:3.14-slim\\nCMD [\"python\", \"-c\", \"x = bytearray(300_000_000)\"]\\n' | docker build -q -t four:2.0 - > /dev/null 2>&1", "docker() { command docker \"$@\" || true; }", "@"], sortie: "137 true" },
       indices: [
         "Le second mot de la réponse est <code>true</code>. De quoi parle-t-il ?",
         "<em>Out of memory</em> : plus de mémoire.",

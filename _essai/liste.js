@@ -1,0 +1,20 @@
+module.exports = [
+  ["une porte percée à l'envers", "", 'reponses: ["docker run -d --name soupe -p 8080:80 nginx:alpine"', 'reponses: ["docker run -d --name soupe -p 80:8080 nginx:alpine"', "02"],
+  ["une lampe qu'on croit encore allumée", "", '{ t: "docker ps -a", oui: true }', '{ t: "docker ps", oui: true }', "03"],
+  ["une couche comptée deux fois", "", 'reponses: ["6"]', 'reponses: ["7"]', "04"],
+  ["une vache qui reste dans la caisse", "", '{ t: "vache/", oui: true }', '{ t: "vaches/", oui: true }', "06"],
+  ["des noms qui survivraient à leur mur", "", 'reponses: ["0"]', 'reponses: ["5"]', "07"],
+  ["un levain branché de travers", "", '{ t: "bocal:/levain", oui: true }', '{ t: "/levain:bocal", oui: true }', "08"],
+  ["un réseau dont personne ne parle", "", 'reponses: ["docker network create digue\\n', 'reponses: ["docker network ls\\n', "09"],
+  ["une Greffière qui relirait tout", "", 'reponses: ["2"]', 'reponses: ["5"]', "11"],
+  ["une adresse prise pour l'autre", "", '{ t: "greffe", oui: true }', '{ t: "localhost", oui: true }', "12"],
+  ["un pont ouvert, pris pour un pont prêt", "", 'condition: service_healthy"]', 'condition: service_started"]', "13"],
+  ["un plan de trop sur la table", "", 'reponses: ["docker compose -f compose.yaml up -d"]', 'reponses: ["docker compose up -d"]', "14"],
+  ["une cuisine montée avec le gâteau", "", 'corrige: "COPY --from=cuisine /soupe /soupe"', 'corrige: "COPY --from=cuisine / /"', "15"],
+  ["un cahier de garde au nom d'un autre", "", 'reponses: ["COPY --chown=campeur:campeur . .\\nUSER campeur"', 'reponses: ["COPY . .\\nUSER campeur"', "16"],
+  ["une version refaite en douce", "", '⟧, sortie: "3 rues\\n4 rues" }', '⟧, sortie: "3 rues\\n3 rues" }', "17"],
+  ["une fiche qui dit « exited »", "", '{ t: "ExitCode", oui: true }', '{ t: "Status", oui: true }', "18"],
+  ["un cocorico oublié", "", 'reponses: ["4"]', 'reponses: ["3"]', "19"],
+  ["un brouillon livré à la place du village", "", 'reponses: ["docker compose --env-file .env.prod pull\\ndocker compose --env-file .env.prod up -d"]', 'reponses: ["docker compose pull\\ndocker compose up -d"]', "20"],
+  ["un village au régime", "", 'corrige: "mem_limit: 512m"', 'corrige: "mem_limit: 24m"', "21"]
+];
