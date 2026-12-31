@@ -58,7 +58,7 @@ var JEU = {
         { t: "3", non: "Elles sont toutes sur la corde. Mais la corde n'est pas la route." },
         { t: "0", non: "Il y en a une qui sert les passants. Regarde la première ligne." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "docker() { command docker \"$@\" > /dev/null; }", "@", "unset -f docker", "docker ps --format '{{.Ports}}' | grep -c '0.0.0.0'"] },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# terminal", "docker() { command docker \"$@\" > /dev/null; }", "docker network create marais", "@", "unset -f docker", "docker ps --format '{{.Ports}}' | grep -c '0.0.0.0'"] },
       indices: [
         "Quelle option ouvre sur l'extérieur ?",
         "<code>--network</code>, c'est entre elles. <code>-p</code>, c'est pour les autres.",
