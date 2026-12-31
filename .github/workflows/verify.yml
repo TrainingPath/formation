@@ -14,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partie: [textes, jeux, sqlserver, spring, projets, projets-2, pages]
+        partie: [projets-2]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Sur la branche de travail, un essai raté se lit dans son journal : il n'envoie pas de courrier. Partout ailleurs, sur main d'abord, il fait échouer la vérification.
@@ -56,6 +56,37 @@ jobs:
           printf '[client]\nuser=root\npassword=root\n' > ~/.my.cnf
           sudo -u postgres createuser --superuser "$(id -un)"
           createdb
+
+      - name: Essai provisoire
+        run: |
+          set +e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libmysqlcppconn-dev libgtest-dev catch2 2>&1 | tail -3
+          ls -la /usr/include/mysql_driver.h /usr/include/cppconn/driver.h /usr/include/gtest/gtest.h /usr/include/catch2/catch_test_macros.hpp /usr/lib/libCatch2* /usr/lib/*/libCatch2* /usr/lib/*/libgtest* /usr/lib/*/libmysqlcppconn*
+          dpkg -l libmysqlcppconn-dev libgtest-dev catch2 cmake | tail -4
+          cmake --version | head -1; clang++ --version | head -1; which clang-tidy clang-format doxygen
+          docker version --format '{{.Server.Version}}'; docker compose version
+          mkdir -p /tmp/e1 && cd /tmp/e1
+          printf 'services:\n  cale:\n    image: alpine:3.22\n    command: nc -lk -p 3306 -e echo "ici la cale"\n  avant:\n    build: .\n    environment:\n      DB_HOST: cale\n' > compose.yaml
+          printf 'FROM alpine:3.22\nCMD ["sh", "-c", "sleep 1; nc -w 2 $DB_HOST 3306"]\n' > Dockerfile
+          echo "--- up"; docker compose up -d cale; echo "code $?"
+          echo "--- run"; docker compose run --rm avant < /dev/null; echo "code $?"
+          echo "--- run -T"; docker compose run -T --rm avant < /dev/null; echo "code $?"
+          docker compose ps -a; docker compose logs cale
+          docker compose run --rm avant sh -c 'nslookup cale; nc -v -w 2 cale 3306; echo "code $?"; ping -c 1 cale' < /dev/null
+          docker compose exec -T cale ps < /dev/null; docker compose exec -T cale netstat -ltn < /dev/null
+          docker compose down -t 1 > /dev/null 2>&1
+          mkdir -p /tmp/e2 && cd /tmp/e2
+          printf 'services:\n  cale:\n    image: mysql:8.4\n    environment: { MYSQL_ROOT_PASSWORD: cale, MYSQL_DATABASE: boutique }\n    healthcheck:\n      test: ["CMD", "mysql", "-h127.0.0.1", "-uroot", "-pcale", "boutique", "-e", "SELECT 1"]\n      interval: 2s\n      retries: 60\n' > compose.yaml
+          docker compose up -d --wait 2>&1 | tail -2
+          echo "--- exec -T"; docker compose exec -T cale mysql -h127.0.0.1 -uroot -pcale -N -e "SELECT 42" < /dev/null; echo "code $?"
+          echo "--- exec -T, entrée fermée"; printf "" | docker compose exec -T cale mysql -h127.0.0.1 -uroot -pcale -N -e "SELECT 42"; echo "code $?"
+          echo "--- docker exec"; docker exec "$(docker compose ps -q cale)" mysql -h127.0.0.1 -uroot -pcale -N -e "SELECT 42" < /dev/null; echo "code $?"
+          echo "--- leçon 20"; printf 'services:\n  ludotheque:\n    image: alpine:3.22\n' > /tmp/l20.yaml; docker compose -f /tmp/l20.yaml pull ludotheque:v1.3.4; echo "code $?"
+          docker compose down -v -t 1 > /dev/null 2>&1
+          echo "--- leçon 17"; docker run --rm debian:12 sh -c "apt-get update -qq; apt-get install -y --no-install-recommends libmysqlclient-dev 2>&1 | tail -4; apt-get install -y libmysqlclient21 2>&1 | tail -2; apt-cache policy default-libmysqlclient-dev | head -3"
+          echo "--- leçon 2"; docker run --rm mysql:8.4 2>&1 | tail -6
+          exit 1
 
       # Pour tout le monde (sudo) : les jeux changent de dossier personnel, et ce qu'on installe pour soi n'y serait plus.
       - name: Préparer pytest, flake8, black, ruff, Django et gunicorn
