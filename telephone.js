@@ -144,8 +144,10 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
     };
     const avertir = (titre, o = {}) => { titre = String(titre); P.message = { titre, corps: o.body || "", donnees: o.data, balise: o.tag, objet: { title: titre, body: o.body, data: o.data, tag: o.tag, close: () => fermerMessage() } }; dessiner(); };
     const fermerMessage = () => { P.message = null; dessiner(); };
+    /* Une adresse courte (« /api/gardes ») se lit depuis la page du téléphone, pas depuis la leçon. Une balise <base> le ferait aussi, mais certains hébergeurs l'interdisent. */
+    const situer = (W, ou) => { const Vraie = W.Request; Object.defineProperty(W, "Request", { configurable: true, writable: true, value: class Request extends Vraie { constructor(r, o) { super(r && r.url ? r : new URL(String(r), ou()).href, o); } } }); };
     /* Il survit aux pages : il lui faut une pièce à lui. Du code dont le cadre a disparu ne tourne plus. */
-    function piece() { const moi = P, s = el("iframe", "tel-piece"); s.hidden = true; s.title = ""; s.setAttribute("sandbox", "allow-scripts allow-same-origin"); tour.append(s); const d = s.contentDocument; d.open(); d.write('<!DOCTYPE html><base href="' + BASE + '">'); d.close(); const W = s.contentWindow; for (const [n, g] of [["log", "dit"], ["info", "dit"], ["warn", "attention"], ["error", "erreur"]]) W.console[n] = (...a) => { if (moi === P) ligne(g, a.map(x => typeof x === "object" ? JSON.stringify(x) : String(x)).join(" ")); }; return W; }
+    function piece() { const moi = P, s = el("iframe", "tel-piece"); s.hidden = true; s.title = ""; s.setAttribute("sandbox", "allow-scripts allow-same-origin"); tour.append(s); const d = s.contentDocument; d.open(); d.write("<!DOCTYPE html>"); d.close(); const W = s.contentWindow; situer(W, () => BASE); for (const [n, g] of [["log", "dit"], ["info", "dit"], ["warn", "attention"], ["error", "erreur"]]) W.console[n] = (...a) => { if (moi === P) ligne(g, a.map(x => typeof x === "object" ? JSON.stringify(x) : String(x)).join(" ")); }; return W; }
     function ouvrier(code) {
       const E = {}, S = { code, etat: "installing" }, W = piece();
       const enregistrement = { scope: BASE, showNotification: async (t, o) => { if (P.permission.notification !== "accordée") throw new W.TypeError("No notification permission has been granted for this origin."); avertir(t, o); }, getNotifications: async () => P.message ? [P.message.objet] : [] };
@@ -177,7 +179,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
     function equiper(W) {
       const def = (o, n, v) => Object.defineProperty(o, n, typeof v === "function" && v.lire ? { configurable: true, get: v.lire } : { configurable: true, writable: true, value: v }), lire = f => { const g = () => {}; g.lire = f; return g; }, N = W.navigator, sienne = f => (...a) => new W.Promise((ok, non) => { Promise.resolve().then(() => f(...a)).then(ok, non); });     // une promesse que personne n'attrape se signale dans le téléphone, pas dans la leçon
       const sans = (o, ...L) => L.forEach(n => { for (let q = o; q; q = Object.getPrototypeOf(q)) try { delete q[n]; } catch (e) { /* une propriété scellée : elle reste */ } });      // ce qu'un appareil ne connaît pas n'existe pas du tout : « in » doit répondre non
-      C.ecouteurs = { controllerchange: [], message: [], pret: [] };
+      situer(W, () => P.adresse); C.ecouteurs = { controllerchange: [], message: [], pret: [] };
       const dire = v => typeof v === "string" ? v : v instanceof W.Error || v instanceof Error ? v.message || String(v) : (() => { try { return typeof v === "object" && v !== null ? JSON.stringify(v) : String(v); } catch (e) { return String(v); } })();
       const noter = (g, m) => { if (C.W === W) ligne(g, m); };                                                   // une page quittée n'a plus rien à dire
       for (const [n, g] of [["log", "dit"], ["info", "dit"], ["warn", "attention"], ["error", "erreur"]]) W.console[n] = (...a) => noter(g, a.map(dire).join(" ").slice(0, 600));
@@ -259,7 +261,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
         const t = await lire(e, s ? "src" : "href", s ? "le script" : "la feuille"); if (t === null) return;
         if (s) { const b = URL.createObjectURL(new Blob([t], { type: "text/javascript" })); C.sources.push([b, h]); e.setAttribute("src", b); } else { const y = D.createElement("style"); y.dataset.f = h; y.textContent = medias(t, P, T); e.replaceWith(y); }
       }));
-      D.querySelectorAll("style:not([data-f])").forEach(y => { y.textContent = medias(y.textContent, P, T); }); const base = D.createElement("base"); base.href = BASE; D.head.prepend(base);
+      D.querySelectorAll("style:not([data-f])").forEach(y => { y.textContent = medias(y.textContent, P, T); });
       return "<!DOCTYPE html>" + D.documentElement.outerHTML;
     }
 
