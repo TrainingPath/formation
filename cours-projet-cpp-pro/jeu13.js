@@ -11,21 +11,21 @@ var JEU = {
   etapes: [
     {
       type: "ecrire", comme: "sortie",
-      recit: "Le programme écoute avec <code>&gt;&gt;</code>. C'est une oreille pressée : elle prend un mot, et s'en va au premier blanc. La voix vient de dire, bien distinctement : <code>Toi est trop grand</code>.",
+      recit: "Le programme écoute avec <code>&gt;&gt;</code>. C'est une oreille pressée : elle prend un mot, et s'en va au premier blanc. On l'essaie. Colline crie dans le cornet, bien distinctement : <code>Encore une histoire</code>.",
       demande: "Qu'affiche ce programme ?",
       montre: ["std::string phrase;", "std::cin >> phrase;", "std::cout << \"[\" << phrase << \"]\\n\";"],
-      reponses: ["[Toi]"],
+      reponses: ["[Encore]"],
       faux: [
-        { t: "[Toi est trop grand]", non: "Toute la phrase a été dite. Mais cette oreille-là s'en va au premier blanc." },
+        { t: "[Encore une histoire]", non: "Toute la phrase a été dite. Mais cette oreille-là s'en va au premier blanc." },
         { t: "[]", non: "Elle a quand même pris quelque chose, avant de partir." }
       ],
-      preuve: { lang: "cpp", entree: "Toi est trop grand\n" },
+      preuve: { lang: "cpp", entree: "Encore une histoire\n" },
       indices: [
         "Où est le premier blanc, dans la phrase ?",
         "Tout ce qui est après reste dehors.",
         "Un mot, entre deux crochets."
       ],
-      reussite: "« Toi. » Et la suite est restée dans le cornet, avec un peu de givre. Tison y colle l'œil. Il recule très vite : il y a un peu d'écho.",
+      reussite: "« Encore. » Et la suite est restée dans le cornet, avec un peu de givre. Voilà donc ce qui manquait. Tison y colle l'œil. Il recule : il y a de l'écho.",
       trouve: "<code>&gt;&gt;</code> lit un mot, et s'arrête au premier blanc."
     },
     {

@@ -29,7 +29,7 @@ function vrai({ base, ordre, ensuite, voir }, k) {
     }));
   }));
 }
-function ici({ base, ordre, ensuite, voir }) { const b = new MySQL.Base({ nom: NOM }); b.jouer(base); return [ordre, ...(ensuite || []), ...(voir ? [voir] : [])].map(t => b.jouer(t)); }
+function ici({ base = "", ordre, ensuite, voir }) { const b = new MySQL.Base({ nom: NOM }); b.jouer(base); return [ordre, ...(ensuite || []), ...(voir ? [voir] : [])].map(t => b.jouer(t)); }
 /* « SHOW DATABASES » montre aussi les bases des autres : on ne garde que celles du jeu. */
 const dire = (r, siennes) => JSON.stringify([r.erreur || "", r.erreur ? [] : r.resultats.filter(x => x.message && x.message !== "Database changed").map(x => x.message.replace(/, \d+ warnings?|  Warnings: \d+/g, "")), ...r.resultats.filter(x => x.lignes).map(x => { const l = x.colonnes[0] === "Database" && siennes ? x.lignes.filter(y => siennes.includes(y[0])) : x.lignes; return [l.length ? x.colonnes : [], l.map(y => JSON.stringify(y)).sort()]; })]);
 
