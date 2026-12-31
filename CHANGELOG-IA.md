@@ -9886,3 +9886,22 @@ Nouvelle catégorie « Gestion de projet ». Fil rouge : la fête du jeu, son af
 - 21 leçons, 420 questions, 25 exercices de pratique. La bonne réponse est la plus longue dans 27 % des questions à choix, la plus courte dans 24 % : elle ne se devine pas à sa taille.
 - `_verify_pratique.js` (nouveau) rejoue chaque corrigé, et enlève ses lignes une par une : chacune compte. Huit pannes provoquées, huit vues.
 - Chaque exercice a été fait avec les vrais boutons de la page, à la largeur d'un ordinateur puis d'un téléphone : 25 sur 25, deux fois. 477 écrans mesurés dans les deux thèmes, aucun débordement.
+
+## Un cours Jira, de novice à expérimenté : 31 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Fil rouge : l'application de la ludothèque, trente-six tickets, et Inès, Tom, Zoé et Malik. L'élève est Zoé.
+
+- **Quatre semaines** : tickets et espaces ; Kanban et Scrum ; chercher en JQL et lire les rapports ; workflows, champs, droits, automatisation, lien avec le code. La leçon 31 confie un projet neuf, à monter de bout en bout.
+- **`jql.js`** (nouveau, 190 lignes, sans réseau) : la langue de recherche de Jira, exécutée dans la page sur `cours-jira/tickets.js` : textes, dates relatives, fonctions, cases vides, `WAS` et `CHANGED`. Les erreurs sont expliquées en français, avec le message que donnerait Jira. Chaque réponse est rejouée sur un deuxième projet, mélangé : recopier des numéros ne suffit pas. Il dessine aussi les graphiques de rapport.
+- **`tableau.js`** apprend Jira : clés, types, un seul responsable par ticket, passages interdits par le workflow, sprints que l'on démarre et que l'on termine, règles avec condition. **`pratique.js`** a trois exercices de plus : une requête JQL, un workflow à écrire et vu dessiné, un message à `{{valeurs}}` rempli pour deux tickets.
+- `cours-jira/ludotheque.csv` : trente-trois de ces tickets, à importer dans son propre Jira (leçon 11).
+- **Sources** : l'aide d'Atlassian, lue le 31 décembre 2026 (vocabulaire de 2026, offres et limites, JQL, import, accès, automatisation comptée en étapes). Quelques libellés de boutons en français viennent de la connaissance de l'outil : le sommaire prévient qu'un mot peut différer.
+
+### Contrôles
+
+- 31 leçons, 620 questions, 51 exercices de pratique. La bonne réponse est la plus longue dans 27 % des questions à choix, la plus courte dans 25 %.
+- La lecture du JQL comparée à l'analyseur d'Atlassian lui-même (paquet `@atlaskit/jql-ast`), sur 2 298 requêtes justes ou abîmées : 2 286 verdicts identiques. Les douze autres sont des phrases sans queue ni tête, qu'aucune leçon n'approche.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone, et dans le moteur de Safari : 51 sur 51, trois fois. Trello aussi : 25 sur 25.
+- Douze pannes provoquées dans les corrigés, douze vues.
+- 1 080 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,11, aucun débordement. La mesure des débordements ne regardait que la page entière ; elle regarde maintenant chaque élément, et elle a trouvé onze écrans à corriger.
+- Les guillemets et les apostrophes courbes du clavier d'un téléphone sont compris.

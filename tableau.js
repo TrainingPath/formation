@@ -38,8 +38,8 @@ var Tableau = (function () {
   function lire(texte, plus = {}) {
     const t = Object.assign({ jour: "2027-03-10", cle: "", dernier: 0, etiquettes: [], membres: [], champs: {}, transitions: null, regles: [] }, JSON.parse(JSON.stringify(plus)), { listes: [], archives: [], journal: [] });
     texte.split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
-      const m = l.match(/^# (.+?)(?: \(max (\d+)\))?$/);
-      if (m) t.listes.push({ nom: m[1], max: +m[2] || 0, cartes: [] }); else t.listes[t.listes.length - 1].cartes.push(carte(l));
+      const m = l.match(/^# (.+?)(?: \(max (\d+)\)| (\(en cours\)))?$/);
+      if (m) t.listes.push(Object.assign({ nom: m[1], max: +m[2] || 0, cartes: [] }, m[3] && { ouvert: true })); else t.listes[t.listes.length - 1].cartes.push(carte(l));
     });
     const z = t.listes.findIndex(l => l.nom.startsWith("🗄")); if (z >= 0) { const [l] = t.listes.splice(z, 1); t.archives = l.cartes; l.cartes.forEach(c => { c.venait = l.nom.slice(2).trim(); }); }      // « # 🗄 À faire » : archivées avant le début
     const reunir = (dites, vues) => [...new Set(dites.concat(vues))];
@@ -60,7 +60,8 @@ var Tableau = (function () {
 
   /* Chaque geste : la phrase qui l'écrit dans un corrigé, et ce qu'il fait. L'écran et l'automatisation passent par les mêmes. */
   const G = {
-    ajouter: [/^Ajouter « (.+) » dans « ([^»]+) »( en haut)?$/, (t, nom, l, haut) => { nom = nom.trim() || stop("Une carte a besoin d'un titre."); const c = neuve(nom, t.cle && t.cle + "-" + ++t.dernier); l = laListe(t, l); mettre(l, c, haut ? 0 : null); arrive(t, "creee", c, l.nom); return c; }],
+    ajouter: [/^Ajouter « (.+) » dans « ([^»]+) »( en haut)?$/, (t, nom, l, haut, type) => { nom = nom.trim() || stop("Il manque un titre."); const c = neuve(nom, t.cle && t.cle + "-" + ++t.dernier); if (type) c.champs.Type = type; l = laListe(t, l); mettre(l, c, haut ? 0 : null); arrive(t, "creee", c, l.nom); return c; }],
+    creer: [/^Créer « (.+) », de type (.+?), dans « ([^»]+) »$/, (t, nom, type, l) => faire(t, "ajouter", nom, l, false, type)],
     deplacer: [/^Déplacer « (.+) » vers « ([^»]+) »( en haut)?$/, (t, c, l, haut, rang) => {
       c = laCarte(t, c); l = laListe(t, l); const avant = chez(t, c);
       if (t.transitions && avant !== l && !(t.transitions[avant.nom] || []).includes(l.nom)) stop("Le workflow n'a pas de transition de « " + avant.nom + " » vers « " + l.nom + " ».");
@@ -70,7 +71,7 @@ var Tableau = (function () {
     decrire: [/^Décrire « (.+?) » : ([\s\S]+)$/, (t, c, texte) => { laCarte(t, c).desc = texte.trim().replace(/ *⏎ */g, "\n"); }],
     etiqueter: [/^Étiqueter « (.+) » avec « ([^»]+) »$/, (t, c, e) => { c = laCarte(t, c); e = lEtiquette(t, e); if (!c.etiquettes.includes(e)) { c.etiquettes.push(e); arrive(t, "etiquetee", c, nomDe(e)); } }],
     desetiqueter: [/^Retirer l'étiquette « (.+) » de « (.+) »$/, (t, e, c) => { c = laCarte(t, c); e = lEtiquette(t, e); c.etiquettes = c.etiquettes.filter(x => x !== e); }],
-    assigner: [/^Assigner « (.+) » à (\S+)$/, (t, c, m) => { c = laCarte(t, c); if (!t.membres.includes(m)) stop(m + " n'est pas membre du tableau."); if (!c.membres.includes(m)) c.membres.push(m); }],
+    assigner: [/^Assigner « (.+) » à (\S+)$/, (t, c, m) => { c = laCarte(t, c); if (!t.membres.includes(m)) stop(m + " n'est pas membre du tableau."); if (t.cle) c.membres = [m]; else if (!c.membres.includes(m)) c.membres.push(m); }],
     desassigner: [/^Retirer (\S+) de « (.+) »$/, (t, m, c) => { c = laCarte(t, c); c.membres = c.membres.filter(x => x !== m); }],
     echeance: [/^Fixer l'échéance de « (.+) » au (\d+\/\d+)$/, (t, c, d) => { laCarte(t, c).echeance = /\//.test(d) ? iso(d) : d; }],
     debut: [/^Fixer le début de « (.+) » au (\d+\/\d+)$/, (t, c, d) => { laCarte(t, c).debut = /\//.test(d) ? iso(d) : d; }],
@@ -91,7 +92,8 @@ var Tableau = (function () {
     placerListe: [/^Placer la liste « (.+) » en position (\d+)$/, (t, l, rang) => { l = laListe(t, l); t.listes.splice(t.listes.indexOf(l), 1); t.listes.splice(rang - 1, 0, l); }],
     archiverListe: [/^Archiver la liste « (.+) »$/, (t, l) => { t.listes.splice(t.listes.indexOf(laListe(t, l)), 1); }],
     limiter: [/^Limiter « (.+) » à (\d+)$/, (t, l, max) => { laListe(t, l).max = +max; }],
-    demarrer: [/^Démarrer « (.+) »$/, (t, l) => { l = laListe(t, l); if (t.listes.some(x => x.ouvert)) stop("Un sprint est déjà en cours : termine-le d'abord."); if (!l.cartes.length) stop("Un sprint vide ne démarre pas : ajoute-lui des tickets."); l.ouvert = true; }]
+    demarrer: [/^Démarrer « (.+) »$/, (t, l) => { l = laListe(t, l); if (t.listes.some(x => x.ouvert)) stop("Un sprint est déjà en cours : termine-le d'abord."); if (!l.cartes.length) stop("Un sprint vide ne démarre pas : ajoute-lui des tickets."); l.ouvert = true; }],
+    terminer: [/^Terminer « (.+) », le reste vers « (.+) »$/, (t, l, vers) => { l = laListe(t, l); vers = laListe(t, vers); if (!l.ouvert) stop("Ce sprint n'est pas en cours."); l.cartes.filter(c => c.champs["État"] !== "Terminé").forEach(c => { retirer(t, c); mettre(vers, c); }); l.ouvert = false; l.fini = true; }]
   };
   const faire = (t, geste, ...quoi) => G[geste][1](t, ...quoi);
   /* Un corrigé, une ligne par geste. */
@@ -106,31 +108,40 @@ var Tableau = (function () {
   const juger = (but, t) => but.map(([dit, vrai]) => { let ok = false; try { ok = !!vrai(vue(t)); } catch (e) { /* rien à cet endroit : pas fait */ } return [dit, ok]; });
 
   /* ---------- 2. l'automatisation : quand…, alors… ---------- */
-  const QUAND = {
-    arrive: ["une carte arrive dans la liste", "liste"], creee: ["une carte est créée dans la liste", "liste"], etiquetee: ["une carte reçoit l'étiquette", "etiquette"],
-    cochee: ["tous les points d'une carte sont cochés"], finie: ["une carte est marquée terminée"], champ: ["un champ change", "champ"], bouton: ["on appuie sur le bouton de la carte", "texte"]
+  const QUAND = {                                                 // « pour Trello | pour Jira »
+    arrive: ["une carte arrive dans la liste|un ticket passe à l'état", "liste"], creee: ["une carte est créée dans la liste|un ticket est créé dans l'état", "liste"], etiquetee: ["une carte reçoit l'étiquette|un ticket reçoit l'étiquette", "etiquette"],
+    cochee: ["tous les points d'une carte sont cochés"], finie: ["une carte est marquée terminée"], champ: ["un champ change|un ticket change de valeur pour le champ", "champ"], bouton: ["on appuie sur le bouton de la carte", "texte"]
   };
   const ALORS = {
-    deplacer: ["déplacer la carte dans", "liste"], finir: ["marquer la carte terminée"], etiqueter: ["ajouter l'étiquette", "etiquette"], desetiqueter: ["retirer l'étiquette", "etiquette", (t, c, x) => faire(t, "desetiqueter", x, c)],
-    assigner: ["ajouter le membre", "membre"], echeance: ["fixer l'échéance dans (jours)", "nombre", (t, c, x) => { c.echeance = plusTard(t.jour, +x); }], cocherTout: ["cocher tous les points", "", (t, c) => points(c).forEach(p => { p[1] = true; })],
+    deplacer: ["déplacer la carte dans|faire passer le ticket à l'état", "liste"], finir: ["marquer la carte terminée"], etiqueter: ["ajouter l'étiquette", "etiquette"], desetiqueter: ["retirer l'étiquette", "etiquette", (t, c, x) => faire(t, "desetiqueter", x, c)],
+    assigner: ["ajouter le membre|assigner le ticket à", "membre"], echeance: ["fixer l'échéance dans (jours)", "nombre", (t, c, x) => { c.echeance = plusTard(t.jour, +x); }], cocherTout: ["cocher tous les points", "", (t, c) => points(c).forEach(p => { p[1] = true; })],
     checklist: ["ajouter la checklist", "texte", (t, c, x) => faire(t, "checklist", x, c)], commenter: ["écrire le commentaire", "texte"], archiver: ["archiver la carte"], priorite: ["régler la priorité sur", "priorite", (t, c, x) => faire(t, "champ", "Priorité", c, x)]
   };
-  const phrase = (table, [quoi, avec]) => table[quoi][0] + (avec ? " « " + avec + " »" : "");
+  const mots = (table, quoi, t) => { const l = table[quoi][0].split("|"); return l[t && t.cle ? l.length - 1 : 0]; }, phrase = (table, [quoi, avec], t) => mots(table, quoi, t) + (avec ? " « " + avec + " »" : "");
   const vide = v => v === undefined || v === null || v === "";
   function arrive(t, quoi, c, avec = "") {                         // une règle n'en réveille pas une autre : on sait toujours pourquoi une carte a bougé
     if (t.occupe) return;
     t.regles.filter(r => r.quand[0] === quoi && (vide(r.quand[1]) || r.quand[1] === avec) && (!r.si || c.champs[r.si[0]] === r.si[1] || c.etiquettes.map(nomDe).includes(r.si[1]))).forEach(r => {
       t.occupe = true;
-      try { r.alors.forEach(([g, x]) => ALORS[g][2] ? ALORS[g][2](t, c, x) : faire(t, g, c, ...(vide(x) ? [] : [x]))); t.journal.push("« " + c.nom + " » : " + r.alors.map(a => phrase(ALORS, a)).join(", ")); }
+      try { r.alors.forEach(([g, x]) => ALORS[g][2] ? ALORS[g][2](t, c, x) : faire(t, g, c, ...(vide(x) ? [] : [x]))); t.journal.push("« " + c.nom + " » : " + r.alors.map(a => phrase(ALORS, a, t)).join(", ")); }
       catch (e) { t.journal.push("« " + c.nom + " » : la règle s'arrête. " + e.message); }
       finally { delete t.occupe; }
     });
   }
   /* Une règle écrite : « Quand une carte arrive dans la liste « Terminé » : marquer la carte terminée ; archiver la carte » */
   function regle(texte) {
-    const lireUn = (table, s) => { const k = Object.keys(table).find(k => s === table[k][0] || (table[k][1] && s.startsWith(table[k][0] + " « ") && s.endsWith(" »"))) || stop("règle illisible, « " + s + " »"); return [k, table[k][1] ? s.slice(table[k][0].length + 3, -2) : ""]; };
-    const [, quand, si, alors] = texte.trim().match(/^Quand (.+?)(?:, si « (.+? = .+?) »)? : (.+)$/) || stop("règle illisible, « " + texte + " »");
+    const lireUn = (table, s) => { for (const k in table) for (const m of table[k][0].split("|")) { if (s === m) return [k, ""]; if (table[k][1] && s.startsWith(m + " « ") && s.endsWith(" »")) return [k, s.slice(m.length + 3, -2)]; } return stop("règle illisible, « " + s + " »"); };
+    const [, quand, si, alors] = texte.trim().match(/^Quand (.+?)(?:, si (.+? = [^:]+?))? : (.+)$/) || stop("règle illisible, « " + texte + " »");
     return { quand: lireUn(QUAND, quand), si: si ? si.split(" = ") : null, alors: alors.split(" ; ").map(s => lireUn(ALORS, s)) };
+  }
+
+  /* Un workflow écrit, un passage par ligne : « En revue > Terminé : Malik » (lui seul), « En revue > En cours : commentaire » (il en faut un),
+     « * > Annulé » (depuis partout). peut("Tom", "À faire > En cours > En revue", "commentaire") suit un chemin, texte() en fait un tableau à dessiner. */
+  function workflow(texte, etats) {
+    const nomme = s => etats.find(e => nu(e) === nu(s)) || stop("« " + s + " » n'est pas un état ici. Tu as : " + etats.join(", ") + ".");
+    const l = texte.split("\n").map(s => s.trim()).filter(Boolean).map(s => { const m = s.match(/^(.+?)\s*(?:->|>|→)\s*([^:>]+?)\s*(?::\s*(.+))?$/) || stop("« " + s + " » ne se lit pas. Écris un passage par ligne : État > État."); return { de: m[1] === "*" ? "*" : nomme(m[1]), vers: nomme(m[2]), regle: (m[3] || "").trim() }; });
+    const suite = e => l.filter(p => p.vers !== e && (p.de === e || p.de === "*")), ok = (p, qui, avec) => !p.regle || nu(p.regle) === nu(qui) || nu(avec).includes(nu(p.regle));
+    return { passages: l, suite: e => suite(e).map(p => p.vers), peut: (qui, chemin, avec = "") => { const c = chemin.split(" > "); return c.slice(1).every((v, i) => suite(c[i]).some(p => p.vers === v && ok(p, qui, avec))); }, texte: () => etats.map(e => "# " + e + "\n" + suite(e).map(p => "→ " + p.vers + (p.regle ? " (" + p.regle + ")" : "")).join("\n")).join("\n") };
   }
 
   /* ---------- 3. la recherche de Trello : ses opérateurs, en anglais comme là-bas ---------- */
@@ -165,7 +176,7 @@ var Tableau = (function () {
   const net = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
   const etiquette = e => '<span class="tb-et" style="--h:' + TEINTES[e.split(" ")[0]] + '">' + net(nomDe(e)) + "</span>";
   const portrait = m => '<span class="tb-qui" title="' + net(m) + '" style="--h:' + [...m].reduce((n, l) => n * 7 + l.charCodeAt(0), 3) % 360 + '">' + net(m.slice(0, 2)) + "</span>";
-  const SIGNES = { Epic: "🟪", Story: "🟩", "Tâche": "🟦", Bug: "🟥", "Sous-tâche": "🔹", Haute: "▲", Moyenne: "=", Basse: "▽" };
+  const SIGNES = { Epic: "🟪", Story: "🟩", "Tâche": "🟦", Bug: "🟥", "Sous-tâche": "🔹", Highest: "⏫", High: "🔼", Medium: "=", Low: "🔽", Lowest: "⏬" };
   function interieur(t, c) {
     const p = points(c), retard = c.echeance && !c.finie && c.echeance < t.jour, presse = c.echeance && c.echeance <= plusTard(t.jour, 1), { Type, "Priorité": priorite, Points, ...autres } = c.champs, dates = c.echeance ? (c.debut ? clair(c.debut) + " – " : "") + clair(c.echeance) : c.debut ? "dès le " + clair(c.debut) : "";
     const reperes = [Type && (SIGNES[Type] || "") + " " + net(Type), priorite && (SIGNES[priorite] || "") + " " + net(priorite), Points && '<b class="tb-pts">' + net(Points) + "</b>", dates && '<span class="' + (c.finie ? "tb-fini" : retard ? "tb-retard" : presse ? "tb-presse" : "") + '">🕒 ' + dates + (c.finie ? " ✓" : retard ? " en retard" : "") + "</span>",
@@ -173,7 +184,7 @@ var Tableau = (function () {
     return (c.couverture ? '<span class="tb-couv" style="--h:' + TEINTES[c.couverture] + '"></span>' : "") + (c.etiquettes.length ? "<span>" + c.etiquettes.map(etiquette).join(" ") + "</span>" : "") + "<strong>" + (c.cle ? "<small>" + c.cle + "</small> " : "") + net(c.nom) + "</strong>" +
       (reperes.length || c.membres.length ? '<span class="tb-reperes">' + reperes.map(r => "<span>" + r + "</span>").join("") + c.membres.map(portrait).join("") + "</span>" : "");
   }
-  const tete = l => l.nom.split(" / ").map((n, i, t) => i < t.length - 1 ? "<small>" + net(n) + " · </small>" : net(n)).join("") + " <small>" + l.cartes.length + (l.max ? " / " + l.max + " max" : "") + "</small>" + (l.ouvert ? ' <small class="tb-fini">en cours</small>' : "");
+  const tete = l => l.nom.split(" / ").map((n, i, t) => i < t.length - 1 ? "<small>" + net(n) + " · </small>" : net(n)).join("") + " <small>" + l.cartes.length + (l.max ? " / " + l.max + " max" : "") + "</small>" + (l.ouvert ? ' <small class="tb-fini">en cours</small>' : l.fini ? " <small>terminé</small>" : "");
 
   /* Dans la théorie : le texte d'une boîte « tb-texte » devient un tableau dessiné. */
   function figure(boite) {
@@ -188,7 +199,7 @@ var Tableau = (function () {
     const constructeur = x.essais && atelier(x, () => t);
     const essayer = (f, garder) => { const n = t.journal.length; try { f(); dit.textContent = t.journal.length > n ? "⚡ " + t.journal.slice(n).join(" — ") : ""; dit.className = "tb-dit"; } catch (e) { dit.textContent = "🚫 " + e.message; dit.className = "tb-dit non"; } peindre(garder); };
     const b = (texte, f, o = {}) => { const e = el("button", "tb-b" + (o.pris ? " pris" : ""), texte); e.type = "button"; e.dataset.f = o.f || e.textContent; if (o.pris !== undefined) e.setAttribute("aria-pressed", o.pris); if (o.nom) e.setAttribute("aria-label", o.nom); e.disabled = !!o.non; e.addEventListener("click", f); return e; };
-    const saisie = (nom, aide, f, type = "text") => { const z = el("form", "tb-saisie"), i = el("input"); i.type = type; i.placeholder = aide; i.setAttribute("aria-label", nom); i.dataset.f = nom; z.append(i, b(nom, () => { }, { f: "ok " + nom })); z.lastChild.type = "submit"; z.addEventListener("submit", e => { e.preventDefault(); const v = i.value; i.value = ""; f(v); }); return z; };
+    const saisie = (nom, aide, f, type = "text") => { const z = el("form", "tb-saisie"), i = el("input"); i.type = type; i.placeholder = aide; i.setAttribute("aria-label", nom); i.dataset.f = nom; z.append(i, b(nom, () => { }, { f: "ok " + nom })); z.lastChild.type = "submit"; z.addEventListener("submit", e => { e.preventDefault(); const v = i.value.replace(/[‘’]/g, "'"); i.value = ""; f(v); }); return z; };       // le clavier d'un téléphone courbe les apostrophes
     const rang = (nom, ...quoi) => { const r = el("div", "tb-rang"); r.append(el("span", "tb-quoi", nom), ...quoi); return r; };
     const agir = (g, ...quoi) => essayer(() => faire(t, g, ...quoi));
 
@@ -201,13 +212,17 @@ var Tableau = (function () {
           if (a("deplacer")) { k.draggable = true; k.addEventListener("dragstart", e => { zone.tenue = c; e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", c.nom); }); }
           return k;
         }));
-        if (a("ajouter")) s.append(saisie("Ajouter", "+ une carte dans « " + l.nom.split(" / ").pop() + " »", v => essayer(() => { faire(t, "ajouter", v, l); })));
+        if (a("ajouter")) {
+          const z = saisie("Ajouter", t.cle ? "+ un ticket" : "+ une carte", v => essayer(() => { faire(t, "ajouter", v, l, false, y && y.value); })), y = t.champs.Type && el("select");
+          if (y) { y.setAttribute("aria-label", "Type"); y.dataset.f = "type" + i; t.champs.Type.forEach(v => y.append(new Option(v, v))); z.prepend(y); }
+          z.querySelector("input").setAttribute("aria-label", "Ajouter dans « " + l.nom.split(" / ").pop() + " »"); s.append(z);
+        }
         s.lastChild.querySelectorAll("[data-f]").forEach(e => { if (/^(ok )?Ajouter$/.test(e.dataset.f)) e.dataset.f += i; });
         s.addEventListener("dragover", e => { if (zone.tenue) e.preventDefault(); });
         s.addEventListener("drop", e => { const c = zone.tenue; if (!c) return; e.preventDefault(); zone.tenue = null; const r = [...s.querySelectorAll(".tb-carte")].filter((k, j) => l.cartes[j] !== c).findIndex(k => e.clientY < k.getBoundingClientRect().top + k.offsetHeight / 2); agir("deplacer", c, l, false, r < 0 ? undefined : r); });
         return s;
       }));
-      if (a("liste")) { const s = el("section", "tb-liste neuve"); s.append(saisie("Ajouter une liste", "+ une liste", v => agir("nouvelleListe", v))); boite.append(s); }
+      if (a("liste")) { const s = el("section", "tb-liste neuve"); s.append(saisie("Ajouter une liste", t.cle ? "+ une colonne" : "+ une liste", v => agir("nouvelleListe", v))); boite.append(s); }
       boite.scrollLeft = gauche;
       if (!garder) peindreFiche();
       if (foyer && !garder) { const e = [...zone.querySelectorAll("[data-f]")].find(y => y.dataset.f === foyer); if (e) e.focus({ preventScroll: true }); }
@@ -218,19 +233,19 @@ var Tableau = (function () {
       const c = ouverte; fiche.replaceChildren(); fiche.hidden = !c && !(a("archiver") && t.archives.length);
       if (a("archiver") && t.archives.length && !c) fiche.append(rang("🗄 Archives", ...t.archives.map(y => b("↩ " + net(y.nom), () => agir("restaurer", y), { nom: "Restaurer « " + y.nom + " »" }))));
       if (!c) return;
-      const h = el("p", "tb-titre", (c.cartes ? "Liste « " : "« ") + net(c.nom) + " »"); h.append(b("Fermer", () => ouvrir(c))); fiche.append(h);
+      const h = el("p", "tb-titre", (c.cartes ? (t.cle ? "Colonne « " : "Liste « ") : (c.cle ? c.cle + " " : "") + "« ") + net(c.nom) + " »"); h.append(b("Fermer", () => ouvrir(c))); fiche.append(h);
       if (c.cartes) {
         const i = t.listes.indexOf(c);
-        fiche.append(saisie("Renommer", c.nom, v => agir("renommerListe", c, v)), rang("Place", b("←", () => agir("placerListe", c, i), { non: !i, nom: "Vers la gauche" }), b("→", () => agir("placerListe", c, i + 2), { non: i === t.listes.length - 1, nom: "Vers la droite" }), b("🗄 Archiver la liste", () => { ouverte = null; agir("archiverListe", c); })));
-        if (a("limiter")) fiche.append(saisie("Limiter", "nombre de cartes au plus", v => agir("limiter", c, v), "number"));
-        if (a("demarrer") && !c.ouvert) fiche.append(rang("Sprint", b("▶ Démarrer", () => agir("demarrer", c))));
+        fiche.append(saisie("Renommer", c.nom, v => agir("renommerListe", c, v)), rang("Place", b("←", () => agir("placerListe", c, i), { non: !i, nom: "Vers la gauche" }), b("→", () => agir("placerListe", c, i + 2), { non: i === t.listes.length - 1, nom: "Vers la droite" }), b("🗄 " + (t.cle ? "Supprimer la colonne" : "Archiver la liste"), () => { ouverte = null; agir("archiverListe", c); })));
+        if (a("limiter")) fiche.append(saisie("Limiter", "nombre de " + (t.cle ? "tickets" : "cartes") + " au plus", v => agir("limiter", c, v), "number"));
+        if (a("demarrer")) fiche.append(rang("Sprint", ...(c.ouvert ? t.listes.filter(y => y !== c).map(y => b("■ Terminer, le reste vers " + net(y.nom), () => { ouverte = null; agir("terminer", c, y); })) : [b("▶ Démarrer", () => agir("demarrer", c), { non: c.fini })])));
         return;
       }
       const l = chez(t, c), i = l.cartes.indexOf(c), blocs = [];
       if (a("deplacer")) blocs.push(rang(t.transitions ? "État" : "Déplacer", ...t.listes.map(y => b(net(y.nom.split(" / ").join(" : ")), () => agir("deplacer", c, y), { pris: y === l, non: y === l })), b("↑", () => agir("deplacer", c, l, false, i - 1), { non: !i, nom: "Monter" }), b("↓", () => agir("deplacer", c, l, false, i + 1), { non: i === l.cartes.length - 1, nom: "Descendre" })));
       if (a("renommer")) blocs.push(saisie("Renommer", c.nom, v => agir("renommer", c, v)));
       if (a("etiquettes")) blocs.push(rang("Étiquettes", ...t.etiquettes.map(e => b(etiquette(e), () => c.etiquettes.includes(e) ? agir("desetiqueter", e, c) : agir("etiqueter", c, e), { pris: c.etiquettes.includes(e), f: "étiquette " + e }))));
-      if (a("membres")) blocs.push(rang("Membres", ...t.membres.map(m => b(portrait(m) + " " + net(m), () => c.membres.includes(m) ? agir("desassigner", m, c) : agir("assigner", c, m), { pris: c.membres.includes(m), f: "membre " + m }))));
+      if (a("membres")) blocs.push(rang(t.cle ? "Assigné à" : "Membres", ...t.membres.map(m => b(portrait(m) + " " + net(m), () => c.membres.includes(m) ? agir("desassigner", m, c) : agir("assigner", c, m), { pris: c.membres.includes(m), f: "membre " + m }))));
       Object.entries(t.champs).forEach(([nom, choix]) => {
         const s = el("select"); s.setAttribute("aria-label", nom); s.dataset.f = "champ " + nom; s.append(new Option("—", "")); [].concat(choix === "ticket" ? toutes(t).filter(y => y !== c).map(y => y.cle) : choix).forEach(v => s.append(new Option(choix === "ticket" ? v + " " + laCarte(t, v).nom : v, v))); s.value = c.champs[nom] || "";
         s.addEventListener("change", () => agir("champ", nom, c, s.value)); blocs.push(rang(nom, s));
@@ -266,11 +281,11 @@ var Tableau = (function () {
     const choix = (l, v, nom, f) => { const s = el("select"); s.setAttribute("aria-label", nom); s.append(new Option("choisis…", "")); l.forEach(([k, d]) => s.append(new Option(d, k))); s.value = v; s.addEventListener("change", () => { f(s.value); peindre(); change(); }); return s; };
     const complement = (genre, v, nom, f) => {
       if (!genre) return [];
-      const t = etat(), l = { liste: () => t.listes.map(y => y.nom), etiquette: () => t.etiquettes.map(nomDe), membre: () => t.membres, champ: () => Object.keys(t.champs), priorite: () => ["Haute", "Moyenne", "Basse"] }[genre];
+      const t = etat(), l = { liste: () => t.listes.map(y => y.nom), etiquette: () => t.etiquettes.map(nomDe), membre: () => t.membres, champ: () => Object.keys(t.champs), priorite: () => t.champs["Priorité"] || ["Haute", "Moyenne", "Basse"] }[genre];
       if (l) return [choix(l().map(y => [y, y]), v, nom, f)];
       const i = el("input"); i.type = genre === "nombre" ? "number" : "text"; i.value = v; i.setAttribute("aria-label", nom); i.addEventListener("input", () => { f(i.value); change(); }); return [i];
     };
-    const ligne = (mot, table, permis, cle, poser, ...plus) => { const z = el("div", "tb-rang"); z.append(el("span", "tb-quoi", mot), choix(permis.map(k => [k, table[k][0]]), cle[0], mot, v => poser([v, ""])), ...complement(cle[0] && table[cle[0]][1], cle[1], mot + ", précision", v => { cle[1] = v; }), ...plus); return z; };
+    const ligne = (mot, table, permis, cle, poser, ...plus) => { const z = el("div", "tb-rang"); z.append(el("span", "tb-quoi", mot), choix(permis.map(k => [k, mots(table, k, etat())]), cle[0], mot, v => poser([v, ""])), ...complement(cle[0] && table[cle[0]][1], cle[1], mot + ", précision", v => { cle[1] = v; }), ...plus); return z; };
     const petit = (texte, nom, f) => { const b = el("button", "tb-b", texte); b.type = "button"; b.setAttribute("aria-label", nom); b.addEventListener("click", () => { f(); peindre(); change(); }); return b; };
     function peindre() {
       zone.replaceChildren(zone.firstChild, ligne("Quand", QUAND, quand, r.quand, v => { r.quand = v; }));
@@ -285,6 +300,6 @@ var Tableau = (function () {
   /* Les essais d'une règle : des gestes joués sur un tableau neuf, et ce qu'on doit y voir. */
   const eprouver = (x, regles) => x.essais.map(([dit, gestes, vrai]) => { try { const t = lire(x.depart, x.plus); t.regles = regles; jouer(t, gestes); return [dit, regles.length > 0 && juger([[dit, vrai]], t)[0][1]]; } catch (e) { return [dit, false]; } });
 
-  return { lire, jouer, faire, juger, regle, eprouver, chercher, figure, poser, interieur, GESTES: G, QUAND, ALORS };
+  return { lire, jouer, faire, juger, regle, eprouver, workflow, chercher, figure, poser, interieur, GESTES: G, QUAND, ALORS };
 })();
 if (typeof module !== "undefined") module.exports = Tableau;

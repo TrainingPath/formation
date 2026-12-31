@@ -136,7 +136,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ## 6. Un tableau à manipuler (cours Trello et Jira)
 
-La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`.
+La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
 **Un tableau s'écrit en texte**, le même partout. `# ` commence une liste ; `(max 3)` la limite ; `# 🗄 À faire` contient des cartes déjà archivées, qui viennent de « À faire ». Une ligne, une carte, et ses traits séparés par ` | ` :
 
@@ -149,19 +149,24 @@ Choisir la date | !01/03 ✓
 
 Dans l'ordre : étiquette (une couleur de `TEINTES`, puis son nom), membre, début, échéance (`✓` : terminée), description, checklist, champ. Aussi : `« un commentaire »`, `📎 devis.pdf`, `🎨 bleu` (couverture). L'année est 2027, et aujourd'hui le mercredi 10 mars.
 
-- **Dans la théorie**, une boîte `<div class="tb-texte">` : le tableau est dessiné.
+Pour Jira : une clé devant le titre (`LUD-17 Page blanche | Type : Bug | Priorité : High | Points : 3`), une seule personne par ticket, et `# Sprint 3 (en cours)` pour un sprint déjà démarré.
+
+- **Dans la théorie**, une boîte `<div class="tb-texte">` : le tableau est dessiné. Pour Jira, une boîte `<div class="graphe-texte">` : un graphique de rapport. Première ligne, son genre (`burndown`, `courbes`, `flux`, `barres`) ; deuxième, son titre ; puis `x : 1 2 3`, et une ligne `Nom : 4 8 5` par série.
 - **Dans la pratique**, un exercice d'`ECRITURE.items` a une de ces formes, en plus de `id`, `title`, `level`, `statement`, trois `hints` et `solution` :
 
 | Champ | Ce que c'est |
 | --- | --- |
-| `tableau: { depart, outils, plus, but }` | un tableau à manipuler. `outils` : les gestes offerts, seulement ceux que les leçons ont vus (`deplacer ajouter renommer decrire etiquettes membres dates checklist commenter joindre couvrir copier archiver liste limiter`). `plus` : ce que le texte ne dit pas (`membres`, `etiquettes`, `champs`). `but` : `[["ce qu'on doit voir", t => t.ou("Affiche") === "En cours"], …]` |
+| `tableau: { depart, outils, plus, but }` | un tableau à manipuler. `outils` : les gestes offerts, seulement ceux que les leçons ont vus (`deplacer ajouter renommer decrire etiquettes membres dates checklist commenter joindre couvrir copier archiver liste limiter demarrer`). `plus` : ce que le texte ne dit pas (`membres`, `etiquettes`, `champs`, où `"ticket"` propose les autres tickets, `cle`, `transitions` : les passages permis d'un état à l'autre). `but` : `[["ce qu'on doit voir", t => t.ou("Affiche") === "En cours"], …]` |
 | `tableau: { depart, offre, essais }` | une règle à construire. `offre: { quand, alors, si }` : ce qui est proposé. `essais` : `[["ce qu'on doit voir", "gestes joués", t => …], …]`, dont un où la règle doit rester tranquille |
 | `recherche: { depart, moi, dit, faux }` | une recherche de Trello ; `faux` : au moins deux recherches plausibles qui trouvent autre chose |
+| `jql: { dit, faux }` | une recherche de Jira, comparée au corrigé sur deux projets : une phrase qui recopie des numéros échoue sur le second |
+| `workflow: { etats, depart, but }` | un workflow à écrire, un passage par ligne (`En revue > Terminé : Malik`, `* > Annulé`). `but` : `w => w.peut("Tom", "À faire > En cours", "commentaire")` |
+| `message: { tickets, but }` | le message d'une règle, avec ses `{{issue.key}}`, rempli pour deux tickets. `but` : `(message, ticket, texte) => …` |
 | rien de tout cela | un texte à écrire : la page ne le note pas ; `checklist` aide à le relire |
 
 `solution` est lue par l'élève **et** rejouée par la vérification : une ligne par geste, avec les phrases de `GESTES` dans `tableau.js` (« Déplacer « Affiche » vers « En cours » »). `vrai: { etapes, voir }` dit ce qu'on refait dans le vrai outil ; la page ne peut pas le contrôler, et l'écrit.
 
-`_verify_pratique.js`, appelé par `_verify_all.js`, refuse : un corrigé qui n'atteint pas tous les objectifs, une ligne du corrigé dont on peut se passer, un tableau déjà fini au départ, un geste qu'aucun outil n'offre, une règle qui marche aussi sans une de ses actions ou avec un autre déclencheur, une recherche fausse qui trouve la même chose.
+`_verify_pratique.js`, appelé par `_verify_all.js`, refuse : un corrigé qui n'atteint pas tous les objectifs, une ligne du corrigé dont on peut se passer, un tableau déjà fini au départ, un geste qu'aucun outil n'offre, une règle qui marche aussi sans une de ses actions ou avec un autre déclencheur, une recherche fausse qui trouve la même chose, un workflow qui permet tout, un message écrit en dur.
 
 ---
 

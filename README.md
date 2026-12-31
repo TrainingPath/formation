@@ -10,7 +10,7 @@ est appris revient en révision au bon moment.
 | --- | --- | --- |
 | 💻 Programmation | 39 | Algorithmique, langages (Java, C#, PHP, Python, C, C++, assembleur), frameworks, bases de données, projets full-stack, outillage et sécurité |
 | 🧠 Analyse | 2 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) |
-| 📋 Gestion de projet | 1 | Trello, de novice à expérimenté, avec des tableaux à manipuler dans la page |
+| 📋 Gestion de projet | 2 | Trello, puis Jira, de novice à expérimenté, avec des tableaux et des recherches à faire dans la page |
 | 🖥️ Système d'exploitation | 3 | Linux · Active Directory (interface graphique et scripts PowerShell) |
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
 | 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
@@ -59,8 +59,9 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `pseudo.js` | exécute le pseudocode du cours d'algorithmique, dans la page et dans la vérification |
 | `python.js` | fait tourner le Python des jeux, et dit ses erreurs en français |
 | `web.js` | dessine les pages des jeux du cours Web dans un cadre à part, et dit leurs fautes en français |
-| `tableau.js`, `tableau.css` | un petit tableau de cartes, dessiné dans la théorie et manipulé dans la pratique (Trello) |
-| `pratique.js` | la pratique du cours Trello : manipuler, chercher, construire une règle, et vérifier |
+| `tableau.js`, `tableau.css` | un petit tableau de cartes, dessiné dans la théorie et manipulé dans la pratique (Trello, Jira) |
+| `jql.js` | la langue de recherche de Jira, exécutée dans la page sur `cours-jira/tickets.js`, et les graphiques de ses rapports |
+| `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 

@@ -2,10 +2,12 @@
    Un tableau : le corrigé atteint tous les objectifs, le tableau de départ n'y est pas, et chaque ligne du corrigé compte :
    enlevée, il manque quelque chose. Chaque geste du corrigé existe dans les outils offerts.
    Une règle : le corrigé passe tous les essais ; sans une de ses actions, ou avec un autre déclencheur, il en rate un.
+   Un workflow : le corrigé passe tous les essais, chaque ligne et chaque règle comptent, et « tout permettre » est refusé.
+   Un message : le corrigé convient aux deux tickets, chaque {{valeur}} compte, et le même texte écrit en dur est refusé.
    Une recherche, une requête JQL : le corrigé trouve quelque chose sans tout trouver, et chaque « faux » trouve autre chose. */
 "use strict";
 const Tableau = require("./tableau.js");
-const OUTIL = { etiqueter: "etiquettes", desetiqueter: "etiquettes", assigner: "membres", desassigner: "membres", echeance: "dates", debut: "dates", finir: "dates", point: "checklist", cocher: "checklist", restaurer: "archiver", nouvelleListe: "liste", renommerListe: "liste", placerListe: "liste", archiverListe: "liste" };
+const OUTIL = { etiqueter: "etiquettes", desetiqueter: "etiquettes", assigner: "membres", desassigner: "membres", echeance: "dates", debut: "dates", finir: "dates", point: "checklist", cocher: "checklist", restaurer: "archiver", nouvelleListe: "liste", renommerListe: "liste", placerListe: "liste", archiverListe: "liste", terminer: "demarrer", creer: "ajouter" };
 
 module.exports = x => {
   const ko = [], tout = l => l.every(p => p[1]), essai = f => { try { return f(); } catch (e) { return null; } };
@@ -36,7 +38,22 @@ module.exports = x => {
     if ((y.faux || []).length < 2) ko.push("il faut au moins deux recherches fausses à refuser");
     return ko;
   }
-  const JQL = require("./jql.js"), r = JQL.comparer(x.solution, x.solution, x.jql);
+  if (x.workflow) {
+    const y = x.workflow, juge = texte => { const w = Tableau.workflow(texte, y.etats); return y.but.map(([dit, vrai]) => [dit, w.passages.length > 0 && !!vrai(w)]); }, lignes = x.solution.trim().split("\n");
+    const vu = essai(() => juge(x.solution)); if (!vu) return ["le workflow du corrigé ne se lit pas"];
+    vu.filter(p => !p[1]).forEach(p => ko.push("le corrigé rate « " + p[0] + " »")); if (tout(juge(y.depart || ""))) ko.push("rien à faire : le départ a déjà tout");
+    lignes.forEach((l, i) => { if (tout(juge(lignes.filter((z, j) => j !== i).join("\n")))) ko.push("inutile, ou non vérifié : « " + l + " »"); if (/:/.test(l) && tout(juge(lignes.map((z, j) => j === i ? z.split(" : ")[0] : z).join("\n")))) ko.push("la règle de « " + l + " » n'est pas vérifiée"); });
+    if (tout(juge(y.etats.map(e => "* > " + e).join("\n")))) ko.push("tout permettre passe aussi");
+    return ko;
+  }
+  const JQL = require("./jql.js");
+  if (x.message) {
+    const y = x.message, lots = y.tickets.map(k => JQL.tickets().find(t => t.cle === k)), juge = s => y.but.map(([dit, vrai]) => [dit, lots.every(t => vrai(JQL.remplir(s, t).rendu, t, s))]);
+    juge(x.solution).filter(p => !p[1]).forEach(p => ko.push("le corrigé rate « " + p[0] + " »")); lots.forEach(t => { const i = JQL.remplir(x.solution, t).inconnues; if (i.length) ko.push("valeur inconnue dans le corrigé : " + i); if (tout(juge(JQL.remplir(x.solution, t).rendu))) ko.push("écrit en dur pour " + t.cle + ", le message passe aussi"); });
+    (x.solution.match(/\{\{.*?\}\}/g) || []).forEach(v => { if (tout(juge(x.solution.replace(v, "")))) ko.push("inutile, ou non vérifié : " + v); });
+    return ko;
+  }
+  const r = JQL.comparer(x.solution, x.solution, x.jql);
   if (r.erreur) return ["le corrigé est refusé : " + r.erreur];
   if (!r.tickets.length || r.tickets.length === JQL.tickets(x.jql).length) ko.push("le corrigé trouve " + r.tickets.length + " ticket(s) : rien, ou tout");
   if ((x.jql.faux || []).length < 2) ko.push("il faut au moins deux requêtes fausses à refuser");

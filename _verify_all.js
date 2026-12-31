@@ -10,7 +10,7 @@ const root = __dirname;
 const courseDirs = fs.readdirSync(root).filter(d => /^cours-/.test(d) && fs.existsSync(path.join(root, d)) && fs.statSync(path.join(root, d)).isDirectory());
 
 // Indice rapide (recherche de chaîne) qu'une leçon contient un item exécutable/gaté.
-const GATED_HINT = /\b(tableau|recherche|jql): |(\btests\s*:\s*\[)|(\blang\s*:\s*"(python|js|sql|java|c|cpp|csharp|php|asm|bash)")/;
+const GATED_HINT = /\b(tableau|recherche|jql|workflow|message): |(\btests\s*:\s*\[)|(\blang\s*:\s*"(python|js|sql|java|c|cpp|csharp|php|asm|bash)")/;
 
 let files = [];
 for (const d of courseDirs) {
