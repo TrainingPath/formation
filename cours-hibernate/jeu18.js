@@ -80,7 +80,7 @@ var JEU = {
         { t: "\"SELECT a FROM Apparition a JOIN a.occupant\"", non: "Tu joins, mais tu ne rapportes pas. C'est la phrase de Tison." },
         { t: "\"SELECT a FROM Apparition a JOIN FETCH occupant\"", non: "Hibernate devinerait, ici, parce qu'il n'y en a qu'un. Prends l'habitude de dire de qui : depuis <code>a</code>.", marche: true }
       ],
-      preuve: { lang: "spring", dans: ["@"], sortie: "Gaspard\nErnestine\nHortense\nAnatole\nHortense" },
+      preuve: { lang: "spring", dans: ["@"], sortie: "Gaspard\nErnestine\nHortense\nAnatole\nHortense", desordre: true },
       indices: [
         "La même forme qu'avec les chambres.",
         "On part de l'apparition, avec son petit nom.",

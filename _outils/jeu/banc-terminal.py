@@ -138,7 +138,7 @@ def jouer(prog):
             for n in (signal.SIGPIPE, signal.SIGXFSZ):                                        # Python les ignore, et ses enfants avec lui ; pas un vrai terminal
                 signal.signal(n, signal.SIG_DFL)
             env = {"HOME": u["maison"], "USER": u["nom"], "LOGNAME": u["nom"], "SHELL": "/bin/bash", "PATH": "/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin", "LANG": "C.UTF-8", "TERM": "dumb", "TZ": "Europe/Brussels",
-                   "PS1": NEUF, "PS2": SUITE, "DECALAGE": str(decalage), "HISTFILE": "/dev/null", **monde.get("env", {})}
+                   "PS1": NEUF, "PS2": SUITE, "HISTFILE": "/dev/null", **monde.get("env", {})}
             os.execve("/usr/bin/bash", ["bash", "--norc", "--noprofile", "--noediting", "-i"], env)
         except BaseException as e:
             os.write(esclave, ("\x03" + repr(e)).encode())
@@ -169,7 +169,8 @@ def jouer(prog):
     rendus = []
     try:
         attendre(5)
-        for ligne in ["date() { command date -d \"@$(( $(command date +%s) - DECALAGE ))\" \"$@\"; }; export -f date; unset HISTFILE; set +o history; set -o history; history -c"] + prog["entrees"]:
+        # Ici aussi, la pendule est arrêtée : un ordre tapé à cheval sur deux secondes ne doit pas faire un écart.
+        for ligne in ["date() { command date -d @" + str(monde["heure"]) + " \"$@\"; }; export -f date; unset HISTFILE; set +o history; set -o history; history -c"] + prog["entrees"]:
             tampon = b""
             for x in ligne.split("\n"):
                 try:

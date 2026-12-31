@@ -9870,3 +9870,5 @@ Une petite annonce : « Gare de Vagabonde cherche chef de poste. Se présenter d
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
   4 216 gestes, rien de caché ; contraste le plus bas, 4,98, sur 1 362 écrans, dans les deux thèmes ; aucune balise en toutes lettres.
 - Trente et une pannes provoquées une par une dans les épisodes, cinq dans `terminal.js` : trente-six vues.
+- `_check_navigateur.js` ne savait pas taper dans un terminal : il a appris. Les 2 448 pages du site s'ouvrent sans erreur, et chaque jeu s'y gagne deux fois de suite. Entrée sans rien avoir écrit : un message, pas un essai.
+- Deux contrôles pouvaient échouer par hasard, plus maintenant : l'ordre des lignes d'une requête sans `ORDER BY` (Hibernate, épisode 18 : `desordre: true`), et une heure lue à cheval sur deux secondes.

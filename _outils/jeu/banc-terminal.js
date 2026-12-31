@@ -15,7 +15,7 @@ function normal(entree, sortie, noms) {
   l = l.map(x => x.replace(/^\[(\d+)\] \d+$/, "[$1] n").replace(/^(-[rwxst-]{9}.*\s)\d+( \w{3} [ \d]\d [ \d:]+ .*\.tar\.gz)$/, "$1N$2")).filter(x => !/^\s*(\d+\s+(pts\/\d+|\?)|\S+\s+\d+\s.*(python3|bash --norc|\/sbin\/init|\bbash$|S[sl+]*\s.*\bbash$))/.test(x) || !/\bps\b|\bpgrep\b/.test(entree));
   if (/\bps\s+a/.test(entree)) l = l.map(x => x.replace(/^(\S+)\s+(\d+)\s+[\d.]+\s+[\d.]+\s+\d+\s+\d+\s+(\S+)\s+\S+\s+\S+\s+[\d:]+\s(.*?)( 100000)?$/, (m, u, p, t, c) => u + " " + (+p > 1100 ? "n" : p) + " " + c.replace(/ 1000$/, ""))); if (/\b(ps|pgrep)\b/.test(entree)) l = l.map(x => x.replace(/ 100000$/, ""));
   if (/\bfind\b|\bgrep\b.*\s-\w*r|\btar\b/.test(entree) && !/\|\s*(sort|wc)\b[^|]*$/.test(entree)) l = l.filter(Boolean).sort();
-  if (/^\s*env\s*$/.test(entree)) l = l.filter(x => !/^(DECALAGE|PS\d|TZ|TERM|BASH_FUNC_date%%|\}|_)\b/.test(x)).sort();
+  if (/^\s*env\s*$/.test(entree)) l = l.filter(x => !/^(PS\d|TZ|TERM|BASH_FUNC_date%%|\}|_)\b/.test(x)).sort();
   if (/\brm\b.*\s-\w*i/.test(entree)) l = l.join("\n").split(/(?<=\? )/).sort();
   if (/\n\^[CZ]/.test(entree)) l = l.filter(Boolean); if (/[^|]\|[^|]/.test(entree) && l.some(x => /^bash: .*: command not found$/.test(x))) l = l.filter(Boolean).sort();          // dans une file, tout part en même temps
   const u = l.findIndex(x => /^Usage:/.test(x)); if (u >= 0) l = l.slice(0, u + 1).filter(Boolean);          // d'un mode d'emploi, la première ligne

@@ -946,7 +946,7 @@ var Jeu = (function () {
       c.addEventListener("keydown", t => { if (t.key === "Tab" && !t.shiftKey && c.value.trim() && completer()) t.preventDefault(); if (t.key === "ArrowUp" || t.key === "ArrowDown") { t.preventDefault(); reprendre(t.key === "ArrowUp" ? -1 : 1); } if (t.ctrlKey && /^[cz]$/i.test(t.key) && attend && c.selectionStart === c.selectionEnd) { t.preventDefault(); c.value = "^" + t.key.toUpperCase(); essayer(); } });
       [["⇥ Tab", completer], ["↑", () => reprendre(-1)]].forEach(([nom, f]) => { const b = bouton("touche", nom, () => { f(); c.focus(); }); b.addEventListener("pointerdown", t => t.preventDefault()); touches.prepend(b); });
       requestAnimationFrame(peindre); peindre();
-      return { zone: [boite, touches], plus: [arreter, suspendre, repartir], lire: () => { taper(c.value); return saisies; }, figer: () => { ligne.remove(); noms.remove(); touches.remove(); } };
+      return { zone: [boite, touches], plus: [arreter, suspendre, repartir], vide: v => !v, lire: () => { if (!attend && !c.value.trim()) return null; taper(c.value); return saisies; }, figer: () => { ligne.remove(); noms.remove(); touches.remove(); } };
     },
     ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, (seJoue(e) || { champ: "Ton code…" }).champ, Math.max(2, e.reponses[0].split("\n").length), [...((e.preuve || {}).lang === "python" && e.reponses[0].includes("\n") ? "⇥" : ""), ...SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))]) : champ(e, e.comme === "sortie" && !e.preuve.dans ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
     toucher(e, essayer) {
@@ -991,7 +991,7 @@ var Jeu = (function () {
     async function essayer(choix) {
       if (occupe) return;
       const v = Z.lire ? Z.lire() : choix;
-      if (Z.vide && Z.vide(v)) return dire("doute", (e.type === "ordonner" ? "Pose d'abord un ou deux morceaux" : "Écris d'abord ta réponse, même incomplète") + " : se tromper ne coûte rien ici.");
+      if (Z.vide && Z.vide(v)) return dire("doute", (e.type === "ordonner" ? "Pose d'abord un ou deux morceaux" : e.type === "taper" ? "Tape d'abord un ordre, puis Entrée" : "Écris d'abord ta réponse, même incomplète") + " : se tromper ne coûte rien ici.");
       let r = v, pieges;
       if (e.type === "requete") {
         const regarde = e.voir && /^\s*select\b[^;]*;?\s*$/i.test(v);                          // on a le droit de regarder avant de toucher

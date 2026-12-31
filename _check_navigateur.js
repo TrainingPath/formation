@@ -37,8 +37,14 @@ async function jouer(cours, n) {
   Jeu.executer = async (base, ordres, e) => ordres.map(o => o === e.solution ? Object.assign({ ordre: o, passes: e.ensuite && e.ensuite.ordres.map(() => false) }, e.attendu) : { erreur: 'near "?": syntax error' });
   if (window.Python) Python.reveiller = () => { };                 // ici, pas d'Internet : Python est joué par _verify_jeu.js
   async function repondre(e, juste) {                              // juste : true, false, ou null pour ne rien répondre
-    const retour = $(".feedback"); retour.className = "feedback";
+    const retour = $(".feedback"), montre = async () => { for (let i = 0; i < 500 && !retour.classList.contains("show"); i++) await new Promise(r => setTimeout(r, i && 10)); };       // une page de web.js met un instant à répondre
+    retour.className = "feedback";
     if (window.Python) Python.jouer = async () => ({ sortie: juste ? (e.preuve || {}).sortie || "" : "", arret: "" });
+    if (e.type === "taper") {                                      // un ordre après l'autre, dans un terminal remis à neuf
+      if ($(".jeu-repartir") && !$(".jeu-repartir").hidden) $(".jeu-repartir").click();
+      for (const l of juste === null ? [" "] : (juste ? e.solution : [].concat(e.faux[0].t)).flatMap(o => o.split("\n"))) { retour.className = "feedback"; $(".jeu-champ").value = l; cliquer(".jeu-valider"); await montre(); }
+      return;
+    }
     if (e.type === "toucher") tous(".toucher, .choix")[e.choix.findIndex(c => !!c.oui === juste)].click();
     else {
       if (e.type === "ordonner") {
@@ -47,7 +53,7 @@ async function jouer(cours, n) {
       } else $(".jeu-champ").value = juste === null ? " " : juste ? Jeu.solution(e) : e.faux[0].t;
       cliquer(".jeu-valider");
     }
-    for (let i = 0; i < 500 && !retour.classList.contains("show"); i++) await new Promise(r => setTimeout(r, i && 10));       // une page de web.js met un instant à répondre
+    await montre();
   }
   for (const tour of ["jeu", "jeu rejoué"]) {
     cliquer(".jeu-suite");
