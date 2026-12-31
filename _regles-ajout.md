@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java)
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java), une maquette
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -162,6 +162,7 @@ Pour Jira : une clé devant le titre (`LUD-17 Page blanche | Type : Bug | Priori
 | `jql: { dit, faux }` | une recherche de Jira, comparée au corrigé sur deux projets : une phrase qui recopie des numéros échoue sur le second |
 | `workflow: { etats, depart, but }` | un workflow à écrire, un passage par ligne (`En revue > Terminé : Malik`, `* > Annulé`). `but` : `w => w.peut("Tom", "À faire > En cours", "commentaire")` |
 | `message: { tickets, but }` | le message d'une règle, avec ses `{{issue.key}}`, rempli pour deux tickets. `but` : `(message, ticket, texte) => …` |
+| `maquette: { depart, buts, faux }` | un écran à dessiner, une ligne par bloc : voir plus bas |
 | rien de tout cela | un texte à écrire : la page ne le note pas ; `checklist` aide à le relire |
 
 `solution` est lue par l'élève **et** rejouée par la vérification : une ligne par geste, avec les phrases de `GESTES` dans `tableau.js` (« Déplacer « Affiche » vers « En cours » »). `vrai: { etapes, voir }` dit ce qu'on refait dans le vrai outil ; la page ne peut pas le contrôler, et l'écrit.
@@ -188,9 +189,9 @@ La page charge `../tableau.css`, `../atelier.css`, puis `../atelier.js` avant `e
 
 `_check_navigateur.js` joue chaque atelier dans Chrome (le départ perd, chaque faute perd, la solution gagne sans une erreur) et refait chaque écran dessiné. `node _verify_angular.js 12` compile la leçon 12. Changer de version d'Angular : les numéros en tête de `_outils/angular/fabriquer.sh`, puis `bash _outils/angular/fabriquer.sh`, et relancer les deux contrôles.
 
-### Des pages dans un téléphone d'essai (cours « Une application pour téléphone »)
+### Des pages dans un téléphone d'essai (cours « Une application pour téléphone » et « Maquettes, ergonomie et accessibilité »)
 
-La page charge en plus `../web.js` et `../telephone.js`, avant `../atelier.js`. Avec `telephone: { … }`, l'atelier n'est plus une application Angular mais un petit site (`index.html`, `style.css`, `app.js`, `sw.js`, `manifest.webmanifest`) ouvert dans un téléphone de 360 pixels, à l'adresse `https://roue-libre.example/`. Le HTML, le CSS et le JavaScript y sont vrais. Le reste est imité, et rien ne sort de la page : le GPS et sa question, le réseau, l'horloge, les claviers, l'appel et le partage, la réserve et le service worker, l'installation, les notifications. Une feuille commune, `roue-libre.css`, est toujours là.
+La page charge en plus `../web.js` et `../telephone.js`, avant `../atelier.js`. Avec `telephone: { … }`, l'atelier n'est plus une application Angular mais un petit site (`index.html`, `style.css`, `app.js`, `sw.js`, `manifest.webmanifest`) ouvert dans un téléphone de 360 pixels, à l'adresse `https://roue-libre.example/`. Le HTML, le CSS et le JavaScript y sont vrais. Le reste est imité, et rien ne sort de la page : le GPS et sa question, le réseau, l'horloge, les claviers, l'appel et le partage, la réserve et le service worker, l'installation, les notifications. Deux feuilles communes sont toujours là : `roue-libre.css`, et `guichet.css` pour le cours d'ergonomie (`site: 'guichet.example'` change l'adresse affichée).
 
 | Réglage de `telephone` | Ce que c'est |
 | --- | --- |
@@ -198,13 +199,36 @@ La page charge en plus `../web.js` et `../telephone.js`, avant `../atelier.js`. 
 | `maintenant`, `reseau`, `systeme` | `'2027-01-12T22:40'` ; `'lent'` ou `'coupé'` ; `'iphone'` |
 | `largeur`, `hauteur`, `bureau: true` | 360 sur 560 sans rien dire ; un écran d'ordinateur |
 | `images` | `{ 'atelier.jpg': { l: 800, h: 450, ko: 90 } }` : des images dessinées, avec leur poids |
-| `commandes` | les boutons offerts autour du téléphone : `reseau position heure tourner largeur texte sombre ecouter fermer installer pousser` |
+| `oreille: true` | la page parle comme à un lecteur d'écran : « Écouter la page » dit aussi les repères, les listes, « obligatoire », « non valide » et le texte d'aide ; ce qui change dans une zone vivante (`role="status"`, `role="alert"`) est annoncé dans la console |
+| `commandes` | les boutons offerts autour du téléphone : `reseau position heure tourner largeur texte sombre ecouter fermer installer pousser`, `clavier` (Tab, Entrée, Échap), `yeux` (vue nette, floue, ou celle d'un daltonien). `largeurs: [360, 700]` : les largeurs que propose `largeur` |
 
-`e` a des mains de plus. Le téléphone : `e.repondre("Autoriser")`, `e.feuille()` (ce qu'il demande), `e.presser("Trouver")` (sans attendre la suite), `e.position(50.51, 4.01)`, `e.gps(2)`, `e.heure("2027-01-13T09:05")`, `e.reseau("coupé")`, `e.recharger()`, `e.rouvrir()`, `e.tourner()`, `e.largeur(320)`, `e.texteAgrandi(2)`, `e.sombre(true)`, `e.iphone()`, `e.sansPartage()`. Ce qu'il en reste : `e.sorties()` (appels, messages, partages), `e.copie()`, `e.memoire()`, `e.demandes()`, `e.suivis()`, `e.poids()`, `e.journal()`. L'écran : `e.taille("Appeler")` (`l`, `h`, `x`, `y`, `bas`), `e.deborde()`, `e.contraste("h1")`, `e.style(…)`, `e.clavier("Téléphone")`, `e.lu()` (ce que dirait un lecteur d'écran). L'application : `e.installable()` (ce qui manque), `e.installer()`, `e.lancerIcone()`, `e.autonome()`, `e.horsLigne()`, `e.reserves()`, `e.etatOuvrier()`, `e.enAttente()`, `e.pousser({ … })`, `e.message()`, `e.toucherMessage()`, `e.carte()`.
+`e` a des mains de plus. Le téléphone : `e.repondre("Autoriser")`, `e.feuille()` (ce qu'il demande), `e.presser("Trouver")` (sans attendre la suite), `e.position(50.51, 4.01)`, `e.gps(2)`, `e.heure("2027-01-13T09:05")`, `e.reseau("coupé")`, `e.recharger()`, `e.rouvrir()`, `e.tourner()`, `e.largeur(320)`, `e.texteAgrandi(2)`, `e.sombre(true)`, `e.iphone()`, `e.sansPartage()`. Ce qu'il en reste : `e.sorties()` (appels, messages, partages), `e.copie()`, `e.memoire()`, `e.demandes()`, `e.suivis()`, `e.poids()`, `e.journal()`. L'écran : `e.taille("Appeler")` (`l`, `h`, `x`, `y`, `bas`), `e.deborde()`, `e.contraste("h1")` (ou `e.contraste(champ, "border-top-color")` : un bord avec la page), `e.ligne("p")` (les lettres de la première ligne), `e.style(…)`, `e.clavier("Téléphone")`, `e.lu()` (ce que dirait un lecteur d'écran), `e.annonces()` (ce qu'il dirait sans qu'on le lui demande). Le clavier : `e.tab(3)`, `e.arriere()`, `e.presse("Enter")` (`Espace`, `Escape`), `e.focus()` (le nom de ce qui est choisi), `e.anneau()` (cela se voit-il ?), `e.arrets()` (toute la file de Tab). L'application : `e.installable()` (ce qui manque), `e.installer()`, `e.lancerIcone()`, `e.autonome()`, `e.horsLigne()`, `e.reserves()`, `e.etatOuvrier()`, `e.enAttente()`, `e.pousser({ … })`, `e.message()`, `e.toucherMessage()`, `e.carte()`.
 
-**Dans la théorie**, l'écran d'un exemple est un téléphone qui marche : `<div class="at-vif" data-dit="…" data-gestes="…">`, allumé quand on arrive dessus. `data-console` montre aussi la console, `data-panne` annonce une erreur voulue. Un `<pre data-f="index.html" data-tout="…">` montre un morceau de `<body>`, et garde la page entière dans `data-tout`.
+**Dans la théorie**, l'écran d'un exemple est un téléphone qui marche : `<div class="at-vif" data-dit="…" data-gestes="…">`, allumé quand on arrive dessus. `data-console` montre aussi la console, `data-panne` annonce une erreur voulue, `data-averti` un avertissement voulu. Un `<pre data-f="index.html" data-tout="…">` montre un morceau de `<body>`, et garde la page entière dans `data-tout`.
 
-`node _verify_mobile.js 19` refait la leçon 19 dans le vrai Chrome : un vrai serveur, un vrai service worker, le réseau coupé pour de bon, et les mêmes buts. Ce qui demande un vrai téléphone (répondre à une question, la feuille d'appel, l'installation) est compté à part. Il compare aussi « Écouter la page » à l'arbre d'accessibilité de Chrome. `--java` : le code de la leçon 16, dans un vrai Spring, sur un vrai MySQL.
+`node _verify_mobile.js cours-mobile 19` refait la leçon 19 dans le vrai Chrome : un vrai serveur, un vrai service worker, de vraies touches, le réseau coupé pour de bon, et les mêmes buts. Ce qui demande un vrai téléphone (répondre à une question, la feuille d'appel, l'installation) est compté à part. Il compare aussi « Écouter la page » à l'arbre d'accessibilité de Chrome, et la file de Tab à la sienne. `--java` : le code de la leçon 16, dans un vrai Spring, sur un vrai MySQL.
+
+### Une maquette d'écran (cours « Maquettes, ergonomie et accessibilité »)
+
+La page charge `../maquette.js`, et `../atelier.css` pour les styles. Une maquette s'écrit en texte, une ligne par bloc : le genre, puis ce qui s'y lit. Les genres et le détail du format sont en tête de `maquette.js`.
+
+```
+=== Signaler
+titre Signaler un lampadaire
+champ Rue | rue des Ormes | aide : Celle où tu te trouves
+choix Que se passe-t-il ? | Il est éteint | Il clignote
+bouton Annuler → Accueil // action Envoyer → Merci
+
+=== Merci
+reussi C'est reçu.
+```
+
+`|` sépare ce qui est déjà dans la case, ou les réponses ; `//` met deux blocs côte à côte ; `→` mène à un autre écran ; `①` à `⑨`, en fin de ligne, pose un repère.
+
+- **Dans la théorie** : `<pre class="mq-texte" data-dit="la légende">` (et `data-bureau` pour un écran large). Le dessin remplace le texte, avec un bouton pour le changer.
+- **Dans la pratique** : `maquette: { depart, buts, faux, outils, bureau }`, et `solution`, le texte du corrigé. `outils` : les genres proposés en boutons. `faux` : `[["ce qu'on remplace dans le corrigé", "par quoi"], …]`. `buts` : `[["ce qu'on doit voir", m => m.combien("action") === 1], …]`, où `m` sait `m.tous("champ")`, `m.un("titre")`, `m.combien(…)`, `m.dit(/jour|date/)`, `m.avant("plan", "image")`, `m.cote("bouton", "action")`, `m.dans("Merci")`, `m.gestes("Accueil", "Merci")` (combien de touches d'un écran à l'autre), `m.questions` et `m.ecrans`. Un bloc a `texte`, `options`, `aide`, `erreur`, `vers`, et `nu`, tout son texte sans majuscules ni accents.
+
+`_verify_pratique.js` refuse un corrigé qui rate un but, un départ déjà fini, une faute qui passe, et un but que rien ne met en échec.
 
 ### Du Java dans la page, et des schémas de classes (cours « Patrons de conception et SOLID »)
 

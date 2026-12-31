@@ -9969,3 +9969,22 @@ Dans « Analyse », après UML. Fil rouge : le Parc des Lanternes, un petit parc
 ### Corrigé en passant
 
 - Un atelier dont le fichier ouvert est vide refusait de montrer la solution au premier clic (`parcours.js`). Les onglets de fichiers passent maintenant à la ligne au lieu de se cacher à droite, sur ordinateur aussi.
+
+## Un cours « Maquettes, ergonomie et accessibilité » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Analyse », après les patrons. Fil rouge : la commune inventée de Sart-les-Ormes refait son guichet en ligne. Six habitants servent de mesure à tout le cours : Marcel, 78 ans ; Aïcha, dans le bus ; Thomas, aveugle ; Inès, un bras dans le plâtre ; Luc, daltonien ; Yara, qui apprend le français.
+
+- **Quatre semaines** : observer, comprendre la tâche, ranger, croquer, relier un prototype et le tester avec cinq personnes ; des écrans qui répondent, des choix courts, des cibles assez grosses, des formulaires, des erreurs et des mots clairs ; hiérarchie, typographie, contraste, espace, composants, petits et grands écrans, mode sombre ; puis l'accessibilité : la structure, le clavier, les noms, les annonces, le contrôle, et comment convaincre un conseil ou un jury. La leçon 28 refait le guichet, de la maquette au code.
+- **`maquette.js`** (nouveau) : une maquette s'écrit une ligne par bloc et se dessine à côté. Chaque dessin de la théorie peut être changé sur place, et un prototype à plusieurs écrans s'essaie. L'exercice juge ce qui est écrit : l'ordre, les mots, le nombre de questions, le nombre de gestes d'un écran à l'autre.
+- **`telephone.js`** sait maintenant se servir d'un clavier (Tab, Entrée, Échap, et si l'on voit où l'on est), dire ce qu'un lecteur d'écran annonce sans qu'on le lui demande, et montrer la page floue ou comme la voit un daltonien. Le cours « Une application pour téléphone » n'a pas changé.
+- **Sources**, lues le 31 décembre 2026 : le texte des règles WCAG 2.2 du W3C (86 critères comptés dans son dépôt), le décret wallon du 2 mai 2019, la directive européenne 2019/882, le guide et la traduction française de Penpot.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 30 exercices : 9 maquettes, 4 rangements au tableau, 17 ateliers sur de vraies pages. La bonne réponse est la plus longue dans 27 % des questions à choix.
+- **Le vrai Chrome refait les ateliers** (`_verify_mobile.js`, élargi) : avec de vraies touches, le réseau coupé pour de bon et le mode sombre de Chrome. Pour les deux cours, 203 buts atteints sur 203 (49 autres demandent un vrai téléphone), 165 noms identiques à l'arbre d'accessibilité de Chrome, et 100 arrêts de la touche Tab, les mêmes et dans le même ordre. Trois écarts trouvés ainsi : au bout d'une fenêtre, le vrai Tab passe à la barre du navigateur ; il s'arrête aussi sur une zone qui défile ; et un formulaire d'exercice rechargeait la page.
+- `_verify_pratique.js` juge aussi les maquettes : le départ perd, chaque faute perd, le corrigé gagne, et chaque but doit refuser quelque chose. Un but qui ne refusait rien a été trouvé et complété.
+- `_check_navigateur.js` a trouvé une vraie panne pendant l'écriture : dans la pratique, une ligne `texte` se dessinait comme un bloc inconnu. Corrigé.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 30 sur 30, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 170 essais, aucun échec.
+- 808 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, et un vrai lecteur d'écran.

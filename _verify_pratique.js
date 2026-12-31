@@ -1,16 +1,23 @@
-/* Les exercices des cours Trello et Jira (pratique.js), joués sans écran. Appelé par _verify.js ; rend la liste de ce qui ne va pas.
+/* Les exercices des cours Trello et Jira, et ceux de « Maquettes, ergonomie et accessibilité » (pratique.js), joués sans écran. Appelé par _verify.js ; rend la liste de ce qui ne va pas.
    Un tableau : le corrigé atteint tous les objectifs, le tableau de départ n'y est pas, et chaque ligne du corrigé compte :
    enlevée, il manque quelque chose. Chaque geste du corrigé existe dans les outils offerts.
    Une règle : le corrigé passe tous les essais ; sans une de ses actions, ou avec un autre déclencheur, il en rate un.
    Un workflow : le corrigé passe tous les essais, chaque ligne et chaque règle comptent, et « tout permettre » est refusé.
    Un message : le corrigé convient aux deux tickets, chaque {{valeur}} compte, et le même texte écrit en dur est refusé.
-   Une recherche, une requête JQL : le corrigé trouve quelque chose sans tout trouver, et chaque « faux » trouve autre chose. */
+   Une recherche, une requête JQL : le corrigé trouve quelque chose sans tout trouver, et chaque « faux » trouve autre chose.
+   Une maquette : le corrigé atteint tous les buts, le départ n'y est pas, chaque faute de « faux » est refusée, et chaque but refuse quelque chose. */
 "use strict";
-const Tableau = require("./tableau.js");
+const Tableau = require("./tableau.js"), Maquette = require("./maquette.js");
 const OUTIL = { etiqueter: "etiquettes", desetiqueter: "etiquettes", assigner: "membres", desassigner: "membres", echeance: "dates", debut: "dates", finir: "dates", point: "checklist", cocher: "checklist", restaurer: "archiver", nouvelleListe: "liste", renommerListe: "liste", placerListe: "liste", archiverListe: "liste", terminer: "demarrer", creer: "ajouter" };
 
 module.exports = x => {
   const ko = [], tout = l => l.every(p => p[1]), essai = f => { try { return f(); } catch (e) { return null; } };
+  if (x.maquette) {
+    const y = x.maquette, S = x.solution.trim(), rates = t => Maquette.essayer(y, t).filter(p => !p[1]).map(p => p[0]), depart = rates(y.depart), vus = new Set(depart);
+    rates(S).forEach(d => ko.push("le corrigé rate « " + d + " »")); if (!depart.length) ko.push("rien à faire : la maquette de départ a déjà tout"); if ((y.faux || []).length < 2 || (x.hints || []).length !== 3) ko.push("il faut au moins deux fautes à refuser, et trois indices");
+    (y.faux || []).forEach(([de, vers]) => { if (S.split(de).length !== 2) return ko.push("« " + de + " » n'est pas une fois dans le corrigé"); const r = rates(S.replace(de, () => vers)); if (!r.length) ko.push("la faute « " + vers + " » passe"); r.forEach(d => vus.add(d)); });
+    y.buts.forEach(([d]) => { if (!vus.has(d)) ko.push("rien ne met en échec « " + d + " »"); }); return ko;
+  }
   if (x.tableau && x.tableau.essais) {
     const y = x.tableau, r = essai(() => Tableau.regle(x.solution.trim())); if (!r) return ["la règle du corrigé ne se lit pas"];
     if (!y.offre.quand.includes(r.quand[0]) || !r.alors.every(a => y.offre.alors.includes(a[0])) || (r.si && !(y.offre.si || []).includes(r.si.join(" = ")))) ko.push("la règle du corrigé ne se construit pas avec ce qui est offert");

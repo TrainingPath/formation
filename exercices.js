@@ -103,7 +103,7 @@ var Exercices = (function () {
     return true;
   }
 
-  const blocs = theorie => [...String(theorie).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => texte(m[1]).split("\n").filter(l => l.trim()));
+  const blocs = theorie => [...String(theorie).matchAll(/<pre(?![^>]*-texte)[^>]*>([\s\S]*?)<\/pre>/g)].map(m => texte(m[1]).split("\n").filter(l => l.trim()));
 
   /* Jamais deux fois le même exemple, ni la même explication : à relier, il n'y a qu'une réponse. */
   function uniques(P) {

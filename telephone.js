@@ -29,7 +29,7 @@ var Telephone = (function () {
     return c;
   }
 
-  /* La feuille de style commune du cours, écrite à la leçon 4 : toutes les pages d'après la chargent. */
+  /* Les feuilles de style communes : celle du cours « Une application pour téléphone », écrite à sa leçon 4, et celle du guichet d'une commune (« Maquettes, ergonomie et accessibilité »). */
   const FOURNIS = { "roue-libre.css": `* { box-sizing: border-box; }
 body { margin: 0; padding: 16px; font: 1rem/1.5 system-ui, sans-serif; color: #1c2333; background: white; }
 h1 { margin: 0 0 8px; font-size: 1.5rem; line-height: 1.2; }
@@ -46,6 +46,29 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
 .rang { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; }
 .doux { color: #566077; }
 .alerte { padding: 12px 16px; border-radius: 12px; background: #fdecd8; }
+`, "guichet.css": `* { box-sizing: border-box; }
+body { margin: 0; padding: 16px; font: 1rem/1.5 system-ui, sans-serif; color: #1d2433; background: white; }
+h1 { margin: 0 0 12px; font-size: 1.6rem; line-height: 1.2; }
+h2 { margin: 24px 0 8px; font-size: 1.2rem; line-height: 1.3; }
+p { margin: 0 0 12px; }
+a { color: #1b4f9c; }
+button, .bouton { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 0 20px; border: 2px solid #1b4f9c; border-radius: 8px; background: white; color: #1b4f9c; font: 600 1rem system-ui, sans-serif; text-decoration: none; }
+.principal { background: #1b4f9c; color: white; }
+button:disabled { border-color: #8c94a6; background: #eceef3; color: #535c70; }
+label, legend { display: block; margin: 0 0 4px; font-weight: 600; }
+input, select, textarea { display: block; width: 100%; min-height: 48px; margin: 0 0 16px; padding: 8px 12px; border: 1px solid #6c7589; border-radius: 8px; background: white; color: inherit; font: 1rem system-ui, sans-serif; }
+input[type="checkbox"], input[type="radio"] { display: inline-block; width: 22px; min-height: 22px; height: 22px; margin: 0 8px 0 0; vertical-align: -4px; }
+fieldset, details { margin: 0 0 16px; padding: 0; border: 0; }
+summary { padding: 8px 0; }
+.liste { margin: 0 0 16px; padding: 0; list-style: none; }
+.liste li { padding: 12px 0; border-bottom: 1px solid #ccd2de; }
+.rang { display: flex; flex-wrap: wrap; gap: 12px; margin: 0 0 16px; }
+.aide { margin: 0 0 6px; color: #535c70; font-size: .9rem; }
+.erreur { margin: 0 0 6px; color: #a3211a; font-weight: 600; }
+.info, .reussi, .alerte { padding: 12px 16px; border-left: 5px solid #1b4f9c; background: #eaf1fb; }
+.reussi { border-color: #137a47; background: #e6f6ed; }
+.alerte { border-color: #a3211a; background: #fdeceb; }
+.pour-lecteur { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 ` };
 
   /* ---------- les claviers d'un téléphone ---------- */
@@ -59,16 +82,17 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
 
   const pinceau = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
   const couleur = c => { pinceau.clearRect(0, 0, 1, 1); pinceau.fillStyle = "transparent"; pinceau.fillStyle = c; pinceau.fillRect(0, 0, 1, 1); const [r, v, b, a] = pinceau.getImageData(0, 0, 1, 1).data; return [r, v, b, a / 255]; };       // rouge, vert, bleu, et ce qui est opaque, quelle que soit l'écriture
-  /* Le contraste d'un texte avec ce qu'il a derrière lui, de 1 à 21, comme le mesurent les règles d'accessibilité. */
-  function contraste(W, e) {
+  /* Le contraste d'un texte avec ce qu'il a derrière lui, de 1 à 21, comme le mesurent les règles d'accessibilité. Avec « trait » (« border-top-color »), celui d'un bord avec la page. */
+  function contraste(W, e, trait) {
     const lire = couleur, lum = c => { const [r, v, b] = c.map(x => { x /= 255; return x <= .04045 ? x / 12.92 : ((x + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * v + .0722 * b; };
-    let fond = [255, 255, 255], piles = []; for (let p = e; p && p.nodeType === 1; p = p.parentElement) { const c = lire(W.getComputedStyle(p).backgroundColor); if (c.length < 4 || c[3] > 0) { piles.unshift(c); if (c.length < 4 || c[3] === 1) break; } }
-    piles.forEach(c => { const a = c[3] ?? 1; fond = fond.map((x, i) => c[i] * a + x * (1 - a)); }); const t = lire(W.getComputedStyle(e).color), a = t[3] ?? 1, texte = fond.map((x, i) => t[i] * a + x * (1 - a)), [x, y] = [lum(texte), lum(fond)].sort((m, n) => n - m); return (x + .05) / (y + .05);
+    let fond = [255, 255, 255], piles = []; for (let p = trait ? e.parentElement : e; p && p.nodeType === 1; p = p.parentElement) { const c = lire(W.getComputedStyle(p).backgroundColor); if (c.length < 4 || c[3] > 0) { piles.unshift(c); if (c.length < 4 || c[3] === 1) break; } }
+    piles.forEach(c => { const a = c[3] ?? 1; fond = fond.map((x, i) => c[i] * a + x * (1 - a)); }); const t = lire(W.getComputedStyle(e).getPropertyValue(trait || "color")), a = t[3] ?? 1, texte = fond.map((x, i) => t[i] * a + x * (1 - a)), [x, y] = [lum(texte), lum(fond)].sort((m, n) => n - m); return (x + .05) / (y + .05);
   }
 
   /* Ce que dirait, à peu près, un lecteur d'écran, dans l'ordre de la page : le nom de chaque chose, puis ce qu'elle est. */
+  const REPERE = e => { const n = net(e.getAttribute("aria-label") || (i => i && i.innerText)(e.ownerDocument.getElementById(e.getAttribute("aria-labelledby") || "")) || ""), dans = e.parentElement && e.parentElement.closest("main,article,section,nav,aside"), r = { MAIN: "contenu principal", NAV: "navigation", HEADER: dans ? "" : "en-tête du site", FOOTER: dans ? "" : "pied de page", ASIDE: "complément", SECTION: n ? "région" : "", FORM: n ? "formulaire" : "", UL: "liste", OL: "liste", DIALOG: "dialogue" }[e.tagName]; return r && (r === "liste" ? r + " de " + e.children.length + " élément" + (e.children.length > 1 ? "s" : "") : r + (n ? " : " + n : "")); };
   const DIT = { button: "bouton", link: "lien", heading: "titre de niveau ", img: "image", checkbox: "case à cocher", radio: "bouton radio", textbox: "champ de texte", searchbox: "champ de recherche", spinbutton: "champ de nombre", combobox: "liste déroulante", slider: "curseur", tab: "onglet", switch: "interrupteur" };
-  function lecture(W) {
+  function lecture(W, oreille) {                                                   // avec « oreille » : les repères, les listes, et ce qui décrit un champ
     const d = W.document, R = [], enLigne = e => /^inline|^contents/.test(W.getComputedStyle(e).display), cache = e => e.getAttribute("aria-hidden") === "true" || /^(SCRIPT|STYLE|TEMPLATE|NOSCRIPT)$/.test(e.tagName) || (s => s.display === "none" || s.visibility === "hidden")(W.getComputedStyle(e)) || !!(e.parentElement && e.parentElement.tagName === "DETAILS" && !e.parentElement.open && e.tagName !== "SUMMARY");
     const role = e => e.getAttribute("role") || { A: e.hasAttribute("href") ? "link" : "", BUTTON: "button", SUMMARY: "button", IMG: "img", SELECT: "combobox", TEXTAREA: "textbox", INPUT: { checkbox: "checkbox", radio: "radio", range: "slider", button: "button", submit: "button", reset: "button", search: "searchbox", number: "spinbutton" }[e.type] || "textbox" }[e.tagName] || (/^H[1-6]$/.test(e.tagName) ? "heading" : "");
     const dedans = (e, sauf) => [...e.childNodes].map(n => { if (n.nodeType === 3) return n.data; if (n.nodeType !== 1 || n === sauf || cache(n)) return ""; const t = nom(n); return enLigne(n) ? t : " " + t + " "; }).join("");
@@ -77,25 +101,52 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
       if (e.tagName === "IMG") return e.getAttribute("alt") ?? e.title; if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName)) return e.labels && e.labels.length ? [...e.labels].map(l => dedans(l, e)).join(" ") : /^(button|submit|reset)$/.test(e.type) ? e.value : e.title || e.placeholder || "";
       return dedans(e) || e.title;
     };
+    R.fiches = [];                                                                  // pour chaque chose nommée : obligatoire, non valide, et ce qui la décrit
     let phrase = ""; const finir = () => { const t = net(phrase); if (t) R.push(t); phrase = ""; };
     const voir = e => {
       if (cache(e) || e.tagName === "IMG" && e.getAttribute("alt") === "") return; const r = role(e), mot = DIT[r];
-      if (mot) { finir(); R.push([net(nom(e)) || "sans nom", mot + (r === "heading" ? e.getAttribute("aria-level") || e.tagName[1] : ""), r === "combobox" && e.selectedOptions && e.selectedOptions[0] ? net(e.selectedOptions[0].textContent) : /box$/.test(r) && e.type !== "password" && r !== "checkbox" ? e.value : "", r === "checkbox" || r === "radio" ? e.checked || e.getAttribute("aria-checked") === "true" ? "cochée" : "non cochée" : "", e.tagName === "SUMMARY" ? e.parentElement.open ? "ouvert" : "fermé" : { true: "ouvert", false: "fermé" }[e.getAttribute("aria-expanded")], { true: "enfoncé", false: "non enfoncé" }[e.getAttribute("aria-pressed")], e.disabled ? "grisé" : ""].filter(Boolean).join(", ")); return; }
+      if (mot) { finir(); const sien = e.getAttribute("aria-label") || e.getAttribute("aria-labelledby") || (e.tagName === "IMG" ? e.getAttribute("alt") : /^(INPUT|SELECT|TEXTAREA)$/.test(e.tagName) ? e.labels.length : net(dedans(e))), decrit = net((e.getAttribute("aria-describedby") || "").split(/\s+/).map(i => i && d.getElementById(i)).filter(Boolean).map(x => dedans(x)).join(" ")) || (sien ? net(e.title || "") : ""), obligatoire = !!e.required || e.getAttribute("aria-required") === "true", invalide = e.getAttribute("aria-invalid") === "true"; R.fiches.push([obligatoire, invalide, decrit]); R.push([net(nom(e)) || "sans nom", mot + (r === "heading" ? e.getAttribute("aria-level") || e.tagName[1] : ""), r === "combobox" && e.selectedOptions && e.selectedOptions[0] ? net(e.selectedOptions[0].textContent) : /box$/.test(r) && e.type !== "password" && r !== "checkbox" ? e.value : "", r === "checkbox" || r === "radio" ? e.checked || e.getAttribute("aria-checked") === "true" ? "cochée" : "non cochée" : "", e.tagName === "SUMMARY" ? e.parentElement.open ? "ouvert" : "fermé" : { true: "ouvert", false: "fermé" }[e.getAttribute("aria-expanded")], { true: "enfoncé", false: "non enfoncé" }[e.getAttribute("aria-pressed")], e.disabled ? "grisé" : "", ...(oreille ? [obligatoire ? "obligatoire" : "", invalide ? "non valide" : "", e.getAttribute("aria-current") === "page" ? "page en cours" : "", decrit] : [])].filter(Boolean).join(", ")); return; }
+      const repere = oreille && REPERE(e); if (repere) { finir(); R.push("— " + repere + " —"); }
       const bloc = !enLigne(e); if (bloc) finir(); e.childNodes.forEach(n => { if (n.nodeType === 3) phrase += n.data; else if (n.nodeType === 1) voir(n); }); if (bloc) finir();
     };
-    if (d.body) voir(d.body); finir(); return R;
+    if (d.body) voir(d.body); finir(); R.nom = e => net(nom(e)); return R;
+  }
+  /* Ce qu'un lecteur d'écran dit sans qu'on le lui demande : le texte qui change dans une zone vivante, ou une alerte qui arrive. */
+  function annoncer(W, dire) {
+    const VIVE = "[role=status],[role=alert],output,[aria-live=polite],[aria-live=assertive]";
+    new W.MutationObserver(L => { const Z = new Set(); L.forEach(m => { const c = m.target.nodeType === 1 ? m.target : m.target.parentElement, z = c && c.closest(VIVE); if (z) Z.add(z); m.addedNodes.forEach(n => { if (n.nodeType === 1) [n, ...n.querySelectorAll("[role=alert]")].forEach(y => { if (y.getAttribute("role") === "alert") Z.add(y); }); }); }); Z.forEach(z => { const t = z.getClientRects().length ? net(z.innerText) : ""; if (t) dire(t); }); }).observe(W.document.body, { subtree: true, childList: true, characterData: true });
+  }
+  /* Combien de lettres tiennent sur la première ligne d'un texte. */
+  function lettres(W, e) {
+    const n = W.document.createTreeWalker(e, 4).nextNode(), r = W.document.createRange(); let k = 0, y;
+    for (; n && k < n.length; k++) { r.setStart(n, k); r.setEnd(n, k + 1); const t = r.getClientRects()[0]; if (!t) continue; if (y === undefined) y = t.top; else if (t.top > y + 4) break; } return k;
+  }
+  /* Choisir au clavier. Un navigateur n'accorde pas toujours « :focus-visible » à un script : l'attribut data-clavier le remplace, et medias() l'ajoute aux règles. */
+  const choisir = e => { e.focus({ focusVisible: true }); e.setAttribute("data-clavier", ""); e.addEventListener("blur", () => e.removeAttribute("data-clavier"), { once: true }); };
+  /* Cela se voit-il, quand un élément est choisi au clavier ? */
+  function anneau(W) {
+    const a = W.document.activeElement, S = () => { const s = W.getComputedStyle(a); return [s.outlineStyle === "none" ? "" : s.outlineWidth + s.outlineColor, s.boxShadow, s.borderColor, s.borderWidth, s.backgroundColor, s.textDecoration].join("|"); }; if (!a || a === W.document.body) return false;
+    choisir(a); const avec = S(); a.blur(); const sans = S(); choisir(a); return avec !== sans;
+  }
+  /* Où la touche Tab s'arrête, dans l'ordre : ce qui se touche, se voit, et n'est ni grisé ni caché derrière un dialogue ouvert. Un groupe de boutons ronds
+     ne compte que pour un arrêt, et une zone qui défile en est un aussi, quand rien ne se touche dedans. */
+  function arrets(W) {
+    const d = W.document, S = "a[href],button,input,select,textarea,summary,[contenteditable],[tabindex]", modal = [...d.querySelectorAll("dialog[open]")].filter(e => e.matches(":modal")).pop(), style = e => W.getComputedStyle(e);
+    const touche = e => e.matches(S) && !e.matches(":disabled") && e.type !== "hidden" && e.tabIndex >= 0, defile = e => (e.scrollWidth > e.clientWidth + 1 || e.scrollHeight > e.clientHeight + 1) && /auto|scroll/.test(style(e).overflow) && e !== d.scrollingElement && ![...e.querySelectorAll(S)].some(touche);
+    const L = [...(modal || d.body).querySelectorAll("*")].filter(e => (touche(e) || defile(e)) && e.getClientRects().length && style(e).visibility !== "hidden" && !e.closest("[inert]"));
+    const seuls = L.filter(e => e.type !== "radio" || !e.name || e === (L.find(y => y.name === e.name && y.form === e.form && y.checked) || L.find(y => y.name === e.name && y.form === e.form))); return seuls.map((e, i) => [e.tabIndex > 0 ? e.tabIndex : 1e6, i, e]).sort((a, b) => a[0] - b[0] || a[1] - b[1]).map(t => t[2]);
   }
 
   /* Le CSS d'un téléphone : pas de survol, un doigt, et une application installée ou non. Le cadre, lui, est sur un ordinateur. */
   const MEDIAS = (P, T) => ({ hover: T.bureau ? "hover" : "none", "any-hover": T.bureau ? "hover" : "none", pointer: T.bureau ? "fine" : "coarse", "any-pointer": T.bureau ? "fine" : "coarse", "display-mode": P.autonome ? "standalone" : "browser", "prefers-color-scheme": P.sombre ? "dark" : "light", "prefers-reduced-motion": P.calme ? "reduce" : "no-preference" });
-  const medias = (css, P, T) => { const V = MEDIAS(P, T); return css.replace(/\(\s*([\w-]+)\s*(?::\s*([\w-]+)\s*)?\)/g, (tout, nom, v) => nom in V ? ((v ? V[nom] === v : V[nom] !== "none" && V[nom] !== "no-preference") ? "(min-width: 0px)" : "(max-width: 0px)") : tout); };
+  const medias = (css, P, T) => { const V = MEDIAS(P, T); return css.replace(/\(\s*([\w-]+)\s*(?::\s*([\w-]+)\s*)?\)/g, (tout, nom, v) => nom in V ? ((v ? V[nom] === v : V[nom] !== "none" && V[nom] !== "no-preference") ? "(min-width: 0px)" : "(max-width: 0px)") : tout).replace(/:focus-visible\b/g, ":is(:focus-visible,[data-clavier])"); };
 
   /* ---------- le téléphone ---------- */
   function cadre(boite, x, O) {
     const T = x.telephone === true ? {} : { ...x.telephone }, T0 = { ...T }, C = { f: null, W: null, lignes: [], erreurs: [], serveur: null, surLigne: () => {}, surAdresse: () => {}, surEtat: () => {}, vitesse: 1, pret: null, telephone: true };
     const tel = el("div", "tel" + (T.bureau ? " tel-bureau" : "")), etat = el("div", "tel-etat"), adresse = el("div", "tel-adresse"), vue = el("div", "tel-vue"), dessous = el("div", "tel-bas"), tour = el("div", "tel-boite"); etat.setAttribute("aria-hidden", "true"); vue.append(dessous); tel.append(etat, adresse, vue); tour.append(tel); boite.append(tour);
     let P, F = {}, minuteurs = [];
-    const neuf = () => ({ reseau: T.reseau || "bon", heure: T.maintenant || "", position: T.position || VILLE, precision: T.precision || 20, gps: T.gps || 0, permission: { position: T.permission || "à demander", notification: "à demander" }, memoire: {}, passage: {}, caches: new Map(), ouvrier: null, attente: null, controle: false, sorties: [], demandes: [], journal: [], installe: null, autonome: false, message: null, copie: "", largeur: T.largeur || 360, hauteur: T.hauteur || 560, enCours: 0, ko: 0, vus: [], texte: 1, sombre: false, calme: false });
+    const neuf = () => ({ reseau: T.reseau || "bon", heure: T.maintenant || "", position: T.position || VILLE, precision: T.precision || 20, gps: T.gps || 0, permission: { position: T.permission || "à demander", notification: "à demander" }, memoire: {}, passage: {}, caches: new Map(), ouvrier: null, attente: null, controle: false, sorties: [], demandes: [], journal: [], annonces: [], installe: null, autonome: false, message: null, copie: "", largeur: T.largeur || 360, hauteur: T.hauteur || 560, enCours: 0, ko: 0, vus: [], texte: 1, sombre: false, calme: false });
     const ligne = (genre, m) => { const l = { genre, texte: m }; C.lignes.push(l); if (genre === "erreur") C.erreurs.push(m); C.surLigne(l); };
     const attendre = ms => O.dodo(ms / C.vitesse), occupe = async p => { const moi = P; moi.enCours++; try { return await p; } finally { moi.enCours--; } };
     const maintenant = () => P.heure ? new Date(Date.parse(P.heure) + (performance.now() - P.depuis)) : new Date();
@@ -236,7 +287,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
     }
 
     /* ---------- ouvrir une page ---------- */
-    const image = nom => { const i = T.images && T.images[nom]; if (!i) return null; const [l, h] = [i.l || 192, i.h || 192]; return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + l + '" height="' + h + '" viewBox="0 0 ' + l + " " + h + '"><rect width="100%" height="100%" fill="' + (i.fond || "#0f6e6e") + '"/><g fill="none" stroke="#fff" stroke-width="' + h / 22 + '"><circle cx="' + l / 2 + '" cy="' + h / 2 + '" r="' + h * .3 + '"/>' + [0, 45, 90, 135].map(a => '<path transform="rotate(' + a + " " + l / 2 + " " + h / 2 + ')" d="M' + (l / 2 - h * .3) + " " + h / 2 + "h" + h * .6 + '"/>').join("") + "</g></svg>"); };
+    const image = nom => { const i = T.images && T.images[nom]; if (!i) return null; const [l, h] = [i.l || 192, i.h || 192]; return "data:image/svg+xml," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="' + l + '" height="' + h + '" viewBox="0 0 ' + l + " " + h + '"><rect width="100%" height="100%" fill="' + (i.fond || "#0f6e6e") + '"/>' + (i.texte ? i.texte.split("|").map((t, k, L) => '<text x="' + l / 2 + '" y="' + h * (k + 1) / (L.length + 1) + '" fill="#fff" font-family="system-ui,sans-serif" font-weight="700" text-anchor="middle" dominant-baseline="middle" font-size="' + Math.min(h / (L.length + 1) * .8, l / Math.max(...L.map(x => x.length)) * 1.6) + '">' + t.trim().replace(/&/g, "&amp;").replace(/</g, "&lt;") + "</text>").join("") : '<g fill="none" stroke="#fff" stroke-width="' + h / 22 + '"><circle cx="' + l / 2 + '" cy="' + h / 2 + '" r="' + h * .3 + '"/>' + [0, 45, 90, 135].map(a => '<path transform="rotate(' + a + " " + l / 2 + " " + h / 2 + ')" d="M' + (l / 2 - h * .3) + " " + h / 2 + "h" + h * .6 + '"/>').join("") + "</g>") + "</svg>"); };
     async function ouvrir(u, neuve) {
       minuteurs.forEach(f => f()); minuteurs = []; if (C.arreterSuivis) C.arreterSuivis(); C.champ = null; if (P.feuille) P.feuille.fermer(""); P.accueil = false; P.ko = 0;
       const vieux = C.f, f = C.f = el("iframe", "at-cadre"); f.title = "L'écran du téléphone"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-forms allow-modals"); if (vieux) vieux.replaceWith(f); else vue.prepend(f); mesurer();
@@ -244,7 +295,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
       try { const r = await charger(new W.Request(P.adresse.href), true); html = await r.text(); if (!r.ok) ligne("erreur", "GET " + P.adresse.pathname + " " + r.status + " (introuvable)"); } catch (e) { ok = false; P.horsLigne = true; html = '<!DOCTYPE html><html lang="fr"><meta name="viewport" content="width=device-width"><body style="font:16px/1.5 system-ui,sans-serif;padding:40px 24px;color:#333c50"><h1 style="font-size:1.4rem">Pas de connexion</h1><p>Le navigateur n\'a pas pu ouvrir ' + P.adresse.host + ".</p>"; }
       if (ok) P.horsLigne = false; P.ouverte = true; html = await relier(html, W); C.sources = C.sources || [];
       const charge = new Promise(fini => W.addEventListener("load", fini, { once: true })); d.write(html); d.close(); await Promise.race([charge, O.dodo(4000)]);
-      const meta = d.querySelector('meta[name="viewport"]'); P.etroit = !!(T.bureau || meta && /width\s*=\s*device-width/.test(meta.content)); const theme = d.querySelector('meta[name="theme-color"]'); P.theme = theme && /^#[0-9a-f]{6}$/i.test(theme.content) ? theme.content : ""; if (P.texte !== 1) d.documentElement.style.fontSize = P.texte * 100 + "%"; mesurer(); dessiner(); C.surAdresse(P.adresse.pathname);
+      const meta = d.querySelector('meta[name="viewport"]'); P.etroit = !!(T.bureau || meta && /width\s*=\s*device-width/.test(meta.content)); const theme = d.querySelector('meta[name="theme-color"]'); P.theme = theme && /^#[0-9a-f]{6}$/i.test(theme.content) ? theme.content : ""; if (P.texte !== 1) d.documentElement.style.fontSize = P.texte * 100 + "%"; mesurer(); dessiner(); C.surAdresse(P.adresse.pathname); if (T.oreille && d.body) annoncer(W, t => { P.annonces.push(t); ligne("dit", "📢 " + t); });
       if (ok && P.adresseSw && (P.ouvrier || P.attente) && P.reseau !== "coupé") await inscrire(P.adresseSw).catch(e => ligne("erreur", e.message));                 // le navigateur relit sw.js à chaque ouverture
       if (ok && !P.installe && T.systeme !== "iphone" && !(await installable()).manque.length) { const ev = new W.Event("beforeinstallprompt", { cancelable: true }); ev.prompt = async () => { ev.userChoice = installer().then(o => ({ outcome: o ? "accepted" : "dismissed" })); return ev.userChoice; }; C.propose = !W.dispatchEvent(ev); }
       return ok;
@@ -262,6 +313,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
         if (s) { const b = URL.createObjectURL(new Blob([t], { type: "text/javascript" })); C.sources.push([b, h]); e.setAttribute("src", b); } else { const y = D.createElement("style"); y.dataset.f = h; y.textContent = medias(t, P, T); e.replaceWith(y); }
       }));
       D.querySelectorAll("style:not([data-f])").forEach(y => { y.textContent = medias(y.textContent, P, T); });
+      const anneau = D.createElement("style"); anneau.textContent = "@layer{[data-clavier]{outline:2px solid Highlight}}"; D.head.prepend(anneau);             // celui du navigateur, que n'importe quelle règle de la page remplace
       return "<!DOCTYPE html>" + D.documentElement.outerHTML;
     }
 
@@ -285,7 +337,7 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
     function dessinerClavier() { dessous.replaceChildren(); if (!C.champ) return; const k = clavier(C.champ), b = el("div", "tel-clavier"); b.setAttribute("aria-hidden", "true"); if (!k.touches.length) b.append(el("p", "", k.sorte === "aucun" ? "" : k.sorte === "horloge" ? "🕙 L'horloge du téléphone" : "📅 Le calendrier du téléphone")); k.touches.forEach(r => { const y = el("div"); [...r].forEach(c => y.append(el("span", "", c))); b.append(y); }); if (k.touches.length) { const y = el("div"); if (/lettres|adresse/.test(k.sorte)) y.append(el("span", "tel-espace", "espace")); y.append(el("span", "tel-entree", k.entree)); b.append(y); } dessous.append(b); }
     function dessiner() {
       const h = maintenant(); etat.replaceChildren(el("span", "", chiffre(h.getHours()) + ":" + chiffre(h.getMinutes())), el("span", "", P.reseau === "coupé" ? "✈️" : P.reseau === "lent" ? "📶 lent" : "📶")); const sombre = P.theme && brut(P.theme).reduce((s, v, i) => s + v * [.299, .587, .114][i], 0) < 140; etat.style.background = P.theme; etat.style.color = P.theme ? sombre ? "#fff" : "#111" : "";
-      adresse.textContent = (T.securise === false ? "⚠️ Non sécurisé  http://192.168.0.12" : "🔒 roue-libre.example") + (P.adresse && P.adresse.pathname.length > 1 ? P.adresse.pathname : ""); adresse.hidden = P.autonome || P.accueil || !!T.bureau; vue.querySelectorAll(".tel-accueil,.tel-message").forEach(e => e.remove());
+      adresse.textContent = (T.securise === false ? "⚠️ Non sécurisé  http://192.168.0.12" : "🔒 " + (T.site || "roue-libre.example")) + (P.adresse && P.adresse.pathname.length > 1 ? P.adresse.pathname : ""); adresse.hidden = P.autonome || P.accueil || !!T.bureau; vue.querySelectorAll(".tel-accueil,.tel-message").forEach(e => e.remove());
       if (P.accueil) { const a = el("div", "tel-accueil"), i = el("button", "tel-icone"); i.type = "button"; const grande = (P.installe.icons || [])[0], im = el("img"); im.alt = ""; im.src = grande && image(String(grande.src).replace(/^\//, "")) || image("x") || "data:,"; i.append(im, el("span", "", P.installe.short_name || P.installe.name)); i.addEventListener("click", () => lancerIcone()); a.append(i); vue.append(a); }
       if (P.message) { const m = el("button", "tel-message"); m.type = "button"; m.append(el("strong", "", P.message.titre), el("span", "", P.message.corps)); m.addEventListener("click", () => toucherMessage()); vue.append(m); }
       mesurer(); C.surEtat();
@@ -305,13 +357,31 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
     C.mains = (A, champ) => ({
       feuille: () => P.feuille ? P.feuille.titre : "", async repondre(b) { if (!P.feuille) throw new Error("le téléphone ne demande rien"); if (!P.feuille.boutons.includes(b)) throw new Error("pas de bouton « " + b + " » sur cette feuille"); P.feuille.fermer(b); await C.calme(); },
       presser: b => { const e = A.bouton(b); if (e.disabled) throw new Error("« " + b + " » est grisé"); e.click(); },                 // sans attendre la suite
-      contraste: c => contraste(C.W, typeof c === "string" ? A.cible(c) : c), lu: () => lecture(C.W), ecouter: () => lecture(C.W).forEach(l => ligne("dit", "🔊 " + l)), sorties: () => P.sorties.slice(), copie: () => P.copie, demandes: () => P.demandes.slice(), memoire: () => ({ ...P.memoire }), poids: () => P.ko, vus: () => P.vus.slice(), suivis: () => C.suivis(),
+      contraste: (c, trait) => contraste(C.W, typeof c === "string" ? A.cible(c) : c, trait), ligne: c => lettres(C.W, typeof c === "string" ? A.cible(c) : c), lu: () => lecture(C.W, T.oreille), annonces: () => P.annonces.slice(), ecouter: () => lecture(C.W, T.oreille).forEach(l => ligne("dit", "🔊 " + l)), sorties: () => P.sorties.slice(), copie: () => P.copie, demandes: () => P.demandes.slice(), memoire: () => ({ ...P.memoire }), poids: () => P.ko, vus: () => P.vus.slice(), suivis: () => C.suivis(),
       async reseau(r) { P.reseau = r; dessiner(); if (C.W) C.W.dispatchEvent(new C.W.Event(r === "coupé" ? "offline" : "online")); await C.calme(); }, gps: n => { P.gps = n; }, position: async (a, b) => { P.position = [a, b]; C.bouger(); await C.calme(); }, heure: h => { P.heure = h; P.depuis = performance.now(); },
       async recharger() { P.controleAvant = false; await ouvrir(P.adresse.href); await C.calme(); }, async rouvrir() { if (P.attente) await activer(P.attente); P.controleAvant = false; await ouvrir(P.adresse.href); await C.calme(); },
       async largeur(l, h) { P.largeur = l; if (h) P.hauteur = h; mesurer(); await O.dodo(30); await C.calme(); }, async tourner() { await this.largeur(P.hauteur, P.largeur); }, async texteAgrandi(k) { P.texte = k; C.W.document.documentElement.style.fontSize = k * 100 + "%"; await O.dodo(20); }, async sombre(oui) { P.sombre = oui; await this.recharger(); }, async moinsAnime(oui) { P.calme = oui; await this.recharger(); },
       async sansPartage() { T.partage = false; await this.recharger(); }, async iphone() { T.systeme = "iphone"; await this.recharger(); }, async viser(c) { champ(c).focus(); dessinerClavier(); await C.calme(); },
       deborde: () => Math.max(0, C.W.document.documentElement.scrollWidth - (P.etroit === false ? 980 : P.largeur)), taille: c => { const r = (typeof c === "string" ? A.cible(c) : c).getBoundingClientRect(); return { l: Math.round(r.width), h: Math.round(r.height), x: Math.round(r.left), y: Math.round(r.top), bas: Math.round(P.hauteur - r.bottom) }; },
       clavier: c => clavier(champ(c)).sorte, entree: c => clavier(champ(c)).entree, zoome: c => T.systeme !== "android" && parseFloat(C.W.getComputedStyle(champ(c)).fontSize) < 16, style: (c, p) => C.W.getComputedStyle(typeof c === "string" ? A.cible(c) : c).getPropertyValue(p),
+      /* le clavier : e.tab(3), e.arriere(), e.presse("Enter") ; e.focus() dit où l'on est, e.anneau() si cela se voit */
+      async tab(n = 1, sens = 1) {
+        for (; n > 0; n--) {
+          const d = C.W.document, L = arrets(C.W), a = d.activeElement || d.body; if (!a.dispatchEvent(new C.W.KeyboardEvent("keydown", { key: "Tab", shiftKey: sens < 0, bubbles: true, cancelable: true }))) continue;
+          const i = L.indexOf(a), apres = i >= 0 ? L[i + sens] : a === d.body ? L[sens > 0 ? 0 : L.length - 1] : sens > 0 ? L.find(e => a.compareDocumentPosition(e) & 4) : [...L].reverse().find(e => a.compareDocumentPosition(e) & 2);
+          if (apres) choisir(apres); else a.blur(); await C.calme();               // au bout de la file, le vrai Tab passe à la barre du navigateur
+        }
+      },
+      arriere(n = 1) { return this.tab(n, -1); },
+      async presse(k) {
+        const d = C.W.document, a = d.activeElement || d.body, o = { key: k === "Espace" ? " " : k, bubbles: true, cancelable: true }, suite = a.dispatchEvent(new C.W.KeyboardEvent("keydown", o)), modal = d.querySelector("dialog:modal");
+        if (suite && k === "Escape" && modal) { if (modal.dispatchEvent(new C.W.Event("cancel", { cancelable: true }))) modal.close(); }
+        else if (suite && (k === "Enter" && a.matches("button,a[href],summary") || k === "Espace" && a.matches("button,summary,input[type=checkbox],input[type=radio]"))) a.click();
+        else if (suite && k === "Enter" && a.form) { const b = a.form.querySelector("button:not([type=button]),input[type=submit]"); if (b && !b.disabled) b.click(); }
+        a.dispatchEvent(new C.W.KeyboardEvent("keyup", o)); await C.calme();
+      },
+      focus: () => { const a = C.W.document.activeElement; return !a || a === C.W.document.body ? "" : lecture(C.W).nom(a) || a.tagName.toLowerCase(); }, arrets: () => { const n = lecture(C.W).nom; return arrets(C.W).map(e => n(e) || e.tagName.toLowerCase()); },
+      anneau: () => anneau(C.W),
       installable: async () => (await installable()).manque, async installer(b = "Installer") { const p = installer(); await O.dodo(0); if (P.feuille) P.feuille.fermer(b); await p; await C.calme(); return !!P.installe; }, icone: () => P.installe ? P.installe.short_name || P.installe.name : "", async lancerIcone() { await lancerIcone(); await C.calme(); }, autonome: () => P.autonome, horsLigne: () => !!P.horsLigne,
       reserves: () => [...P.caches].map(([n, L]) => [n, [...L.keys()].map(k => k.slice(BASE.length - 1))]), async pousser(d, texte = "") { if (typeof d === "string") d = { titre: d, texte }; if (!P.ouvrier) throw new Error("aucun service worker pour recevoir le message"); await P.ouvrier.emettre("push", { data: { json: () => d, text: () => JSON.stringify(d) } }); await C.calme(); }, message: () => P.message ? net(P.message.titre + " " + P.message.corps) : "", async toucherMessage() { await toucherMessage(); await C.calme(); }, tuiles: () => P.tuiles || "", carte: () => P.carte, etatOuvrier: () => (P.ouvrier || {}).etat || "aucun", enAttente: () => !!P.attente, journal: () => P.journal.slice()
     });
@@ -323,11 +393,13 @@ input, select, textarea { display: block; width: 100%; min-height: 48px; margin-
         position: () => bouton(() => "📍 Position : " + (P.gps === 2 ? "introuvable" : P.permission.position), async () => { const v = tourner(["à demander", "accordée", "refusée", "introuvable"], P.gps === 2 ? "introuvable" : P.permission.position); P.gps = v === "introuvable" ? 2 : 0; P.permission.position = v === "introuvable" ? "accordée" : v; await M().recharger(); }),
         heure: () => { const l = el("label", "", "🕙 "), i = el("input"); i.type = "datetime-local"; i.setAttribute("aria-label", "La date et l'heure du téléphone"); const g = () => { const h = maintenant(); i.value = h.getFullYear() + "-" + chiffre(h.getMonth() + 1) + "-" + chiffre(h.getDate()) + "T" + chiffre(h.getHours()) + ":" + chiffre(h.getMinutes()); }; g(); i.addEventListener("change", async () => { if (!i.value) return; P.heure = i.value; P.depuis = performance.now(); await M().recharger(); }); l.append(i); return l; },
         tourner: () => bouton("↻ Tourner", () => M().tourner()), largeur: () => bouton(() => "↔ " + P.largeur + " pixels", () => M().largeur(tourner(T.largeurs || [360, 320, 700], P.largeur))), texte: () => bouton(() => "🔠 Texte : " + P.texte * 100 + " %", () => M().texteAgrandi(tourner([1, 1.5, 2], P.texte))), sombre: () => bouton(() => P.sombre ? "🌙 Sombre" : "☀️ Clair", () => M().sombre(!P.sombre)),
+        yeux: () => bouton(() => "👁 Vue " + (P.vue || "nette"), () => { P.vue = tourner(["nette", "floue", "d'un daltonien"], P.vue || "nette"); C.f.style.filter = { floue: "blur(3px)", "d'un daltonien": "url(#tel-daltonien)" }[P.vue] || ""; if (P.vue === "d'un daltonien" && !document.getElementById("tel-daltonien")) { const s = el("div"); s.innerHTML = '<svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="tel-daltonien" color-interpolation-filters="linearRGB"><feColorMatrix values="0.367 0.861 -0.228 0 0  0.280 0.673 0.047 0 0  -0.012 0.043 0.969 0 0  0 0 0 1 0"/></filter></svg>'; document.body.append(s.firstChild); } }),
+        clavier: () => { const s = el("span", "tel-touches"), dit = () => ligne("dit", "⇥ " + (M().focus() || "(la barre du navigateur)")); s.append(bouton("⇥ Tab", async () => { await M().tab(); dit(); }), bouton("⏎ Entrée", () => M().presse("Enter")), bouton("Échap", () => M().presse("Escape"))); return s; },
         ecouter: () => bouton("🔊 Écouter la page", () => M().ecouter()), fermer: () => bouton("✕ Fermer et rouvrir", () => M().rouvrir()), installer: () => bouton(() => P.installe ? P.accueil ? "↩ Revenir au site" : "⌂ Écran d'accueil" : "➕ Installer", async () => { if (!P.installe) return installer(); if (P.accueil) return M().recharger(); accueil(); }), pousser: () => bouton("✉️ Envoyer une notification", () => M().pousser(T.message || { titre: "Roue Libre", texte: "Margaux arrive." }))
       };
       String(T.commandes || "").split(" ").filter(Boolean).forEach(c => z.append(K[c]())); C.surEtat = () => aJour.forEach(g => g()); return z;
     };
     P = C.P = neuf(); P.depuis = performance.now(); C.pret = Promise.resolve(C); mesurer(); return C;
   }
-  return { cadre, clavier, tuile, contraste, lecture, BASE, FOURNIS };
+  return { cadre, clavier, tuile, contraste, lecture, annoncer, lettres, anneau, arrets, BASE, FOURNIS };
 })();

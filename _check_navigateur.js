@@ -105,7 +105,7 @@ async function ateliers(figer) {
     for (const vif of ex.querySelectorAll(".at-vif")) {              // un téléphone d'essai : la page de l'exemple tourne, avec ses gestes, et ne se plaint pas
       const r = await Atelier.eprouver({ depart: {}, ...regle, gestes: JSON.parse(vif.dataset.gestes || "[]") }, fichiers).catch(e => ({ erreurs: [e.message], lignes: [] })), plaintes = r.erreurs.concat(r.lignes.filter(l => l.genre === "attention").map(l => l.texte));
       if (/undefined|NaN|\[object/.test(r.texte + r.autour) && !vif.dataset.panne) ko.push("le téléphone « " + vif.dataset.dit + " » montre « " + (r.texte + " " + r.autour).match(/.{0,30}(undefined|NaN|\[object).{0,20}/)[0] + " »");
-      if (!r.texte || !!vif.dataset.panne !== !!plaintes.length) ko.push("le téléphone « " + vif.dataset.dit + " » : " + (plaintes[0] || (r.texte ? "la panne annoncée n'arrive pas" : "rien à l'écran")));
+      if (!r.texte || !!(vif.dataset.panne || vif.dataset.averti) !== !!plaintes.length) ko.push("le téléphone « " + vif.dataset.dit + " » : " + (plaintes[0] || (r.texte ? "la panne annoncée n'arrive pas" : "rien à l'écran")));
     }
   }
   return ko;
@@ -126,6 +126,7 @@ const CONTROLE = `(async () => {
   if (window.Tableau) avant.querySelectorAll(".tb-texte").forEach(Tableau.figure);        // un tableau, un graphique se lisent une fois dessinés
   if (window.JQL) avant.querySelectorAll(".graphe-texte").forEach(JQL.graphe);
   if (window.Schema) avant.querySelectorAll(".sc-texte").forEach(Schema.figure);
+  if (window.Maquette) avant.querySelectorAll("pre.mq-texte").forEach(Maquette.figure);
   const apres = Parcours.etapes.find(e => e.id === "decouverte").ecrans.map(s => { const c = s.cloneNode(true); c.querySelectorAll(".exo, .a-toi, .conseil, .lien, .mb").forEach(x => x.remove()); return c.textContent; }).join("");
   if (lettres(avant.textContent) !== lettres(apres)) ko.push("un morceau de la théorie se perd en route");
   Parcours.remettre(true);
@@ -134,7 +135,8 @@ const CONTROLE = `(async () => {
   const [, cours, numero] = Carnet.LECON, jeu = (CATALOGUE[cours][4] || []).includes(+numero);
   if (jeu) ko.push(...await (${jouer})(cours, +numero));
   else if (window.Jeu || Parcours.etapes.some(e => e.id === "jeu")) ko.push("un jeu se charge alors que la leçon n'en a pas");
-  if (document.querySelector(".sc-texte")) ko.push("un schéma est resté en texte");
+  if (document.querySelector(".sc-texte, pre.mq-texte")) ko.push("un schéma, une maquette est resté en texte");
+  document.querySelectorAll(".mq-inconnu").forEach(e => ko.push("maquette : bloc inconnu, « " + e.textContent + " »"));
   if (window.Atelier) ko.push(...await (${ateliers})(${require("./_outils/angular/figer.js")}));
   return ko;
 })()`;

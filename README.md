@@ -9,7 +9,7 @@ est appris revient en révision au bon moment.
 | Catégorie | Cours | Contenu |
 | --- | --- | --- |
 | 💻 Programmation | 39 | Algorithmique, langages (Java, C#, PHP, Python, C, C++, assembleur), frameworks, bases de données, projets full-stack, outillage et sécurité |
-| 🧠 Analyse | 3 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) · patrons de conception et SOLID (28 leçons, du vrai Java dans la page) |
+| 🧠 Analyse | 4 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) · patrons de conception et SOLID (28 leçons, du vrai Java dans la page) · maquettes, ergonomie et accessibilité (28 leçons, des écrans à dessiner et de vraies pages à réparer) |
 | 📋 Gestion de projet | 2 | Trello, puis Jira, de novice à expérimenté, avec des tableaux et des recherches à faire dans la page |
 | 🖥️ Système d'exploitation | 3 | Linux · Active Directory (interface graphique et scripts PowerShell) |
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
@@ -64,10 +64,11 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier ; celle des ateliers de code aussi |
 | `atelier.js`, `atelier.css` | un petit éditeur, plusieurs fichiers, et l'application qu'ils font tourner dans la page, avec un serveur d'essai (Angular, téléphone, Java) |
 | `angular.js`, `angular-licences.txt` | le vrai Angular, réuni en un fichier par `_outils/angular/fabriquer.sh`, et les licences de ce qu'il contient |
-| `telephone.js` | le téléphone d'essai du cours « Une application pour téléphone » : de vraies pages, dans un appareil qui imite la position, le réseau, les appels, le service worker, l'installation et les notifications |
+| `telephone.js` | le téléphone d'essai des cours « Une application pour téléphone » et « Maquettes, ergonomie et accessibilité » : de vraies pages, dans un appareil qui imite la position, le réseau, les appels, le service worker, l'installation, les notifications, la touche Tab et ce qu'annonce un lecteur d'écran |
 | `leaflet/` | Leaflet 1.9.4, la bibliothèque de cartes, et sa licence. La carte des leçons est dessinée par `telephone.js` : aucune n'est demandée à OpenStreetMap |
 | `java.js`, `java-moteur.js`, `java-licences.txt` | du vrai Java dans la page : `java.js` lance les programmes et explique les erreurs en français ; `java-moteur.js` réunit javac et TeaVM (`_outils/java/fabriquer.sh`), 5,9 Mo chargés au premier essai seulement ; puis leurs licences |
 | `schema.js` | un schéma de classes, dessiné dans la leçon depuis quelques lignes de texte |
+| `maquette.js` | une maquette d'écran, dessinée depuis quelques lignes de texte, que l'on change et que l'on essaie dans la leçon |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -91,7 +92,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
   réponse. `_check_navigateur.js` le joue ensuite de bout en bout dans Chrome.
 - **Chaque atelier de code se gagne aussi** : `_check_navigateur.js` lance la solution, le départ et des fautes, et relit les
   écrans dessinés dans la théorie. `_verify_angular.js` repasse tout le code par le vrai compilateur d'Angular.
-  `_verify_mobile.js` refait les exercices du téléphone d'essai dans le vrai Chrome, avec un vrai service worker et le réseau coupé pour de bon.
+  `_verify_mobile.js` refait les exercices du téléphone d'essai dans le vrai Chrome, avec un vrai service worker, de vraies touches et le réseau coupé pour de bon.
   `_verify_java.js` fait tourner chaque programme Java des leçons par le vrai JDK, puis par le Java de la page, et compare.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
