@@ -48,6 +48,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Un mont et une merveille | `cours-projet-cpp-pro` | Plate-Couture, le village le plus plat du monde, sa mairie, sa Marche de quatorze centimètres, et la montagne qu'on lui a livrée ; du lundi 3 au dimanche 23 janvier 2028 | `mont-…` : `geant`, `bonjour`, `foule`, `toi`, `corde`, `concierge`, `bon`, `soupe`, `luges`, `rire`, `galettes`, `rond`, `marche`, `quinze`, `pousser`, `pain`, `non`, `pigeon`, `pourquoi`, `bille`, `hic`, `berceuse`, `fume`, `guichet`, `cornet`, `genoux`, `conseil`, `reste`, `silence`, `aiguille`, `portes`, `oui`, `attente`, `souris`, `prince`, `formule`, `grue`, `mains`, `couvertures`, `aube`, `depart`, `colline` |
 | La guerre de midi | `cours-projet-asm` | Garde-à-Vous, forteresse sans remparts (on les a lancés), sa Porte toute seule au milieu d'un champ, et le brouillard d'en face ; du lundi 24 au lundi 31 janvier 2028 | `midi-…` : `porte`, `tas`, `tableau`, `dent`, `tube`, `falaise`, `balance`, `courbes`, `douze`, `forges`, `ardoise`, `corde`, `canon`, `poele`, `mire`, `table` |
 | L'adresse est à l'intérieur | `cours-docker` | la route, à dos de dragonne, avec la maison Tout-en-Caisse, du Dépôt à une colline toute nue ; du mardi 1er au lundi 21 février 2028 | `colis-…` : `depot`, `rouge`, `halte`, `chaise`, `foret`, `cle`, `marche`, `ongle`, `pluie`, `page`, `vache`, `curieux`, `tempete`, `mur`, `levain`, `gardes`, `brouillard`, `appels`, `peage`, `maire`, `greffe`, `fracas`, `plan`, `campement`, `ravin`, `griffes`, `craie`, `devoir`, `falaise`, `corde`, `minuit`, `capitaine`, `gouffre`, `paumes`, `patte`, `coq`, `champ`, `panneau`, `colline`, `ici`, `aube`, `village` |
+| On livre demain | `cours-cicd` | l'Atelier de Nuit, derrière l'horizon, au rez-de-chaussée, volets fermés ; du mardi 22 février au lundi 13 mars 2028, la nuit | `demain-…` : `atelier`, `rien`, `lunes`, `carnet`, `dispute`, `barre`, `escalier`, `porte`, `trou`, `regles`, `relire`, `question`, `jonquilles`, `horloge`, `restes`, `rang`, `vallee`, `vert`, `table`, `lampes`, `machine`, `feuille`, `tube`, `seconde`, `cle`, `bocal`, `verrou`, `lampions`, `ourlet`, `yeux`, `reserve`, `semaine`, `trappe`, `mains`, `essai`, `noir`, `plaintes`, `vendredi`, `schema`, `lunettes`, `valise`, `toit` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -908,6 +909,23 @@ Combien ils sont, derrière : 1 (2), 2 (3), 3 (4), 5 (5), 6 (8), quarante (9), c
 L'épisode *n* est le *n* février 2028 (le 1er est un mardi). Le 22, au Dépôt, c'est le Grand Ménage : ce qui n'a pas d'adresse est effacé.
 Dans les dessins, quelque chose de doré brille entre les griffes de Plume chaque fois qu'on voit ses pieds, dès le 2. L'écriture de Noisette est tracée, pas tapée : le rond sur le i est le même sur tous les écrans.
 
+## Le secret de On livre demain
+
+**« Rien », c'est un jour de congé.** (20) *Rien à faire.* Le déclic : la chaîne livre toute seule, alors « mardi, qu'est-ce qu'il nous reste à faire ? — Rien. »
+
+- **Le Relecteur, c'est le voisin du dessus. Et le voisin du dessus, c'est le Soleil** (21) : un dragon d'or, qui a l'air rond, de loin, parce qu'il dort en boule. Il part travailler quand ils se couchent, il rentre avant qu'ils ne se lèvent. En un million de jours, ils ne se sont jamais croisés dans l'escalier. Il voulait les rencontrer.
+- **Ils n'ont jamais vu un seul des jours qu'ils livrent** (11). Vingt-quatre cases, une par heure : de sept heures du matin à huit heures du soir, pas une croix. Mme Matin n'a jamais vu un matin.
+- **« Vous êtes combien ? » (6), « Est-ce que vous avez les yeux fragiles ? » (15)** : c'était pour les lunettes. Soixante-six paires, noires, dans le carton (20). « La première fois, ça pique un peu. » Ils y lisaient une menace.
+- **Rosée l'avait dit** (16) : sept cases, une par jour, la dernière toute blanche. « Le dimanche, je n'ai rien. C'est mon jour préféré. » On lui a caressé les cheveux.
+- **Le soleil n'est pas sur la liste** (2). Un jour vide passe tous les contrôles, et il s'y lève un midi que personne n'a mis (10). Il ne vient jamais aux répétitions (18) : la répétition du 14 est noire, et ils croient que c'est la fin.
+- **Ce que le Relecteur laisse traîner** : un plafond tiède la nuit (1), un coin de papier roussi (3), un rai de lumière sous la porte, « S. » sur la sonnette (4), un réveil de plus en plus tôt (4, 5, 13), deux midis le 29 février, parce qu'on l'a rappelé (8), un chat sur un muret (9), un manteau jaune beaucoup trop grand (14), « j'ai cru que vous étiez partis » (17), « on ne fait jamais deux fois le même » (19).
+- **M. Hier garde une minute d'août 1911** dans un bocal, et n'ose pas l'ouvrir (13). Il l'ouvre sur le toit : on ne voit pas la différence (21).
+- **Dernière ligne** : une proposition pour le 15 mars, signée de tout le monde, « feat: pareil. »
+
+Soixante-six : soixante Secondes, Mme Matin, M. Hier, Mlle Virgule, Rosée, Tison, et toi.
+L'épisode *n* est la nuit du 21 février + *n* 2028 : le 1 est un mardi, le 8 tombe le 29 février, le 21 est le lundi 13 mars.
+Dans les dessins, il y a presque toujours une porte, et un trait de lumière en dessous. Les volets restent fermés jusqu'au toit.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1758,8 +1776,29 @@ Dans les dessins, quelque chose de doré brille entre les griffes de Plume chaqu
 | Docker 19 | « C'est moi. — On sait. » | leçon 20 : un panneau : Bon-Repos |
 | Docker 20 | « Ici. » | leçon 21 : « On ne livrait pas. On ramassait. » |
 | Docker 21 | la fontaine, la place, un toboggan ; plus d'école ; un pré, une couverture ; « C'est un village. » | rien : le livre est fini |
+| Déploiement 1 | la commande du 14 mars : « Rien. » | leçon 2 : le plafond est tiède, « comme toutes les nuits » |
+| Déploiement 2 | deux lunes, et une mer qui ne sait plus laquelle suivre | leçon 3 : « Qui s'occupe du soleil ? — Personne. Il vient. » |
+| Déploiement 3 | « Non. Rien. Merci. », à l'encre jaune | leçon 4 : le papier est tiède, un coin est roussi |
+| Déploiement 4 | ça ronfle, au-dessus ; après le 14, plus aucune commande | leçon 5 : « S. », sur la sonnette |
+| Déploiement 5 | un trou au milieu de dimanche ; quatre règles au mur | leçon 6 : « Encore plus tôt qu'hier » |
+| Déploiement 6 | une vraie demande, bien expliquée ; et la réponse, une question | leçon 7 : « Vous êtes combien ? » |
+| Déploiement 7 | on a oublié le 29 février ; il reste une heure | leçon 8 : « Pas mon mois de juillet ! » |
+| Déploiement 8 | deux midis dans la même journée ; « Rouge, on ne livre pas » | leçon 9 : « J'ai entendu le voisin. Il est rentré à midi » |
+| Déploiement 9 | la lampe est verte à dix heures et quart, et l'on ne sait plus que faire | leçon 10 : un chat, sur un muret, en plein soleil |
+| Déploiement 10 | le 14 mars, vide, passe tous les contrôles | leçon 11 : il y a un midi, et personne ne l'a mis |
+| Déploiement 11 | vingt-quatre cases : de sept heures à vingt heures, rien | leçon 12 : « Je ne sais pas du tout à quoi cela ressemble » |
+| Déploiement 12 | une seconde de demain : c'est doré, c'est chaud | leçon 13 : les gouttes de Rosée brillent |
+| Déploiement 13 | la clé de l'aube, au coffre | leçon 14 : une minute d'août 1911, dans un bocal |
+| Déploiement 14 | la directrice veut passer sans contrôle ; le verrou dit non | leçon 15 : un manteau jaune, beaucoup trop grand |
+| Déploiement 15 | un jour qui casse tout s'appelle 2.0.0 | leçon 16 : « Est-ce que vous avez les yeux fragiles ? » |
+| Déploiement 16 | les jours se rangent tout seuls | leçon 17 : le dimanche de Rosée : « Je n'ai rien. C'est mon jour préféré » |
+| Déploiement 17 | la Trappe s'ouvre sans personne | leçon 18 : « J'ai cru que vous étiez partis » |
+| Déploiement 18 | on répète le 14 : il fait noir, un noir sans bord | leçon 19 : il manque quelque chose qu'on ne met jamais |
+| Déploiement 19 | le monde a eu deux vendredis de suite | leçon 20 : « On ne fait jamais deux fois le même » |
+| Déploiement 20 | un carton : soixante-six paires de lunettes noires | leçon 21 : « … qu'est-ce qu'il nous reste à faire ? — Rien. » |
+| Déploiement 21 | v2.0.0, « Rien » ; sur le toit, le noir devient gris, le gris devient rose ; « Ah. C'est vous. » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi » et « L'adresse est à l'intérieur » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur » et « On livre demain » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

@@ -9734,3 +9734,29 @@ La maison Tout-en-Caisse déménage tout, partout, à dos de dragonne. La plus p
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 858 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Dix-huit pannes provoquées une par une dans les épisodes, avec le vrai Docker : dix-huit vues.
+
+## Les jeux du déploiement : « On livre demain », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Derrière l'horizon, au rez-de-chaussée d'un immeuble aux volets fermés, une équipe de magiciens fabrique demain. Toutes les nuits. À minuit, on le déroule sur le monde, et l'on n'a jamais raté un jour. Ce soir est arrivée la commande du 14 mars. Un seul mot : « Rien. » *Qui commande un jour où il n'y a rien ?*
+
+- **De vrais outils** : Git, ruff, coverage, MySQL, Docker, un vrai registre, et `act`, qui joue pour de bon les fichiers `.github/workflows/`. Ici, dans la page, rien n'est exécuté : le jeu compare, et il le dit.
+- **Le Python du cours s'exécute dans la page**, comme dans les exercices : trois lignes ajoutées à la fin de `exo-ecriture.js`, les mêmes que dans quatre autres cours.
+- **`exige` se vérifie aussi quand la page ne fait que comparer** : `A && B` et `A ; B` se ressemblent, et ne disent pas la même chose.
+- **Dans les preuves, quelques remplaçants, et c'est dit** : `ssh`, `docker login`, le site qu'on interroge, et les trois commandes du contrat de l'épisode 8 sont de petits programmes écrits pour l'occasion. Le reste est vrai.
+- La machine `projets-3` de la vérification automatique joue aussi ce livre.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 1 : dans le `.gitignore`, les explications au bout des lignes font partie des noms.
+- Leçon 4 : après un envoi refusé, `git pull` seul s'arrête (« Need to specify how to reconcile divergent branches »), sauf si `pull.rebase` est réglé. Essayé avec Git 2.43. Le refus se lit alors `(fetch first)`, pas `(non-fast-forward)`.
+- Leçon 10 : dans les `options:` du service, les explications au bout des lignes deviennent une partie des options.
+- Leçon 10 : « attendu != obtenu » est à l'envers. Dans l'exemple, le premier nombre, 39,99, est ce qu'on a obtenu.
+- Leçon 10 : `mysqladmin ping -h localhost` peut répondre oui pendant que MySQL s'installe encore.
+- Leçons 12, 13, 16 et 17 : une explication après la barre `\` de fin de ligne coupe la commande en deux.
+
+### Contrôles
+
+- 82 étapes ; 118 bonnes réponses acceptées, 275 vides ou fausses refusées avec un message utile ; 154 programmes et 4 requêtes lancés pour de vrai sur GitHub, aucun ignoré.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 792 gestes, rien de caché ; contraste le plus bas, 4,98, sur 840 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt et une pannes provoquées une par une dans les épisodes, avec les vrais outils : vingt et une vues.
