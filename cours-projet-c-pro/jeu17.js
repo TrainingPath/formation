@@ -79,7 +79,7 @@ var JEU = {
         { t: "USER matelot\nRUN useradd -r matelot", non: "Il passe la main à quelqu'un qui n'existe pas encore." },
         { t: "RUN useradd -r matelot\nRUN USER matelot", non: "<code>USER</code> est une instruction du Dockerfile. Ce n'est pas une commande à lancer." }
       ],
-      preuve: { lang: "dockerfile", dans: ["# suite.txt", "@", "# app", "#!/bin/sh", "whoami", "# terminal", "{ printf 'FROM debian:12-slim AS atelier\\nCOPY app /src/app\\nRUN chmod 755 /src/app\\n'; cat suite.txt; } > Dockerfile", "docker build -q -t $COMPOSE_PROJECT_NAME . > /dev/null 2>&1 || { echo \"pas d'image\"; exit 0; }", "docker run --rm $COMPOSE_PROJECT_NAME 2> /dev/null || echo \"personne\"", "docker rmi -f $COMPOSE_PROJECT_NAME > /dev/null 2>&1"], sortie: "matelot" },
+      preuve: { lang: "dockerfile", dans: ["# suite.txt", "@", "# app.sh", "#!/bin/sh", "whoami", "# terminal", "{ printf 'FROM debian:12-slim AS atelier\\nCOPY app.sh /src/app\\nRUN chmod 755 /src/app\\n'; cat suite.txt; } > Dockerfile", "docker build -q -t $COMPOSE_PROJECT_NAME . > /dev/null 2>&1 || { echo \"pas d'image\"; exit 0; }", "docker run --rm $COMPOSE_PROJECT_NAME 2> /dev/null || echo \"personne\"", "docker rmi -f $COMPOSE_PROJECT_NAME > /dev/null 2>&1"], sortie: "matelot" },
       indices: [
         "Une commande lancée pendant la construction : <code>RUN</code>.",
         "Puis une instruction qui dit sous quel nom on continue.",
