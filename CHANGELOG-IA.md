@@ -9988,3 +9988,27 @@ Dans « Analyse », après les patrons. Fil rouge : la commune inventée de Sart
 - Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 30 sur 30, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 170 essais, aucun échec.
 - 808 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
 - **Pas vérifié** : un vrai téléphone, Firefox, et un vrai lecteur d'écran.
+
+## Un cours « NoSQL : MongoDB et Redis » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Spécialisations », après SGBD. Fil rouge : le Carnet des Haies, inventé, où des promeneurs notent ce qu'ils voient autour d'un étang. Trente-deux carnets de papier, et pas deux pages pareilles.
+
+- **Quatre semaines** : le document, noter, chercher, fouiller, trier, corriger ; puis imbriquer ou lier, copier sans se perdre, des règles quand même, l'agrégation, les jointures, les index ; la carte, les transactions, les trois serveurs, la sécurité, depuis Node et depuis Java ; enfin Redis (dictionnaire, structures, classement, cache, compteurs, messages), le choix d'une base, et une dernière leçon qui réunit tout.
+- **Des bases qui répondent dans la page**, sans réseau et sans rien installer : `mongo.js` (MongoDB 9 et son terminal mongosh, écrit pour ce cours autour de `mingo.js`, la bibliothèque mingo 7.2.8, licence MIT), `redis.js` (Redis 8) et `nosql.js` (le terminal, les pilotes de Node, les dépôts de Spring). Même affichage, mêmes messages d'erreur, et une aide en français sous chaque erreur. `explain`, les règles d'une collection, les transactions et les messages en direct répondent aussi.
+- **Ce que la page ne fait pas**, et le dit : tout y est petit, donc aucune vitesse ne s'y mesure, et un seul serveur y joue le rôle de trois.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 104 exemples, 31 exercices : 30 ateliers et 1 rangement au tableau. La bonne réponse est la plus longue dans 17 % des questions à choix.
+- **`_verify_nosql.js`** (nouveau) : chaque réponse montrée dans une leçon est celle de la page, sur écran large et étroit ; chaque départ perd, chacune des 149 fautes prévues perd, chaque solution gagne. Puis la même chose dans Chrome : 312 essais, mêmes réponses.
+- **Les vraies bases refont tout** (`--vrai`, sur les machines de GitHub) : MongoDB 9.0.9, Redis 8.12.2 et leurs vrais pilotes. 217 ordres, 127 commandes et 11 programmes des leçons, puis 803 essais de plus : mêmes réponses. Les commandes d'installation, de remplissage et de sauvegarde des leçons 2, 18 et 21 sont lancées telles qu'elles sont écrites.
+- **Le vrai Spring Boot 4.2.1** joue la leçon 20 (`--java`) : 12 applications, 64 méthodes, mêmes requêtes et mêmes réponses.
+- Les écarts trouvés ainsi sont corrigés. Le plus grave : avec un index, une recherche par `$in` pouvait oublier des documents. Depuis, 3 000 recherches au hasard, avec et sans index, sont comparées à chaque vérification.
+- Les dix contrôles de `_verify_nosql.js` ont chacun été vus en échec, sur une panne provoquée.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 31 sur 31, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 300 essais, aucun échec.
+- 892 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, et l'installation sur un vrai Windows.
+
+### Corrigé en passant
+
+- Pendant deux vérifications, SQL Server puis MongoDB se sont arrêtés en se réveillant, sans que les cours y soient pour rien. Ils sont maintenant relancés, et MongoDB dit pourquoi il s'est arrêté.
