@@ -61,7 +61,7 @@ var JEU = {
         { t: "./arret.sh >> /home/chef/arret.log 2>&1", non: "« Ici » ? Aujourd'hui, ça tombe bien. Le jour où quelqu'un rangera le script ailleurs, plus rien. Un chemin qui part de la racine.", marche: true },
         { t: "/home/chef/arret.sh >> /home/chef/arret.log", non: "La réponse est au journal. Mais si quelque chose rate, les plaintes n'iront nulle part, et tu ne sauras jamais pourquoi.", marche: true }
       ],
-      preuve: { lang: "terminal", cron: { de: "2028-06-21 22:00", n: 1, voir: "cat arret.log" }, sortie: "Thu 22 Jun, 03:06\ncat arret.log :\nOn freine." },
+      preuve: { lang: "terminal", cron: { de: "2028-06-21 22:00", n: 1, voir: "cat arret.log" }, sortie: "Thu 22 Jun, 03:06\n$ cat arret.log\nOn freine." },
       indices: [
         "Le script par son chemin entier, puis le journal par le sien.",
         "Deux chevrons, pour ajouter sans effacer les nuits d'avant.",

@@ -220,7 +220,7 @@ var Jeu = (function () {
     if (rate >= 0) return { sortie: "", dit: "« " + l[rate].trim() + " » : cinq champs d'horaire, séparés par des espaces, puis l'ordre." };
     if (l.some(x => /&>/.test(x))) return { sortie: "", dit: "« &amp;&gt; » est un raccourci de Bash. Or cron ne parle pas Bash : il lance un interpréteur plus ancien, qui ne le connaît pas. Écris les deux canaux en entier." };
     const quand = q.flatMap((x, i) => x.map(t => [t, l[i].trim().replace(/^(@\w+|(\S+\s+){4}\S+)\s+/, "")])).sort((x, y) => x[0] - y[0]).slice(0, n), fait = voir ? T.jouer(p.monde || {}, essaiCron(p, quand[0][1])).pop().sortie : "";
-    return { sortie: quand.map(([t, o]) => T.dater(t, "%a %d %b, %H:%M") + (voir ? "" : "  " + o)).join("\n") + (voir ? "\n" + voir + " :\n" + uni(fait) : ""), arret: "" };
+    return { sortie: quand.map(([t, o]) => T.dater(t, "%a %d %b, %H:%M") + (voir ? "" : "  " + o)).join("\n") + (voir ? "\n$ " + voir + "\n" + uni(fait) : ""), arret: "" };
   }
   const essaiCron = (p, ordre) => [...(p.deja || []), "cd", "PATH=/usr/bin:/bin sh -c '" + ordre.replace(/'/g, "'\\''") + "'", p.cron.voir];
   /* Chaque étape d'une séance reprend le monde là où les solutions des précédentes l'ont laissé. « place » : ce qui s'y tape encore, sans le montrer. */
@@ -973,7 +973,7 @@ var Jeu = (function () {
   /* Ce qu'un programme vient de faire : la page qu'il dessine, ses quinze premières lignes, et ce qui l'a arrêté. */
   function rejouer(e, r, texte) {
     const M = seJoue(e), l = M.tables ? [] : sortie(r.ecran || r.sortie || ""), dit = lisible(r.dit || r.erreur || r.arret || ""), vue = M.vue ? M.vue(e, entier(e, texte), r) : [];
-    return [p("jeu-tables", M.titre || "Ce que fait " + M.nom + " :"), ...vue, ...(vue.length && !dit && !l.join("") || (r.resultats || []).some(x => x.refus) ? [] : [programme((r.erreur ? ["⛔ " + r.extrait, dit] : [...(l.join("") ? l.slice(0, 15) : ["(rien ne s'affiche)"]), ...(l.length > 15 ? ["…"] : []), ...(r.arret ? ["⛔ " + dit] : [])]).join("\n"))])];
+    return [p("jeu-tables", (e.preuve || {}).cron ? "Quand cron s'en occupera :" : M.titre || "Ce que fait " + M.nom + " :"), ...vue, ...(vue.length && !dit && !l.join("") || (r.resultats || []).some(x => x.refus) ? [] : [programme((r.erreur ? ["⛔ " + r.extrait, dit] : [...(l.join("") ? l.slice(0, 15) : ["(rien ne s'affiche)"]), ...(l.length > 15 ? ["…"] : []), ...(r.arret ? ["⛔ " + dit] : [])]).join("\n"))])];
   }
 
   /* Une étape : chercher, se tromper sans rien perdre, demander un indice, trouver, continuer. */

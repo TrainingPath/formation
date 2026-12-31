@@ -856,6 +856,7 @@ const Terminal = (() => {
   }
   /* Ce que Linux répond en anglais, dit en français. La première phrase qui convient l'emporte ; $1 est le nom en cause. */
   const SENS = [
+    [/^🔧 Cela ne finit jamais/m, "Cela tournerait encore : la boucle n'a pas de fin. À chaque tour, quelque chose doit rapprocher sa condition de la sortie."],
     [/^🔧/, "Un vrai Linux aurait répondu. Ce petit terminal-ci ne connaît que ce que montrent les leçons."],
     [/: \[[^\s:]+: command not found/, "Le crochet <code>[</code> est un ordre comme un autre : il lui faut une espace derrière lui."],
     [/: (\S+)=?: command not found|: (\S+): command not found/, "Bash ne connaît aucun ordre « $1 ». Une faute de frappe, une majuscule, une espace oubliée ?"],

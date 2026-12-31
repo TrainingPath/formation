@@ -52,6 +52,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Dragon méchant | `cours-securite` | deux villages, Haute-Frousse et Basse-Frousse, et une haie entre les deux ; du mercredi 15 mars au mardi 4 avril 2028 | `frousse-…` : `ecriteau`, `portevoix`, `guichet`, `feuillet`, `livre`, `reliure`, `bouton`, `gazette`, `cerbere`, `brosses`, `bracelet`, `chaises`, `vestiaire`, `clous`, `gomme`, `geranium`, `tuyau`, `cadenas`, `archives`, `plage`, `caisse`, `metre`, `horloge`, `ressort`, `guet`, `colline`, `questions`, `ardoise`, `verre`, `album`, `murs`, `passe`, `gauche`, `chaine`, `couronne`, `the`, `enveloppe`, `medailles`, `couture`, `toile`, `midi`, `soir` |
 | Ça vient d'en haut | `cours-merise` | les Cases, une tour de treize étages, et la file qui l'entoure depuis trente ans ; du mercredi 5 au mardi 25 avril 2028 | `cases-…` : `tour`, `appel`, `licorne`, `fiche`, `sphinge`, `tartine`, `centaure`, `galop`, `hydre`, `pas`, `cyclope`, `chute`, `sirene`, `mousse`, `minotaure`, `plan`, `phenix`, `dents`, `basilic`, `refusee`, `kraken`, `eternuement`, `poule`, `autre`, `loup`, `peinture`, `point`, `porte`, `treize`, `petales`, `gargouille`, `paillasson`, `file`, `seuil`, `cascade`, `lanternes`, `peignes`, `tiroir`, `couleurs`, `carton`, `chantier`, `village` |
 | Il ne manque rien | `cours-uml` | la Banque des Vœux : un comptoir, un mur de quatorze millions de tiroirs, et une dragonne au sous-sol ; du mercredi 26 avril au vendredi 26 mai 2028 | `voeux-…` : `piege`, `feuille`, `porte`, `tasses`, `hall`, `dessous`, `biscuit`, `assiette`, `statue`, `entrouvert`, `muguet`, `barre`, `reunion`, `points`, `epargne`, `relire`, `echo`, `montres`, `broyeur`, `scelle`, `photo`, `rectangle`, `archives`, `marge`, `machine`, `prise`, `tableau`, `sept`, `cercle`, `ficelle`, `coussins`, `nom`, `lustre`, `bonsoir`, `machine-etats`, `tranquille`, `aube`, `unjour`, `pendule`, `merci`, `repetition`, `gouter`, `equipes`, `ecoute`, `tuyaux`, `fente`, `comptoir`, `dernier`, `gomme`, `bonshommes`, `tapis`, `coucou`, `histoire`, `secret`, `candidats`, `envol`, `chiffre`, `escalier`, `liste`, `porte-vide`, `minuit`, `quatre` |
+| Un train peut en cacher un autre | `cours-linux` | Vagabonde, une gare souterraine : un couloir crème et rouge, des vitres noires, une cabine de tête ; de la nuit du 26 mai à celle du 25 juin 2028 | `train-…` : `toit`, `passage`, `cabine`, `vitre`, `racine`, `pain`, `consigne`, `bouquet`, `journal`, `plume`, `manuel`, `voir-aussi`, `peinture`, `pancarte`, `trappe`, `descend`, `urne`, `attend`, `courrier`, `copier`, `photos`, `plaque`, `temoins`, `contresens`, `telegraphe`, `pluie`, `mesures`, `cadran`, `registre`, `pains`, `portes`, `confettis`, `tete`, `vide`, `bouilloire`, `mur`, `plans`, `verite`, `amende`, `aveu`, `depart`, `cestnous`, `script`, `trop-loin`, `voix`, `debout`, `si`, `ici`, `crans`, `tasse`, `question`, `non`, `cron`, `trop-tot`, `paquet`, `douceur`, `service`, `poignee`, `fil`, `lettre`, `derniere`, `soleil` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -978,6 +979,22 @@ L'épisode *n* est le 4 avril + *n* 2028 : le 1 est un mercredi, le 12 Pâques, 
 
 Les autres : Blindé, tatou, gardien-chef, qui se met en boule pour demander pardon ; Mlle Pie, qui compte ; M. Dessous, chauve-souris, veilleur ; Norbert et les gardiens ; Abel, Aglaé et l'autre Aglaé ; le monsieur à la chevelure (vœu 12) ; le chien, qui vole quand Python le permet (13).
 L'épisode *n* est le 25 avril + *n* 2028 : le 1 est le mercredi 26 avril, le 6 le 1er mai, le 30 le jeudi de l'Ascension, le 31 le vendredi 26 mai. Il reste 19 840 tiroirs au premier jour, 640 par nuit ; à trois à la fois, 1 920 par nuit à partir du 21 : le dernier s'ouvre au 24.
+
+## Le secret de Un train peut en cacher un autre
+
+**« Un train peut en cacher un autre »** : une gare souterraine, un seul long couloir, des vitres noires. Depuis trente et un ans, quarante-sept voyageurs attendent. Chaque nuit, à 3 h 07, un train tout éclairé passe, et ne s'arrête pas. La ligne ferme le 26 juin. *Pourquoi ce train ne s'arrête-t-il jamais ?*
+
+- **Ils sont dans le train** (19). Ce qui passe à 3 h 07, c'est le quai de Retrouvailles, où leurs familles les attendent. La gare et le train ont le même numéro d'inode : une chose, deux noms. La ligne est une boucle de vingt-quatre heures.
+- **C'était écrit dès le premier jour**, et l'on peut tout relire : les valises et les lampes penchent toujours du même côté ; le tac-tac sous le plancher ; « vitesse : 42 » dans `/proc` (3), et 42 trouvé par `awk` pour le train qui passe (14) ; ce qu'on jette dans `/dev/null` part en arrière (8) ; une minute par nuit, vers 2 h 20, le plancher sonne creux et sent la pluie (13) : le pont, à l'air libre ; l'homme qui court va dans le mauvais sens (12) ; ta ligne, dans `/etc/passwd`, dit « chef de train » (15) ; Tison jure que le toit bougeait (1).
+- **La poignée rouge** (10, 29) : « arrêt : sur demande ». Il suffisait de demander. TOUT ABUS SERA PUNI, et quarante-sept personnes très polies n'ont jamais osé. *Elle est dans les soixante-deux dessins. Ne la retire d'aucun, et n'en parle jamais avant le 29, sauf au 10.*
+- **Vagabonde** est le nom de la gare, de la machine (`hostname`), et de la dragonne qui tire, compte 307, « traction ». Elle obéit à un papier de 1997 : « Roule jusqu'à nouvel ordre. L. » (17). Chaque nuit, elle demande : « On continue ? (o/n) » (26). Personne n'était dans la cabine.
+- **Lucien**, l'ancien chef, est sorti une minute, le 27 mai 1997, chercher de l'eau chaude : Aube naissait. Le train est reparti sans lui. C'est l'homme au thermos, qui court le long du quai toutes les nuits. Il ne crie pas « minus », il crie « terminus » (30). Il se casse une jambe quand les freins hurlent (22, 24).
+- **M. Composteur** le savait : il a vu la plaque, il a ouvert la bouche, et la petite a crié (20). « Tant que personne ne le savait, personne n'avait dépassé son arrêt. » D'où les droits retirés la nuit (16), le plan avalé (19) et les amendes cachées (20).
+- **Les pancartes**, des deux côtés de la vitre, chaque nuit, à la même seconde : ARRÊTEZ-VOUS ! (7), ON MONTE ICI / ON DESCEND ICI (8), ON VOUS ATTEND (9), ARRÊTEZ DE NOUS COPIER (10), POURQUOI NE VOUS ARRÊTEZ-VOUS PAS ? (12), LE TRAIN, C'EST NOUS ! / ON A EU PEUR (21), TU PEUX T'ASSEOIR / IL EST ICI (24).
+- **La fin** (31) : Solange tire la poignée. « Je vous avais dit que je revenais tout de suite. — Tu en as mis, du temps. » Aube, née à bord, n'a jamais vu le jour ; le ciel change de couleur. Derniers mots : « Et ça, qu'est-ce que c'est ? — Ça ? C'est toi. »
+
+Les autres : Solange, sa tasse vide ; Malle, le troll de la consigne ; Mme Louche, du buffet ; M. Ponce, sa réunion ; la mariée, qu'Edmond attend sur le quai ; Manuel, plat comme une page, qui « sait tout, ne raconte rien ».
+L'épisode *n* se joue le soir du 25 mai + *n* 2028 et finit par le passage de 3 h 07, le lendemain (11, 12 et 14 se jouent juste après) : le 1 est la nuit du 26 au 27 mai, le 31 celle du 25 au 26 juin, la dernière ; le pont est démonté à 3 h 30. Le train s'arrête le 12 juin à 23 h 40 (18), et repart le 15 à la même heure (21).
 
 ## Ce que chaque épisode a promis
 
@@ -1923,8 +1940,39 @@ L'épisode *n* est le 25 avril + *n* 2028 : le 1 est le mercredi 26 avril, le 6 
 | UML 29 | au registre des parapluies perdus : une toute petite fille dit que c'est à elle | leçon 30 : où est Pot-de-Colle, aujourd'hui ? |
 | UML 30 | P. Decolle, lu tout haut ; son mot : « je viendrai le déposer, enfin » | leçon 31 : à minuit, tout est scellé |
 | UML 31 | « Ce n'est pas mon écriture. » Il ne manque personne | rien : le livre est fini |
+| Linux 1 | 3 h 07 : il passe, et ne s'arrête pas. « Il est sorti une minute » | leçon 2 : un mot de l'ancien chef |
+| Linux 2 | « Je reviens tout de suite », 27 mai 1997 | leçon 3 : sous le plancher, les réglages de la machine |
+| Linux 3 | l'aiguille est sur 42, et personne ne sait de quoi | leçon 4 : s'il s'arrête, on aura une minute pour charger |
+| Linux 4 | un billet pour trois ; « On dirait Edmond » | leçon 5 : combien de nuits ? un journal tiède |
+| Linux 5 | onze mille trois cent vingt-sept nuits ; une seule fois, il s'est arrêté | leçon 6 : chercher un ordre dont on ne sait pas le nom : Manuel |
+| Linux 6 | `frein`, section 8 ; il n'est pas installé | leçon 7 : demander, tout simplement |
+| Linux 7 | ARRÊTEZ-VOUS ! des deux côtés de la vitre | leçon 8 : demander mieux |
+| Linux 8 | la trappe, et un courant d'air ; M. Composteur | leçon 9 : le carnet d'Aube : ce que crie l'homme |
+| Linux 9 | « …MINUS ! », douze fois sur vingt-deux | leçon 10 : r.tr..v..ll.s : où va ce train ? |
+| Linux 10 | « Tirez la poignée rouge » ; Retrouvailles | leçon 11 : les prendre en photo |
+| Linux 11 | des pigeons, un banc, une plaque : …VAILLES | leçon 12 : l'homme court bizarrement |
+| Linux 12 | il court à l'envers ; « on dirait qu'il court après nous » | leçon 13 : un télégramme |
+| Linux 13 | la ligne ferme le 26 juin ; vers 2 h 20, le plancher sonne creux | leçon 14 : mesurer le train |
+| Linux 14 | quarante-deux, comme le cadran | leçon 15 : qui est qui |
+| Linux 15 | « chef de train » ; Vagabonde, 307, traction ; quarante-neuf pains | leçon 16 : un bruit : toutes les portes |
+| Linux 16 | M. Composteur, et ses confettis. « Pas celle-là. S'il vous plaît » | leçon 17 : la petite porte grise est à root |
+| Linux 17 | « Vagabonde, roule jusqu'à nouvel ordre. L. » ; les chaussons | leçon 18 : un ordre qui montre tout ce qui tourne, un autre qui y met fin |
+| Linux 18 | tout s'arrête, sur un mur ; 3 h 07, et rien ne passe | leçon 19 : les plans : celui de la gare, et celui du train |
+| Linux 19 | « On est le train » | leçon 20 : les papiers cachés de M. Composteur |
+| Linux 20 | il avait vu la plaque, en 1997 | leçon 21 : et eux, sur le quai ? repartir à la bonne heure |
+| Linux 21 | LE TRAIN, C'EST NOUS ! / ON A EU PEUR | leçon 22 : apprendre à s'arrêter |
+| Linux 22 | trois cents mètres trop loin | leçon 23 : que la machine le fasse, et prévienne tout le monde |
+| Linux 23 | « Prochain arrêt : Retrouvailles » | leçon 24 : il n'est plus sur les photos |
+| Linux 24 | une jambe dans le plâtre ; IL EST ICI | leçon 25 : ralentir petit à petit |
+| Linux 25 | trois, deux, un, des deux côtés de la vitre | leçon 26 : Vagabonde a une question |
+| Linux 26 | « On continue ? » Personne n'avait jamais répondu | leçon 27 : quelqu'un de toujours exact : la voix |
+| Linux 27 | quatre cents mètres trop tôt ; une lampe répond, trois fois | leçon 28 : le frein, jamais installé |
+| Linux 28 | « Dépend de : patience, tact » | leçon 29 : il attend quelque chose |
+| Linux 29 | « Quai inconnu » ; « j'attends qu'on demande » | leçon 30 : quelqu'un sur le quai doit nous dire quand |
+| Linux 30 | TERMINUS ; « Elle a mes oreilles » | leçon 31 : il lèvera sa casquette |
+| Linux 31 | « Ça ? C'est toi » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain », « Dragon méchant », « Ça vient d'en haut » et « Il ne manque rien » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain », « Dragon méchant », « Ça vient d'en haut », « Il ne manque rien » et « Un train peut en cacher un autre » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

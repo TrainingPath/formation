@@ -9848,3 +9848,25 @@ Et aussi :
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   4 216 gestes, rien de caché ; contraste le plus bas, 4,89, sur 1 258 écrans, dans les deux thèmes ; aucune balise en toutes lettres.
 - Trente et une pannes provoquées une par une dans les épisodes, trois dans `uml.js` : trente-quatre vues.
+
+## Les jeux de Linux : « Un train peut en cacher un autre », 31 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Une petite annonce : « Gare de Vagabonde cherche chef de poste. Se présenter de nuit. » Un seul long couloir, des vitres noires, et quarante-sept personnes qui attendent un train depuis trente et un ans. Il passe toutes les nuits, à 3 h 07. Il ne s'arrête jamais. Et la ligne ferme dans un mois.
+
+- **La page est un vrai petit terminal.** On tape, la machine répond, les fichiers bougent, et c'est ce qui en reste qui est jugé : deux façons différentes de faire la même chose sont justes toutes les deux. `terminal.js` (nouveau, à la racine, sans réseau, 219 Ko) joue Bash, ses tubes, ses boucles, ses droits, ses processus, et une centaine de commandes. Ce qu'il ne sait pas, il le dit : « 🔧 », jamais un faux résultat. Les erreurs sont celles d'un vrai Linux, en anglais, suivies d'une phrase en français.
+- **Il est comparé au vrai Bash** à chaque vérification : une racine Ubuntu à part, de vrais fichiers, de vrais comptes, de vrais processus avec les mêmes numéros. Tous les ordres des épisodes, justes ou faux, et une liste de mille ordres, où l'on se trompe souvent : même affichage, au signe près. Les horaires de `cron` sont recalculés par une bibliothèque Python.
+- **Ce qui est simulé, et n'est pas comparé** : `apt`, `systemctl`, `journalctl`, `ping`, `ssh`, `scp`. Il faudrait un dépôt, un vrai système démarré, une deuxième machine.
+- **Chaque bonne réponse a été abîmée, 1 360 fois** : une option en moins, un mot échangé, des guillemets oubliés. Soixante-dix passaient encore ; ce sont d'autres écritures du même geste. Un but était trop lâche, et le petit terminal deux fois trop gentil : corrigés. Ces réponses abîmées ont aussi été tapées dans le vrai Bash : 135 messages différaient sur 1 298, il en reste une dizaine, où deux ordres d'un tube parlent en même temps.
+- Aucune page de leçon touchée.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 27 : « tu n'es pas « dans » ton dossier personnel ». Si : `cron` lance chaque tâche depuis le dossier personnel de son propriétaire (essayé avec le vrai `cron` d'Ubuntu 24.04). C'est le `PATH`, réduit à `/usr/bin:/bin`, qui fait échouer `sauvegarde.sh` tout court. Le conseil, des chemins absolus partout, reste bon.
+- Leçon 20 : `find . -size -1k`, « fichiers de moins de 1 Ko », ne trouve que les fichiers vides : `find` arrondit au kilo-octet supérieur.
+
+### Contrôles
+
+- 124 étapes ; 287 bonnes réponses acceptées, 441 vides ou fausses refusées avec un message utile ; 591 séances jouées dans le vrai Bash.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, et dans le fichier unique.
+  4 216 gestes, rien de caché ; contraste le plus bas, 4,98, sur 1 362 écrans, dans les deux thèmes ; aucune balise en toutes lettres.
+- Trente et une pannes provoquées une par une dans les épisodes, cinq dans `terminal.js` : trente-six vues.
