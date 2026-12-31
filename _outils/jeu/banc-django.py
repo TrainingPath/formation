@@ -2,7 +2,7 @@
 Rend, en JSON, { sortie, arret } : arret est la dernière ligne de l'erreur, « sans fin », ou rien.
 Une ligne « # port/models.py », ou « {# templates/page.html #} », ouvre un fichier du projet ; « # console » referme : ce qui n'est dans aucun fichier est joué à la fin, tables créées.
 Ce programme-là dispose de essayer("le vrai"), qui joue les fiches de tous les tests.py et affiche « le vrai : vert », « rouge » ou « aucun test trouvé »,
-et de visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER"), qui affiche ce que reçoit un vrai navigateur ; lire(…) n'en garde que le texte. dire(qs) écrit le SQL d'un QuerySet, abrégé comme dans les leçons.
+et de visiter("GET /salon/", "POST /diner/ plat=soupe", "ACTUALISER"), qui affiche ce que reçoit un navigateur ; lire(…) n'en garde que le texte. chrome("https://salon.example/") ouvre la page dans le vrai Chrome. dire(qs) écrit le SQL d'un QuerySet, abrégé comme dans les leçons.
 « # mysql », seul sur sa ligne : le vrai MySQL, dans une base à soi. MYSQL_MDP : le mot de passe de root, sur cette machine ; ou MYSQL_PRISE, le chemin de sa prise. ensemble(f, g) joue les deux à la même seconde, chacun avec sa connexion.
 Un dossier est une application ; les adresses sont dans le premier urls.py, celui de config d'abord ; un settings.py peut ajouter des réglages."""
 import contextlib, glob, html, importlib, io, json, logging, multiprocessing, os, re, signal, sys, tempfile, threading, time, traceback, unittest
@@ -87,6 +87,25 @@ def ensemble(*gens):
     for f in fils: f.join()
 
 
+def chrome(*adresses):
+    """Le vrai Chrome, devant ce projet servi pour de vrai, en http et en https. Toutes les adresses en .example y mènent : request.get_host() dit laquelle. Écrit ce que la page montre, une fois ses scripts et ses images passés."""
+    import ssl, subprocess
+    from django.core.handlers.wsgi import WSGIHandler
+    from django.core.servers.basehttp import ThreadedWSGIServer
+    from django.db import connections
+    from django.test.testcases import QuietWSGIRequestHandler
+    signal.alarm(40); base = connections["default"]; base.ensure_connection(); base.inc_thread_sharing(); regles, app = [], WSGIHandler()
+    subprocess.run(["openssl", "req", "-x509", "-newkey", "ec", "-pkeyopt", "ec_paramgen_curve:prime256v1", "-nodes", "-subj", "/CN=x", "-keyout", "tls.pem", "-out", "tls.crt"], check=True, capture_output=True)
+    for porte, schema in ((80, "http"), (443, "https")):
+        s = ThreadedWSGIServer(("127.0.0.1", 0), QuietWSGIRequestHandler, connections_override={"default": base})
+        if schema == "https": c = ssl.SSLContext(ssl.PROTOCOL_TLS_SERVER); c.load_cert_chain("tls.crt", "tls.pem"); s.socket = c.wrap_socket(s.socket, server_side=True)
+        s.set_app(lambda env, repondre, schema=schema: app({**env, "wsgi.url_scheme": schema}, repondre)); threading.Thread(target=s.serve_forever, daemon=True).start()
+        regles.append(f"MAP *:{porte} 127.0.0.1:{s.server_address[1]}")
+    for a in adresses:
+        vu = subprocess.run([os.environ.get("CHROME") or "google-chrome", "--headless=new", "--no-sandbox", "--disable-gpu", "--no-proxy-server", "--ignore-certificate-errors", "--host-resolver-rules=" + ", ".join(regles), "--user-data-dir=" + os.path.abspath("profil"), "--virtual-time-budget=8000", "--dump-dom", a], capture_output=True, text=True).stdout
+        print(" ".join(html.unescape(re.sub(r"<(script|style|title)\b.*?</\1>|<[^>]*>", " ", vu, flags=re.S)).split()))
+
+
 def monter(fichiers, base):
     for f, texte in fichiers.items():
         if f:
@@ -122,7 +141,7 @@ def jouer(travail):
         os.chdir(ici)
         try:
             fichiers = ranger(texte); monter(fichiers, base)
-            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "dire": dire, "ensemble": ensemble, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True)})
+            exec(compile(fichiers[None], "<jeu>", "exec"), {"__name__": "__main__", "essayer": essayer, "dire": dire, "ensemble": ensemble, "visiter": moi.visiter, "lire": lambda *d: moi.visiter(*d, texte=True), "chrome": chrome})
         except BaseException as e:
             arret = "sans fin" if str(e) == "sans fin" else traceback.format_exception_only(e)[-1].strip()
         os.chdir("/")
