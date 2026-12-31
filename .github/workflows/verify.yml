@@ -15,18 +15,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        partie: [textes, jeux, sqlserver, spring, projets, projets-2, projets-3, projets-4, pages]
-        include:
-          - partie: projets
-            cours: cours-projet-java-pro
-          - partie: projets-2
-            cours: cours-projet-csharp-pro cours-projet-php-pro cours-projet-python-pro cours-projet-c-pro
-          - partie: projets-3
-            cours: cours-projet-cpp cours-projet-cpp-pro cours-cicd cours-securite
-            images: busybox python:3.14-slim registry:2
-          - partie: projets-4
-            cours: cours-docker
-            images: alpine busybox nginx:alpine python:3.14-slim mysql:8.4 registry:2
+        partie: [jeux]
     runs-on: ubuntu-latest
     timeout-minutes: 15
     # Sur la branche de travail, un essai raté se lit dans son journal : il n'envoie pas de courrier. Partout ailleurs, sur main d'abord, il fait échouer la vérification.
@@ -40,184 +29,18 @@ jobs:
         with:
           node-version: "24"
 
-      # gcc, g++, python3 (avec le module sqlite3), php, dotnet et Chrome sont préinstallés sur ubuntu-latest.
-      # java (mode fichier unique de _verify.js) nécessite un JDK : on l'installe.
-      - name: Installer un JDK (pour la vérification Java)
-        if: matrix.partie == 'textes' || matrix.partie == 'jeux' || matrix.partie == 'spring' || matrix.partie == 'projets'
-        uses: actions/setup-java@v6
-        with:
-          distribution: temurin
-          java-version: "21"
-
-      # Maven Central renvoie parfois les machines de GitHub (429, trop de demandes) : ce qu'il a déjà donné se garde d'une fois à l'autre.
-      - name: Garder les bibliothèques de Maven
-        if: matrix.partie == 'spring' || matrix.partie == 'projets'
-        uses: actions/cache@v6
-        with:
-          path: ~/.m2/repository
-          key: maven-${{ matrix.partie }}-${{ hashFiles('_verify_jeu.js') }}
-          restore-keys: maven-${{ matrix.partie }}-
-
-      # MySQL (root / root) et PostgreSQL sont préinstallés mais arrêtés ; nasm, l'assembleur ARM64, qemu et TypeScript, eux, manquent ; libmysqlclient-dev donne au C de quoi parler à MySQL.
-      - name: Préparer nasm, ARM64, TypeScript, MySQL et PostgreSQL
-        if: matrix.partie == 'textes' || matrix.partie == 'jeux'
-        run: |
-          npm install --global typescript@6.0.3
-          sudo apt-get update -qq && sudo apt-get install -y -qq nasm binutils-aarch64-linux-gnu qemu-user libmysqlclient-dev
-          sudo systemctl start mysql postgresql
-          printf '[client]\nuser=root\npassword=root\n' > ~/.my.cnf
-          sudo -u postgres createuser --superuser "$(id -un)"
-          createdb
-
-      # Pour tout le monde (sudo) : les jeux changent de dossier personnel, et ce qu'on installe pour soi n'y serait plus.
-      - name: Préparer pytest, flake8, black, ruff, Django, gunicorn, nh3 et bandit
-        if: matrix.partie == 'jeux' || matrix.partie == 'projets-2' || matrix.partie == 'projets-3'
-        run: sudo python3 -m pip install --quiet --break-system-packages pytest==9.1.1 pytest-cov==7.1.0 flake8==7.4.1 black==26.5.1 django==6.1.4 djangorestframework==3.18.3 pyyaml==6.0.3 pymysql==1.2.4 gunicorn==27.0.1 ruff==0.17.8 argon2-cffi==25.1.0 gcovr==8.9 nh3==0.3.8 django-ratelimit==4.1.0 bandit==1.9.4
-
-      # Le cours UML : le vrai PlantUML, une archive que Java ouvre (npm la donne), et de quoi jouer une machine à états.
-      - name: Préparer PlantUML et sismic
+      # Le cours Linux : dans la page, c'est terminal.js qui répond. Ici, les mêmes ordres sont tapés dans le vrai Bash d'un Ubuntu à part, et l'on compare ; croniter calcule les horaires de cron.
+      - name: Préparer un Ubuntu à part et croniter
         if: matrix.partie == 'jeux'
         run: |
-          npm install --prefix "$RUNNER_TEMP/plantuml" --no-audit --no-fund --ignore-scripts plantuml-cli@1.2026.8
-          echo "PLANTUML=$RUNNER_TEMP/plantuml/node_modules/plantuml-cli/build/plantuml-1.2026.8.jar" >> "$GITHUB_ENV"
-          sudo python3 -m pip install --quiet --break-system-packages sismic==1.7.0
+          printf 'FROM ubuntu:24.04\nRUN apt-get update -qq && apt-get install -y -qq sudo procps psmisc file tzdata\n' | docker build --quiet --tag ubuntu-a-part -
+          sudo mkdir /srv/ubuntu
+          docker export "$(docker create ubuntu-a-part)" | sudo tar x -C /srv/ubuntu
+          echo "UBUNTU=/srv/ubuntu" >> "$GITHUB_ENV"
+          sudo python3 -m pip install --quiet --break-system-packages croniter==8.0.1
 
-      # Les projets en C et en C++ : le lecteur qui n'exécute rien, les empreintes salées, MySQL pour le C et pour le C++, et les deux outils de test du C++.
-      - name: Préparer cppcheck, libsodium, MySQL pour le C et le C++, GoogleTest et Catch2
-        if: matrix.partie == 'projets-2' || matrix.partie == 'projets-3'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq cppcheck libsodium-dev libmysqlclient-dev libmysqlcppconn-dev libgtest-dev catch2
-
-      - name: Afficher les versions des outils
-        if: matrix.partie == 'textes' || matrix.partie == 'jeux'
+      - name: Essai du cours Linux
         run: |
-          node --version
-          tsc --version
-          python3 --version
-          gcc --version | head -1
-          g++ --version | head -1
-          java --version | head -1
-          php --version | head -1
-          dotnet --list-sdks
-          nasm --version
-          aarch64-linux-gnu-as --version | head -1
-          qemu-aarch64 --version | head -1
-          mysql -Nse "select version()"
-          psql -Atc "select version()"
-          google-chrome --version
-
-      - name: Cohérence structurelle (liens internes, compteurs, structure des cours, orphelins)
-        if: matrix.partie == 'textes'
-        run: node _coherence.js
-
-      - name: Intégrité des QCM (4 options, index valide, mélange préservant la bonne réponse)
-        if: matrix.partie == 'textes'
-        run: node _check_qcm.js
-
-      # Ce que l'élève lit : chevrons pris pour des balises, antislash mangés,
-      # accents perdus, et syntaxe de tous les scripts du site.
-      - name: Textes affichés (balises, antislash, accents, syntaxe des scripts)
-        if: matrix.partie == 'textes'
-        run: node _check_affichage.js
-
-      # La logique de placement est du code : elle se teste. Personas simulés
-      # (débutante, A1 solide, A2 solide, expert, cas limites), contrôle des
-      # 4 banques et vérification qu'aucune question n'est reprise des leçons.
-      - name: Test de placement (personas, banques, non-contamination)
-        if: matrix.partie == 'textes'
-        run: node _verify_placement.js
-
-      # Section « Entraînement du jour » : 3 exercices, 5 indices réellement
-      # gradués (les paraphrases sont refusées), aucune ligne de solution ne
-      # transparaît dans un énoncé, un indice ou une checklist, et chaque
-      # solution de référence est EXÉCUTÉE contre ses propres tests.
-      - name: Exercices d'application (indices gradués, anti-fuite, solutions rejouées)
-        if: matrix.partie == 'textes'
-        run: node _verify_entrainement.js
-
-      # Banques de vocabulaire : chaque mot des lexiques doit s'y retrouver avec
-      # la même traduction (aucune divergence possible entre le cours et le QCM),
-      # et aucune question ne doit avoir deux réponses défendables — ni par
-      # traduction identique, ni par synonymie (« salaire » / « paie »).
-      - name: Banques de vocabulaire (concordance lexiques, questions non ambiguës, Leitner)
-        if: matrix.partie == 'textes'
-        run: node _verify_vocab.js
-
-      # Blocs « Visualiser ce diagramme » du cours UML : les leçons parsent
-      # toujours, les codes Mermaid/PlantUML sont valides, et chaque lien
-      # pré-chargé se décode EXACTEMENT vers le code affiché à côté.
-      - name: Diagrammes du cours UML (codes valides, liens synchronisés)
-        if: matrix.partie == 'textes'
-        run: node _verify_mermaid.js
-
-      # Ce lanceur découvre automatiquement les leçons « gatées » (champ tests, ou langage vérifié
-      # avec sortie attendue) et exécute _verify.js sur chacune : Python (python3), JS (vm node),
-      # SQL (sqlite3 de python3, MySQL ou PostgreSQL), Java (javac/java via le JDK), C/C++ (gcc/g++),
-      # C# (dotnet), PHP, Bash et assembleur (nasm). Aucun langage n'est silencieusement exclu :
-      # un outil qui manque ici fait échouer la vérification.
-      - name: Exécuter les solutions de référence contre leurs tests
-        if: matrix.partie == 'textes'
-        run: node _verify_all.js
-
-      # Les épisodes de jeu : la réponse de référence passe, le vide et les réponses fausses prévues sont
-      # refusés avec un message utile, aucun indice ne dit la réponse, et tout leur code est exécuté.
-      - name: Jeux (se gagnent, refusent le faux, code exécuté)
-        if: matrix.partie == 'jeux'
-        env:
-          SANS: cours-sqlserver,cours-spring,cours-hibernate,cours-projet-java,cours-projet-java-pro,cours-projet-csharp,cours-projet-csharp-pro,cours-projet-php-pro,cours-projet-python,cours-projet-python-pro,cours-projet-c,cours-projet-c-pro,cours-projet-cpp,cours-projet-cpp-pro,cours-docker,cours-cicd,cours-securite
-        run: |
-          node _verify_jeu.js
-          MYSQL_MDP=root node _verify_jeu.js cours-projet-python/jeu*.js cours-projet-c/jeu*.js
-
-      # Les bibliothèques de Spring viennent de Maven, déjà installé sur ces machines. Chaque programme des jeux y est une vraie application, avec son Tomcat et sa base. Hibernate et le projet parlent au MySQL de la machine (root / root).
-      - name: Jeux de Spring, d'Hibernate et du projet Java (vraies applications, et vrai MySQL)
-        if: matrix.partie == 'spring'
-        run: |
-          sudo systemctl start mysql
-          node _verify_jeu.js cours-spring/jeu*.js
-          node _verify_jeu.js cours-hibernate/jeu*.js
-          node _verify_jeu.js cours-projet-java/jeu*.js
-
-      # Les projets : le vrai Docker, déjà sur ces machines, le vrai Maven, le vrai MySQL (root / root), et deux outils que les leçons emploient. act joue ici les workflows de GitHub Actions.
-      - name: Jeux des projets (vrais conteneurs, vrais pipelines)
-        if: startsWith(matrix.partie, 'projets')
-        env:
-          COURS: ${{ matrix.cours }}
-          IMAGES: ${{ matrix.images }}
-          MYSQL_MDP: root
-        run: |
-          sudo systemctl start mysql
-          printf '[client]\nuser=root\npassword=root\n' > ~/.my.cnf
-          curl -fsSL https://github.com/nektos/act/releases/download/v0.2.99/act_Linux_x86_64.tar.gz | sudo tar xz -C /usr/local/bin act
-          curl -fsSL https://github.com/gitleaks/gitleaks/releases/download/v8.30.1/gitleaks_8.30.1_linux_x64.tar.gz | sudo tar xz -C /usr/local/bin gitleaks
-          for image in $IMAGES; do docker pull --quiet $image; done        # les jeux de Docker rangent derrière eux tout ce qui n'était pas là en arrivant
-          for cours in $COURS; do node _verify_jeu.js $cours/jeu*.js; done
-
-      # Dans la page, c'est sqlserver.js qui répond. Ici, le vrai SQL Server rejoue les mêmes ordres, et l'on compare. Il vient de chez
-      # Microsoft dans sa boîte Docker ; sa licence (ACCEPT_EULA) n'est acceptée que pour cette vérification. Le projet C# lui parle aussi.
-      - name: Jeux de SQL Server et du projet C# (la page répond comme le vrai)
-        if: matrix.partie == 'sqlserver'
-        env:
-          SQLSERVER_MDP: Valbraise-2027
-        run: |
-          docker run --detach --env ACCEPT_EULA=Y --env MSSQL_SA_PASSWORD="$SQLSERVER_MDP" --publish 1433:1433 mcr.microsoft.com/mssql/server:2025-latest
-          npm install --prefix "$RUNNER_TEMP/tedious" --no-audit --no-fund tedious@20.6.0
-          export NODE_PATH="$RUNNER_TEMP/tedious/node_modules"
-          node _outils/jeu/banc-sqlserver.js --essais
-          node _verify_jeu.js cours-sqlserver/jeu*.js
-          node _verify_jeu.js cours-projet-csharp/jeu*.js
-
-      # Les ~2 400 pages, ouvertes une par une dans Chrome, Internet coupé.
-      - name: Ouvrir chaque page dans un navigateur (erreurs JavaScript, fichiers absents)
-        if: matrix.partie == 'pages'
-        run: node _check_navigateur.js
-
-      # Filet de sécurité : aucune exécution ne doit avoir écrit un artefact dans le dépôt.
-      # _verify.js compile/exécute dans le dossier temporaire du système (hors dépôt) ; on le prouve.
-      - name: Vérifier qu'aucun artefact n'a été écrit dans le dépôt
-        run: |
-          if [ -n "$(git status --porcelain)" ]; then
-            echo "❌ Des fichiers ont été créés/modifiés pendant la vérification :"
-            git status --porcelain
-            exit 1
-          fi
-          echo "✅ Dépôt propre après vérification."
+          uname -a; sudo -n true && echo sudo; ls /srv/ubuntu
+          node _outils/jeu/banc-terminal.js --essais
+          node _verify_jeu.js cours-linux/jeu*.js

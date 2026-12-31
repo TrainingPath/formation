@@ -26,13 +26,14 @@ let ou;
 const ko = quoi => problemes.push(ou + " : " + quoi);
 
 /* ---------- A. forme : [champs requis, champs permis] ---------- */
-const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur moteur projet"];
-const ETAPE = ["type recit demande indices reussite", "base tables compare moteur"];
+const EPISODE = ["livre titre decor debut but etapes fin acquis suite", "avant base decorFin serveur moteur projet monde"];
+const ETAPE = ["type recit demande indices reussite", "base tables compare moteur monde place"];
 const SORTES = {
   requete: ["solution attendu faux", "nomme trie exige voir ensuite"],
   ecrire: ["reponses faux", "comme montre preuve exige"],
   toucher: ["choix", "code titre colonnes montre preuve"],
-  ordonner: ["morceaux", "code intrus montre preuve"]
+  ordonner: ["morceaux", "code intrus montre preuve"],
+  taper: ["but solution faux", "aussi exige deja montre"]
 };
 const MOTS = { debut: 60, recit: 40, demande: 25, reussite: 35, trouve: 20, fin: 55, suite: 50 };     // un jeu ne se gagne pas en lisant
 const longueur = html => (texte(html).match(/[\p{L}\d'’]+/gu) || []).length;
@@ -115,6 +116,18 @@ const JUGES = {
     refuser(e, m.slice().reverse(), "l'ordre inverse");
     refuser(e, m.slice(0, -1), "une réponse incomplète");
     intrus.forEach(x => refuser(e, m.slice(0, -1).concat(x.t), "l'intrus « " + x.t + " »", x.non));
+  },
+  /* Une séance dans le terminal. À la fin, un vrai Bash tape les mêmes ordres, et l'on compare : memesServeurs. */
+  taper(e) {
+    const b = e.but, dit = l => "« " + [].concat(l).join(" ⏎ ").replace(/\n/g, " ⏎ ") + " »", bons = [e.solution, ...(e.aussi || []).map(l => [].concat(l))], jouer = l => {
+      const s = Jeu.seance(e, l).slice(e.deja.length); inscrire("terminal", { monde: e.monde, entrees: [...e.deja, ...l] }); compte.programmes++; if (s.some(r => r.ailleurs)) ko("le petit terminal ne connaît pas " + dit(l));
+      if (process.argv.includes("--voir")) console.log(ou.replace(/.*étape /, "étape ") + (bons.includes(l) ? " ✓ " : " ✗ ") + s.map(r => r.invite + r.texte + "\n" + r.sortie).join("").replace(/\uE010/g, "").trimEnd().replace(/\n/g, "\n        ")); return l; };
+    if (!e.faux.length) ko("aucune réponse fausse prévue");
+    if (b.affiche === undefined && !b.noms && !b.vu && b.voir === undefined || (b.voir === undefined) !== (b.donne === undefined)) ko("« but » demande « affiche », « noms », « vu », ou « voir » et « donne »");
+    bons.forEach(l => accepter(e, jouer(l), dit(l)));
+    e.solution.slice(1).forEach((x, i) => refuser(e, e.solution.slice(0, i + 1), "la solution, arrêtée en chemin"));
+    refuser(e, [], RIEN); e.faux.forEach(f => refuser(e, jouer([].concat(f.t)), dit(f.t), f.non));
+    ["ls", "ls -a", "ls -la", "cat *", "cat .*", "history", "ls /"].filter(x => !bons.flat().includes(x) && Jeu.juger(e, [x])[0]).forEach(x => ko("le but s'atteint sans le geste de la leçon : « " + x + " »"));
   }
 };
 
@@ -251,6 +264,7 @@ const docker = () => conteneurs = conteneurs === undefined ? spawnSync("docker",
 const BANCS = {
   mysql: () => { }, merise: () => { }, uml: () => { },               // mysql.js, ici, et le vrai à la fin : memesServeurs. merise.js fait ses tables avec lui ; uml.js, comparé au vrai PlantUML
   sqlserver: () => { },
+  terminal: () => { },                                             // terminal.js, ici, et un vrai Bash à la fin
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
   python: () => ["python3", ["-c", Python.HARNAIS + "\nprint(json.dumps([json.loads(jouer(*x)) for x in json.load(sys.stdin)]))"]],       // comme dans la page
   /* Une page jetable, ouverte dans Chrome : le même web.js que dans la leçon. L'heure y avance toute seule, on n'attend rien. */
@@ -350,6 +364,9 @@ function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou || ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
   if (lang === "merise") return programmes.map(p => { const M = require("./merise.js"); ou = p.ou || ou; try { const { base, ordres } = M.passer(p.texte, p.preuve.file); inscrire("mysql", { base, ordre: "SELECT 'la file' AS passe;", ensuite: ordres }); } catch (x) { if (!x.dit) throw x; } return M.jouer(p.texte, "", p.preuve); });
+  if (lang === "terminal") return programmes.map(p => { ou = p.ou || ou; const M = Jeu.seJoue(p), c = p.preuve.cron;
+    if (!c) inscrire(lang, { monde: p.preuve.monde || {}, entrees: M.saisies(p.texte, p.preuve) }); else for (const l of p.texte.split("\n").filter(l => l.trim() && !/^\s*#/.test(l))) { inscrire(lang, { cron: l, de: c.de, n: c.n || 3 }); const o = l.trim().match(/^(?:\S+\s+){5}(.*)$/); if (c.voir && o && !/&>/.test(l)) inscrire(lang, { monde: p.preuve.monde || {}, entrees: M.essaiCron(p.preuve, o[1]) }); }
+    return M.de().jouer(p.texte, "", p.preuve); });
   if (lang === "uml") return programmes.map(p => { ou = p.ou || ou; const r = Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); if (r.erreur === undefined) for (const texte of [p.texte, p.preuve.classes, p.preuve.sequence]) if (texte) inscrire("uml", { texte, file: texte === p.texte ? p.preuve.file : [{}] }); return r; });
   if (/^(python|php|typescript|c|cpp|bash|gitignore|compose|actions|dockerfile|atelier|django(-html)?|laravel|blade|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
@@ -385,7 +402,8 @@ const ordres = m => m.length < 6 ? dispositions(m) : [m, ...m.flatMap((x, i) => 
 const { TROU, percer, entier: enPlace } = Jeu;
 function programmes(e, base) {
   const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
-  if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
+  if (p && p.lang === "terminal" && p.sortie === undefined && !(e.type === "toucher" && !e.code) && e.comme !== "sortie") ko("il manque « sortie » : ce que le terminal doit montrer, écrit à la main");
+  if (!p) { if (e.code || e.montre && e.type !== "taper" || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (e.type === "toucher" && !e.code && p.sortie !== undefined && e.choix.some(c => !c.oui && texte(c.t).trim() === String(p.sortie).trim())) ko("la sortie prouvée est celle d'un mauvais choix : « " + p.sortie + " »");
   if (e.type === "ecrire" && !e.comme && p.sortie !== undefined && !e.reponses.some(r => motif(r, "iu").test(p.sortie))) ko("la réponse « " + e.reponses[0] + " » ne se lit pas dans ce que la preuve affiche : « " + p.sortie + " »");
   if (p.moteur in BANCS) return [{ lang: p.moteur, dit: e.reponses[0], texte: e.reponses[0], preuve: { lang: p.moteur, base, voir: p.voir }, juste: true, attendu: p.attendu.lignes.map(l => l.join(" | ")).join("\n") }];
@@ -471,8 +489,8 @@ function memePytest() {
 const serre = s => texte(s).replace(/\s+/g, " "), motif = (r, options) => new RegExp("(?<![\\p{L}\\d]|\\d\\.)" + r.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d]|\\.\\d)", options);      // « 1 » n'est pas écrit dans « 1.1.0 »
 function secret(e, carnet) {
   if (e.type === "toucher") return;                                // la réponse y est à l'écran, parmi les autres
-  for (const r of e.reponses || [Jeu.solution(e)]) {
-    const code = e.code || e.comme === "code", fuite = [e.recit, e.demande, ...e.indices, ...carnet].find(t => motif(code ? r.replace(/\s+/g, " ") : serre(r), code ? "u" : "iu").test(serre(t)));
+  for (const r of e.reponses || (e.type === "taper" ? [e.solution[e.solution.length - 1], ...e.solution.filter(l => / /.test(l))] : [Jeu.solution(e)])) {
+    const code = e.code || e.comme === "code" || e.type === "taper", fuite = [e.recit, e.demande, ...e.indices, ...carnet].find(t => motif(code ? r.replace(/\s+/g, " ") : serre(r), code ? "u" : "iu").test(serre(t)));
     if (fuite) ko("la réponse est déjà écrite : « " + serre(fuite) + " »");
   }
 }
@@ -501,7 +519,7 @@ function episode(nom, source) {
     if (e.indices.length !== 3 || new Set(e.indices.map(serre)).size !== 3 || !e.indices.every(x => serre(x).trim())) ko("il faut 3 indices, tous différents");
     const large = [].concat(e.montre || []).filter(l => /^\s*(\/\/|#|--|;).*\S {2,}\S/.test(l) && l.length > 33);
     if (large.length > 1) ko("une petite table de plus de 33 signes se casse sur un téléphone : « " + large[0] + " »");
-    if (i === N - 1 && !/requete|ecrire/.test(e.type)) ko("la dernière étape demande d'écrire le geste de la leçon : requete ou ecrire");
+    if (i === N - 1 && !/requete|ecrire|taper/.test(e.type)) ko("la dernière étape demande de faire le geste de la leçon : requete, ecrire ou taper");
     const base = [jeu.base, e.base].join("\n");                        // la même que dans la page
     JUGES[e.type](e, base);
     secret(e, carnet);

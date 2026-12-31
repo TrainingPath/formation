@@ -204,6 +204,34 @@ var Jeu = (function () {
     vue: (e, t, r) => r.lignes.length ? [tableau({ titre: "", colonnes: r.colonnes || ["qui se présente", "le modèle répond"], lignes: r.lignes })] : [] };
   /* Le cours UML : la même chose, avec uml.js, qui lit PlantUML et joue le plan. */
   MOTEURS.uml = { ...MOTEURS.merise, champ: "Ton plan…", de: () => typeof Uml === "undefined" ? require("./uml.js") : Uml, plat: s => MOTEURS.uml.de().plat(s), titre: "On joue le plan :" };
+  /* Le cours Linux : terminal.js est un petit Linux. Il part du monde de l'épisode (monde), où l'on a déjà tapé quelque chose (deja). Un script est posé
+     dans son fichier (preuve.fichier), puis lancé par les ordres de preuve.lancer ; sans fichier, le texte se tape tel quel. */
+  const linux = () => typeof Terminal === "undefined" ? require("./terminal.js") : Terminal, uni = s => s.replace(/\uE010/g, "");       // \uE010 : ce qui suit, c'est toi qui l'as tapé
+  const poserFichier = (f, t) => "printf '%s\\n' " + t.split("\n").map(l => "'" + l.replace(/'/g, "'\\''") + "'").join(" ") + " > " + f;
+  MOTEURS.terminal = { titre: "Dans le terminal :", champ: "Ton script…", essaiCron: (p, o) => essaiCron(p, o), relire: s => s, plat: s => droit(s).split("\n").map(l => l.trim().replace(/\s+/g, " ")).filter(Boolean).join("⏎"), expliquer: s => linux().expliquer(s), saisies: (texte, { deja = [], fichier, lancer }) => [...deja, ...(fichier ? [poserFichier(fichier, texte), ...lancer] : [texte])], de: () => ({ jouer(texte, entree, p) {
+    if (p.cron) return horaires(texte, p);
+    const l = linux().jouer(p.monde || {}, MOTEURS.terminal.saisies(texte, p)).slice((p.deja || []).length + !!p.fichier), d = l[l.length - 1] || {};
+    return { sortie: uni(l.map(r => (p.fichier ? r.invite + r.texte.split("\n")[0] + "\n" : "") + r.sortie).join("")), arret: d.attend ? "Il attend encore une réponse." : d.suite ? "Quelque chose est ouvert, et n'est jamais refermé." : "" };
+  } }) };
+  /* preuve.cron : le texte est une crontab. On en donne les prochains passages, à partir de « de » ; avec « voir », on lance l'ordre une fois comme le fait cron
+     (par sh, depuis le dossier personnel, avec un PATH réduit), et l'on regarde ce qu'il en reste. */
+  function horaires(texte, p) {
+    const T = linux(), { de, n = 3, voir } = p.cron, l = texte.split("\n").filter(x => x.trim() && !/^\s*#/.test(x)), q = l.map(x => T.passages(x, de, n)), rate = q.findIndex(x => !x);
+    if (rate >= 0) return { sortie: "", dit: "« " + l[rate].trim() + " » : cinq champs d'horaire, séparés par des espaces, puis l'ordre." };
+    if (l.some(x => /&>/.test(x))) return { sortie: "", dit: "« &amp;&gt; » est un raccourci de Bash. Or cron ne parle pas Bash : il lance un interpréteur plus ancien, qui ne le connaît pas. Écris les deux canaux en entier." };
+    const quand = q.flatMap((x, i) => x.map(t => [t, l[i].trim().replace(/^(@\w+|(\S+\s+){4}\S+)\s+/, "")])).sort((x, y) => x[0] - y[0]).slice(0, n), fait = voir ? T.jouer(p.monde || {}, essaiCron(p, quand[0][1])).pop().sortie : "";
+    return { sortie: quand.map(([t, o]) => T.dater(t, "%a %d %b, %H:%M") + (voir ? "" : "  " + o)).join("\n") + (voir ? "\n" + voir + " :\n" + uni(fait) : ""), arret: "" };
+  }
+  const essaiCron = (p, ordre) => [...(p.deja || []), "cd", "PATH=/usr/bin:/bin sh -c '" + ordre.replace(/'/g, "'\\''") + "'", p.cron.voir];
+  /* Chaque étape d'une séance reprend le monde là où les solutions des précédentes l'ont laissé. « place » : ce qui s'y tape encore, sans le montrer. */
+  function enchainer(jeu) {
+    let deja = [];
+    for (const e of jeu.etapes) {
+      const p = e.type === "taper" ? e : (e.preuve || {}).lang === "terminal" ? e.preuve : null; if (!p) continue;
+      p.monde = { ...jeu.monde, ...e.monde, fichiers: { ...jeu.monde.fichiers, ...(e.monde || {}).fichiers } }; p.deja = deja = [...deja, ...(e.place || [])];
+      if (p === e) deja = [...deja, ...e.solution]; else if (p.fichier) deja = [...deja, poserFichier(p.fichier, entier(e, e.reponses ? e.reponses[0] : solution(e)))];      // le script reste ; ses essais, non
+    }
+  }
   /* Les cours sur MySQL et SQL Server : mysql.js et sqlserver.js répondent comme les vrais. SERVEURS joue l'ordre d'une requête, et MOTEURS les autres étapes. */
   const SERVEURS = { mysql: () => typeof MySQL === "undefined" ? require("./mysql.js") : MySQL, sqlserver: () => typeof SqlServer === "undefined" ? require("./sqlserver.js") : SqlServer };
   const table = ({ resultats }) => resultats.filter(x => x.lignes && x.lignes.length).pop() || {};
@@ -219,10 +247,10 @@ var Jeu = (function () {
   };
   const seJoue = e => MOTEURS[(e.preuve || {}).lang], entier = (e, r) => percer(e.preuve.dans, percer(e.montre, r));
   const lancer = (e, r) => seJoue(e).de().jouer(entier(e, r), e.preuve.entree, e.preuve);                // le résultat, ou sa promesse
-  const equiper = jeu => { jeu.etapes.forEach(e => { if (jeu.serveur && (e.preuve || {}).lang === "http") e.preuve.serveur = { ...jeu.serveur, ...e.preuve.serveur };      // le serveur de l'épisode, et ce que l'étape y change
+  const equiper = jeu => { if (jeu.monde) enchainer(jeu); jeu.etapes.forEach(e => { if (jeu.serveur && (e.preuve || {}).lang === "http") e.preuve.serveur = { ...jeu.serveur, ...e.preuve.serveur };      // le serveur de l'épisode, et ce que l'étape y change
     if (jeu.moteur) { const base = [jeu.base, e.base].join("\n"); e.moteur = jeu.moteur; if (e.preuve) e.preuve.base = base; if (e.type === "requete") { const { colonnes, lignes } = servir(jeu.moteur, base, e.solution, e); e.attendu = { colonnes, lignes }; } }      // ce qu'on attend, c'est ce que rend la solution
   }); return jeu; };
-  const parSolution = lang => /^(http|merise|uml)$/.test(lang) || lang in SERVEURS, attendue = e => e.preuve.sortie !== undefined || !parSolution(e.preuve.lang) ? e.preuve.sortie : lancer(e, e.reponses ? e.reponses[0] : e.morceaux ? e.morceaux.join("\n") : e.choix.find(c => c.oui).t).sortie;
+  const parSolution = lang => /^(http|merise|uml|terminal)$/.test(lang) || lang in SERVEURS, attendue = e => e.preuve.sortie !== undefined || !parSolution(e.preuve.lang) ? e.preuve.sortie : lancer(e, e.reponses ? e.reponses[0] : e.morceaux ? e.morceaux.join("\n") : e.choix.find(c => c.oui).t).sortie;
   /* r : ce que le programme vient de faire. Sans lui (le fichier unique, où Python ne tourne pas), on compare. */
   function jouee(e, v, r) {
     const { plat, relire } = seJoue(e), connue = e.faux.find(f => f.non && plat(f.t) === plat(v));
@@ -230,7 +258,8 @@ var Jeu = (function () {
     if (!r) return e.reponses.some(a => plat(a) === plat(v)) ? [true] : [false, "Ici, sans Internet, Python ne tourne pas : la page compare, et ta réponse n'est pas écrite comme la sienne. Elle est peut-être juste !"];
     const dit = r.dit || r.erreur || r.arret, x = sortie(r.sortie || ""), y = sortie(attendue(e)), i = x.findIndex((l, k) => l !== y[k]);
     if (dit && e.moteur) return [false, traduire(dit, e)];
-    if (dit) return [false, "<code>" + net(r.extrait || "") + "</code> : " + net(dit)];
+    if (dit) return [false, (r.extrait ? "<code>" + net(r.extrait) + "</code> : " : "") + net(dit)];
+    const plainte = seJoue(e).expliquer && x.find(l => !y.includes(l) && seJoue(e).expliquer(l)); if (plainte) return [false, "<code>" + net(plainte) + "</code> : " + seJoue(e).expliquer(plainte)];
     if (x.join("\n") !== y.join("\n")) return [false, i < 0 ? "C'est juste jusque-là, mais il manque des lignes." : y[i] === undefined ? "Il y a des lignes de trop." : "À la ligne " + (i + 1) + ", on attend « " + net(y[i]) + " », et on lit « " + net(x[i]) + " »."];
     return e.exige && !RegExp(e.exige.motif).test(relire(v).trim()) ? [false, e.exige.non] : [true];
   }
@@ -251,7 +280,25 @@ var Jeu = (function () {
     return [false, intrus ? intrus.non : k === t.length ? "Tout est bien placé jusqu'ici. Il manque la suite." : k ? (k > 1 ? "Les " + k + " premiers morceaux sont bien placés" : "Le premier morceau est bien placé") + ". Ça coince juste après." : "On ne commence pas par celui-là."];
   }
 
-  const JUGES = { requete, ecrire, toucher, ordonner };
+  /* Une séance au clavier : on rejoue tout ce qui a été tapé, et l'on regarde où cela mène, pas quels ordres ont été choisis. but.affiche : ce que le dernier ordre
+     doit montrer, exactement ; but.noms : les noms qu'il doit montrer, dans n'importe quel ordre ; but.vu : ce qu'on doit y lire ; but.voir et but.donne : un ordre que personne ne voit, lancé derrière, et sa réponse.
+     L'écrire soi-même avec echo ne compte pas, sauf si but.dicte. Rend [juste, message, « ce n'était pas une faute »]. */
+  const seance = (e, saisies, plus) => linux().jouer({ ...e.monde, ...plus }, [...e.deja, ...saisies], e.but), memes = (x, y) => sortie(uni(x)).join("\n") === sortie(y).join("\n"), dernier = t => [].concat(t).pop();
+  function taper(e, saisies) {
+    const l = seance(e, saisies), brut = l[l.length - 1] || { sortie: "" }, r = { ...brut, sortie: brut.rappel ? brut.sortie.slice(brut.rappel.length + 1) : brut.sortie }, b = e.but, tapee = dernier(saisies) || "", attendus = [].concat(b.affiche || [], b.vu || []), noms = t => uni(t).split(/\s+/).filter(Boolean).sort().join(" ");
+    if (!saisies.length || !tapee.trim()) return [false, "Tape un ordre, puis Entrée.", true];
+    if (r.attend === "clavier") return [false, "L'ordre tourne toujours, et garde la main. Pour l'arrêter : Ctrl + C.", true];
+    if (r.attend) return [false, "L'ordre te pose une question, et attend ta réponse.", true]; if (r.suite) return [false, "L'ordre n'est pas fini : Bash attend la suite.", true];
+    const la = (b.affiche === undefined || memes(r.sortie, b.affiche)) && (b.noms === undefined || noms(r.sortie) === noms(b.noms)) && [].concat(b.vu || []).every(t => uni(r.sortie).includes(t)) && (b.voir === undefined || memes(l.voir, b.donne));
+    if (la && !b.dicte && /^\s*(echo|printf)\b/.test(tapee) && attendus.some(t => tapee.includes(t.trim()))) return [false, "C'est toi qui viens de l'écrire : c'est au terminal de le dire."];
+    if (la) return e.exige && !RegExp(e.exige.motif).test(tapee) ? [false, e.exige.non] : [true];
+    const connue = e.faux.find(f => linux().pareil(dernier(f.t), tapee)); if (connue) return [false, connue.non];
+    const sens = linux().expliquer(r.sortie); if (sens && (r.code || r.ailleurs)) return [false, sens, r.ailleurs];
+    const perdu = b.voir !== undefined && !memes(seance(e, [...saisies, "cd " + seance(e, []).x.ici, ...e.solution]).voir, b.donne);
+    return [false, (/\^C$/.test(tapee) ? "L'ordre s'est arrêté, et le terminal est de nouveau à toi." : r.sortie.trim() ? "L'ordre a répondu." : r.code ? "L'ordre n'a rien trouvé." : "Pas un mot : c'est que l'ordre a fait ce que tu lui as dit.") + " Ce n'est pas encore ce qu'on te demande." + (perdu ? " Si tu t'es un peu perdu en route, « ↺ Repartir du début » remet tout en place." : ""), true];
+  }
+
+  const JUGES = { requete, ecrire, toucher, ordonner, taper };
   const juger = (e, reponse, vu) => JUGES[e.type](e, reponse, vu);                             // vu : les pièges d'une requête, ou ce qu'a fait le programme
 
   /* ---------- 2. le registre ---------- */
@@ -880,6 +927,27 @@ var Jeu = (function () {
   }
   const ZONES = {
     requete: e => saisie(e, "Ton ordre SQL…", 3, "*,='();"),
+    /* Le terminal : un écran, et une ligne où taper. Entrée lance ; ↑ et ↓ reprennent ce qui a été tapé ; Tab complète, quand il y a de quoi ; Ctrl + C arrête un ordre qui dure. */
+    taper(e, essayer) {
+      const signes = [...e.solution, ...e.faux.flatMap(f => f.t)].join(""), S = saisie(e, "Ton ordre…", 1, [..."/.-~|>*$\"'<&;=!?()[]{}:%+,^@#\\_"].filter(s => "/.-".includes(s) || signes.includes(s))), [c, touches] = S.zone, T = linux();
+      const boite = el("div", "jeu-console"), ecran = el("div", "jeu-ecran"), signe = el("label", "jeu-invite"), ligne = el("div", "jeu-saisie"), noms = el("div", "jeu-noms"); let saisies = [], x, attend = "", k = 0, ecrits = [];
+      ecran.setAttribute("role", "log"); c.id = "jeu-ordre"; signe.htmlFor = c.id; ligne.append(signe, c); boite.append(ecran, ligne, noms);
+      const large = () => { const g = el("span", "", "0".repeat(20)); boite.append(g); const n = Math.floor(ligne.clientWidth / (g.getBoundingClientRect().width / 20)); g.remove(); return n > 19 ? Math.min(n, 100) : 80; };
+      const tape = s => "<b>" + net(s) + "</b>", dire = r => { const [une, ...suite] = r.texte.slice(0, r.lu).replace(/\n$/, "").split("\n"); return [net(r.invite) + tape(une), ...suite.map(s => "> " + tape(s))].join("\n") + "\n" + net(r.sortie).replace(/\uE010([^\n]*)/g, (m, s) => "<b>" + s + "</b>"); };
+      function peindre() {
+        const l = seance(e, saisies, { largeur: large() }), siennes = l.slice(e.deja.length), d = siennes[siennes.length - 1] || {}, propre = siennes.map(r => r.efface).lastIndexOf(true); x = l.x; attend = d.attend || (d.suite ? "suite" : "");
+        const blocs = propre < 0 ? siennes.map(dire) : [net(siennes[propre].sortie), ...siennes.slice(propre + 1).map(dire)]; let reste = "", i = 0; if (attend === "reponse") blocs.push(blocs.pop().replace(/[^\n]*$/, m => { reste = m; return ""; }));
+        while (i < blocs.length && blocs[i] === ecrits[i]) i++; while (ecran.children.length > i) ecran.lastChild.remove(); blocs.slice(i).forEach(b => ecran.append(el("div", "", b.replace(/\n$/, "")))); ecrits = blocs;      // seul ce qui est nouveau s'écrit : un lecteur d'écran ne relit pas tout
+        ecran.hidden = !blocs.join("").trim(); signe.innerHTML = attend === "suite" ? "&gt; " : attend === "clavier" ? "" : attend ? reste : net(T.invite(x)); arreter.hidden = attend !== "clavier"; suspendre.hidden = arreter.hidden || !signes.includes("^Z"); repartir.hidden = !saisies.length; noms.textContent = ""; c.value = ""; k = x.W.historique.length; boite.scrollTop = boite.scrollHeight;
+      }
+      const taper = t => { if (attend === "clavier" && !/^\^[CZ]$/.test(t)) return; if (attend) saisies.push(saisies.pop() + "\n" + t); else saisies.push(t); peindre(); };
+      const presser = (nom, t) => { const b = bouton("etiquette", nom, () => { c.value = t; essayer(); c.focus({ preventScroll: true }); }); return b; }, arreter = presser("Ctrl + C", "^C"), suspendre = presser("Ctrl + Z", "^Z"), repartir = bouton("etiquette jeu-repartir", "↺ Repartir du début", () => { saisies = []; peindre(); boite.closest(".exo").querySelector(".feedback").className = "feedback"; c.focus({ preventScroll: true }); });
+      const completer = () => { const ou = c.selectionStart, [v, l] = attend ? [c.value, []] : T.completer(x, c.value.slice(0, ou)); if (v === c.value.slice(0, ou) && !l.length) return false; c.setRangeText(v, 0, ou, "end"); noms.textContent = l.join("   "); return true; }, reprendre = d => { const h = x.W.historique; if (attend) return; k = Math.max(0, Math.min(h.length, k + d)); c.value = (h[k] || "").split("\n")[0]; c.setSelectionRange(c.value.length, c.value.length); };
+      c.addEventListener("keydown", t => { if (t.key === "Tab" && !t.shiftKey && c.value.trim() && completer()) t.preventDefault(); if (t.key === "ArrowUp" || t.key === "ArrowDown") { t.preventDefault(); reprendre(t.key === "ArrowUp" ? -1 : 1); } if (t.ctrlKey && /^[cz]$/i.test(t.key) && attend && c.selectionStart === c.selectionEnd) { t.preventDefault(); c.value = "^" + t.key.toUpperCase(); essayer(); } });
+      [["⇥ Tab", completer], ["↑", () => reprendre(-1)]].forEach(([nom, f]) => { const b = bouton("touche", nom, () => { f(); c.focus(); }); b.addEventListener("pointerdown", t => t.preventDefault()); touches.prepend(b); });
+      requestAnimationFrame(peindre); peindre();
+      return { zone: [boite, touches], plus: [arreter, suspendre, repartir], lire: () => { taper(c.value); return saisies; }, figer: () => { ligne.remove(); noms.remove(); touches.remove(); } };
+    },
     ecrire: e => e.comme === "sql" ? ZONES.requete(e) : e.comme === "code" ? saisie(e, (seJoue(e) || { champ: "Ton code…" }).champ, Math.max(2, e.reponses[0].split("\n").length), [...((e.preuve || {}).lang === "python" && e.reponses[0].includes("\n") ? "⇥" : ""), ...SIGNES.filter(s => e.reponses.concat(e.faux.map(f => f.t)).join("").includes(s))]) : champ(e, e.comme === "sortie" && !e.preuve.dans ? "Ce qui s'affichera, ligne par ligne…" : "Ta réponse…", e.comme === "sortie" ? 3 : 1),
     toucher(e, essayer) {
       const b = e.choix.map((c, i) => { const x = bouton(e.colonnes ? "toucher" : "choix", e.colonnes ? "👆" : e.code ? ligne(c.t) : lisible(c.t), () => essayer(i)); if (e.colonnes) x.setAttribute("aria-label", "Choisir : " + c.t.join(", ")); return x; });
@@ -900,7 +968,7 @@ var Jeu = (function () {
       return { zone: [reponse, reserve], colonne: e.code, lire: () => [...reponse.children].map(b => b.value), vide: t => !t.length, figer: () => pieces.forEach(b => { b.disabled = true; }) };
     }
   };
-  const solution = e => e.type === "requete" ? e.solution : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join("\n") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
+  const solution = e => e.type === "requete" ? e.solution : e.type === "taper" ? e.solution.join("\n") : e.type === "ecrire" ? e.reponses[0] : e.type === "ordonner" ? e.morceaux.join("\n") : [].concat(e.choix.find(c => c.oui).t).join(" · ");
 
   /* Ce qu'un programme vient de faire : la page qu'il dessine, ses quinze premières lignes, et ce qui l'a arrêté. */
   function rejouer(e, r, texte) {
@@ -944,12 +1012,12 @@ var Jeu = (function () {
         catch (x) { joue = null; if (!API.isole) return dire("doute", "📡 Python est hors de portée : l'exécuter demande une connexion Internet. Ta place est gardée ; recharge la page quand la connexion revient."); }
         finally { occupe = false; }
       }
-      const [ok, message] = juger(e, r, M ? joue : pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
+      const [ok, message, doux] = juger(e, r, M ? joue : pieges), entiere = !ok && !e.voir && r.lignes && v.match(/^\s*select\s+\*\s+from\s+(\w+)\s*;?\s*$/i);
       if (entiere && RegExp("\\b" + entiere[1] + "\\b", "i").test(e.solution)) return dire("", "👀 Voilà tout ce que contient <code>" + entiere[1] + "</code>. À toi d'y trouver ce qu'on te demande.");       // regarder n'est pas se tromper
       if (Z.marquer) Z.marquer(choix, ok);
       if (M) resultat.replaceChildren(...(joue && !joue.then ? rejouer(e, joue, essaye) : []));
       if (M && joue && joue.then) joue.then(x => { if (Date.now() - depart < 800) { resultat.replaceChildren(...rejouer(e, x, essaye)); suivre(); } }, () => { });
-      if (!ok) { if (!vue) boutons.append(voir); return dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
+      if (!ok) { if (!vue) boutons.append(voir); return doux ? dire("", "👀 " + message) : dire("doute", "<strong>Pas encore.</strong> " + message); }          // la solution n'existe qu'après un essai
       Z.figer(); boutons.remove(); aides.remove(); trouver();
       if ((e.preuve || {}).page) resultat.replaceChildren(p("jeu-tables", "Ce que l'on voit, maintenant :"), Web.montrer(PAPIER + e.preuve.sortie));
       else if (e.comme === "code" && !joue && e.preuve.sortie && (e.preuve.affiche || !e.preuve.dans)) resultat.replaceChildren(p("jeu-tables", "Ce que le programme affiche :"), programme(e.preuve.sortie));      // sorti du vrai compilateur, par _verify_jeu.js
@@ -963,8 +1031,8 @@ var Jeu = (function () {
     let vue = false;
     const voir = bouton("etiquette jeu-solution", "👁 Voir la solution", () => { const s = solution(e); vue = true; voir.remove(); montrer(!e.code && (e.choix || e.morceaux) && /[<&]/.test(s) ? p("conseil", "👁 " + lisible(s).replace(/\n/g, "<br>")) : programme(s)); });
     nommer();
-    if (Z.lire) { boutons.append(bouton("check jeu-valider", e.type === "requete" ? "▶ Lancer l'ordre" : "Vérifier", () => essayer())); b.addEventListener("keydown", t => { if (t.key === "Enter" && t.target.matches(".jeu-champ") && (t.ctrlKey || t.target.tagName === "INPUT")) { t.preventDefault(); essayer(); } }); }
-    boutons.append(aider);
+    if (Z.lire) { boutons.append(bouton("check jeu-valider", /requete|taper/.test(e.type) ? "▶ Lancer l'ordre" : "Vérifier", () => essayer())); b.addEventListener("keydown", t => { if (t.key === "Enter" && t.target.matches(".jeu-champ") && (t.ctrlKey || t.target.tagName === "INPUT")) { t.preventDefault(); essayer(); } }); }
+    boutons.append(aider, ...(Z.plus || []));
     b.append(el("div", "q", lisible(e.demande)), ...(e.tables ? [p("jeu-tables", "Dans le registre : <code>" + e.tables + "</code>")] : []), ...(e.comme === "sql" ? [p("jeu-tables", "Cet ordre-là ne s'exécute pas dans cette page : il est comparé à la bonne réponse.")] : []), ...(e.compare ? [tableau(e.compare)] : []), ...(e.montre ? [programme(e.montre.join("\n"))] : []), ...Z.zone, boutons, resultat, retour, aides);
     return [p("jeu-recit", e.recit), b];
   }
@@ -1026,7 +1094,7 @@ var Jeu = (function () {
     return { nu, place, halo, fois, rect, trait, dit, gras, penche, yeux, dragon, lanterne, page, lignes, livre, passant };
   })(), dessiner = f => Object.assign(DECORS, f(TROUSSE));
 
-  const API = { SQLJS, DECORS, dessiner, TROU, percer, entier, seJoue, equiper, parSolution, attendue, juger, solution, sql, SERVEURS, servir, executer, poser };
+  const API = { SQLJS, DECORS, dessiner, TROU, percer, entier, seJoue, equiper, parSolution, attendue, juger, seance, solution, sql, SERVEURS, servir, executer, poser };
   return API;
 })();
 if (typeof module !== "undefined") module.exports = Jeu;
