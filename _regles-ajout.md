@@ -189,7 +189,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 | `preuve` | Ce que c'est |
 |---|---|
 | `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"gitignore"` (les lignes d'un `.gitignore` : joué comme le terminal, mais un commentaire au bout d'un nom en fait partie), `"atelier"`, `"dockerfile"`, `"compose"`, `"actions"` (Docker, Maven et GitHub Actions, voir plus bas), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"spring"`, `"thymeleaf"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
-| `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse |
+| `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse. Quand on répond par un mot ou un nombre (sans `comme`), la réponse doit s'y lire |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
 | `essai` | avec `"web"` : des lignes de JavaScript, jouées une à une quand la page est là, qui l'interrogent avec `console.log` |

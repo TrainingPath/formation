@@ -385,6 +385,7 @@ function programmes(e, base) {
   const p = e.preuve, choix = (e.choix || []).map(c => c.t), lignes = e.montre || e.morceaux || choix;
   if (!p) { if (e.code || e.montre || /^(code|sortie|sql)$/.test(e.comme)) ko("du code que rien ne prouve : il manque « preuve »"); return []; }
   if (e.type === "toucher" && !e.code && p.sortie !== undefined && e.choix.some(c => !c.oui && texte(c.t).trim() === String(p.sortie).trim())) ko("la sortie prouvée est celle d'un mauvais choix : « " + p.sortie + " »");
+  if (e.type === "ecrire" && !e.comme && p.sortie !== undefined && !e.reponses.some(r => motif(r, "iu").test(p.sortie))) ko("la réponse « " + e.reponses[0] + " » ne se lit pas dans ce que la preuve affiche : « " + p.sortie + " »");
   if (p.moteur in BANCS) return [{ lang: p.moteur, dit: e.reponses[0], texte: e.reponses[0], preuve: { lang: p.moteur, base, voir: p.voir }, juste: true, attendu: p.attendu.lignes.map(l => l.join(" | ")).join("\n") }];
   if (p.moteur) return [{ lang: p.moteur, schema: base, solution: e.reponses[0] + "\n" + p.voir, runnable: false, moteur: p.moteur, tests: [{ label: "effet", expect: p.attendu.lignes }] }];     // ce que SQLite ne sait pas faire
   if (p.lang === "sql") { preuveSql(e, base); return []; }
@@ -464,12 +465,11 @@ function memePytest() {
 }
 
 /* ---------- D. secret ---------- */
-const serre = s => texte(s).replace(/\s+/g, " ");
+const serre = s => texte(s).replace(/\s+/g, " "), motif = (r, options) => new RegExp("(?<![\\p{L}\\d]|\\d\\.)" + r.trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d]|\\.\\d)", options);      // « 1 » n'est pas écrit dans « 1.1.0 »
 function secret(e, carnet) {
   if (e.type === "toucher") return;                                // la réponse y est à l'écran, parmi les autres
   for (const r of e.reponses || [Jeu.solution(e)]) {
-    const motif = new RegExp("(?<![\\p{L}\\d]|\\d\\.)" + (e.code || e.comme === "code" ? r.replace(/\s+/g, " ") : serre(r)).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d]|\\.\\d)", e.code || e.comme === "code" ? "u" : "iu");      // « 1 » n'est pas écrit dans « 1.1.0 »
-    const fuite = [e.recit, e.demande, ...e.indices, ...carnet].find(t => motif.test(serre(t)));
+    const code = e.code || e.comme === "code", fuite = [e.recit, e.demande, ...e.indices, ...carnet].find(t => motif(code ? r.replace(/\s+/g, " ") : serre(r), code ? "u" : "iu").test(serre(t)));
     if (fuite) ko("la réponse est déjà écrite : « " + serre(fuite) + " »");
   }
 }

@@ -1,0 +1,23 @@
+module.exports = [
+  ["une porte mal rangée", "", 'reponses: ["BDAC"', 'reponses: ["CABD"', "01", "ne se lit pas dans ce que la preuve affiche"],
+  ["un nom recollé au milieu de la phrase", "", '"cursor.execute(\\"SELECT nom, taille FROM registre WHERE public = 1 AND nom = %s\\", [q])"', '"cursor.execute(\\"SELECT nom, taille FROM registre WHERE public = 1 AND nom = \'\\" + q + \\"\'\\")"', "02"],
+  ["un tamis qui laisse passer les liens", "", 'reponses: ["nh3.clean(texte, tags={\\"b\\", \\"i\\"})"', 'reponses: ["nh3.clean(texte, tags={\\"b\\", \\"i\\", \\"a\\"})"', "03"],
+  ["un formulaire sans son jeton", "", `reponses: ['<form method="post" action="/lacher/">\\n  {% csrf_token %}'`, `reponses: ['<form method="post" action="/lacher/">\\n  csrf_token'`, "04"],
+  ["une grille qui compte mais n'arrête personne", "", 'reponses: ["@ratelimit(key=\\"post:nom\\", rate=\\"5/m\\", block=True)"]', 'reponses: ["@ratelimit(key=\\"post:nom\\", rate=\\"5/m\\", block=False)"]', "05"],
+  ["un bracelet pour huit minutes", "", 'SESSION_COOKIE_AGE = 60 * 60 * 8",', 'SESSION_COOKIE_AGE = 60 * 8",', "06"],
+  ["tous les casiers, pour tout le monde", "", 'reponses: ["return Casier.objects.filter(proprio=self.request.user)"]', 'reponses: ["return Casier.objects.all()"]', "07"],
+  ["un œil qui ne lit que la page d'aujourd'hui", "", 'reponses: ["gitleaks detect --source ."]', 'reponses: ["gitleaks detect --source . --log-opts=-1"]', "08"],
+  ["une consigne pour deux mois", "", 'SECURE_HSTS_SECONDS = 31536000\\nSECURE_HSTS_INCLUDE', 'SECURE_HSTS_SECONDS = 5184000\\nSECURE_HSTS_INCLUDE', "09"],
+  ["une boîte ficelée, mais pas fermée à clé", "", 'reponses: ["mysqldump tour | gpg --encrypt --recipient fumiste > tour.sql.gpg"]', 'reponses: ["mysqldump tour | gzip > tour.sql.gpg"]', "10"],
+  ["une seule image sur deux", "", `reponses: [\n        'if type_reel not in {"image/png", "image/jpeg"}`, `reponses: [\n        'if type_reel not in {"image/png"}`, "11"],
+  ["une fumée à trois e", "", 'reponses: ["tictac==1.26.18\\nfumee==1.2.0"]', 'reponses: ["tictac==1.26.18\\nfumeee==1.2.0"]', "12"],
+  ["treize silhouettes", "", 'reponses: ["12"]', 'reponses: ["13"]', "13", "ne se lit pas dans ce que la preuve affiche"],
+  ["un concierge encore trop aimable", "", `reponses: ['return "Identifiants invalides."'`, `reponses: ['return "Bonjour " + nom'`, "14"],
+  ["une formule qui repasse", "", `reponses: [\n        "Content-Security-Policy: default-src 'self'; script-src 'self'; object-src 'none'"`, `reponses: [\n        "Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; object-src 'none'"`, "15"],
+  ["un seul pouvoir retiré", "", 'reponses: ["read_only: true\\ncap_drop: [ALL]', 'reponses: ["read_only: true\\ncap_drop: [NET_RAW]', "16"],
+  ["une machine qui ne s'inquiète que du pire", "", 'run: bandit -r tour -ll", "- name', 'run: bandit -r tour -lll", "- name', "17"],
+  ["un nom gardé quand même", "", "solution: \"UPDATE visites SET nom = 'anonyme', note = NULL WHERE nom = 'la dame'\"", "solution: \"UPDATE visites SET note = NULL WHERE nom = 'la dame'\"", "18", "refuse sa solution"],
+  ["trois lampes qui restent allumées", "", "solution: \"DELETE FROM sessions WHERE badge = 'estoc'\"", "solution: \"DELETE FROM sessions WHERE badge = 'estoc' AND 1 = 0\"", "19", "refuse sa solution"],
+  ["un essai qui exige la faille", "", `'r = self.client.get(f"/casiers/{self.autre.pk}/")\\nself.assertEqual(r.status_code, 404)'`, `'r = self.client.get(f"/casiers/{self.sien.pk}/")\\nself.assertEqual(r.status_code, 200)'`, "20"],
+  ["un portillon qui dit « défendu »", "", '"if qui is None:\\n    return 401\\nif qui != proprio:\\n    return 404\\nreturn 200",', '"if qui is None:\\n    return 401\\nif qui != proprio:\\n    return 403\\nreturn 200",', "21"]
+];

@@ -20,7 +20,7 @@ var JEU = {
         { t: "RR", non: "La recette ne mentionne pas <code>rosee.txt</code> : elle ne peut pas s'en plaindre. Elle emballe, et elle est très contente." },
         { t: "RV", non: "S'il ne s'emballait pas, il n'y aurait rien à ouvrir." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["# demain.py", "print(\"de la rosée :\", open(\"rosee.txt\").read().strip())", "# rosee.txt", "douze gouttes", "@ > /dev/null 2>&1 && echo V || echo R"], sortie: "R" },
+      preuve: { lang: "atelier", options: { seul: true }, dans: ["# demain.py", "print(\"de la rosée :\", open(\"rosee.txt\").read().strip())", "# rosee.txt", "douze gouttes", "@ > /dev/null 2>&1 && echo VV || echo VR"], sortie: "VR" },
       indices: [
         "La première commande suit la recette. Y a-t-il une erreur dans la recette ?",
         "La seconde lance <code>demain.py</code>, dans la caisse. De quoi a-t-il besoin ?",

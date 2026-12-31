@@ -88,5 +88,5 @@ var JEU = {
   ],
   fin: "On le raccompagne à la grille, avec un vrai fromage, parce qu'on est polis. Il a percé un petit trou dans la caisse, et mesuré tout ce qu'il pouvait. Dans son carnet, un seul nombre : <em>queue, douze mètres.</em> Et dessous : <em>« Très ressemblante. »</em>",
   acquis: "Tu sais accepter ce que tu connais, refuser tout le reste, et ne jamais croire une étiquette.",
-  suite: "« Ressemblante à quoi ? » dit la régente, d'une petite voix. La livreuse, qui avait porté la caisse, noue tranquillement son tablier. Elle demande si le pigeon, à la place, pourrait refuser aussi les adresses en 10. On lui dit oui. Elle note. Demain, c'est dimanche. On change d'heure. Personne n'y pense."
+  suite: "« Ressemblante à quoi ? » dit la régente, d'une petite voix. La livreuse, qui avait porté la caisse, sort un petit carnet. Elle demande si « liste d'autorisation » s'écrit avec un <em>s</em> ou avec un <em>z</em>. Avec un <em>s</em>. Elle note. Demain, c'est dimanche. On change d'heure. Personne n'y pense."
 };

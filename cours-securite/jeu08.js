@@ -72,7 +72,7 @@ var JEU = {
         { t: "gitleaks detect --source . --no-git", non: "Là, il ne lit que les pages d'aujourd'hui. Elles sont propres. C'est la réponse que Fumiste préfère." },
         { t: "grep -rn \"MOT\" .", non: "Tu sais déjà ce que tu cherches, et tu ne lis que les pages d'aujourd'hui. Lui connaît les secrets à leur allure." }
       ],
-      preuve: { lang: "atelier", dans: ["# terminal", "carnet; echo 'print(\"portes fermées\")' > portes.py; photo \"les portes\"", "printf 'api_key = \"%s\"\\n' \"$(printf aube | sha1sum | cut -c1-40)\" > portes.py; photo \"juste pour essayer\"", "echo 'print(\"portes fermées\")' > portes.py; photo \"oups\"", "{", "@", "} > ../rapport 2>&1 || true", "grep -q \"leaks found: 1\" ../rapport && echo \"un secret, dans un vieux commit\" || echo \"rien\""], sortie: "un secret, dans un vieux commit" },
+      preuve: { lang: "atelier", dans: ["# terminal", "carnet; echo 'print(\"portes fermées\")' > portes.py; photo \"les portes\"", "printf 'api_key = \"%s\"\\n' \"$(printf \"sous le pot\" | sha1sum | cut -c1-40)\" > portes.py; photo \"juste pour essayer\"", "echo 'print(\"portes fermées\")' > portes.py; photo \"oups\"", "{", "@", "} > ../rapport 2>&1 || true", "grep -q \"leaks found: 1\" ../rapport && echo \"un secret, dans un vieux commit\" || echo \"rien\""], sortie: "un secret, dans un vieux commit" },
       indices: [
         "Une commande, une action, et le dossier à regarder.",
         "L'action, c'est <code>detect</code>.",

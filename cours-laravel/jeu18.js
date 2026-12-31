@@ -19,7 +19,7 @@ var JEU = {
         { t: "/meteo", non: "C'est ce qu'on a écrit. Mais dans ce fichier-là, Laravel ajoute quelque chose devant, tout seul." },
         { t: "/routes/api/meteo", non: "Le dossier du fichier ne se voit pas du dehors. Seulement un petit mot, devant." }
       ],
-      preuve: { lang: "laravel", dans: ["@", "// console", "visiter('GET /api/meteo', 'GET /meteo');"], sortie: "{\"ciel\":\"gris\",\"sardines\":3}\n404" },
+      preuve: { lang: "laravel", dans: ["@", "// console", "foreach (app('router')->getRoutes() as $r) if (str_ends_with($r->uri(), 'meteo')) echo '/', $r->uri(), PHP_EOL;", "visiter('GET /api/meteo', 'GET /meteo');"], sortie: "/api/meteo\n{\"ciel\":\"gris\",\"sardines\":3}\n404" },
       indices: [
         "Toutes les routes de ce fichier reçoivent le même préfixe.",
         "Il porte le nom du fichier.",
