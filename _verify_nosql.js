@@ -43,4 +43,4 @@ async function page() {
 if (require.main === module) (async () => {
   if (args.includes("--vrai")) await require("./_outils/nosql/banc.js").vrai(LECONS, ko); else if (args.includes("--java")) await require("./_outils/nosql/banc.js").java(LECONS, ko); else await page();
   ko.slice(0, 40).forEach(k => console.log("   - " + k)); if (ko.length > 40) console.log("   … et " + (ko.length - 40) + " de plus"); if (!ko.length) console.log("✅ " + (args.includes("--vrai") ? "Les bases de la page répondent comme les vraies." : args.includes("--java") ? "Le vrai Spring répond comme la page." : "Ce que montrent les leçons est ce que la page répond.")); process.exit(ko.length ? 1 : 0);
-})().catch(e => { console.error("✗ " + (e.stack || e)); process.exit(1); });
+})().catch(e => { ko.slice(0, 40).forEach(k => console.log("   - " + k)); console.error("✗ " + (e.stack || e)); process.exit(1); });
