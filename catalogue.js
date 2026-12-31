@@ -11,6 +11,7 @@ var CATALOGUE = {
 "cours-anglais-a2": ["🇬🇧","Anglais A2","ena2-j",30],
 "cours-anglais-b1": ["🇬🇧","Anglais B1","enb1-j",30],
 "cours-anglais-b2": ["🇬🇧","Anglais B2","enb2-j",30],
+"cours-angular": ["🅰️","Angular","ang31-l",31],
 "cours-api": ["🔌","API REST — l'API de la Ludothèque","api21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-asm": ["🖥️","Assembleur","asm21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-c": ["🔧","C","c21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],

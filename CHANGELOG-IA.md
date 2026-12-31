@@ -9906,3 +9906,21 @@ Fil rouge : l'application de la ludothèque, trente-six tickets, et Inès, Tom, 
 - 1 080 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,11, aucun débordement. La mesure des débordements ne regardait que la page entière ; elle regarde maintenant chaque élément, et elle a trouvé onze écrans à corriger.
 - Les guillemets et les apostrophes courbes du clavier d'un téléphone sont compris.
 - Un échec de hasard supprimé dans le contrôle des jeux (Projet PHP pro, épisode 12) : deux mesures de couverture lancées au même instant s'effaçaient l'une l'autre. Elles passent à tour de rôle : 36 échecs sur 48 sous forte charge, puis un sur 36, faute de temps.
+
+## Un cours Angular : 31 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Spécialisations », après TypeScript. Fil rouge : le site d'une ludothèque de quartier, avec Inès, Tom, Zoé et Malik.
+
+- **Cinq semaines** : l'essentiel d'un composant ; plusieurs composants ; les services et le serveur ; plusieurs pages et la connexion ; les formulaires, les tests, l'ancien code, la mise en ligne. La leçon 31 assemble le tout. Le cours enseigne l'Angular d'aujourd'hui, la version 22 (signaux, `@if`, `httpResource`, formulaires à signaux), et la leçon 29 apprend à lire celui d'avant.
+- **`angular.js`** (nouveau, fabriqué par `_outils/angular/fabriquer.sh`) : le vrai Angular 22.3.4 et RxJS, réunis en un fichier de 1,8 Mo, chargé au premier essai seulement, sans connexion. **`atelier.js`** (nouveau, 228 lignes) : un éditeur, plusieurs fichiers, l'application qui tourne à côté, un serveur d'essai, une barre d'adresse, et une aide en français sous vingt-cinq erreurs courantes. Le format est dans `_regles-ajout.md`, § 6.
+- Presque chaque exemple de la théorie a son écran dessiné et un bouton « ▶ Essayer cet exemple, et le changer ».
+- La page exécute le code sans contrôler ses types : une faute que seul le compilateur verrait passe ici, et serait refusée par `ng serve`. La leçon 2 le dit.
+
+### Contrôles
+
+- 31 leçons, 620 questions, 55 ateliers. La bonne réponse est la plus longue dans 20 % des questions à choix, la plus courte dans 11 %.
+- **Le vrai compilateur d'Angular**, réglages stricts, accepte les 170 exemples et solutions, et refuse celui qui doit l'être (`_verify_angular.js`, nouveau). Les tests de la leçon 28 passent aussi avec le vrai `ng test` : 13 sur 13.
+- `_check_navigateur.js` joue maintenant les ateliers et refait chaque écran dessiné de la théorie. Quatre pannes provoquées, quatre vues.
+- Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 55 sur 55, trois fois. Safari a montré un défaut qu'aucun autre ne voyait : il ralentit à une seconde les minuteurs qui changent un écran hors de vue, et un exercice durait plus de trente secondes. Corrigé.
+- 1 176 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,26, aucun débordement après correction de la barre d'adresse.
+- La leçon 30 (serveur Java, relais, mise en ligne) a été suivie avec un vrai projet : `ng build`, nginx, rechargement d'une adresse profonde, dossier `dist`.

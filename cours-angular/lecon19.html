@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 19</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 19,
+  title: "Demander des données au serveur",
+  subtitle: "httpResource : l'attente, la réponse, et la panne.",
+  theory: `
+<h3>1. Les jeux sont ailleurs</h3>
+<p>Les vrais jeux de la ludothèque sont dans une base de données, derrière un programme en Java. Ce programme répond à des adresses : on demande <code>GET /api/jeux</code>, il renvoie la liste, sous forme de texte JSON. C'est l'<strong>API</strong>.</p>
+<p>Une différence avec tout ce que tu as fait jusqu'ici : la réponse n'est pas immédiate. Entre la demande et l'arrivée, il se passe un dixième de seconde, ou cinq secondes dans un train. Et parfois, rien n'arrive. Un bon écran prévoit les trois cas : <strong>on attend, on a reçu, c'est raté</strong>.</p>
+
+<h3>2. httpResource : une demande qui se tient à jour</h3>
+<p>On lui donne une fonction qui rend l'adresse. Il envoie la demande, et range tout ce qu'il faut savoir dans des signaux.</p>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare"},{"id":2,"titre":"Radeau"}]}}'>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu { id: number; titre: string }
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    @if (jeux.hasValue()) {
+      @for (jeu of jeux.value(); track jeu.id) { &lt;p&gt;{{ jeu.titre }}&lt;/p&gt; }
+    }
+  \`,
+})
+export class App {
+  protected readonly jeux = httpResource&lt;Jeu[]&gt;(() =&gt; '/api/jeux');   // demander la liste
+}</pre>
+<div class="at-vu" data-dit="À l'écran"><p>Le Phare</p><p>Radeau</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Entre les chevrons, <code>Jeu[]</code> dit ce que tu attends : une liste de jeux. C'est une promesse que tu fais à TypeScript, pas une vérification. Si le serveur envoie autre chose, personne ne le dira.</p>
+<p>Dans ces leçons, un petit serveur d'essai répond à l'intérieur de la page. Dans ton projet, ce sera le vrai : la leçon 30 les relie.</p>
+
+<h3>3. Les trois états de l'écran</h3>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare"}]},"reglages":{"panne":500}}'>
+<p class="at-nom">app.html</p><pre class="pseudo" data-f="app.html">@if (jeux.isLoading()) {
+  &lt;p&gt;Un instant, je vais chercher les jeux…&lt;/p&gt;
+} @else if (jeux.error()) {
+  &lt;p&gt;Le serveur ne répond pas.&lt;/p&gt;
+  &lt;button type="button" (click)="jeux.reload()"&gt;Réessayer&lt;/button&gt;
+} @else if (jeux.hasValue()) {
+  @for (jeu of jeux.value(); track jeu.id) {
+    &lt;p&gt;{{ jeu.titre }}&lt;/p&gt;
+  } @empty {
+    &lt;p&gt;Le catalogue est vide.&lt;/p&gt;
+  }
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu { id: number; titre: string }
+
+@Component({ selector: 'app-root', templateUrl: './app.html' })
+export class App {
+  protected readonly jeux = httpResource&lt;Jeu[]&gt;(() =&gt; '/api/jeux');
+}</pre>
+<div class="at-vu" data-dit="Quand le serveur est en panne"><p>Le serveur ne répond pas.</p><span class="at-b">Réessayer</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<pre class="pseudo">jeux.isLoading()    // vrai pendant l'attente
+jeux.error()        // l'erreur, s'il y en a une
+jeux.statusCode()   // le numéro de la réponse : 200, 404, 500…
+jeux.hasValue()     // vrai quand une réponse est là
+jeux.value()        // la réponse elle-même
+jeux.reload()       // refait la même demande</pre>
+<p>Ne lis jamais <code>value()</code> sans avoir vérifié : après une panne, le lire provoque une erreur. La suite de <code>@if</code> ci-dessus t'en protège. Garde-la comme modèle.</p>
+
+<h3>4. Une adresse qui dépend d'un signal</h3>
+<p>Pourquoi donner une <em>fonction</em>, et pas simplement l'adresse ? Parce qu'elle peut lire des signaux. Quand l'un d'eux change, la demande repart toute seule.</p>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare","duree":30},{"id":2,"titre":"Radeau","duree":25}]}}'>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu { id: number; titre: string; duree: number }
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    &lt;button type="button" (click)="numero.set(1)"&gt;Jeu 1&lt;/button&gt;
+    &lt;button type="button" (click)="numero.set(2)"&gt;Jeu 2&lt;/button&gt;
+    @if (jeu.hasValue()) { &lt;p&gt;{{ jeu.value().titre }}, {{ jeu.value().duree }} min&lt;/p&gt; }
+  \`,
+})
+export class App {
+  protected readonly numero = signal(1);
+  protected readonly jeu = httpResource&lt;Jeu&gt;(() =&gt; \`/api/jeux/\${this.numero()}\`);  // suit numero
+}</pre>
+<div class="at-vu" data-dit="Après un clic sur « Jeu 2 »" data-gestes='[["clic","Jeu 2"]]'><span class="at-b">Jeu 1</span> <span class="at-b">Jeu 2</span> <p>Radeau, 25 min</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Et si l'on clique très vite sur « Jeu 1 » puis « Jeu 2 » ? La première demande est annulée, et seule la dernière compte. Écrire cela à la main demanderait une dizaine de lignes.</p>
+<p>Si la fonction rend <code>undefined</code>, aucune demande ne part. C'est utile tant que la personne n'a rien choisi.</p>
+
+<h3>5. Une valeur de départ, et des réglages</h3>
+<p>Pour une liste, on peut dire « en attendant, fais comme si elle était vide ». <code>value()</code> est alors toujours une liste, et un <code>computed</code> peut s'en servir sans précaution, sauf après une panne.</p>
+<pre class="pseudo">httpResource&lt;Jeu[]>(() => '/api/jeux', { defaultValue: [] })   // une liste vide pendant l'attente
+httpResource&lt;Jeu[]>(() => ({ url: '/api/jeux', params: { q: this.mot() } }))   // ajoute ?q=… à l'adresse</pre>
+<p><code>params</code> s'occupe des accents et des espaces : écrire soi-même <code>'/api/jeux?q=' + mot</code> casserait l'adresse au premier « & » tapé par un visiteur.</p>
+
+<h3>6. À sa place : dans un service</h3>
+<p>Une demande faite dans un composant repart à chaque fois que ce composant apparaît. Dans un service, elle est faite une fois, et tous les écrans partagent la même liste.</p>
+<pre class="pseudo">@Service()
+export class Catalogue {
+  readonly jeux = httpResource&lt;Jeu[]>(() => '/api/jeux', { defaultValue: [] });
+}</pre>
+<p>Une dernière chose. <code>httpResource</code> sert à <strong>lire</strong>. Pour ajouter, modifier ou supprimer, il y a <code>HttpClient</code>, à la leçon 20.</p>`,
+  exercises: [
+    { type: "qcm", q: "Quels sont les trois états à prévoir quand on demande des données ?", opts: ["L'attente, la réponse, la panne", "Le début, le milieu, la fin", "Le clic, la page, le menu", "GET, POST, DELETE"], a: 0, exp: "Un bon écran montre quelque chose dans chacun." },
+    { type: "input", q: "Le signal qui est vrai pendant l'attente : <code>jeux.______()</code>", a: ["isLoading"], ph: "deux mots anglais collés, « est en train de charger »", exp: "On montre alors un petit message." },
+    { type: "qcm", q: "Que donne-t-on à <code>httpResource</code> ?", opts: ["Une fonction qui rend l'adresse", "L'adresse, entre guillemets", "Un composant", "La liste déjà remplie, qu'il enverra au serveur"], a: 0, exp: "Elle peut lire des signaux, et la demande suit." },
+    { type: "qcm", q: "L'adresse contient <code>${this.numero()}</code>. Que se passe-t-il quand <code>numero</code> change ?", opts: ["Une nouvelle demande part", "Rien, il faut appeler reload", "La page se recharge", "L'ancienne réponse est modifiée"], a: 0, exp: "C'est l'intérêt de donner une fonction." },
+    { type: "vf", q: "<code>httpResource&lt;Jeu[]></code> vérifie que le serveur envoie bien des jeux.", a: false, exp: "C'est une promesse faite à TypeScript, rien de plus." },
+    { type: "qcm", q: "Pourquoi vérifier <code>hasValue()</code> avant de lire <code>value()</code> ?", opts: ["Après une panne, le lire provoque une erreur", "value() est plus lent que hasValue()", "C'est une simple habitude, sans conséquence", "hasValue() lance la demande"], a: 0, exp: "Il n'y a rien à lire quand rien n'est arrivé." },
+    { type: "qcm", q: "Le serveur est en panne. Que proposer au visiteur ?", opts: ["Un message, et un bouton « Réessayer »", "Un écran blanc", "Le message anglais du programme, en rouge", "L'adresse du serveur"], a: 0, exp: "reload() refait la même demande." },
+    { type: "input", q: "Pour refaire la même demande : <code>jeux.______()</code>", a: ["reload"], ph: "six lettres", exp: "Par exemple après un ajout." },
+    { type: "qcm", q: "La fonction rend <code>undefined</code>. Que fait <code>httpResource</code> ?", opts: ["Il n'envoie rien", "Il demande l'adresse « undefined »", "Il renvoie la dernière demande", "Il s'arrête, avec une erreur"], a: 0, exp: "Pratique tant que rien n'est choisi." },
+    { type: "vf", q: "Si l'on change d'avis pendant l'attente, l'ancienne demande est annulée.", a: true, exp: "Seule la dernière réponse compte." },
+    { type: "qcm", q: "Pourquoi écrire <code>params: { q: mot }</code> plutôt que <code>'?q=' + mot</code> ?", opts: ["Les accents et les « & » sont bien traités", "Le serveur ne comprend pas le signe ?", "C'est plus court à écrire", "params cache la recherche aux autres"], a: 0, exp: "Un « & » tapé par un visiteur casserait l'adresse." },
+    { type: "qcm", q: "À quoi sert <code>{ defaultValue: [] }</code> ?", opts: ["À avoir une liste vide en attendant", "À vider la liste du serveur", "À afficher un message d'erreur", "À limiter le nombre de réponses"], a: 0, exp: "value() est alors toujours une liste pendant l'attente." },
+    { type: "qcm", q: "Pour une demande partagée par trois écrans, où écrire <code>httpResource</code> ?", opts: ["Dans un service", "Dans chacun des trois", "Dans index.html", "Dans le premier écran, qui la transmettra"], a: 0, exp: "Une seule demande, une seule liste." },
+    { type: "vf", q: "<code>httpResource</code> sert aussi à ajouter et supprimer.", a: false, exp: "Il sert à lire. Pour le reste, HttpClient." },
+    { type: "qcm", q: "Le serveur répond 404 pour <code>/api/jeux/99</code>. Dans quel état est l'écran ?", opts: ["L'erreur", "L'attente", "La réponse, avec un jeu vide", "Aucun des trois"], a: 0, exp: "« Rien à cette adresse » est une réponse qui compte comme une erreur." }
+  ],
+  final: {
+    title: "Exercice final — L'écran qui ment",
+    intro: `<p>Un visiteur ouvre la page dans le train. Il lit : « Aucun jeu ». Pourtant, le catalogue en a quarante-deux. Voici le modèle.</p>
+<div class="exemple">
+<p class="at-nom">app.html</p><pre class="pseudo" data-f="app.html">@for (jeu of jeux.value(); track jeu.id) {
+  &lt;p&gt;{{ jeu.titre }}&lt;/p&gt;
+} @empty {
+  &lt;p&gt;Aucun jeu.&lt;/p&gt;
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">export class App {
+  protected readonly jeux = httpResource&lt;Jeu[]&gt;(() =&gt; '/api/jeux', { defaultValue: [] });
+}</pre>
+</div>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi lit-il « Aucun jeu » ?", opts: ["La réponse n'est pas encore arrivée", "Le serveur a perdu les jeux", "Le train bloque Angular", "track est faux, et cache toutes les lignes"], a: 0, exp: "En attendant, la liste vaut [], et @empty s'affiche." },
+      { type: "qcm", q: "Que manque-t-il au modèle ?", opts: ["Un bloc pour l'attente", "Un deuxième @for", "Un bouton « Aucun jeu »", "Un pipe"], a: 0, exp: "@if (jeux.isLoading()), avant tout le reste." },
+      { type: "qcm", q: "Le train entre dans un tunnel, et la demande échoue. Que se passe-t-il avec ce modèle ?", opts: ["Une erreur : value() ne peut pas être lu", "« Aucun jeu », comme avant", "Les jeux s'affichent quand même, depuis la mémoire du navigateur", "La page se ferme"], a: 0, exp: "Après une panne, il faut d'abord regarder error()." },
+      { type: "vf", q: "Un visiteur préfère « Un instant… » à un faux « Aucun jeu ».", a: true, exp: "L'un l'informe, l'autre le trompe." },
+      { type: "qcm", q: "Dans quel ordre écrire les blocs ?", opts: ["Attente, erreur, réponse", "Réponse, puis rien", "Réponse, attente, erreur : la bonne nouvelle d'abord", "L'ordre n'a aucune importance"], a: 0, exp: "On élimine d'abord les deux cas où il n'y a rien à lire." }
+    ],
+    solution: `<p>L'écran honnête, avec ses quatre visages : attente, panne, liste vide, liste pleine.</p>
+<div class="exemple" data-regle='{"serveur":{"jeux":[{"id":1,"titre":"Le Phare"},{"id":2,"titre":"Radeau"}]}}'>
+<p class="at-nom">app.html</p><pre class="pseudo" data-f="app.html">@if (jeux.isLoading()) {
+  &lt;p&gt;Un instant…&lt;/p&gt;
+} @else if (jeux.error()) {
+  &lt;p&gt;Impossible de joindre la ludothèque.&lt;/p&gt;
+  &lt;button type="button" (click)="jeux.reload()"&gt;Réessayer&lt;/button&gt;
+} @else {
+  @for (jeu of jeux.value(); track jeu.id) {
+    &lt;p&gt;{{ jeu.titre }}&lt;/p&gt;
+  } @empty {
+    &lt;p&gt;Aucun jeu.&lt;/p&gt;
+  }
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu { id: number; titre: string }
+
+@Component({ selector: 'app-root', templateUrl: './app.html' })
+export class App {
+  protected readonly jeux = httpResource&lt;Jeu[]&gt;(() =&gt; '/api/jeux', { defaultValue: [] });
+}</pre>
+<div class="at-vu" data-dit="À l'écran"><p>Le Phare</p><p>Radeau</p></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>`
+  }
+};
+</script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Angular",
+  items: [
+    { id: "angular-19-1", title: "Le catalogue en ligne", level: 2,
+      statement: `Le serveur d'essai répond à <code>/api/jeux</code>. Affiche la liste, avec ses quatre visages :
+<br>• l'attente : « Chargement… » ;
+<br>• la panne : « Le serveur ne répond pas », et un bouton « Réessayer » qui refait la demande ;
+<br>• aucun jeu : « Le catalogue est vide » ;
+<br>• sinon, un <code>&lt;li></code> par jeu, avec son titre.
+Les essais couperont le serveur, puis le remettront en marche.`,
+      atelier: { depart: { "app.html": `<h1>Catalogue</h1>
+<p>Chargement…</p>
+`, "app.ts": `import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu {
+  id: number;
+  titre: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+
+}
+` }, serveur: { jeux: [{ id: 1, titre: "Le Phare" }, { id: 2, titre: "Radeau" }, { id: 3, titre: "Mille Moulins" }] },
+        buts: [
+          ["Les trois jeux du serveur s'affichent, sans « Chargement… »", e => e.tous("li").map(l => l.innerText.trim()).join() === "Le Phare,Radeau,Mille Moulins" && !e.voit("Chargement") && e.journal().join() === "GET /api/jeux"],
+          ["Pendant l'attente, on lit « Chargement… »", async e => { e.serveur.delai = 300; const p = e.recharger(); await new Promise(r => setTimeout(r, 120)); const vu = e.voit("Chargement…"); await p; return vu && !e.voit("Chargement…"); }],
+          ["Serveur coupé : le message, et le bouton", async e => { e.serveur.panne = 500; await e.recharger(); return e.voit("Le serveur ne répond pas") && !!e.bouton("Réessayer") && !e.voit("Chargement"); }],
+          ["« Réessayer » ramène la liste, une fois le serveur revenu", async e => { e.serveur.panne = 500; await e.recharger(); e.serveur.panne = 0; await e.clic("Réessayer"); return e.tous("li").length === 3 && !e.voit("ne répond pas"); }],
+          ["Sans aucun jeu : « Le catalogue est vide »", async e => { e.serveur.donnees.jeux.length = 0; await e.recharger(); return e.voit("Le catalogue est vide"); }]
+        ],
+        faux: [
+          ["app.html", "@if (jeux.isLoading())", "@if (false)"],
+          ["app.html", "(click)=\"jeux.reload()\"", ""],
+          ["app.html", "@else if (jeux.error())", "@else if (!jeux)"],
+          ["app.ts", "'/api/jeux'", "'/api/jeu'"]
+        ] },
+      solution: { "app.html": `<h1>Catalogue</h1>
+@if (jeux.isLoading()) {
+  <p>Chargement…</p>
+} @else if (jeux.error()) {
+  <p>Le serveur ne répond pas</p>
+  <button type="button" (click)="jeux.reload()">Réessayer</button>
+} @else {
+  <ul>
+    @for (jeu of jeux.value(); track jeu.id) {
+      <li>{{ jeu.titre }}</li>
+    } @empty {
+      <li>Le catalogue est vide</li>
+    }
+  </ul>
+}
+`, "app.ts": `import { Component } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu {
+  id: number;
+  titre: string;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly jeux = httpResource<Jeu[]>(() => '/api/jeux', { defaultValue: [] });
+}
+` },
+      hints: ["Une ligne dans la classe : <code>jeux = httpResource&lt;Jeu[]>(() => '/api/jeux', { defaultValue: [] })</code>.","Le modèle élimine d'abord ce qui n'est pas une réponse : <code>@if (jeux.isLoading()) { … } @else if (jeux.error()) { … } @else { … }</code>.","Dans le dernier bloc : <code>@for</code> sur <code>jeux.value()</code>, avec son <code>@empty</code>. Et le bouton appelle <code>jeux.reload()</code>."] },
+    { id: "angular-19-2", title: "La fiche qui suit le choix", level: 2,
+      statement: `Trois boutons choisissent un jeu. Montre sa fiche, demandée à <code>/api/jeux/1</code>, <code>/api/jeux/2</code>… Tant que rien n'est choisi, aucune demande ne part, et l'on lit « Choisis un jeu ». Le jeu 99 n'existe pas : on lit alors « Ce jeu n'existe pas ». Le signal <code>numero</code> vaut 0 au départ.`,
+      atelier: { depart: { "app.html": `<button type="button" (click)="numero.set(1)">Jeu 1</button>
+<button type="button" (click)="numero.set(2)">Jeu 2</button>
+<button type="button" (click)="numero.set(99)">Jeu 99</button>
+<p>Choisis un jeu</p>
+`, "app.ts": `import { Component, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu {
+  id: number;
+  titre: string;
+  duree: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly numero = signal(0);
+
+}
+` }, serveur: { jeux: [{ id: 1, titre: "Le Phare", duree: 30 }, { id: 2, titre: "Radeau", duree: 25 }] },
+        buts: [
+          ["Au départ : « Choisis un jeu », et aucune demande", e => e.voit("Choisis un jeu") && e.journal().length === 0],
+          ["« Jeu 2 » demande /api/jeux/2, et montre Radeau, 25 minutes", async e => { await e.clic("Jeu 2"); return e.voit("Radeau") && e.voit("25 minutes") && e.journal().join() === "GET /api/jeux/2" && !e.voit("Choisis"); }],
+          ["Passer au jeu 1 change la fiche", async e => { await e.clic("Jeu 2"); await e.clic("Jeu 1"); return e.voit("Le Phare") && !e.voit("Radeau"); }],
+          ["Le jeu 99 n'existe pas, et la page le dit", async e => { await e.clic("Jeu 99"); return e.voit("Ce jeu n'existe pas"); }],
+          ["Après l'erreur, on peut encore choisir", async e => { await e.clic("Jeu 99"); await e.clic("Jeu 1"); return e.voit("Le Phare") && !e.voit("n'existe pas"); }]
+        ],
+        faux: [
+          ["app.ts", "this.numero() ? `/api/jeux/${this.numero()}` : undefined", "`/api/jeux/${this.numero()}`"],
+          ["app.html", "} @else if (jeu.error()) {\n  <p>Ce jeu n'existe pas</p>\n", ""],
+          ["app.ts", "`/api/jeux/${this.numero()}` : undefined", "'/api/jeux/2' : undefined"]
+        ] },
+      solution: { "app.html": `<button type="button" (click)="numero.set(1)">Jeu 1</button>
+<button type="button" (click)="numero.set(2)">Jeu 2</button>
+<button type="button" (click)="numero.set(99)">Jeu 99</button>
+@if (numero() === 0) {
+  <p>Choisis un jeu</p>
+} @else if (jeu.isLoading()) {
+  <p>Un instant…</p>
+} @else if (jeu.error()) {
+  <p>Ce jeu n'existe pas</p>
+} @else if (jeu.hasValue()) {
+  <h2>{{ jeu.value().titre }}</h2>
+  <p>{{ jeu.value().duree }} minutes</p>
+}
+`, "app.ts": `import { Component, signal } from '@angular/core';
+import { httpResource } from '@angular/common/http';
+
+interface Jeu {
+  id: number;
+  titre: string;
+  duree: number;
+}
+
+@Component({
+  selector: 'app-root',
+  templateUrl: './app.html',
+})
+export class App {
+  protected readonly numero = signal(0);
+  protected readonly jeu = httpResource<Jeu>(() => this.numero() ? \`/api/jeux/\${this.numero()}\` : undefined);
+}
+` },
+      hints: ["L'adresse dépend du numéro : <code>httpResource&lt;Jeu>(() => …)</code>, avec un texte entre accents graves, <code>`/api/jeux/${this.numero()}`</code>.","Pour ne rien demander au départ, la fonction doit rendre <code>undefined</code> quand le numéro vaut 0 : <code>this.numero() ? … : undefined</code>.","Quatre cas dans le modèle, dans cet ordre : rien de choisi, l'attente, l'erreur, la réponse."],
+      vrai: {"etapes":["Si ton API du cours Spring ou API REST tourne encore, note une de ses adresses. Sinon, mets un fichier <code>jeux.json</code> dans le dossier <code>public</code> de ton projet : il sera servi à l'adresse <code>/jeux.json</code>.","Affiche ces données avec <code>httpResource</code>, et les trois blocs.","Dans les outils du navigateur, onglet « Réseau », choisis une connexion lente (« 3G »), et recharge."],"voir":"tu vois ton message d'attente, puis la liste. Et en changeant le nom du fichier, ton message d'erreur."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

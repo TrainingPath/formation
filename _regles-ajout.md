@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira)
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular)
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -167,6 +167,25 @@ Pour Jira : une clé devant le titre (`LUD-17 Page blanche | Type : Bug | Priori
 `solution` est lue par l'élève **et** rejouée par la vérification : une ligne par geste, avec les phrases de `GESTES` dans `tableau.js` (« Déplacer « Affiche » vers « En cours » »). `vrai: { etapes, voir }` dit ce qu'on refait dans le vrai outil ; la page ne peut pas le contrôler, et l'écrit.
 
 `_verify_pratique.js`, appelé par `_verify_all.js`, refuse : un corrigé qui n'atteint pas tous les objectifs, une ligne du corrigé dont on peut se passer, un tableau déjà fini au départ, un geste qu'aucun outil n'offre, une règle qui marche aussi sans une de ses actions ou avec un autre déclencheur, une recherche fausse qui trouve la même chose, un workflow qui permet tout, un message écrit en dur.
+
+### Un atelier de code (cours Angular)
+
+La page charge `../tableau.css`, `../atelier.css`, puis `../atelier.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. `atelier.js` ouvre les fichiers dans un cadre à part et y fait tourner **le vrai Angular** (`angular.js`, chargé au premier essai, sans connexion). Il ne contrôle pas les types : `_verify_angular.js` le fait, avec le vrai compilateur.
+
+**Dans la pratique**, un exercice a `atelier: { … }`, trois `hints`, et une `solution` par fichier : `{ "app.ts": "…" }`.
+
+| Champ | Ce que c'est |
+| --- | --- |
+| `depart`, `lecture` | les fichiers, et ceux que l'on peut lire sans les changer. `app.ts` exporte `App` ; `app.config.ts`, facultatif, exporte `appConfig` |
+| `buts` | `[["ce qu'on doit voir", async e => …], …]`. Chaque but repart d'une application neuve. `e` a des mains et des yeux : `e.clic("Emprunter")`, `e.ecrire("Nom", "Zoé")`, `e.cocher(…)`, `e.choisir(…)`, `e.quitter(…)`, `e.aller("/jeux/2")`, `e.recharger()`, `e.attendre(300)` ; `e.voit("Épuisé")`, `e.texte("h1")`, `e.tous("li")`, `e.bouton("Suivante")`, `e.adresse()`, `e.console()`, `e.journal()` (les demandes reçues par le serveur), `e.serveur.donnees`. `e.code("app.ts")` ne sert que pour ce qui ne se voit pas à l'écran |
+| `faux` | `[["app.ts", "le bout juste", "le bout faux"], …]` : des fautes plausibles, que les buts doivent refuser |
+| `serveur`, `reglages` | un serveur d'essai, `{ jeux: [{ id: 1, … }] }`, qui répond à `/api/jeux`, `/api/jeux/1`, `?titre=…`, `GET`, `POST`, `PATCH`, `PUT`, `DELETE`. `reglages` : `{ delai: 300 }`, `{ panne: true }`, `{ pages: 3 }` (des pages comme celles de Spring), `{ jeton, comptes, proteges }` (une connexion) |
+| `adresse: true`, `depart_adresse` | une barre d'adresse au-dessus de l'écran, pour le routeur |
+| `tests: true`, `pannes` | l'élève écrit les tests : ils passent sur le vrai code, et voient chaque panne de `[["jeux.ts", "le bout juste", "le bout cassé", "ce qui est cassé"], …]` |
+
+**Dans la théorie**, un exemple est une boîte `<div class="exemple">` : un `<pre class="pseudo" data-f="app.ts">` par fichier (`hidden` s'il est montré ailleurs), puis `<div class="at-vu" data-dit="À l'écran">`, son écran copié du vrai par `_outils/angular/figer.js`. `data-gestes` dit les gestes faits avant la copie, `data-regle` le serveur ou l'adresse, `data-faux="NG8001"` une faute voulue. Le bouton `<button type="button" class="at-essayer">` ouvre l'exemple dans l'éditeur.
+
+`_check_navigateur.js` joue chaque atelier dans Chrome (le départ perd, chaque faute perd, la solution gagne sans une erreur) et refait chaque écran dessiné. `node _verify_angular.js 12` compile la leçon 12. Changer de version d'Angular : les numéros en tête de `_outils/angular/fabriquer.sh`, puis `bash _outils/angular/fabriquer.sh`, et relancer les deux contrôles.
 
 ---
 

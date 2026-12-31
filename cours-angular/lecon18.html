@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 18</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 18,
+  title: "Protéger et garder un état",
+  subtitle: "asReadonly, effect, et une liste qui survit à la fermeture de l'onglet.",
+  theory: `
+<h3>1. Une porte pour lire, une porte pour changer</h3>
+<p>Le service de la leçon 17 a un défaut. Son signal est ouvert à tous : n'importe quel composant peut écrire <code>panier.pris.set([])</code>, et vider le panier en contournant les règles. Six mois plus tard, on cherche le coupable dans quarante fichiers.</p>
+<p>La solution : le signal est <code>private</code>, et l'on n'en montre qu'une version en lecture seule, avec <code>asReadonly()</code>.</p>
+<div class="exemple">
+<p class="at-nom">panier.ts</p><pre class="pseudo" data-f="panier.ts">import { Service, computed, signal } from '@angular/core';
+
+@Service()
+export class Panier {
+  private readonly _pris = signal&lt;string[]&gt;([]);      // le vrai signal, caché
+
+  readonly pris = this._pris.asReadonly();            // la vitrine : lire seulement
+  readonly nombre = computed(() =&gt; this._pris().length);
+
+  prendre(titre: string): void {                      // la seule façon de changer
+    if (this.nombre() &lt; 3) this._pris.update(l =&gt; [...l, titre]);
+  }
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, inject } from '@angular/core';
+import { Panier } from './panier';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    &lt;p&gt;{{ panier.nombre() }} : {{ panier.pris().join(', ') }}&lt;/p&gt;
+    &lt;button type="button" (click)="panier.prendre('Radeau')"&gt;Prendre Radeau&lt;/button&gt;
+  \`,
+})
+export class App {
+  protected readonly panier = inject(Panier);
+}</pre>
+<div class="at-vu" data-dit="Après un clic" data-gestes='[["clic","Prendre Radeau"]]'><p>1 : Radeau</p><span class="at-b">Prendre Radeau</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Un composant qui tente <code>panier.pris.set([])</code> est maintenant refusé par le compilateur : la version en lecture seule n'a pas de <code>set</code>.</p>
+
+<h3>2. effect : faire quelque chose quand une donnée change</h3>
+<p>Tout ce qui se voit est déjà réglé : l'écran suit les signaux. Mais parfois, un changement doit sortir d'Angular : écrire dans le navigateur, changer le titre de l'onglet, lancer un son. C'est le rôle d'<code>effect</code>.</p>
+<div class="exemple">
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, effect, signal } from '@angular/core';
+
+@Component({
+  selector: 'app-root',
+  template: \`&lt;button type="button" (click)="messages.update(n =&gt; n + 1)"&gt;Un message arrive ({{ messages() }})&lt;/button&gt;\`,
+})
+export class App {
+  protected readonly messages = signal(0);
+
+  constructor() {
+    effect(() =&gt; {
+      document.title = \`(\${this.messages()}) Ludothèque\`;     // le titre de l'onglet
+      console.log('Titre :', document.title);
+    });
+  }
+}</pre>
+<div class="at-vu" data-dit="Après un clic" data-gestes='[["clic","Un message arrive"]]'><span class="at-b">Un message arrive (1)</span></div>
+<pre class="pseudo at-sortie">Titre : (0) Ludothèque
+Titre : (1) Ludothèque</pre>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>L'effet s'exécute une première fois au démarrage, puis à chaque changement d'un signal <em>qu'il a lu</em>. Comme <code>computed</code>, il découvre ses sources tout seul. On le crée dans le constructeur.</p>
+
+<h3>3. La mémoire du navigateur</h3>
+<p>Un service disparaît quand on ferme l'onglet. Le navigateur, lui, possède une petite mémoire qui reste : <code>localStorage</code>. Elle ne garde que du texte, sous un nom que tu choisis.</p>
+<pre class="pseudo">localStorage.setItem('panier', texte)   // range un texte sous le nom panier
+localStorage.getItem('panier')          // le relit, ou rend null s'il n'y a rien
+localStorage.removeItem('panier')       // l'efface
+JSON.stringify(liste)                   // transforme une liste en texte
+JSON.parse(texte)                       // refait la liste à partir du texte</pre>
+<p>Elle est liée à ce navigateur, sur cet appareil. Un visiteur qui passe du téléphone à l'ordinateur ne la retrouvera pas : pour cela, il faut un serveur. Et l'on n'y range jamais un mot de passe.</p>
+
+<h3>4. Un panier qui survit</h3>
+<p>Deux gestes : lire au démarrage, écrire à chaque changement. Le premier donne la valeur de départ du signal, le second est un effet.</p>
+<div class="exemple">
+<p class="at-nom">panier.ts</p><pre class="pseudo" data-f="panier.ts">import { Service, effect, signal } from '@angular/core';
+
+@Service()
+export class Panier {
+  private readonly _pris = signal&lt;string[]&gt;(this.relire());
+  readonly pris = this._pris.asReadonly();
+
+  constructor() {
+    effect(() =&gt; localStorage.setItem('atelier', JSON.stringify(this._pris())));  // garder
+  }
+
+  prendre(titre: string): void { this._pris.update(l =&gt; [...l, titre]); }
+
+  private relire(): string[] {
+    try {
+      return JSON.parse(localStorage.getItem('atelier') ?? '[]');   // relire, ou partir de rien
+    } catch {
+      return [];                                                    // un texte abîmé : tant pis
+    }
+  }
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, inject } from '@angular/core';
+import { Panier } from './panier';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    &lt;p&gt;Panier : {{ panier.pris().join(', ') || 'vide' }}&lt;/p&gt;
+    &lt;button type="button" (click)="panier.prendre('Radeau')"&gt;Prendre Radeau&lt;/button&gt;
+  \`,
+})
+export class App {
+  protected readonly panier = inject(Panier);
+}</pre>
+<div class="at-vu" data-dit="Après un clic, puis un rechargement de la page" data-gestes='[["clic","Prendre Radeau"],["recharger"]]'><p>Panier : Radeau</p><span class="at-b">Prendre Radeau</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Essaie : prends un jeu, puis touche ⟳ au-dessus de l'écran. Le panier est toujours là. Le <code>try … catch</code> n'est pas un luxe : quelqu'un peut avoir modifié ce texte, ou une ancienne version de ton application y avoir rangé autre chose. Sans lui, la page resterait blanche.</p>
+
+<h3>5. Quand ne pas se servir d'effect</h3>
+<p>La tentation est grande d'écrire un effet qui remplit un signal à partir d'un autre. Ne le fais pas : c'est exactement le travail de <code>computed</code>, en plus fragile.</p>
+<pre class="pseudo">total = computed(() => this.n() * 2)        // bien : total se déduit
+effect(() => this.total.set(this.n() * 2))  // à éviter : la même chose, en plus compliqué</pre>
+<p>Pose la question : « est-ce que je calcule une valeur, ou est-ce que j'agis au-dehors ? » Calculer : <code>computed</code>. Agir au-dehors : <code>effect</code>. Dans une application entière, on écrit cent <code>computed</code> pour trois ou quatre <code>effect</code>.</p>
+
+<h3>6. Ranger l'état : le plan à suivre</h3>
+<table><tr><th>La donnée</th><th>Où la mettre</th></tr><tr><td>Un panneau ouvert ou fermé</td><td>Un signal dans le composant</td></tr><tr><td>Le panier, la personne connectée</td><td>Un service, avec un signal privé</td></tr><tr><td>Le thème sombre, la dernière recherche</td><td>Un service, plus <code>localStorage</code></td></tr><tr><td>Les jeux, les emprunts, les membres</td><td>Le serveur : c'est la leçon suivante</td></tr></table>
+<p>Commence toujours par la première ligne. On monte d'un cran quand un deuxième composant réclame la donnée, pas avant.</p>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi rendre le signal du service <code>private</code> ?", opts: ["Pour que tout changement passe par les méthodes", "Pour le cacher aux pirates", "Pour qu'il se charge plus vite au démarrage", "Parce qu'un service n'a pas de modèle"], a: 0, exp: "Les règles ne peuvent plus être contournées." },
+    { type: "input", q: "Pour montrer un signal sans permettre de l'écrire : <code>this._pris.______()</code>", a: ["asReadonly"], ph: "trois mots anglais collés, « comme lecture seule »", exp: "Cette version n'a ni set ni update." },
+    { type: "qcm", q: "Quand un <code>effect</code> s'exécute-t-il ?", opts: ["Au départ, puis quand un signal qu'il lit change", "Une seule fois, au tout premier clic", "Toutes les secondes", "Quand on l'appelle par son nom"], a: 0, exp: "Il découvre ses sources tout seul." },
+    { type: "qcm", q: "Que garde <code>localStorage</code> ?", opts: ["Du texte", "Des signaux", "Des composants", "N'importe quel objet, tel quel"], a: 0, exp: "D'où JSON.stringify et JSON.parse." },
+    { type: "qcm", q: "Que rend <code>localStorage.getItem('rien')</code> si ce nom n'existe pas ?", opts: ["<code>null</code>", "<code>''</code>", "<code>[]</code>", "Une erreur qui arrête la page"], a: 0, exp: "D'où le ?? '[]' pour partir d'une liste vide." },
+    { type: "vf", q: "Ce que l'on range dans <code>localStorage</code> se retrouve sur le téléphone de la même personne.", a: false, exp: "Cette mémoire appartient à un navigateur, sur un appareil." },
+    { type: "qcm", q: "Un total se déduit d'un nombre. Que choisir ?", opts: ["<code>computed</code>", "<code>effect</code>", "<code>localStorage</code>", "<code>asReadonly</code>"], a: 0, exp: "On calcule une valeur, on n'agit pas au-dehors." },
+    { type: "qcm", q: "Pour quelle tâche faut-il un <code>effect</code> ?", opts: ["Changer le titre de l'onglet", "Afficher un nombre dans le modèle", "Filtrer une liste", "Griser un bouton"], a: 0, exp: "Le titre de l'onglet est en dehors de tout modèle." },
+    { type: "input", q: "Pour transformer une liste en texte : <code>JSON.______(liste)</code>", a: ["stringify"], ph: "neuf lettres, à partir de « string »", exp: "JSON.parse fait le chemin inverse." },
+    { type: "vf", q: "Il est raisonnable de garder un mot de passe dans <code>localStorage</code>.", a: false, exp: "N'importe quel script de la page pourrait le lire." },
+    { type: "qcm", q: "Pourquoi entourer <code>JSON.parse</code> d'un <code>try … catch</code> ?", opts: ["Le texte gardé peut être abîmé", "JSON.parse échoue une fois sur deux", "TypeScript l'exige toujours", "Pour que la lecture soit plus rapide"], a: 0, exp: "Sans lui, un texte illisible bloquerait l'application." },
+    { type: "qcm", q: "Un panneau est ouvert ou fermé, et personne d'autre ne s'y intéresse. Où ranger cela ?", opts: ["Dans le composant", "Dans un service partagé", "Sur le serveur, avec les jeux", "Dans localStorage et dans un service"], a: 0, exp: "On monte d'un cran seulement quand un autre en a besoin." },
+    { type: "vf", q: "Un composant peut appeler <code>set</code> sur un signal obtenu par <code>asReadonly()</code>.", a: false, exp: "Le compilateur le refuse." },
+    { type: "qcm", q: "Où crée-t-on un <code>effect</code> ?", opts: ["Dans le constructeur", "Dans le modèle, après une barre verticale", "Dans une méthode appelée par chaque clic", "Dans styles.css"], a: 0, exp: "Comme inject, il a besoin du moment de la construction." },
+    { type: "qcm", q: "Le thème sombre doit être retenu d'une visite à l'autre. Que faut-il ?", opts: ["Un service, un effet et localStorage", "Un signal dans App", "Un pipe", "Une entrée sur chaque composant"], a: 0, exp: "Partagé, et gardé après la fermeture." }
+  ],
+  final: {
+    title: "Exercice final — Le compteur qui oublie",
+    intro: `<p>Tom veut garder le meilleur score d'un jeu. À chaque rechargement, il revient à zéro, alors que le texte est bien rangé dans le navigateur.</p>
+<div class="exemple">
+<p class="at-nom">score.ts</p><pre class="pseudo" data-f="score.ts">@Service()
+export class Score {
+  readonly meilleur = signal(0);
+
+  constructor() {
+    effect(() =&gt; localStorage.setItem('atelier', String(this.meilleur())));
+  }
+
+  proposer(points: number): void {
+    if (points &gt; this.meilleur()) this.meilleur.set(points);
+  }
+}</pre>
+</div>`,
+    questions: [
+      { type: "qcm", q: "Que manque-t-il ?", opts: ["Relire la valeur au démarrage", "Un deuxième effect", "Un appel à removeItem", "Le mot private devant proposer"], a: 0, exp: "Tom écrit, mais ne lit jamais." },
+      { type: "qcm", q: "Pire : que fait l'effet au démarrage ?", opts: ["Il remplace le record gardé par 0", "Il ne fait rien avant le premier point", "Il efface le composant", "Il relit l'ancien record, puis l'affiche"], a: 0, exp: "Il s'exécute tout de suite, avec la valeur de départ." },
+      { type: "qcm", q: "Quelle valeur de départ faut-il ?", opts: ["<code>signal(Number(localStorage.getItem('atelier') ?? 0))</code>", "<code>signal(localStorage)</code>", "<code>signal('atelier')</code>", "<code>signal(JSON.stringify('atelier'))</code>"], a: 0, exp: "Le texte relu, transformé en nombre, ou 0 la première fois." },
+      { type: "qcm", q: "Un composant peut écrire <code>score.meilleur.set(9999)</code>. Comment l'empêcher ?", opts: ["Un signal privé, et asReadonly", "Un mot de passe", "Un effect qui vérifie toutes les secondes", "C'est impossible"], a: 0, exp: "La seule porte pour changer devient proposer()." },
+      { type: "vf", q: "Le même record sera visible par tous les joueurs de la ludothèque.", a: false, exp: "Chacun a le sien, dans son navigateur. Un classement commun demande un serveur." }
+    ],
+    solution: `<p>Le record, relu, gardé et protégé :</p>
+<div class="exemple">
+<p class="at-nom">score.ts</p><pre class="pseudo" data-f="score.ts">import { Service, effect, signal } from '@angular/core';
+
+@Service()
+export class Score {
+  private readonly _meilleur = signal(Number(localStorage.getItem('atelier') ?? 0));
+  readonly meilleur = this._meilleur.asReadonly();
+
+  constructor() {
+    effect(() =&gt; localStorage.setItem('atelier', String(this._meilleur())));
+  }
+
+  proposer(points: number): void {
+    if (points &gt; this._meilleur()) this._meilleur.set(points);
+  }
+}</pre>
+<p class="at-nom">app.ts</p><pre class="pseudo" data-f="app.ts">import { Component, inject } from '@angular/core';
+import { Score } from './score';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    &lt;p&gt;Record : {{ score.meilleur() }}&lt;/p&gt;
+    &lt;button type="button" (click)="score.proposer(120)"&gt;Finir avec 120 points&lt;/button&gt;
+  \`,
+})
+export class App {
+  protected readonly score = inject(Score);
+}</pre>
+<div class="at-vu" data-dit="Après une partie, puis un rechargement" data-gestes='[["clic","Finir avec 120 points"],["recharger"]]'><p>Record : 120</p><span class="at-b">Finir avec 120 points</span></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>`
+  }
+};
+</script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Angular",
+  items: [
+    { id: "angular-18-1", title: "Le thème retenu", level: 2,
+      statement: `Le bouton bascule entre clair et sombre, mais tout est oublié au rechargement. Complète le service <code>Theme</code> :
+<br>• le signal est privé, et <code>sombre</code> n'en montre qu'une version en lecture seule ;
+<br>• <code>basculer()</code> est la seule façon de changer ;
+<br>• le choix est gardé dans <code>localStorage</code>, sous le nom <code>atelier</code>, et relu au démarrage.`,
+      atelier: { depart: { "theme.ts": `import { Service, effect, signal } from '@angular/core';
+
+@Service()
+export class Theme {
+  readonly sombre = signal(false);
+
+  basculer(): void {
+    this.sombre.update(s => !s);
+  }
+}
+`, "app.ts": `import { Component, inject } from '@angular/core';
+import { Theme } from './theme';
+
+@Component({
+  selector: 'app-root',
+  template: \`
+    <section [class.sombre]="theme.sombre()">
+      <p>Thème {{ theme.sombre() ? 'sombre' : 'clair' }}</p>
+      <button type="button" (click)="theme.basculer()">Changer de thème</button>
+    </section>
+  \`,
+  styles: \`
+    section { padding: 14px; border: 1px solid #aab2c5; border-radius: 8px; }
+    .sombre { background: #1c2333; color: white; }
+  \`,
+})
+export class App {
+  protected readonly theme = inject(Theme);
+}
+` }, lecture: ["app.ts"],
+        buts: [
+          ["La première fois, le thème est clair", e => e.voit("Thème clair")],
+          ["Le bouton bascule dans les deux sens", async e => { await e.clic("Changer de thème"); const s = e.voit("Thème sombre"); await e.clic("Changer de thème"); return s && e.voit("Thème clair"); }],
+          ["Sombre reste sombre après un rechargement", async e => { await e.clic("Changer de thème"); await e.recharger(); return e.voit("Thème sombre"); }],
+          ["Et clair reste clair, après deux bascules et un rechargement", async e => { await e.clic("Changer de thème"); await e.recharger(); await e.clic("Changer de thème"); await e.recharger(); return e.voit("Thème clair"); }],
+          ["Le signal est privé, et « sombre » ne se lit qu'en lecture seule", e => /private\s+(readonly\s+)?\w+\s*=\s*signal/.test(e.code("theme.ts")) && /sombre\s*=\s*this\.\w+\.asReadonly\(\)/.test(e.code("theme.ts"))]
+        ],
+        faux: [
+          ["theme.ts", "signal(localStorage.getItem('atelier') === 'sombre')", "signal(false)"],
+          ["theme.ts", "this._sombre() ? 'sombre' : 'clair'", "'sombre'"],
+          ["theme.ts", "effect(() => localStorage.setItem('atelier', this._sombre() ? 'sombre' : 'clair'));", ""]
+        ] },
+      solution: { "theme.ts": `import { Service, effect, signal } from '@angular/core';
+
+@Service()
+export class Theme {
+  private readonly _sombre = signal(localStorage.getItem('atelier') === 'sombre');
+  readonly sombre = this._sombre.asReadonly();
+
+  constructor() {
+    effect(() => localStorage.setItem('atelier', this._sombre() ? 'sombre' : 'clair'));
+  }
+
+  basculer(): void {
+    this._sombre.update(s => !s);
+  }
+}
+` },
+      hints: ["Renomme le signal en <code>_sombre</code>, avec <code>private readonly</code>, puis ajoute <code>readonly sombre = this._sombre.asReadonly();</code>.","Pour garder : un <code>constructor()</code> avec un <code>effect</code>, qui écrit « sombre » ou « clair » dans <code>localStorage</code>.","Pour relire : la valeur de départ du signal est la question « le texte gardé est-il égal à 'sombre' ? »."],
+      vrai: {"etapes":["Ajoute un service <code>Panier</code> à ton projet, gardé dans <code>localStorage</code> sous le nom <code>panier</code>.","Prends deux jeux, ferme l'onglet, et rouvre l'adresse.","Dans les outils du navigateur, onglet « Application » (ou « Stockage »), trouve la ligne <code>panier</code>, et remplace son texte par <code>n'importe quoi</code>. Recharge."],"voir":"les jeux reviennent après la fermeture, et un texte abîmé ne casse pas la page."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>
