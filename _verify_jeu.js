@@ -91,6 +91,8 @@ const JUGES = {
       if (colle !== e.reponses[0]) refuser(e, colle, "sans une espace qui compte");
       const fige = e.reponses[0].replace(/"([^"']*\$[^"']*)"/, "'$1'");
       if (fige !== e.reponses[0]) refuser(e, fige, "avec des apostrophes, qui figent le $");
+      const UNE = "(?:--rm|--read-only|-[di]+t?|-\\S+ \\S+) ", melee = e.reponses[0].replace(RegExp("^(docker (?:run|create|exec|build) )((?:" + UNE + ")+)", "m"), (x, d, o) => d + o.match(RegExp(UNE, "g")).reverse().join("").replace("-p ", "--publish ").replace("-v ", "--volume ").replace("-d ", "--detach "));
+      if (melee !== e.reponses[0]) accepter(e, melee, "les mêmes options, dans un autre ordre");
     }
     refuser(e, "", RIEN, undefined, jouees[0]);
     e.faux.forEach((f, i) => refuser(e, f.t, "« " + f.t + " »", f.non, jouees[1 + e.reponses.length + i]));

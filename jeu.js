@@ -94,11 +94,26 @@ var Jeu = (function () {
   const instructions = (s, note, une) => ranger(droit(s).replace(note, (x, texte) => texte || "").replace(/(^|\n)([ \t]*[\w.]+:)[ \t]*(?=\S)/g, "$1$2\n").split("\n").map(l => code(l.split(/("[^"]*"|'[^']*')/).map((x, i) => i % 2 ? '"' + x.slice(1, -1) + '"'
     : x.replace(/\b0x([\da-f]+)\b/gi, (y, h) => parseInt(h, 16)).replace(/^\s*[A-Z]+\b|\b(R[A-Z]{2}|R\d+|E[A-Z]{2}|[XW]\d+)\b/g, y => y.toLowerCase())).join(""))).filter(Boolean).map(une)).join("⏎");
   const raccourcis = l => l.replace(/^xor [re](\w+),[re]\1$/, "mov r$1,0").replace(/^mov e(\w\w),0$/, "mov r$1,0").replace(/^add (\w+),1$/, "inc $1").replace(/^sub (\w+),1$/, "dec $1").replace(/^jz\b/, "je").replace(/^jnz\b/, "jne");
+  /* Les options de « docker run » se donnent dans l'ordre qu'on veut, et beaucoup ont deux noms : « --publish 80:80 -it » vaut « -t -i -p 80:80 ». */
+  const COURT = { all: "a", detach: "d", env: "e", follow: "f", force: "f", interactive: "i", memory: "m", publish: "p", quiet: "q", tag: "t", tail: "n", tty: "t", user: "u", volume: "v", volumes: "v", workdir: "w" };
+  const VALEUR = /^(-[pvemuwln]|--(add-host|build-arg|cap-add|cap-drop|cpus|entrypoint|env-file|filter|format|hostname|label|mount|name|network|restart|security-opt|since|target|tmpfs|until))$/;
+  const options = l => {
+    const m = l.match(/^(docker␣(?:compose␣)?(run|create|exec|build|logs|ps|up|down|rm|stats)␣)(.*)$/), dites = [], reste = [];
+    if (!m) return l;
+    const mots = m[3].replace(/(^|␣)(--[\w-]+)=/g, "$1$2␣").split("␣");
+    while (mots.length) {
+      if (!/^-./.test(mots[0])) { if (/^(run|create|exec)$/.test(m[2])) break; reste.push(mots.shift()); continue; }       // après l'image, c'est la commande du conteneur
+      const o = mots.shift().replace(/^--(\w+)$/, (x, nom) => COURT[nom] ? "-" + COURT[nom] : x);
+      if (/^-[dit]{2,}$/.test(o)) dites.push(...[...o.slice(1)].map(c => "-" + c));
+      else dites.push((VALEUR.test(o) || m[2] === "build" && /^-[tf]$/.test(o)) && mots.length ? o + "␣" + mots.shift() : o);
+    }
+    return m[1] + [...dites.sort(), ...reste, ...mots].join("␣");
+  };
   Object.assign(PAREIL, {
     asm: s => instructions(s, /("[^"\n]*"|'[^'\n]*')|;.*/g, l => raccourcis(l.replace(/\bqword ?(?=\[)/, "").replace(/\[([^\]-]*)\]/, (x, a) => "[" + a.split("+").map(p => p.replace(/^(\d)\*(\w+)$/, "$2*$1")).sort().join("+") + "]").replace(/^lea (\w+),\[([a-z_]\w*)\]$/, "mov $1,$2"))),
     att: s => instructions(s, /("[^"\n]*")|#.*/g, l => l.replace(/^(mov|add|sub|imul|idiv|xor|cmp|lea|push|pop|inc|dec|neg|shl|shr)q\b/, "$1")),
     /* Dans un terminal, une espace compte (« ␣ ») : « git add. » n'est pas « git add . ». Une commande par ligne, ou séparées par ; ou &&. Les guillemets d'un simple mot ne changent rien ; les apostrophes, si, devant un $. */
-    bash: s => droit(s).split(/("[^"\n]*"|'[^'\n]*')/).map((x, i) => i % 2 ? (/^.[\w.\/:@%+-]+.$/.test(x) ? x.slice(1, -1) : /^'.*[$`\\]/.test(x) ? x : '"' + x.slice(1, -1) + '"') : x.replace(/(^|\s)#.*/g, "").replace(/\s*(?:&&|;|\n)\s*/g, "\n").replace(/[ \t]+/g, "␣")).join("").split("\n").map(l => l.replace(/^␣+|␣+$/g, "").replace(/␣?(>>?)␣?/g, "$1")).filter(Boolean).join("⏎"),
+    bash: s => droit(s).split(/("[^"\n]*"|'[^'\n]*')/).map((x, i) => i % 2 ? (/^.[\w.\/:@%+-]+.$/.test(x) ? x.slice(1, -1) : /^'.*[$`\\]/.test(x) ? x : '"' + x.slice(1, -1) + '"') : x.replace(/(^|\s)#.*/g, "").replace(/\s*(?:&&|;|\n)\s*/g, "\n").replace(/[ \t]+/g, "␣")).join("").split("\n").map(l => l.replace(/^␣+|␣+$/g, "").replace(/␣?(>>?)␣?/g, "$1")).filter(Boolean).map(options).join("⏎"),
     arm64: s => instructions(s.replace(/#(?=\d)/g, ""), /("[^"\n]*")|\/\/.*/g, l => l),
     /* Du Python que la page ne joue pas : le décalage compte (« ⇥ »), pas le nombre d'espaces qu'on y met. */
     django(s) {
@@ -124,7 +139,7 @@ var Jeu = (function () {
   const sortie = s => droit(s).replace(/\s+$/, "").split("\n").map(l => l.trimEnd());
   /* Jusqu'où deux lignes de code disent la même chose : [nombre de signes communs, le début écrit par l'élève]. */
   function commun(v, a) {
-    const mots = s => [...droit(s).matchAll(/"[^"]*"?|\w+|[^\w\s]/g)], x = mots(v), y = mots(a);
+    const mots = s => [...droit(s).matchAll(/"[^"]*"?|(?<=[\s␣])--?[a-z][\w-]*|\w+|[^\w\s]/g)], x = mots(v), y = mots(a);
     let k = 0; while (k < x.length && y[k] && x[k][0] === y[k][0]) k++;
     return [k, k === x.length, k ? droit(v).slice(0, x[k - 1].index + x[k - 1][0].length).replace(/⏎$/, "").split(/[\n⏎]/).pop().replace(/[␣⇥]/g, " ").replace(/∷/g, ": ").replace(/–/, "- ").trim() : ""];
   }

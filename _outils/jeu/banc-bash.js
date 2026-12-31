@@ -46,6 +46,9 @@ function atelier(texte, ici) {
   return lignes.slice(fin + 1).join("\n");
 }
 
+/* Un atelier joué seul ({ seul: true }) range ce qu'il a laissé chez Docker : conteneurs, volumes, réseaux, images. Le suivant retrouve la place comme elle était. */
+const RANGER = [["ps -aq", "rm -f"], ["volume ls -q", "volume rm -f"], ["network ls -q", "network rm"], ["images --format {{.Repository}}:{{.Tag}}", "rmi -f"]], docker = ordre => (spawnSync("docker", ordre.split(" "), { encoding: "utf8" }).stdout || "").split("\n").filter(x => x && !x.includes("<none>"));
+
 async function juger([texte, entree, options], i) {
   const dossier = path.join(ICI, String(i)), maison = path.join(dossier, "maison"), ici = path.join(dossier, "ici");
   fs.mkdirSync(maison, { recursive: true }); fs.mkdirSync(ici);
@@ -56,8 +59,10 @@ async function juger([texte, entree, options], i) {
     fs.mkdirSync(path.join(maison, ".config/act"), { recursive: true }); fs.writeFileSync(path.join(maison, ".config/act/actrc"), "-P ubuntu-latest=-self-hosted\n");
     Object.assign(env, { COMPOSE_PROJECT_NAME: "jeu" + process.pid + "-" + i, JAVA_HOME: process.env.JAVA_HOME || "", MAVEN_ARGS: "-B -Dmaven.repo.local=" + path.join(os.tmpdir(), "formation-maven") });
   }
+  const avant = commandes !== null && (options || {}).seul ? RANGER.map(([voir]) => docker(voir)) : null;
   const r = await lancer("bash", ["-e", "-c", MOTS + ((options || {}).tout ? "exec 2>&1\n" : "") + (commandes === null ? texte : commandes)], ici, entree, commandes === null ? 20000 : 170000, env);
   if (commandes !== null && fs.existsSync(path.join(ici, "compose.yaml"))) await lancer("docker", ["compose", "down", "--volumes", "--timeout", "1"], ici, "", 60000, env);
+  if (avant) RANGER.forEach(([voir, oter], k) => { const restes = docker(voir).filter(x => !avant[k].includes(x)); if (restes.length) docker(oter + " " + restes.join(" ")); });
   return { sortie: r.sortie.replace(/\t/g, "        "), arret: r.sansFin ? "sans fin" : r.code ? r.bruit.trim() || "code " + r.code : "" };
 }
 servir(juger);
