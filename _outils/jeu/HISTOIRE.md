@@ -50,6 +50,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | L'adresse est à l'intérieur | `cours-docker` | la route, à dos de dragonne, avec la maison Tout-en-Caisse, du Dépôt à une colline toute nue ; du mardi 1er au lundi 21 février 2028 | `colis-…` : `depot`, `rouge`, `halte`, `chaise`, `foret`, `cle`, `marche`, `ongle`, `pluie`, `page`, `vache`, `curieux`, `tempete`, `mur`, `levain`, `gardes`, `brouillard`, `appels`, `peage`, `maire`, `greffe`, `fracas`, `plan`, `campement`, `ravin`, `griffes`, `craie`, `devoir`, `falaise`, `corde`, `minuit`, `capitaine`, `gouffre`, `paumes`, `patte`, `coq`, `champ`, `panneau`, `colline`, `ici`, `aube`, `village` |
 | On livre demain | `cours-cicd` | l'Atelier de Nuit, derrière l'horizon, au rez-de-chaussée, volets fermés ; du mardi 22 février au lundi 13 mars 2028, la nuit | `demain-…` : `atelier`, `rien`, `lunes`, `carnet`, `dispute`, `barre`, `escalier`, `porte`, `trou`, `regles`, `relire`, `question`, `jonquilles`, `horloge`, `restes`, `rang`, `vallee`, `vert`, `table`, `lampes`, `machine`, `feuille`, `tube`, `seconde`, `cle`, `bocal`, `verrou`, `lampions`, `ourlet`, `yeux`, `reserve`, `semaine`, `trappe`, `mains`, `essai`, `noir`, `plaintes`, `vendredi`, `schema`, `lunettes`, `valise`, `toit` |
 | Dragon méchant | `cours-securite` | deux villages, Haute-Frousse et Basse-Frousse, et une haie entre les deux ; du mercredi 15 mars au mardi 4 avril 2028 | `frousse-…` : `ecriteau`, `portevoix`, `guichet`, `feuillet`, `livre`, `reliure`, `bouton`, `gazette`, `cerbere`, `brosses`, `bracelet`, `chaises`, `vestiaire`, `clous`, `gomme`, `geranium`, `tuyau`, `cadenas`, `archives`, `plage`, `caisse`, `metre`, `horloge`, `ressort`, `guet`, `colline`, `questions`, `ardoise`, `verre`, `album`, `murs`, `passe`, `gauche`, `chaine`, `couronne`, `the`, `enveloppe`, `medailles`, `couture`, `toile`, `midi`, `soir` |
+| Ça vient d'en haut | `cours-merise` | les Cases, une tour de treize étages, et la file qui l'entoure depuis trente ans ; du mercredi 5 au mardi 25 avril 2028 | `cases-…` : `tour`, `appel`, `licorne`, `fiche`, `sphinge`, `tartine`, `centaure`, `galop`, `hydre`, `pas`, `cyclope`, `chute`, `sirene`, `mousse`, `minotaure`, `plan`, `phenix`, `dents`, `basilic`, `refusee`, `kraken`, `eternuement`, `poule`, `autre`, `loup`, `peinture`, `point`, `porte`, `treize`, `petales`, `gargouille`, `paillasson`, `file`, `seuil`, `cascade`, `lanternes`, `peignes`, `tiroir`, `couleurs`, `carton`, `chantier`, `village` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -944,6 +945,23 @@ Dans les dessins, il y a presque toujours une porte, et un trait de lumière en 
 Les mots « chanter, chanson, musique, concert, couplet, partition » ne sont écrits nulle part avant le 21.
 L'épisode *n* est le 14 mars + *n* 2028 : le 1 est un mercredi, le 12 le dimanche où l'on change d'heure, le 18 le 1er avril, le 21 le mardi 4 avril.
 
+## Le secret de Ça vient d'en haut
+
+**« Ça vient d'en haut »** : une tour où chacun obéit à son chef, et où personne n'a jamais donné d'ordre. L'ordre n° 1, au mur : « Que personne ne reste sans case. »
+
+- **Il n'y a pas d'en haut** (14). Dans cette tour, l'escalier monte de chez soi chez son chef, et l'article 1 dit : « Chacun a un chef, sans exception. » Donc cela tourne. La porte de M. Point, au treizième, donne sur ton propre bureau, au rez-de-chaussée. *C'est la leçon 10 : un `1,1` à la place d'un `0,1`.*
+- **Ce qui le disait** : la tartine de Tison, lâchée au 3, qui repasse de haut en bas (6, 9, 12, 14) ; les pas au-dessus, qui s'arrêtent avec nous (5, 8), et l'éternuement (11) : c'est nous ; les modèles que la Sirène renvoie en haut et qui reviennent d'en bas (7) ; les taches que le Minotaure reconnaît (8) ; les pétales, dans une tour sans arbre (12).
+- **La fondatrice est dehors, dans la file, billet n° 1** (16 à 20). Le 25 avril 1998, elle est sortie accueillir les nouveaux. La gargouille lui a demandé son chef ; elle n'en a pas ; `idChef NOT NULL` : fiche refusée (on voit la fiche au 10). Elle a pris un billet, comme tout le monde. L'article 1, c'est elle qui l'avait écrit, la veille, fatiguée. Le poste n° 1 était le sien : elle sait où taper pour ouvrir le tiroir (19). Les petites notes d'une écriture ronde sont d'elle (1, 6, 11, 13).
+- **La petite flèche des tampons est une maison** (20). *Elle est dans presque tous les dessins, sur les portes et sur les formulaires.*
+- **Une case, c'est une petite maison** (20) : quatre murs et un toit. Elle voulait qu'on en construise. On a fait des formulaires. La Méthode *descend* (MCD, MLD, MPD) ; la tour n'avait jamais fait que monter. Au dernier niveau, on construit pour de vrai, avec trente ans de formulaires.
+- **M. Point** (14) finit ses phrases par « Point. » Son tampon tombera le 25 avril à minuit sur toutes les fiches libres. On accroche une flèche à chacune, `RESTRICT` (18). Il en reste une : la sienne (21). Autre dit : « Moi. Je tiens à lui. » Il s'arrête : « Vous… » — et ne met pas de point.
+- **Autre**, billet 412, sept ans, née dans la file : des écailles, quelques plumes, trois pieds. C'était la seule case qui restait sur le formulaire. La phrase du livre, dite une fois, au 13 : « Ce n'est pas vous. C'est la case qui est mal faite. »
+- **La vieille dame s'appelle Merise** (21), et son petit arbre est un merisier. On remarque au 16 que personne ne lui a demandé son nom ; on le lui demande au 21.
+- **Derniers mots** : des pétales tombent sur les toits. « Ça vient d'où ? — D'en haut », dit Tison.
+
+Les treize chefs, du premier au treizième étage : Licorne, Sphinge, Centaure, Hydre, Cyclope, Sirène, Minotaure, Phénix, Basilic, Kraken, Poule aux œufs d'or, Loup-garou, M. Point.
+L'épisode *n* est le 4 avril + *n* 2028 : le 1 est un mercredi, le 12 Pâques, le 21 le mardi 25 avril, trente ans jour pour jour après la fiche refusée.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1836,8 +1854,29 @@ L'épisode *n* est le 14 mars + *n* 2028 : le 1 est un mercredi, le 12 le dimanc
 | Sécurité 19 | le roi Hubert sait tout ; le badge, c'était toi | leçon 20 : ARRIVONS MARDI. SOMMES ONZE MILLE. DRAGON MÉCHANT. |
 | Sécurité 20 | « Vent : risque accepté », signé par les deux | leçon 21 : des pas, beaucoup, au loin |
 | Sécurité 21 | onze mille serviettes de plage, « C'est complet ? » ; l'écriteau relu tout haut | rien : le livre est fini |
+| Merise 1 | une file de quatre cent douze, depuis trente ans ; au premier rang, une vieille dame et son petit arbre | leçon 2 : le chef du poste n° 1 est au premier étage |
+| Merise 2 | un premier papier juste, « né le 2 mai 1990 » | leçon 3 : la cheffe de la Licorne ne pose qu'une question |
+| Merise 3 | la tartine tombe dans la cage d'escalier ; pas de petit bruit | leçon 4 : au-dessus, un centaure à mi-temps |
+| Merise 4 | on tire des traits, avec un verbe dessus | leçon 5 : « Un seul ? » ; une réunion qui dure depuis onze ans |
+| Merise 5 | des pas, au-dessus, qui s'arrêtent avec nous | leçon 6 : un cyclope classe les liens d'un coup d'œil |
+| Merise 6 | quelque chose de rouge passe, de haut en bas | leçon 7 : chez la Sirène, on lit les modèles à voix haute |
+| Merise 7 | les modèles corrigés remontent, et reviennent d'en bas | leçon 8 : le Minotaure range les couloirs |
+| Merise 8 | il reconnaît les taches sur les murs | leçon 9 : demain, le Phénix renouvelle son contrat |
+| Merise 9 | la tartine repasse, avec la marque des dents | leçon 10 : au neuvième, l'organigramme |
+| Merise 10 | l'article 1 : chacun a un chef, sans exception ; une fiche refusée, l'employée n° 1 | leçon 11 : de l'eau sous la porte du dixième |
+| Merise 11 | on éternue ; au-dessus, quelqu'un éternue | leçon 12 : demain, Pâques, et la Poule aux œufs d'or |
+| Merise 12 | une petite, billet 412, attrape l'œuf au vol : « Autre », c'est son nom | leçon 13 : des pétales blancs dans l'escalier |
+| Merise 13 | « C'est la case qui est mal faite. » Sous la peinture : « Entrez, on verra bien » | leçon 14 : au treizième, M. Point |
+| Merise 14 | la dernière porte donne sur ton bureau, au rez-de-chaussée | leçon 15 : alors, là-haut, personne ? |
+| Merise 15 | l'ordre fait le tour ; la Méthode dit de descendre | leçon 16 : la gargouille refuse la vieille dame : « Case obligatoire » |
+| Merise 16 | elle entre : « Tiens. On a déplacé l'armoire » | leçon 17 : « Bon. On en est où ? » |
+| Merise 17 | quatre cent douze fiches justes, et il pleut pareil | leçon 18 : M. Point les range, pour tout effacer d'un seul coup |
+| Merise 18 | une flèche vers chacun : on n'efface pas ce à quoi quelqu'un tient | leçon 19 : « Et vous ? Qui est-ce qui tient à vous ? » |
+| Merise 19 | la vieille dame ouvre le tiroir d'un coup sec | leçon 20 : l'original de l'ordre n° 1, en couleurs |
+| Merise 20 | la flèche est une maison ; une case, c'est quatre murs et un toit | leçon 21 : il reste une fiche libre, et M. Point ne dit pas laquelle |
+| Merise 21 | « Moi. Je tiens à lui. » La tartine arrive, côté pain ; la vieille dame s'appelle Merise | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain » et « Dragon méchant » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain », « Dragon méchant » et « Ça vient d'en haut » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

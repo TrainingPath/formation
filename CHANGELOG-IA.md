@@ -9784,3 +9784,33 @@ Deux villages, une haie. D'un côté, un dragon terrible, qui rugit tous les soi
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 846 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Vingt et une pannes provoquées une par une dans les épisodes, avec les vrais outils : vingt et une vues.
+
+## Les jeux de Merise : « Ça vient d'en haut », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Une tour, et autour, une file : quatre cent douze créatures qui attendent « une case » depuis trente ans. Au mur, l'ordre n° 1 : « Que personne ne reste sans case. » Le 25 avril à minuit, toute demande sans réponse sera classée sans suite. On te donne le bureau du rez-de-chaussée, un tiroir coincé, et vingt et un jours. *Qui a donné l'ordre ?* « Ça vient d'en haut », dit chaque chef, en montrant le plafond.
+
+- **Le modèle qu'on écrit répond pour de vrai.** `merise.js` (nouveau, à la racine, sans réseau) lit la notation des leçons, du MCD aux tables, et y fait passer la file : Gaspard dort dans la tente 4, « ✓ » ; il dort aussi dans la 9, « ⛔ déjà une fois dans DORMIR : côté CREATURE, le maxi est 1 ». On ne lit pas « faux » : on voit qui reste dehors, et pourquoi.
+- **Il est comparé à un vrai MySQL** à chaque vérification : les tables que donne le modèle, et chaque ligne de la file, y sont rejouées.
+- **Chaque épisode annonce qui le bon modèle doit refuser** (`non: true`), et la vérification compare. Sans cela, une solution fausse aurait défini elle-même ce qu'on attend.
+- **Chaque bonne réponse a été abîmée d'un signe, 330 fois** : un `#` de moins, une flèche oubliée, un mini à l'envers. 53 passaient encore : il manquait des faits à la file, dans huit étapes. Il en reste 20, qui sont des façons équivalentes d'écrire la même chose.
+- Pas de réseau, pas de bibliothèque, aucune page de leçon touchée. Les deux étapes de l'épisode 19 qui demandent du vrai SQL parlent à `mysql.js`, comme le cours sur MySQL.
+
+### Vu dans les leçons, pas corrigé
+
+La leçon 5 dit comment lire une cardinalité : l'étiquette collée à une entité dit combien de fois *cette entité-là* participe. Six exemples plus loin se lisent dans l'autre sens :
+
+- Leçon 6 : `PAYS 0,1 --( AVOIR_CAPITALE )-- 1,1 VILLE` dit que toute ville est une capitale. Il faudrait `PAYS 1,1 … 0,1 VILLE`. Son exercice, `UTILISATEUR 1,1 --( POSSEDER )-- 0,1 ABONNEMENT`, a le même défaut. Le type, 1:1, reste juste.
+- Leçon 9, partie 5 : `CLIENT 1,1 -- VENTE`, `JEU 1,1 -- VENTE`, `VENDEUR 1,1 -- VENTE`. Le `1,1` va du côté de VENTE.
+- Leçon 16 : `JEU 0,n --( APPARTENIR )-- 1,1 CATEGORIE` (la leçon 5 écrit l'inverse), `EMPLOYE 0,n --( TRAVAILLER )-- 0,1 SERVICE`, `PERSONNE 1,1 --( POSSEDER )-- 0,1 PASSEPORT`, et les deux associations de l'exercice.
+
+Les jeux suivent la leçon 5 partout. Et aussi :
+
+- Leçon 18 : `LOUER( #idClient, #idJeu, dateDebut )` a perdu la date de sa clé, que la leçon 16 venait d'y mettre (la 20 la remet).
+- Leçons 10 et 14 à 18 : `#` marque à la fois la clé primaire et la clé étrangère. On ne les distingue que par la place, ou par la flèche.
+
+### Contrôles
+
+- 84 étapes ; 138 bonnes réponses acceptées, 270 vides ou fausses refusées avec un message utile ; 166 programmes et modèles joués, les modèles aussi sur le vrai MySQL.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 844 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt et une pannes provoquées une par une dans les épisodes : vingt et une vues.

@@ -188,7 +188,7 @@ HTML, le CSS et le JavaScript**, avec `web.js`. Tout autre code est comparé à 
 
 | `preuve` | Ce que c'est |
 |---|---|
-| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"gitignore"` (les lignes d'un `.gitignore` : joué comme le terminal, mais un commentaire au bout d'un nom en fait partie), `"atelier"`, `"dockerfile"`, `"compose"`, `"actions"` (Docker, Maven et GitHub Actions, voir plus bas), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"spring"`, `"thymeleaf"`, `"http"` (une requête ou une commande curl), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
+| `lang` | `"java"`, `"csharp"`, `"php"`, `"typescript"`, `"pseudo"`, `"python"`, `"web"`, `"c"`, `"cpp"`, `"asm"` (NASM), `"att"`, `"arm64"`, `"c-asm"` (du C, dont on demande l'assembleur), `"bash"` (le terminal, Git compris), `"gitignore"` (les lignes d'un `.gitignore` : joué comme le terminal, mais un commentaire au bout d'un nom en fait partie), `"atelier"`, `"dockerfile"`, `"compose"`, `"actions"` (Docker, Maven et GitHub Actions, voir plus bas), `"django"`, `"django-html"`, `"dotnet"`, `"razor"`, `"spring"`, `"thymeleaf"`, `"http"` (une requête ou une commande curl), `"merise"` (avec `file`, voir plus bas), `"yaml"`, `"mysql"` (avec `voir`), `"sql"` (avec `voir` et `attendu`) |
 | `sortie` | ce que le programme affiche. Inutile avec `comme: "sortie"` : c'est la réponse. Quand on répond par un mot ou un nombre (sans `comme`), la réponse doit s'y lire |
 | `dans` | la partie du programme que la page ne montre pas, une chaîne par ligne |
 | `entree` | ce qu'on tape au clavier, une réponse par ligne ; avec `"web"`, les largeurs d'écran où jouer la page |
@@ -317,6 +317,12 @@ les décimales de MySQL ; lui, si, jusqu'aux messages d'erreur. Rien ne change d
 avec `--voir`), et le code des autres étapes a pour preuve `{ lang: "mysql" }`, avec `voir` s'il n'affiche rien, `exception` s'il doit être refusé. `NOW()` répond toujours le 15 janvier 2027,
 à 9 heures. À chaque vérification, `_outils/jeu/banc-mysql.js` rejoue tous les ordres, justes et faux, sur un vrai serveur, et compare lignes, noms de colonnes, comptes et refus. Ce que
 `mysql.js` ne connaît pas (`EXPLAIN`, les curseurs, les droits…), il le dit ; ces leçons-là se jouent autrement.
+
+**Merise** (`"merise"`) : la page fait passer une petite file de faits dans le modèle qu'on écrit, et le modèle répond à chacun, « ✓ » ou « ⛔ » avec la raison. `merise.js` lit la notation des leçons (MCD, contraintes X et T, MLD), en fait des
+tables avec `mysql.js`, et `_outils/jeu/banc-mysql.js` rejoue les mêmes ordres sur le vrai MySQL. Tout ce qu'il sait lire est en tête de `merise.js`. Un `#` au début d'une table est dans la clé ; un `#` plus loin est une clé étrangère, et il lui faut sa flèche.
+Dans la preuve, `file: [ … ]`, un fait par ligne : `{ dit: "Gaspard garde le pont 3", dans: "GARDER", CREATURE: "Gaspard", PONT: 3 }` ajoute une ligne (plusieurs, avec des tableaux : `numero: [1, 2]`) ; `{ dit, sans: "GARDER", CREATURE: "Onyx" }` demande si le modèle permet de n'en avoir aucune
+(le mini ; `sans: ["A", "B"]` pour un T) ; `{ dit, efface: "PONT", idPont: 3 }` efface ; `{ dit, compte: "PONT" }` compte. Un fait que le bon modèle doit refuser porte `non: true` : la vérification compare. On n'écrit pas la sortie attendue : c'est ce que répond le modèle de la solution (sauf avec `corrige`, où l'on écrit `sortie`).
+Avant de finir, abîme la solution d'un signe (un `#` de moins, une flèche, un mini) et regarde ce qui passe encore : s'il manque un fait à la file, la page dirait « juste » à une erreur.
 
 **SQL Server** : la même chose, avec `moteur: "sqlserver"` et `{ lang: "sqlserver" }`. `sqlserver.js` est bâti sur `mysql.js` : les nombres exacts, les jointures et les fenêtres viennent de là ; la langue (T-SQL, `GO`, variables,
 procédures, déclencheurs, `TRY … CATCH`, `MERGE`), les types, les contraintes et les refus sont à lui. `PRINT` compte dans la sortie d'un programme. Le vrai SQL Server ne tourne que sur GitHub, dans sa boîte Docker (partie « sqlserver » de la
