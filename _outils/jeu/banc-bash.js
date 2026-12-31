@@ -8,6 +8,7 @@
    « dotnet ef » est le vrai outil de migrations ; « dotnet new », le vrai aussi, sans chercher de paquets sur Internet.
    « python manage.py runserver » et « php artisan serve » ouvrent pour de vrai, sur un port libre, écrivent le titre de la page d'accueil, et referment.
    « composer create-project laravel/laravel x » copie un vrai projet Laravel, déjà téléchargé ; « composer install » est le vrai, et va chercher ses paquets sur Internet ; composer ne sait rien faire d'autre ici.
+   « php artisan test --coverage » attend son tour : Laravel pose sa mesure dans le dossier vendor, que tous les projets d'essai se partagent.
    Un atelier : « # compose.yaml », « # Dockerfile », « # src/App.java »… ouvrent un fichier, et « # terminal » donne les commandes. Le vrai Docker, le vrai Maven et le vrai act (qui joue sur cette
    machine les workflows de GitHub Actions) y ont trois minutes ; à la fin, les conteneurs s'en vont. */
 "use strict";
@@ -29,7 +30,7 @@ if not page: sys.exit(serveur.stderr.read().strip().split("\\n")[-1])
 print(" ".join(re.search("<title>(.*?)</title>", page, re.S)[1].split()))
 `;
 const MOTS = `python() { if [ "$1 $2" = "manage.py runserver" ] && [ -f manage.py ]; then python3 -c '${OUVRIR}'; else python3 "$@"; fi; }
-php() { if [ "$1 $2" = "artisan serve" ] && [ -f artisan ]; then shift 2; python3 -c '${OUVRIR}' --host=127.0.0.1 "$@"; else command php -d xdebug.mode=off "$@"; fi; }
+php() { if [ "$1 $2" = "artisan serve" ] && [ -f artisan ]; then shift 2; python3 -c '${OUVRIR}' --host=127.0.0.1 "$@"; elif [[ " $* " = *" --coverage "* ]]; then flock '${path.join(os.tmpdir(), "formation-couverture")}' php -d xdebug.mode=off "$@"; else command php -d xdebug.mode=off "$@"; fi; }
 composer() { if [ "$1 $2" = "create-project laravel/laravel" ] && [ $# = 3 ]; then command php -d xdebug.mode=off '${path.join(__dirname, "banc-laravel.php")}' '${process.env.LARAVEL}' "$3"; elif [ "$1" = install ]; then command composer "$@"; else echo "Command \"$1\" is not defined." >&2; return 1; fi; }
 dotnet() { if [ "$1" = ef ]; then shift; command dotnet "\${BANC_WEB[@]}" ef "$@"; elif [ "$1" = new ]; then command dotnet "$@" --no-restore; else command dotnet "$@"; fi; }
 carnet() { git config --global user.name "Rature"; git config --global user.email "rature@moulin.example"; git init -q; }

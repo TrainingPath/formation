@@ -9905,3 +9905,4 @@ Fil rouge : l'application de la ludothèque, trente-six tickets, et Inès, Tom, 
 - Douze pannes provoquées dans les corrigés, douze vues.
 - 1 080 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,11, aucun débordement. La mesure des débordements ne regardait que la page entière ; elle regarde maintenant chaque élément, et elle a trouvé onze écrans à corriger.
 - Les guillemets et les apostrophes courbes du clavier d'un téléphone sont compris.
+- Un échec de hasard supprimé dans le contrôle des jeux (Projet PHP pro, épisode 12) : deux mesures de couverture lancées au même instant s'effaçaient l'une l'autre. Elles passent à tour de rôle : 36 échecs sur 48 sous forte charge, puis un sur 36, faute de temps.
