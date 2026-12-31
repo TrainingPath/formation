@@ -410,7 +410,7 @@ function programmes(e, base) {
     ...(p.lang === "asm" ? dispositions(e.reponses[0].split("\n")).slice(1).map(m => m.join("\n")).filter(r => Jeu.juger(e, r)[0]).map(r => un(r, true)) : [])];     // l'ordre où la page accepte ces lignes doit marcher, lui aussi
   if (e.type === "ordonner") return ordres(e.morceaux).map(m => un(m.join("\n"), joints(m) === joints(e.morceaux)));
   if (e.type === "toucher" && e.code && troue) return e.choix.map(c => un(c.t, !!c.oui));
-  return [un(lignes.join("\n"), true)];
+  return [lignes.length ? un(lignes.join("\n"), true) : Object.assign(un("", true), { texte: p.dans.join("\n") })];      // rien de montré, rien à percer : la preuve se joue telle quelle
 }
 /* « projet » : les fichiers que partagent les programmes d'un épisode. L'étape qui ouvre le même fichier garde le sien. */
 const FICHIER = /^(\/\/|#|<!--) [\w/-]+\.\w+( -->)?$/;

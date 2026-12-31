@@ -237,8 +237,8 @@ case de trop, une place rendue deux fois ou jamais rendue, un pointeur nul suivi
 ceux de tous les jours. Plusieurs fichiers se découpent avec `// --- tarif.h ---` ; une ligne `gcc main.c tarif.c -o app` dit lesquels compiler. En C++, une exception que
 personne n'attrape donne son nom (`exception: "out_of_range"`). La page ne compte ni les espaces, ni les commentaires ; `i++` seul vaut `++i`, et
 `std::endl` vaut `"\n"`.
-`#include "base.h"` ouvre le vrai MySQL au programme, par sa bibliothèque pour le C : il a sa base à lui, qu'une partie `// --- base.sql ---` crée et remplit, et `ouvrir()` lui rend la connexion. Il faut `libmysqlclient-dev`, et `MYSQL_MDP`
-(ou `MYSQL_PRISE`) ; sans eux, ces programmes sont ignorés, et la vérification le dit. Une étape `comme: "sql"` dont la preuve est en C écrit la requête avec `#define TEXTE(...) #__VA_ARGS__`, puis `const char *sql = TEXTE(@);`.
+`#include "base.h"` ouvre le vrai MySQL au programme, par sa bibliothèque pour le C, ou pour le C++ : il a sa base à lui, qu'une partie `// --- base.sql ---` crée et remplit, et `ouvrir()` lui rend la connexion (en C++, un `std::unique_ptr<sql::Connection>`).
+Il faut `libmysqlclient-dev`, ou `libmysqlcppconn-dev`, et `MYSQL_MDP` (ou `MYSQL_PRISE`) ; sans eux, ces programmes sont ignorés, et la vérification le dit. `#include <sodium.h>`, `<gtest/gtest.h>` et `<catch2/catch_test_macros.hpp>` appellent les vraies bibliothèques, de la même façon. Une étape `comme: "sql"` dont la preuve est en C écrit la requête avec `#define TEXTE(...) #__VA_ARGS__`, puis `const char *sql = TEXTE(@);`.
 
 **L'assembleur** est traduit, lié et lancé par `_outils/jeu/banc-asm.js` : `nasm` et `ld` (ou `gcc`, dès qu'il y a un `main`), l'outil GNU pour l'écriture AT&T, et, pour
 ARM64, `aarch64-linux-gnu-as` et `qemu-aarch64`. Un code de sortie autre que 0 s'écrit à la fin de l'affichage, comme le ferait `echo $?` ; un programme qui tombe dit ce qu'en
