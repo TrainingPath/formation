@@ -83,7 +83,7 @@ var JEU = {
         { t: "loop 3\n  V -> T : ouvrir()\n  V -> B : grignoter()\nend", non: "Et quand il n'en reste plus ? Il grignote la boîte." },
         { t: "V -> T : ouvrir()\nopt il reste un biscuit\n  V -> B : grignoter()\nend", non: "Un tiroir, et c'est fini ? La nuit ne fait que commencer." }
       ],
-      preuve: { lang: "uml", sortie: "la boîte est pleine | : Visiteur → t : Tiroir : ouvrir() ; : Visiteur → b : Boite : grignoter() ; : Visiteur → t : Tiroir : ouvrir() ; : Visiteur → b : Boite : grignoter() ; : Visiteur → t : Tiroir : ouvrir() ; : Visiteur → b : Boite : grignoter()\nla boîte est vide | : Visiteur → t : Tiroir : ouvrir() ; : Visiteur → t : Tiroir : ouvrir() ; : Visiteur → t : Tiroir : ouvrir()", file: [
+      preuve: { lang: "uml", sortie: "la boîte est pleine | V → T : ouvrir() ; V → B : grignoter() ; V → T : ouvrir() ; V → B : grignoter() ; V → T : ouvrir() ; V → B : grignoter()\nla boîte est vide | V → T : ouvrir() ; V → T : ouvrir() ; V → T : ouvrir()", file: [
         { dit: "la boîte est pleine", joue: ["il reste un biscuit"], qui: true },
         { dit: "la boîte est vide", joue: [], qui: true }
       ] },
