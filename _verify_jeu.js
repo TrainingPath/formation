@@ -165,7 +165,7 @@ function memesServeurs() {
     const r = spawnSync("node", [path.join(OUTILS, "banc-" + moteur + ".js")], { input: JSON.stringify([...aComparer[moteur].values()]), encoding: "utf8", maxBuffer: 1 << 28 });
     if (r.status === 3 && !process.env.CI) { compte.ignores += aComparer[moteur].size; continue; }     // pas de serveur sur ce poste
     if (r.status !== 0) throw new Error("le vrai serveur, " + moteur + ", s'arrête : " + (r.stderr || "absent"));
-    for (const [nom, ecart] of JSON.parse(r.stdout)) { ou = nom; ko(moteur + ".js ne répond pas comme le vrai serveur : " + ecart); }
+    for (const [nom, ecart] of JSON.parse(r.stdout)) { ou = nom; ko(moteur + ".js ne répond pas comme le vrai : " + ecart); }
   }
 }
 
@@ -249,7 +249,7 @@ function spring() {
 let conteneurs;
 const docker = () => conteneurs = conteneurs === undefined ? spawnSync("docker", ["info"]).status === 0 : conteneurs;
 const BANCS = {
-  mysql: () => { }, merise: () => { },                              // mysql.js, ici, et le vrai à la fin : memesServeurs. merise.js fait ses tables avec lui
+  mysql: () => { }, merise: () => { }, uml: () => { },               // mysql.js, ici, et le vrai à la fin : memesServeurs. merise.js fait ses tables avec lui ; uml.js, comparé au vrai PlantUML
   sqlserver: () => { },
   pseudo: () => { },                                               // celui-là se joue ici, avec l'interpréteur de la page
   python: () => ["python3", ["-c", Python.HARNAIS + "\nprint(json.dumps([json.loads(jouer(*x)) for x in json.load(sys.stdin)]))"]],       // comme dans la page
@@ -350,6 +350,7 @@ function banc(lang, programmes) {
   if (lang === "pseudo") return programmes.map(p => { const r = Pseudo.jouer(p.texte, p.entree); if (p.muet && r.sortie) r.sortie = r.sortie.replace(/^⌨.*\n/gm, ""); return r; });       // deviner ce qui s'affiche, c'est sans ce qu'on tape
   if (lang in Jeu.SERVEURS) return programmes.map(p => { ou = p.ou || ou; inscrire(lang, { base: p.preuve.base, ordre: p.texte, voir: p.preuve.voir }); return Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); });
   if (lang === "merise") return programmes.map(p => { const M = require("./merise.js"); ou = p.ou || ou; try { const { base, ordres } = M.passer(p.texte, p.preuve.file); inscrire("mysql", { base, ordre: "SELECT 'la file' AS passe;", ensuite: ordres }); } catch (x) { if (!x.dit) throw x; } return M.jouer(p.texte, "", p.preuve); });
+  if (lang === "uml") return programmes.map(p => { ou = p.ou || ou; const r = Jeu.seJoue(p).de().jouer(p.texte, "", p.preuve); if (r.erreur === undefined) for (const texte of [p.texte, p.preuve.classes, p.preuve.sequence]) if (texte) inscrire("uml", { texte, file: texte === p.texte ? p.preuve.file : [{}] }); return r; });
   if (/^(python|php|typescript|c|cpp|bash|gitignore|compose|actions|dockerfile|atelier|django(-html)?|laravel|blade|dotnet|razor|http|yaml|asm|att|arm64|c-asm)$/.test(lang)) {
     const ici = fs.mkdtempSync(path.join(os.tmpdir(), "banc-")), entree = programmes.map(p => [p.texte, p.entree || "", ...(lang === "python" ? [] : [lang === "http" ? p.preuve : p.preuve.requetes || p.preuve.options || null])]);
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
@@ -399,7 +400,7 @@ function programmes(e, base) {
   const troue = (e.montre || []).some(l => TROU.test(l));                                     // sinon, les choix sont les lignes d'un seul programme
   const reference = Jeu.parSolution(p.lang) && p.sortie === undefined && (e.comme === "code" || e.code && (troue || e.type === "ordonner"));      // ce que reçoit la solution, dont on annonce les codes
   if (reference && p.lang === "http") { const vus = [...Jeu.attendue(e).matchAll(p.voir === "codes" ? /^(\d+)$/gm : /^HTTP\/1\.1 (\d+)/gm)].map(m => m[1]).join(" "); if (vus !== (p.codes || "")) ko("la solution reçoit « " + vus + " », et l'épisode annonce « " + p.codes + " »"); }
-  if (reference && p.lang === "merise") (Jeu.attendue(e) || "").split("\n").forEach((l, i) => { if (/⛔/.test(l) !== !!p.file[i].non) ko("la solution répond « " + l + " », et l'épisode annonce le contraire"); });
+  if (reference && /^(merise|uml)$/.test(p.lang)) (Jeu.attendue(e) || "").split("\n").slice(p.file[0].arrive === undefined ? 0 : 1).forEach((l, i) => { if (/⛔/.test(l) !== !!(p.file[i] || p.file[0]).non) ko("la solution répond « " + l + " », et l'épisode annonce le contraire"); });
   const joints = m => m.map(x => x.trim()).join("\n"), attendu = reference ? Jeu.attendue(e) : p.sortie !== undefined ? p.sortie : e.comme === "sortie" ? e.reponses[0] : e.type === "toucher" ? texte(e.choix.find(c => c.oui).t) : "", un = (r, juste) => ({ lang: p.lang, dit: r, texte: entier(r), entree: p.entree, preuve: p, muet: e.comme === "sortie", juste, attendu, exception: p.exception });
   if (!BANCS[p.lang]) return (p.dans ? e.reponses : [lignes.join("\n")]).map(r => ({
     lang: p.lang, solution: percer(p.dans, r), faute: p.refuse ? e.choix.findIndex(c => c.oui) + 1 : 0,

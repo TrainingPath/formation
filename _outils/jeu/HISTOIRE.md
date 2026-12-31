@@ -51,6 +51,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | On livre demain | `cours-cicd` | l'Atelier de Nuit, derrière l'horizon, au rez-de-chaussée, volets fermés ; du mardi 22 février au lundi 13 mars 2028, la nuit | `demain-…` : `atelier`, `rien`, `lunes`, `carnet`, `dispute`, `barre`, `escalier`, `porte`, `trou`, `regles`, `relire`, `question`, `jonquilles`, `horloge`, `restes`, `rang`, `vallee`, `vert`, `table`, `lampes`, `machine`, `feuille`, `tube`, `seconde`, `cle`, `bocal`, `verrou`, `lampions`, `ourlet`, `yeux`, `reserve`, `semaine`, `trappe`, `mains`, `essai`, `noir`, `plaintes`, `vendredi`, `schema`, `lunettes`, `valise`, `toit` |
 | Dragon méchant | `cours-securite` | deux villages, Haute-Frousse et Basse-Frousse, et une haie entre les deux ; du mercredi 15 mars au mardi 4 avril 2028 | `frousse-…` : `ecriteau`, `portevoix`, `guichet`, `feuillet`, `livre`, `reliure`, `bouton`, `gazette`, `cerbere`, `brosses`, `bracelet`, `chaises`, `vestiaire`, `clous`, `gomme`, `geranium`, `tuyau`, `cadenas`, `archives`, `plage`, `caisse`, `metre`, `horloge`, `ressort`, `guet`, `colline`, `questions`, `ardoise`, `verre`, `album`, `murs`, `passe`, `gauche`, `chaine`, `couronne`, `the`, `enveloppe`, `medailles`, `couture`, `toile`, `midi`, `soir` |
 | Ça vient d'en haut | `cours-merise` | les Cases, une tour de treize étages, et la file qui l'entoure depuis trente ans ; du mercredi 5 au mardi 25 avril 2028 | `cases-…` : `tour`, `appel`, `licorne`, `fiche`, `sphinge`, `tartine`, `centaure`, `galop`, `hydre`, `pas`, `cyclope`, `chute`, `sirene`, `mousse`, `minotaure`, `plan`, `phenix`, `dents`, `basilic`, `refusee`, `kraken`, `eternuement`, `poule`, `autre`, `loup`, `peinture`, `point`, `porte`, `treize`, `petales`, `gargouille`, `paillasson`, `file`, `seuil`, `cascade`, `lanternes`, `peignes`, `tiroir`, `couleurs`, `carton`, `chantier`, `village` |
+| Il ne manque rien | `cours-uml` | la Banque des Vœux : un comptoir, un mur de quatorze millions de tiroirs, et une dragonne au sous-sol ; du mercredi 26 avril au vendredi 26 mai 2028 | `voeux-…` : `piege`, `feuille`, `porte`, `tasses`, `hall`, `dessous`, `biscuit`, `assiette`, `statue`, `entrouvert`, `muguet`, `barre`, `reunion`, `points`, `epargne`, `relire`, `echo`, `montres`, `broyeur`, `scelle`, `photo`, `rectangle`, `archives`, `marge`, `machine`, `prise`, `tableau`, `sept`, `cercle`, `ficelle`, `coussins`, `nom`, `lustre`, `bonsoir`, `machine-etats`, `tranquille`, `aube`, `unjour`, `pendule`, `merci`, `repetition`, `gouter`, `equipes`, `ecoute`, `tuyaux`, `fente`, `comptoir`, `dernier`, `gomme`, `bonshommes`, `tapis`, `coucou`, `histoire`, `secret`, `candidats`, `envol`, `chiffre`, `escalier`, `liste`, `porte-vide`, `minuit`, `quatre` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -961,6 +962,22 @@ L'épisode *n* est le 14 mars + *n* 2028 : le 1 est un mercredi, le 12 le dimanc
 
 Les treize chefs, du premier au treizième étage : Licorne, Sphinge, Centaure, Hydre, Cyclope, Sirène, Minotaure, Phénix, Basilic, Kraken, Poule aux œufs d'or, Loup-garou, M. Point.
 L'épisode *n* est le 4 avril + *n* 2028 : le 1 est un mercredi, le 12 Pâques, le 21 le mardi 25 avril, trente ans jour pour jour après la fiche refusée.
+
+## Le secret de Il ne manque rien
+
+**« Il ne manque rien »** : à la Banque des Vœux, chaque matin, six cent quarante tiroirs sont mal refermés, et pas un vœu n'a disparu. Trente et une nuits avant que Maître Toujours ne scelle ce qui a soixante ans. *Qui ouvre les tiroirs, et que cherche-t-il ?*
+
+- **C'est Désiré, sept ans depuis soixante ans** (26). Le 26 mai 1968, il a écrit : « Qu'on me laisse tranquille. » Exaucé : personne ne le voit, ne l'entend, ne pense à lui, et même le temps est passé à côté (28). Le lendemain, il a voulu reprendre son vœu (19). Il l'ouvrirait, il le lirait tout haut, et tout redeviendrait comme avant (8). Il ne sait pas dans quel tiroir il est ; il les ouvre tous, un par minute, de vingt heures à six heures quarante.
+- **C'était écrit dès le premier jour.** Du 1 au 25, « un petit garçon » est dans une liste, une fois par épisode, et personne ne le relève : on se dit comme les autres que cela n'a pas d'importance. Au 26, il faut relire ses notes et taper ces trois mots. *Il est dans les soixante-deux dessins, en maillot rayé, en pleine vue. Ne le retire d'aucun, et ne le montre jamais en train d'ouvrir un tiroir avant le 26.*
+- **Un plan ne détourne pas les yeux** (26) : on ne voit Désiré que pendant qu'on dessine. D'où le bonhomme au crayon, chaque matin, en trop sur la feuille (« C'est de la notation »), les mages d'avant qui l'ont gommé (12), et les réponses qu'il fait aux questions du soir (15 à 23).
+- **« Désiré, 7 »** (14, 16, 24) : la base refuse la ligne, on la « corrige » pour qu'elle rentre. Ce n'était ni un numéro désiré, ni un tiroir : son nom, et son âge. La fente est à un mètre quarante, il fait un mètre dix (9, 11, 24). Le vœu n'est jamais entré (28, 29) : il fallait `0..1`, là où tout le monde avait juré « toujours ».
+- **Épargne l'a toujours vu** (26) : il dort contre son ventre. « Vous ne m'avez jamais demandé » (8), et l'on aurait dû entendre.
+- **La directrice, « P. Decolle », soixante-trois ans, est sa petite sœur, Pot-de-Colle** (30). Elle le suivait partout, un mètre derrière. Elle a ramassé le papier (29), l'a gardé, et ne sait plus que ce n'est pas le sien : le vœu lui a pris son frère. Restent des habitudes : la quatrième tasse (2), le « bonsoir » (17), la lampe (11), le mouchoir (4), le muguet (6). On peut le lire tout haut dès le 1.
+- **La fin** (31) : elle veut déposer « son » papier avant minuit. Déplié : « Ce n'est pas mon écriture. » On n'écrit pas, à trois ans. Il le relit. La flèche qui manquait à sa machine : `Tranquille --> Suivi : relire() [auteur] / grandir()`. Il vient de grandir de deux centimètres.
+- **Derniers mots** : « Depuis, elle ne l'a pas laissé tranquille une seule minute. »
+
+Les autres : Blindé, tatou, gardien-chef, qui se met en boule pour demander pardon ; Mlle Pie, qui compte ; M. Dessous, chauve-souris, veilleur ; Norbert et les gardiens ; Abel, Aglaé et l'autre Aglaé ; le monsieur à la chevelure (vœu 12) ; le chien, qui vole quand Python le permet (13).
+L'épisode *n* est le 25 avril + *n* 2028 : le 1 est le mercredi 26 avril, le 6 le 1er mai, le 30 le jeudi de l'Ascension, le 31 le vendredi 26 mai. Il reste 19 840 tiroirs au premier jour, 640 par nuit ; à trois à la fois, 1 920 par nuit à partir du 21 : le dernier s'ouvre au 24.
 
 ## Ce que chaque épisode a promis
 
@@ -1875,8 +1892,39 @@ L'épisode *n* est le 4 avril + *n* 2028 : le 1 est un mercredi, le 12 Pâques, 
 | Merise 19 | la vieille dame ouvre le tiroir d'un coup sec | leçon 20 : l'original de l'ordre n° 1, en couleurs |
 | Merise 20 | la flèche est une maison ; une case, c'est quatre murs et un toit | leçon 21 : il reste une fiche libre, et M. Point ne dit pas laquelle |
 | Merise 21 | « Moi. Je tiens à lui. » La tartine arrive, côté pain ; la vieille dame s'appelle Merise | rien : le livre est fini |
+| UML 1 | une feuille au mur ; au matin, un petit bonhomme de plus, au crayon | leçon 2 : trente et une nuits ; la dernière est celle du 26 mai |
+| UML 2 | quatre tasses pour trois | leçon 3 : Blindé promet la liste de tous ceux qui entrent |
+| UML 3 | quatre bonshommes sur le plan. « Cinq » | leçon 4 : toute la nuit, les gardiens vont noter ce qu'il fait |
+| UML 4 | la directrice laisse deux biscuits et un mouchoir. « Il est enrhumé » | leçon 5 : une procédure, pour un tiroir ni ouvert, ni fermé |
+| UML 5 | Blindé était à un mètre, et n'a vu personne | leçon 6 : demain, 1er mai ; une barre de fonte qui sait compter |
+| UML 6 | la barre attend un jeton de chacun, et un de plus | leçon 7 : « Je veux savoir ce que chacun demande » |
+| UML 7 | sous les trois points d'interrogation, une tache, presque des lettres | leçon 8 : au sous-sol, quelqu'un sait ce qu'est un vœu |
+| UML 8 | un vœu se défait si celui qui l'a écrit le relit à voix haute | leçon 9 : il y a bien un tiroir qui est vide |
+| UML 9 | les gardiens se sont poussés pour faire de la place, et ne savent plus à qui | leçon 10 : « Demandez-moi ce qui part avec » |
+| UML 10 | un vœu scellé, plus personne ne peut le défaire | leçon 11 : une photo de la nuit, avec des rectangles |
+| UML 11 | un rectangle sans nom, un mètre dix | leçon 12 : l'ancien registre, aux Archives |
+| UML 12 | 1971, 1989, 2004 : le même bonhomme en trop, trois fois gommé | leçon 13 : mettre quarante kilos de registre dans la machine |
+| UML 13 | on se prend les ailes dans la prise : tout est oublié | leçon 14 : la base va refuser une ligne, la dernière du 26 mai 1968 |
+| UML 14 | le tiroir 7 est vide ; on a « corrigé » la page | leçon 15 : et si on lui demandait, à lui ? |
+| UML 15 | une flèche de retour, au crayon : « le mien » | leçon 16 : une question par soir, sur la feuille |
+| UML 16 | il s'appelle Désiré ; ce n'était pas « le numéro désiré » | leçon 17 : un très vieux monsieur, sans doute : « on se tasse » |
+| UML 17 | un trait jusqu'à la directrice : `1 *[chaque soir] : bonsoir()` | leçon 18 : « Bonsoir », dit-elle au hall vide |
+| UML 18 | sa machine : `Suivi --> Tranquille : deposer()`, et rien pour en sortir | leçon 19 : « Moi, j'appelle cela coincé » |
+| UML 19 | `after(1 jour) / chercher()` : il a été content un jour | leçon 20 : il ouvrira le dernier la nuit du 26 mai, trop tard |
+| UML 20 | « oui », et « merci pour le thé » | leçon 21 : à trois à la fois, on peut y arriver ; il faut un plan des plans |
+| UML 21 | après le cri, un renvoi : `RentrerGouter` | leçon 22 : de quoi avez-vous besoin ? |
+| UML 22 | il demande une seule interface, `IEcoute`, et personne ne la fournit | leçon 23 : où l'avez-vous mis, le premier jour ? |
+| UML 23 | son papier est sur le comptoir : pas au coffre | leçon 24 : et si on regardait dedans ? |
+| UML 24 | le dernier tiroir : ce n'est pas le bon | leçon 25 : « Désiré, 7 » : c'est son âge |
+| UML 25 | Blindé remplace `<<voleur>>` par `<<enfant>>`, vingt-quatre fois | leçon 26 : étaler tous les plans, et chercher ce qui ne colle pas |
+| UML 26 | il est assis sur le comptoir. « Coucou » | leçon 27 : Épargne : « Vous ne m'avez jamais demandé » |
+| UML 27 | il écrit son histoire, et cache un nom sous sa main | leçon 28 : tout ce qu'il y avait ce jour-là, même ce qui traînait |
+| UML 28 | un papier en l'air, et il s'est retourné | leçon 29 : un vœu peut n'être dans aucun tiroir |
+| UML 29 | au registre des parapluies perdus : une toute petite fille dit que c'est à elle | leçon 30 : où est Pot-de-Colle, aujourd'hui ? |
+| UML 30 | P. Decolle, lu tout haut ; son mot : « je viendrai le déposer, enfin » | leçon 31 : à minuit, tout est scellé |
+| UML 31 | « Ce n'est pas mon écriture. » Il ne manque personne | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain », « Dragon méchant » et « Ça vient d'en haut » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain », « Dragon méchant », « Ça vient d'en haut » et « Il ne manque rien » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

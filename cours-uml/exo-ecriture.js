@@ -333,4 +333,7 @@
 
     sec.appendChild(exo); wrap.appendChild(sec);
   });
+
+  /* Le jeu de la leçon (python.js) se sert du même Python que les exercices : une seule fois téléchargé. AJOUT PUR, comme dans cours-python. */
+  window.ExoRuntime = { pyodide: getPyodide };
 })();

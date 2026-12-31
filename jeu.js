@@ -201,7 +201,9 @@ var Jeu = (function () {
   MOTEURS.http = { titre: "La réponse :", champ: "Ta requête…", de: () => typeof Http === "undefined" ? require("./http.js") : Http, relire: s => s, plat: s => MOTEURS.http.de().plat(s) };
   /* Le cours Merise : merise.js fait passer la file de l'épisode (preuve.file) dans le modèle. Là aussi, ce qu'on attend, c'est ce que répond le modèle de la solution. */
   MOTEURS.merise = { champ: "Ton modèle…", de: () => typeof Merise === "undefined" ? require("./merise.js") : Merise, relire: s => s, plat: s => MOTEURS.merise.de().plat(s), titre: "La file passe :", tables: true,
-    vue: (e, t, r) => r.lignes.length ? [tableau({ titre: "", colonnes: ["qui se présente", "le modèle répond"], lignes: r.lignes })] : [] };
+    vue: (e, t, r) => r.lignes.length ? [tableau({ titre: "", colonnes: r.colonnes || ["qui se présente", "le modèle répond"], lignes: r.lignes })] : [] };
+  /* Le cours UML : la même chose, avec uml.js, qui lit PlantUML et joue le plan. */
+  MOTEURS.uml = { ...MOTEURS.merise, champ: "Ton plan…", de: () => typeof Uml === "undefined" ? require("./uml.js") : Uml, plat: s => MOTEURS.uml.de().plat(s), titre: "On joue le plan :" };
   /* Les cours sur MySQL et SQL Server : mysql.js et sqlserver.js répondent comme les vrais. SERVEURS joue l'ordre d'une requête, et MOTEURS les autres étapes. */
   const SERVEURS = { mysql: () => typeof MySQL === "undefined" ? require("./mysql.js") : MySQL, sqlserver: () => typeof SqlServer === "undefined" ? require("./sqlserver.js") : SqlServer };
   const table = ({ resultats }) => resultats.filter(x => x.lignes && x.lignes.length).pop() || {};
@@ -220,7 +222,7 @@ var Jeu = (function () {
   const equiper = jeu => { jeu.etapes.forEach(e => { if (jeu.serveur && (e.preuve || {}).lang === "http") e.preuve.serveur = { ...jeu.serveur, ...e.preuve.serveur };      // le serveur de l'épisode, et ce que l'étape y change
     if (jeu.moteur) { const base = [jeu.base, e.base].join("\n"); e.moteur = jeu.moteur; if (e.preuve) e.preuve.base = base; if (e.type === "requete") { const { colonnes, lignes } = servir(jeu.moteur, base, e.solution, e); e.attendu = { colonnes, lignes }; } }      // ce qu'on attend, c'est ce que rend la solution
   }); return jeu; };
-  const parSolution = lang => /^(http|merise)$/.test(lang) || lang in SERVEURS, attendue = e => e.preuve.sortie !== undefined || !parSolution(e.preuve.lang) ? e.preuve.sortie : lancer(e, e.reponses ? e.reponses[0] : e.morceaux ? e.morceaux.join("\n") : e.choix.find(c => c.oui).t).sortie;
+  const parSolution = lang => /^(http|merise|uml)$/.test(lang) || lang in SERVEURS, attendue = e => e.preuve.sortie !== undefined || !parSolution(e.preuve.lang) ? e.preuve.sortie : lancer(e, e.reponses ? e.reponses[0] : e.morceaux ? e.morceaux.join("\n") : e.choix.find(c => c.oui).t).sortie;
   /* r : ce que le programme vient de faire. Sans lui (le fichier unique, où Python ne tourne pas), on compare. */
   function jouee(e, v, r) {
     const { plat, relire } = seJoue(e), connue = e.faux.find(f => f.non && plat(f.t) === plat(v));

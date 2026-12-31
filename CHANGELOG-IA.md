@@ -9814,3 +9814,37 @@ Les jeux suivent la leçon 5 partout. Et aussi :
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 844 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Vingt et une pannes provoquées une par une dans les épisodes : vingt et une vues.
+
+## Les jeux d'UML : « Il ne manque rien », 31 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+À la Banque des Vœux, chaque matin, six cent quarante tiroirs sont mal refermés. On compte : il ne manque rien. Quelqu'un ouvre donc tout, lit tout, range tout, et ne prend rien, sauf un biscuit. Il reste trente et une nuits. Le dernier mage avait construit un piège avant de dessiner quoi que ce soit ; on te demande de commencer par un crayon.
+
+- **Le plan qu'on dessine répond pour de vrai.** `uml.js` (nouveau, à la racine, sans réseau) lit PlantUML, l'écriture des exercices du cours, et joue le plan : le jeton avance dans l'activité et attend à la jonction, la machine change d'état, le message part vers un objet qui sait ou ne sait pas le recevoir, le vœu détruit emporte la chevelure. Une erreur se voit : « ⛔ privé », « ⛔ 2 pour un seul », « le jeton reste sur le losange ».
+- **Il est comparé au vrai PlantUML** à chaque vérification : éléments, liens, nombres, membres, messages. Les machines à états sont rejouées par une bibliothèque Python faite pour cela, et comparées état par état.
+- **Chaque épisode annonce ce que le bon plan doit refuser** (`non: true`), et la vérification compare.
+- **Chaque bonne réponse a été abîmée d'un signe, 886 fois** : une flèche à la place d'un trait, un nombre changé de côté, un mot-clé oublié. 180 passaient encore au premier essai : il manquait des faits à la file, et `uml.js` était trop poli. Il en reste 71, qui sont des façons équivalentes d'écrire la même chose, ou que la leçon laisse libres.
+- Le Python de l'épisode 13 est celui des exercices (trois lignes à la fin de `cours-uml/exo-ecriture.js`, comme dans six autres cours). L'épisode 14 parle à `mysql.js`. Aucune page de leçon touchée.
+
+### Vu dans les leçons, pas corrigé
+
+Toutes les solutions PlantUML du cours ont été données au vrai PlantUML 1.2026.8. Il les accepte, sauf quatre écritures :
+
+- Leçons 16 et 17 : `loop(1,10)`. Il faut une espace : `loop 1,10`.
+- Leçon 19 : `[H]` seul sur sa ligne, dans un état composite.
+- Leçon 20 : `EX has Disponible, Reserve, Loue, EnRetard`. Pas d'espace après les virgules.
+- Leçon 24 : `[resa : Reservation [0..*]] as RESA`, des crochets dans des crochets. `component "resa : Reservation [0..*]" as RESA` marche.
+
+Et aussi :
+
+- `Jeu` et `Exemplaire` sont en composition aux leçons 10, 13, 14 et 26 ; la leçon 30 les met en agrégation, et dit que la composition serait une erreur.
+- Leçon 30 : un acteur n'est « ni un matériel ». La leçon 3 compte justement le matériel parmi les acteurs qu'on oublie.
+- Leçon 29 : l'exemple de l'abîme se discute ; avec les multiplicités données, le chemin existe toujours.
+- Leçon 25, étape « Relier » : les mots s'affichent `&laquo;device&raquo;`, `&laquo;create&raquo;`… à la place des guillemets.
+
+### Contrôles
+
+- 124 étapes ; 189 bonnes réponses acceptées, 381 vides ou fausses refusées avec un message utile ; 288 programmes et plans joués.
+- Cinquante-quatre réponses de plans sont écrites en toutes lettres dans les épisodes, relues une par une : une solution qui se tromperait ne ferait plus sa propre loi.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  4 216 gestes, rien de caché ; contraste le plus bas, 4,89, sur 1 258 écrans, dans les deux thèmes ; aucune balise en toutes lettres.
+- Trente et une pannes provoquées une par une dans les épisodes, trois dans `uml.js` : trente-quatre vues.
