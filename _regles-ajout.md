@@ -259,7 +259,8 @@ là où Docker répond ; `"bash"` avec `# terminal` se passe de Docker. Trois mi
 - `mysql` et `mysqldump` parlent au MySQL de la machine, sans mot de passe.
 - `act` ne regarde pas les filtres de `on.push` (`branches`, `tags`) : `act push` part quand même. Il ne copie le dossier dans un travail que si une étape fait `actions/checkout`. `act pull_request -l` dit quels travaux un évènement réveille.
 - Un extrait montré avec un trou doit tenir entier dans le fichier caché : pour Compose, l'extrait est `# compose.yaml`, et le reste va dans `# compose.override.yaml`.
-- `options: { seul: true }` attend que les autres programmes aient fini : il le faut pour parler du cache de Docker, que deux constructions lancées ensemble se font manquer.
+- `options: { seul: true }` attend que les autres programmes aient fini : il le faut pour parler du cache de Docker, que deux constructions lancées ensemble se font manquer. Il range aussi derrière lui : conteneurs, volumes, réseaux et images qui n'étaient pas là avant.
+- Les options d'une commande `docker` (ou `docker compose`) se donnent dans l'ordre qu'on veut, courtes ou longues : `-d --name pain` et `--name pain --detach` sont la même réponse. Une seule suffit dans `reponses`.
 - En YAML, l'espace après « : » ou « - » compte ; les guillemets d'un simple mot, non ; une liste s'écrit entre crochets, ou un mot par ligne. Dans un Dockerfile, `['a']` n'est pas `["a"]`.
 
 **Les tests en Python** se jouent dans la page, avec un petit pytest écrit dans `python.js` (`raises`, `fixture`, `parametrize`, `approx`, `monkeypatch`, `tmp_path`, et

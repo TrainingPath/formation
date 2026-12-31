@@ -9708,3 +9708,29 @@ Garde-à-Vous est en guerre depuis trois cents ans. Tous les jours, à midi pile
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   1 120 gestes, rien de caché ; contraste le plus bas, 4,98, sur 336 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Quatorze pannes provoquées une par une dans les épisodes : quatorze vues.
+
+## Les jeux de Docker : « L'adresse est à l'intérieur », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+La maison Tout-en-Caisse déménage tout, partout, à dos de dragonne. La plus petite de ses caisses est rouge. Sur l'étiquette : « Ne pas ouvrir avant d'être arrivé. » Et derrière : « L'adresse est à l'intérieur. » *Où livrer une caisse dont l'adresse est dedans, et qu'on n'a pas le droit d'ouvrir ?*
+
+- **Le vrai Docker, partout** : presque chaque réponse est lancée pour de bon, avec Docker, Compose, un vrai MySQL et un vrai registre, sur les machines de GitHub. Ici, dans la page, rien n'est exécuté : le jeu compare, et il le dit.
+- **Les options dans l'ordre qu'on veut** : `docker run -d --name pain` et `docker run --name pain --detach` sont la même réponse, dans tous les livres. La vérification le contrôle pour chaque commande attendue.
+- **Un atelier joué seul range derrière lui** : conteneurs, volumes, réseaux et images. Le suivant trouve la place nette.
+- **Une neuvième machine** dans la vérification automatique, `projets-4`, pour Docker.
+- **Un contrôle affiné** : le « 1 » d'une version (« 1.1.0 ») n'est plus pris pour la réponse « 1 » déjà écrite.
+- **L'écriture d'une enfant** est tracée, lettre par lettre : la même sur tous les écrans, avec un petit rond sur chaque i.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 4 : `python:3.14-slim` et `mysql:8.4` ne reposent pas sur la même Debian. La seconde est une Oracle Linux 9 : leurs premières couches diffèrent.
+- Leçons 4 (exercice), 5, 7 et 15 : `pip install mysqlclient` échoue dans `python:3.14-slim` (« Can not find valid pkg-config name ») : il y manque un compilateur et les en-têtes de MySQL. L'image de la Ludothèque ne se construit donc pas telle quelle, si ses `requirements.txt` le demandent.
+- Leçon 6 : dans le `.dockerignore`, les explications au bout des lignes font partie des noms. Rien n'est exclu : le `.env` part dans l'image.
+- Leçons 7, 8 et 11 : une explication après la barre `\` de fin de ligne coupe la commande en deux (« docker: invalid reference format »).
+- Leçon 13 : la sonde de l'application appelle `curl`, absent de `python:3.14-slim` : elle ne serait jamais saine. Et `mysqladmin ping -h localhost` répond oui pendant que MySQL s'installe encore.
+
+### Contrôles
+
+- 84 étapes ; 122 bonnes réponses acceptées, 289 vides ou fausses refusées avec un message utile ; 209 programmes lancés pour de vrai sur GitHub, aucun ignoré.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,96, sur 858 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-huit pannes provoquées une par une dans les épisodes, avec le vrai Docker : dix-huit vues.

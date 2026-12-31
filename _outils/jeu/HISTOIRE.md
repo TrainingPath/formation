@@ -47,6 +47,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Sans filet | `cours-projet-cpp` | le cirque Patatras, son chapiteau rapiécé, son guichet et sa petite fente, dans la neige, au-dessus de Moufles ; du lundi 13 décembre 2027 au dimanche 2 janvier 2028 | `filet-…` : `affiche`, `boum`, `pelles`, `douze`, `plan`, `table`, `costaud`, `bras`, `carnet`, `pop`, `toutvu`, `carte`, `regle`, `echarpe`, `quilles`, `baguette`, `badges`, `banderole`, `chapeau`, `gateau`, `echelle`, `maille`, `reveillon`, `noir`, `noel`, `quinze`, `guichet`, `pansement`, `pages`, `clic`, `fente`, `gant`, `lampe`, `attente`, `farine`, `etiquette`, `gala`, `vingt-metres`, `janvier`, `carte-postale`, `dimanche`, `elle-saute` |
 | Un mont et une merveille | `cours-projet-cpp-pro` | Plate-Couture, le village le plus plat du monde, sa mairie, sa Marche de quatorze centimètres, et la montagne qu'on lui a livrée ; du lundi 3 au dimanche 23 janvier 2028 | `mont-…` : `geant`, `bonjour`, `foule`, `toi`, `corde`, `concierge`, `bon`, `soupe`, `luges`, `rire`, `galettes`, `rond`, `marche`, `quinze`, `pousser`, `pain`, `non`, `pigeon`, `pourquoi`, `bille`, `hic`, `berceuse`, `fume`, `guichet`, `cornet`, `genoux`, `conseil`, `reste`, `silence`, `aiguille`, `portes`, `oui`, `attente`, `souris`, `prince`, `formule`, `grue`, `mains`, `couvertures`, `aube`, `depart`, `colline` |
 | La guerre de midi | `cours-projet-asm` | Garde-à-Vous, forteresse sans remparts (on les a lancés), sa Porte toute seule au milieu d'un champ, et le brouillard d'en face ; du lundi 24 au lundi 31 janvier 2028 | `midi-…` : `porte`, `tas`, `tableau`, `dent`, `tube`, `falaise`, `balance`, `courbes`, `douze`, `forges`, `ardoise`, `corde`, `canon`, `poele`, `mire`, `table` |
+| L'adresse est à l'intérieur | `cours-docker` | la route, à dos de dragonne, avec la maison Tout-en-Caisse, du Dépôt à une colline toute nue ; du mardi 1er au lundi 21 février 2028 | `colis-…` : `depot`, `rouge`, `halte`, `chaise`, `foret`, `cle`, `marche`, `ongle`, `pluie`, `page`, `vache`, `curieux`, `tempete`, `mur`, `levain`, `gardes`, `brouillard`, `appels`, `peage`, `maire`, `greffe`, `fracas`, `plan`, `campement`, `ravin`, `griffes`, `craie`, `devoir`, `falaise`, `corde`, `minuit`, `capitaine`, `gouffre`, `paumes`, `patte`, `coq`, `champ`, `panneau`, `colline`, `ici`, `aube`, `village` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -890,6 +891,23 @@ Les autres indices : une place vide, toujours la même, et les boulets bien en t
 L'épisode *n* est le 23 janvier 2028 + *n* jours (le 24 est un lundi). Pierres lancées au samedi 29 : 109 572. Boulets du vendredi : 44 41 47 39 45 43 46 40 48 42 44 45 48, total 572, moyenne 44 ; sans le dernier, 12, 524 et 43.
 Dans les dessins, sous le givre, les boulets ont une forme de brioche, et une arche se devine dans le brouillard. Ne pas finir sur « exit 0, tout s'est bien passé » : c'est la fin de *Pendant qu'Enclume tombe*.
 
+## Le secret de L'adresse est à l'intérieur
+
+**On ne livrait pas : on ramassait.** (20) La petite caisse rouge contient un village, et l'adresse, à l'intérieur, c'est « Ici. » N'importe quel endroit convenait, pourvu qu'ils y soient tous.
+
+- **Ce n'est pas un objet : c'est un moule** (4), « de quelque chose de très grand, il y a des arbres ». D'un village entier (14).
+- **La recette est un devoir d'école** (5, 14). La veille, M. Cartable avait dit : « Décris ton village, une ligne chacun. » Vingt et un enfants, vingt et une lignes. C'est tout ce qui est resté. Écriture ronde, un petit rond sur chaque i : c'est Noisette, sept ans, qui devait écrire l'adresse. « J'habite où ? Ici. »
+- **Le 1er novembre**, tout le monde était au bal, au bord de la rivière (11). Une dragonne de soixante tonnes, qui volait depuis trois jours, s'est posée dans le brouillard pour dormir un peu. **Il y avait un panneau. C'était écrit : Bon-Repos.** (19) C'était le nom du village. Personne n'a été blessé.
+- **C'est Plume**, celle qui porte la caisse. Le « caillou » de sa patte (2), c'est le coq du clocher (18). Elle pleure la nuit (3), elle laisse passer les musaraignes, elle prend tout comme on prend un œuf (1, 4), elle lâche tout quand la maire raconte (11), elle refuse qu'on l'applaudisse (13).
+- **Ils le savent tous, depuis le premier matin** (19). « Et vous n'avez rien dit ? — On n'a pas voulu vous réveiller. » La couverture (8), c'était cela. Elle croit qu'ils la suivent ; ils marchent avec elle.
+- **Ce que chacun porte** : une chaise (Mme Perron, 2, elle cherche où la poser : 12, « ce n'est pas ici », 20, « c'est bien, ici »), une clé (M. Targette, 3), un levain de cent ans (M. Miche, 4), un tableau noir (M. Cartable, 5), des lettres pour des maisons qui n'y sont plus (Baluchon, 8), une écharpe de maire, « de rien, pour l'instant » (Mme Mandarine, 10). *Les murs, ça se refait. Ce qu'on garde, on le met à côté.*
+- **Le capitaine Coup-d'Œil** voit tout (16), et il oublie de lire l'adresse.
+- **Le village déplié est celui des enfants** (21) : trois marchands de bonbons, un toboggan au clocher, pas d'école. « On a oublié. » La ligne que Noisette ajoute au 17, c'est un pré, avec une couverture : pour Plume.
+
+Combien ils sont, derrière : 1 (2), 2 (3), 3 (4), 5 (5), 6 (8), quarante (9), cinquante (10), soixante (11), cent (12), cent cinquante (13), cent quatre-vingts (15), deux cents (17), deux cent douze (20, 21).
+L'épisode *n* est le *n* février 2028 (le 1er est un mardi). Le 22, au Dépôt, c'est le Grand Ménage : ce qui n'a pas d'adresse est effacé.
+Dans les dessins, quelque chose de doré brille entre les griffes de Plume chaque fois qu'on voit ses pieds, dès le 2. L'écriture de Noisette est tracée, pas tapée : le rond sur le i est le même sur tous les écrans.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1719,8 +1737,29 @@ Dans les dessins, sous le givre, les boulets ont une forme de brioche, et une ar
 | Projet assembleur 6 | 109 572 pierres : « Et elles sont où ? » ; zéro, « ça n'est jamais arrivé » | leçon 7 : un pont, avec *nos* pierres ; il en manque une ; quelqu'un sifflote |
 | Projet assembleur 7 | dimanche, rien n'est tombé ; la clé de voûte est dans le canon | leçon 8 : « Ce n'est pas un boulet. C'est une brioche » |
 | Projet assembleur 8 | « Quelle guerre ? » ; elle s'assied, à midi, pour la première fois | rien : le livre est fini |
+| Docker 1 | « Ne pas ouvrir avant d'être arrivé », « L'adresse est à l'intérieur », avant le 22 | leçon 2 : Plume boite un peu |
+| Docker 2 | une vieille dame, une chaise sur le dos, cent pas derrière ; « comme vous » | leçon 3 : « J'ai un caillou dans la patte » |
+| Docker 3 | M. Targette ne sait plus très bien où est sa porte | leçon 4 : quand elle croit qu'on dort, Plume pleure |
+| Docker 4 | ce n'est pas une chose, c'est un moule ; de quelque chose de très grand | leçon 5 : un levain de cent ans : « le four, ça se refait, pas lui » |
+| Docker 5 | une recette, des petits ronds sur les i : FROM colline, COPY fontène /place | leçon 6 : M. Cartable devient tout pâle |
+| Docker 6 | les Curieux veulent voir ; par la serrure, c'est noir | leçon 7 : « Qu'est-ce que vous cachez ? » |
+| Docker 7 | les noms s'en vont avec le mur ; « on a l'habitude » | leçon 8 : « … de ne plus avoir de murs » |
+| Docker 8 | une cuillère de levain ; ce que chacun garde | leçon 9 : une couverture sur la patte de Plume, qui ne dort pas |
+| Docker 9 | « Ici ! », dans le brouillard ; ils sont quarante | leçon 10 : « Ils me regardent les pieds » |
+| Docker 10 | maire « de rien, pour l'instant » ; ils se connaissent, un petit peu | leçon 11 : « Moi, je connais tout le monde » |
+| Docker 11 | tous de la même rue, et la rue n'est nulle part | leçon 12 : le 1er novembre, le bal ; Plume a tout lâché |
+| Docker 12 | un soir, on dirait un village ; chacun va se mettre à sa place | leçon 13 : la chaise : « Ce n'est pas ici » |
+| Docker 13 | la charrette rattrapée entre deux griffes | leçon 14 : « Ils ne savent pas » |
+| Docker 14 | le devoir de Noisette ; la même écriture | leçon 15 : « C'est nous, qu'on livre » |
+| Docker 15 | on n'enlève la ligne de personne ; tout le monde tire | leçon 16 : Plume monte sans faire tomber un caillou |
+| Docker 16 | il y a une place, une fontaine, des lampes, et personne | leçon 17 : l'adresse, il a oublié de la lire |
+| Docker 17 | une ligne de plus, et c'est une surprise ; la 1.1.0 | leçon 18 : deux mains ouvertes sous le fil |
+| Docker 18 | ce n'est pas un caillou, c'est un coq | leçon 19 : « Ne leur dis pas » |
+| Docker 19 | « C'est moi. — On sait. » | leçon 20 : un panneau : Bon-Repos |
+| Docker 20 | « Ici. » | leçon 21 : « On ne livrait pas. On ramassait. » |
+| Docker 21 | la fontaine, la place, un toboggan ; plus d'école ; un pré, une couverture ; « C'est un village. » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille » et « La guerre de midi » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi » et « L'adresse est à l'intérieur » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
