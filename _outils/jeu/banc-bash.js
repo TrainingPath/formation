@@ -42,7 +42,7 @@ function atelier(texte, ici) {
   const lignes = texte.split("\n"), fin = lignes.indexOf("# terminal");
   if (fin < 0) return null;
   let f;
-  lignes.slice(0, fin).forEach(l => { const m = l.match(FICHIER); if (m) { f = path.join(ici, m[1]); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ""); } else fs.appendFileSync(f, l + "\n"); });
+  lignes.slice(0, fin).forEach(l => { const m = l.match(FICHIER); if (m) { f = path.join(ici, m[1]); fs.mkdirSync(path.dirname(f), { recursive: true }); fs.writeFileSync(f, ""); } else fs.appendFileSync(f || path.join(ici, "sans-nom"), l + "\n"); });
   return lignes.slice(fin + 1).join("\n");
 }
 

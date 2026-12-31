@@ -30,7 +30,7 @@ var JEU = {
     },
     {
       type: "ecrire", comme: "sortie",
-      recit: "Le Dépôt a déjà la 1.0.0. Mais ici, Noisette a demandé la craie. « J'ai oublié une ligne. » Elle l'a ajoutée, la langue entre les dents. Tu as refait le moule : c'est la 1.1.0.",
+      recit: "La 1.0.0 est déjà au Dépôt. Mais Noisette a demandé la craie. « J'ai oublié une ligne. » Elle l'a ajoutée, la langue entre les dents. Tu as refait le moule : c'est la 1.1.0.",
       demande: "On envoie la 1.1.0. Combien de couches voyagent ?",
       montre: ["# 1.0.0, déjà au Dépôt : le socle, les maisons, la fontaine", "# 1.1.0, ici           : le socle, les maisons, la fontaine, la ligne de Noisette", "", "docker push localhost:5000/village:1.1.0"],
       reponses: ["1"],

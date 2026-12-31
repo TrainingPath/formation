@@ -468,7 +468,7 @@ const serre = s => texte(s).replace(/\s+/g, " ");
 function secret(e, carnet) {
   if (e.type === "toucher") return;                                // la réponse y est à l'écran, parmi les autres
   for (const r of e.reponses || [Jeu.solution(e)]) {
-    const motif = new RegExp("(?<![\\p{L}\\d])" + (e.code || e.comme === "code" ? r.replace(/\s+/g, " ") : serre(r)).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d])", e.code || e.comme === "code" ? "u" : "iu");
+    const motif = new RegExp("(?<![\\p{L}\\d]|\\d\\.)" + (e.code || e.comme === "code" ? r.replace(/\s+/g, " ") : serre(r)).trim().replace(/[.*+?^${}()|[\]\\]/g, "\\$&") + "(?![\\p{L}\\d]|\\.\\d)", e.code || e.comme === "code" ? "u" : "iu");      // « 1 » n'est pas écrit dans « 1.1.0 »
     const fuite = [e.recit, e.demande, ...e.indices, ...carnet].find(t => motif.test(serre(t)));
     if (fuite) ko("la réponse est déjà écrite : « " + serre(fuite) + " »");
   }

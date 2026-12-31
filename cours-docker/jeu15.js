@@ -19,7 +19,7 @@ var JEU = {
         { t: "moulin\npain", non: "Le moulin est au premier étage. Personne n'est allé le chercher, et le premier étage, on le jette." },
         { t: "moulin", non: "C'est l'inverse : une seule chose a changé d'étage." }
       ],
-      preuve: { lang: "atelier", options: { seul: true }, dans: ["docker() { if [ $1 = build ]; then command docker \"$@\" > /dev/null 2>&1; else command docker \"$@\"; fi; }", "@"] },
+      preuve: { lang: "atelier", options: { seul: true } },
       indices: [
         "Combien de <code>FROM</code> ? Seul le dernier compte, à la fin.",
         "Qu'est-ce qui passe d'un étage à l'autre ?",
