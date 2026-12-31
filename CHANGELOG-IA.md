@@ -9670,3 +9670,26 @@ Le cirque Patatras a planté son chapiteau dans la neige. Tous les soirs, depuis
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 866 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Dix-sept pannes provoquées une par une dans les épisodes : dix-sept vues.
+
+## Les jeux du projet C++ professionnel : « Un mont et une merveille », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Plate-Couture, le village le plus plat du monde, a loué une montagne pour trois semaines. On la livre un lundi, sur le dos d'un géant. Le soir, une petite fille crie « Bonjour ! », et l'écho répond « …jour ! ». Et, dans la nuit, quand plus personne ne crie, l'écho demande : « C'est qui ? » *Un écho, ça répète. Celui-ci a posé une question.*
+
+- **De vrais outils, jusqu'au bout** : g++ et ses surveillants, CMake, ctest, gcovr, clang-tidy, le vrai MySQL par son connecteur C++, la vraie libsodium, GoogleTest, et, sur GitHub, le vrai Docker et un vrai runner. 248 programmes compilés ou lancés, 20 requêtes. Rien n'est simulé. Sur un poste sans Docker, 56 essais sont ignorés, et la vérification le dit.
+- **Sur la machine `projets-3`**, avec le projet C++ : quatre minutes pour les deux. Les autres n'ont pas bougé.
+- **Au banc de MySQL** : une étape de SQL sans base de départ l'arrêtait. Vu sur GitHub, réparé en un mot.
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 1 (vérifié avec le vrai Git), le `.gitignore` porte ses explications au bout des lignes : Git les prend pour la fin du nom, et n'ignore rien. Même chose dans quatre autres leçons (Git 6, CI/CD 1, Docker 6, projet C pro 1) ;
+  - leçon 5 (vérifié avec le vrai CMake), l'extrait de `CMakeLists.txt` oublie `find_package(GTest REQUIRED)` : « links to GTest::gtest_main but the target was not found » ;
+  - leçons 15 et 18 (vérifié, clang-tidy 18 et 21), `clang-tidy` rend 0 même quand il trouve quelque chose : le contrôle ne devient jamais rouge. Il lui faut `--warnings-as-errors='*'` ;
+  - leçon 17, texte et exercice (vérifié avec le vrai Docker, Debian 13), le paquet `libmysqlcppconn7` n'existe pas : l'image ne se construit pas. C'est `libmysqlcppconn7t64` ;
+  - leçon 18, exercice (vérifié avec un vrai runner), le travail `test` lance `ctest --test-dir build` sur une machine neuve, où rien n'a été construit : « Failed to change working directory » ;
+  - leçon 18 (vérifié), `${GIT_SHA}` n'existe pas dans GitHub Actions, c'est `GITHUB_SHA` : l'étiquette est vide, et Docker refuse ;
+  - lu : leçon 13, `lireEntier` tourne sans fin quand l'entrée se termine (vérifié à la leçon 14 du projet C++) ; leçon 20, `> backup-$(date).sql.enc` donne un nom plein d'espaces, que bash refuse sans guillemets.
+
+### Contrôles
+
+- 84 étapes ; 153 bonnes réponses acceptées, 293 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 862 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-huit pannes provoquées une par une dans les épisodes : dix-huit vues.

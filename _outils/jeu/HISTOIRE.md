@@ -45,6 +45,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le vingt et unième don | `cours-projet-c` | Coupe-Court, un château au milieu de sa douve, vidé de tout ce qui a un coin, une pointe ou une marche, et le Garde-Meuble royal, qui loue et vend le reste ; du lundi 1er au dimanche 21 novembre 2027 | `don-…` : `baquet`, `tableau`, `copie`, `berceau`, `panier`, `parrains`, `fiches`, `malice`, `sablier`, `fenetre`, `baron`, `griffes`, `piece`, `jeux`, `valet`, `couloir`, `douve`, `escalier`, `experts`, `nage`, `porte`, `canard`, `ficelles`, `canons`, `courbe`, `invitations`, `ecoute`, `scene`, `liste`, `bougie`, `crayon`, `grille`, `puree`, `etoiles`, `mouchoirs`, `oubliette`, `journal`, `flamme`, `orage`, `saut`, `defense`, `rire` |
 | Le client d'en bas | `cours-projet-c-pro` | La Cocotte, un sous-marin de cuivre, au bout de toutes les cordes à linge de Port-au-Sec, et la mer qu'on appelle la Doublure ; du lundi 22 novembre au dimanche 12 décembre 2027 | `bas-…` : `boutique`, `depart`, `chaudiere`, `goutte`, `pepin`, `hublot`, `biscuits`, `lecture`, `balance`, `soupiere`, `contrat`, `nuit`, `relecture`, `veillee`, `soupe`, `manche`, `coin`, `gouter`, `flotte`, `eteint`, `retourne`, `marmite`, `plafond`, `corde`, `manometre`, `ruban`, `chaussette`, `louer`, `relire`, `tourne`, `mains`, `lueur`, `lest`, `fanon`, `coques`, `adresse`, `cuillere`, `couvercle`, `quai`, `jetee`, `flaque`, `rendu` |
 | Sans filet | `cours-projet-cpp` | le cirque Patatras, son chapiteau rapiécé, son guichet et sa petite fente, dans la neige, au-dessus de Moufles ; du lundi 13 décembre 2027 au dimanche 2 janvier 2028 | `filet-…` : `affiche`, `boum`, `pelles`, `douze`, `plan`, `table`, `costaud`, `bras`, `carnet`, `pop`, `toutvu`, `carte`, `regle`, `echarpe`, `quilles`, `baguette`, `badges`, `banderole`, `chapeau`, `gateau`, `echelle`, `maille`, `reveillon`, `noir`, `noel`, `quinze`, `guichet`, `pansement`, `pages`, `clic`, `fente`, `gant`, `lampe`, `attente`, `farine`, `etiquette`, `gala`, `vingt-metres`, `janvier`, `carte-postale`, `dimanche`, `elle-saute` |
+| Un mont et une merveille | `cours-projet-cpp-pro` | Plate-Couture, le village le plus plat du monde, sa mairie, sa Marche de quatorze centimètres, et la montagne qu'on lui a livrée ; du lundi 3 au dimanche 23 janvier 2028 | `mont-…` : `geant`, `bonjour`, `foule`, `toi`, `corde`, `concierge`, `bon`, `soupe`, `luges`, `rire`, `galettes`, `rond`, `marche`, `quinze`, `pousser`, `pain`, `non`, `pigeon`, `pourquoi`, `bille`, `hic`, `berceuse`, `fume`, `guichet`, `cornet`, `genoux`, `conseil`, `reste`, `silence`, `aiguille`, `portes`, `oui`, `attente`, `souris`, `prince`, `formule`, `grue`, `mains`, `couvertures`, `aube`, `depart`, `colline` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -844,6 +845,32 @@ Dans les dessins, la cabine se retourne à partir du 11 : le plancher est en hau
 
 L'épisode *n* est le 12 décembre 2027 + *n* jours (le 13 est un lundi, le 2 janvier 2028 un dimanche).
 Dans les dessins, il fait froid : chaque bouche a son petit nuage. Quand elle est en l'air et qu'on tremble pour elle, il n'y en a plus un seul. Avant le 19, ne jamais écrire « souffle », « respirer » ni « haleine », sauf deux fois, exprès : « hors d'haleine » (1) et « maïs soufflé » (2).
+
+## Le secret de Un mont et une merveille
+
+**La montagne attend un petit.** Une colline. Elle naît dans la nuit du 22 au 23, sous la Marche, devant la mairie (20).
+
+- **Il y a deux échos.** Celui de la montagne, grave, qui répète la fin. Et un autre, un peu après, plus haut, plus petit, qui apprend à parler (1). Il répète d'abord ce qu'il a entendu : le « C'est qui ? » du boulanger, le matin même.
+- **Il parle comme un tout petit, à l'envers** (16). « C'est moi ! », a dit Colline : *Moi*, c'est le nom de Colline. « Et toi ? » : *Toi*, c'est le sien. Tout ce qu'il dit depuis le 4 a été compris de travers (tableau). Le 14, il demande : « Moi reste ? », c'est-à-dire *Colline, tu restes ?* Et on lui répond non.
+- **La souris** (17) : « Toi sort », on veille toute la nuit, et la montagne accouche d'une souris. Tout le monde rit, et va se coucher. Fausse fin.
+- **M. Mont le savait depuis le premier jour** (19). « Vous n'aviez pas dit pourquoi ! — On ne m'a pas demandé. » Le papa ? Un nuage, croit-il.
+- **« Un mont et une merveille » n'était pas une formule : c'était un bon de livraison** (20). Mme Merveille vend une promesse que ni elle, ni sa mère, ni sa grand-mère n'ont jamais vue. Dans le registre de l'arrière-grand-mère, à chaque ligne : *un mont, rendu ; une colline, restée.* Toutes les collines du monde sont arrivées comme cela.
+- **« Tout va bien ? »** (19) Une grande montagne répond toujours « …bien ! ». C'est la petite voix qui a dit non, à temps.
+- **Colline** (1, 20, 21) : ses parents ont trouvé le mot dans un dictionnaire ; ici, personne ne sait ce que c'est. Ne jamais l'expliquer avant la dernière ligne du 20.
+- **Ce qu'on loue, on le rend. Ce qu'il a laissé, on le garde** : dernière lecture de *louer*, au 21 seulement.
+
+| ép. | la petite voix dit | on comprend | elle voulait dire |
+|--|--|--|--|
+| 6 | Toi a faim | c'est gentil de demander | j'ai faim |
+| 7 | Toi a chaud | non, on gèle | j'ai chaud |
+| 8 | Toi pousse | tout le village pousse la montagne | je grandis |
+| 13 | Toi est trop grand pour ici | M. Mont se fait tout petit | je suis trop grand pour ici |
+| 14 | Moi reste ? | non, dimanche, à midi | Colline, tu restes ? |
+| 17 | Toi sort | on attend, et il sort une souris | je sors |
+| 18 | Toi a peur | (Colline comprend) | j'ai peur du dehors |
+
+**La Marche**, en centimètres : 14 jusqu'au 8 janvier ; 15 le dimanche 9 ; 31 le 16 ; 95 le samedi 22 ; vingt et un mètres à l'aube du 23. L'épisode *n* est le 2 janvier 2028 + *n* jours (le 3 est un lundi).
+Dans les dessins, le sol du village penche un peu plus à chaque épisode : il monte vers la mairie. La soupe, elle, reste droite, la bulle de Mme Niveau s'en va, et elle revient au milieu au 20. Avant le 19, ne jamais écrire « petit » pour une montagne, ni qu'elle « attend ».
 
 ## Ce que chaque épisode a promis
 
@@ -1645,8 +1672,29 @@ Dans les dessins, il fait froid : chaque bouche a son petit nuage. Quand elle es
 | Projet C++ 19 | places louées : 0 ; Tison tombe, et ne tombe plus | leçon 20 : « C'est ce silence-là » |
 | Projet C++ 20 | « Lundi, j'avais couru » ; la note de Grand-mère ; deux centimètres | leçon 21 : demain soir, la dernière |
 | Projet C++ 21 | la une, et la deux ; « Allez. Respire, pour voir » | rien : le livre est fini |
+| Projet C++ pro 1 | le boulanger crie « C'est qui ? » ; un deuxième écho, plus haut, plus petit | leçon 2 : « C'est qui ? », la nuit, et personne n'a rien crié |
+| Projet C++ pro 2 | Colline a crié « C'est moi ! », puis « Et toi ? » ; « Toi. » | leçon 3 : on montera la chercher, cette personne perdue |
+| Projet C++ pro 3 | six marmottes, un courant d'air, et ça tape dans les tuyaux ; il n'y a pas de tuyaux | leçon 4 : « …C'est quoi, on y voit ? » |
+| Projet C++ pro 4 | *Livrés : un mont, une merveille* ; la soupe est de travers, toujours du même côté | leçon 5 : la petite voix prend les mots, un par un |
+| Projet C++ pro 5 | neuf mille tonnes, dit le catalogue ; la vraie pèse un peu plus, et un essai reste au rouge | leçon 6 : un rire tout neuf, et « ENCORE ! » |
+| Projet C++ pro 6 | « Toi a faim » ; il a déjà mangé | leçon 7 : un rond d'herbe, autour d'une galette ; on a faim quand on grandit |
+| Projet C++ pro 7 | quinze ; la bulle quitte le milieu ; « Toi a chaud » | leçon 8 : un quinze, qui a l'air d'une faute |
+| Projet C++ pro 8 | « Toi pousse » ; M. Mont réfléchit longtemps : « Ah bon » | leçon 9 : une pâte a levé toute seule, devant la mairie |
+| Projet C++ pro 9 | « Non » ; une pâquerette, le onze janvier | leçon 10 : le prince Pointu veut une montagne |
+| Projet C++ pro 10 | quarante-trois « Pourquoi ? » | leçon 11 : une bille traverse la chambre, toute seule |
+| Projet C++ pro 11 | « Elle a le hoquet ? — Pas elle » ; tout roule vers le mur qui est *loin* de la montagne | leçon 12 : quelque chose, de ce côté-là |
+| Projet C++ pro 12 | elle fume, devant la mairie, là où il n'y a pas de montagne | leçon 13 : une vente, tapée d'un seul doigt |
+| Projet C++ pro 13 | « Toi est trop grand *pour ici* » | leçon 14 : M. Mont est dehors ; c'est où, *ici* ? |
+| Projet C++ pro 14 | la Marche est tiède, trente et un centimètres ; « Moi reste ? — Non » | leçon 15 : la montagne est vendue |
+| Projet C++ pro 15 | l'aiguille dort contre la montagne, et bondit devant la mairie | leçon 16 : « Oh, qu'on est bêtes ! » |
+| Projet C++ pro 16 | *Moi*, c'est Colline ; *Toi*, c'est lui | leçon 17 : quelqu'un vit là-dessous, et il est trop grand pour ici |
+| Projet C++ pro 17 | beaucoup d'eau bouillante ; une souris | leçon 18 : « Il y a quelqu'un qui prend toute la place » |
+| Projet C++ pro 18 | « C'est une formule. C'est joli, sur l'affiche » | leçon 19 : « Toi a peur » du dehors |
+| Projet C++ pro 19 | la petite voix a dit NON à la machine ; une main sur la montagne, l'autre sur la Marche | leçon 20 : « Et… le papa ? » |
+| Projet C++ pro 20 | *un mont, rendu ; une colline, restée* | leçon 21 : « Monsieur Mont, c'est quoi ? » |
+| Projet C++ pro 21 | neuf mille tout rond ; la colline dit bonjour la première | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas » et « Sans filet » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet » et « Un mont et une merveille » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
