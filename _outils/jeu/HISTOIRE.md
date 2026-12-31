@@ -49,6 +49,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | La guerre de midi | `cours-projet-asm` | Garde-à-Vous, forteresse sans remparts (on les a lancés), sa Porte toute seule au milieu d'un champ, et le brouillard d'en face ; du lundi 24 au lundi 31 janvier 2028 | `midi-…` : `porte`, `tas`, `tableau`, `dent`, `tube`, `falaise`, `balance`, `courbes`, `douze`, `forges`, `ardoise`, `corde`, `canon`, `poele`, `mire`, `table` |
 | L'adresse est à l'intérieur | `cours-docker` | la route, à dos de dragonne, avec la maison Tout-en-Caisse, du Dépôt à une colline toute nue ; du mardi 1er au lundi 21 février 2028 | `colis-…` : `depot`, `rouge`, `halte`, `chaise`, `foret`, `cle`, `marche`, `ongle`, `pluie`, `page`, `vache`, `curieux`, `tempete`, `mur`, `levain`, `gardes`, `brouillard`, `appels`, `peage`, `maire`, `greffe`, `fracas`, `plan`, `campement`, `ravin`, `griffes`, `craie`, `devoir`, `falaise`, `corde`, `minuit`, `capitaine`, `gouffre`, `paumes`, `patte`, `coq`, `champ`, `panneau`, `colline`, `ici`, `aube`, `village` |
 | On livre demain | `cours-cicd` | l'Atelier de Nuit, derrière l'horizon, au rez-de-chaussée, volets fermés ; du mardi 22 février au lundi 13 mars 2028, la nuit | `demain-…` : `atelier`, `rien`, `lunes`, `carnet`, `dispute`, `barre`, `escalier`, `porte`, `trou`, `regles`, `relire`, `question`, `jonquilles`, `horloge`, `restes`, `rang`, `vallee`, `vert`, `table`, `lampes`, `machine`, `feuille`, `tube`, `seconde`, `cle`, `bocal`, `verrou`, `lampions`, `ourlet`, `yeux`, `reserve`, `semaine`, `trappe`, `mains`, `essai`, `noir`, `plaintes`, `vendredi`, `schema`, `lunettes`, `valise`, `toit` |
+| Dragon méchant | `cours-securite` | deux villages, Haute-Frousse et Basse-Frousse, et une haie entre les deux ; du mercredi 15 mars au mardi 4 avril 2028 | `frousse-…` : `ecriteau`, `portevoix`, `guichet`, `feuillet`, `livre`, `reliure`, `bouton`, `gazette`, `cerbere`, `brosses`, `bracelet`, `chaises`, `vestiaire`, `clous`, `gomme`, `geranium`, `tuyau`, `cadenas`, `archives`, `plage`, `caisse`, `metre`, `horloge`, `ressort`, `guet`, `colline`, `questions`, `ardoise`, `verre`, `album`, `murs`, `passe`, `gauche`, `chaine`, `couronne`, `the`, `enveloppe`, `medailles`, `couture`, `toile`, `midi`, `soir` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -926,6 +927,23 @@ Soixante-six : soixante Secondes, Mme Matin, M. Hier, Mlle Virgule, Rosée, Tiso
 L'épisode *n* est la nuit du 21 février + *n* 2028 : le 1 est un mardi, le 8 tombe le 29 février, le 21 est le lundi 13 mars.
 Dans les dessins, il y a presque toujours une porte, et un trait de lumière en dessous. Les volets restent fermés jusqu'au toit.
 
+## Le secret de Dragon méchant
+
+**« Dragon méchant », c'est « Dragon : mes chants. Tous les soirs, à huit heures. »** (21) Cataclysme avait dicté l'écriteau ; le peintre a écrit ce qu'il entendait. C'était une affiche.
+
+- **Il n'y a pas de dragon** (1). Le secret à garder est un zéro, dans le Registre : « Cataclysme, en vrai : 0 ». Depuis cent ans, à huit heures, quelqu'un fait GRAOUH dans un porte-voix. En ce moment, c'est Tison.
+- **En face, ils sont douze** (13). Ils font deux cent cinquante fois par nuit le tour de la colline : trois mille lignes dans le journal du guet. *On les voit passer au-dessus de la haie dans les dessins, toujours dans le même ordre* : le très grand casque, le petit, celui qui boite, la casserole, le tambour, la lance tordue, le drapeau rapiécé, celui qui tousse, la moustache, celui qui bâille, la marmite sur le dos, celui qui ferme la marche.
+- **La dame qui a un métier par jour est la reine d'en face, Zélie** (18). *Elle a des lacets rouges dans tous les dessins ; le texte ne le dit pas avant le 18.* Elle sait depuis le 2 : le feuillet qui manque au carnet de M. Soit, c'est elle. Elle ne vient pas attaquer : elle prend des notes, et rentre fermer les mêmes portes chez elle.
+- **Celui qui attaque, c'est le roi Hubert d'À-Côté** : il colle les petits pays dans un album. Ses gens ont des gants blancs. Il est le témoin du traité, qui finit le 4 avril à midi. Il apprend tout (19) par le badge du général Estoc, qui ouvrait toutes les portes, et que *toi*, tu avais rendu (16).
+- **ARRIVONS MARDI. SOMMES ONZE MILLE. DRAGON MÉCHANT.** (19) M. Soit écrit ce qu'il entend, comme le peintre. On croit à une armée. Ce sont les trois mille soldats de 1928, et leurs enfants. Ce soir-là, Cataclysme avait chanté devant eux ; ils avaient fui ; il les avait suivis jusqu'à la mer : « Attendez ! Il y a un troisième couplet ! » Le troisième couplet est très beau. Ils ne sont jamais repartis.
+- **Ce qui le disait depuis le début** : l'espace de trop dans l'écriteau (dessin du 1) ; le « mode d'emploi du rugissement », cinq fils et des petites boules (1, 10, 12) ; les chaises et « Complet », sur la photo de 1928 (6) ; une carte postale par an, « Il reste des places au premier rang » (10, 18, et au mur dans plusieurs dessins) ; huit heures, parce que « sinon, ça finissait trop tard » (12).
+- **La régente et la reine n'ont jamais été ennemies** : chacune gardait la peur de l'autre. « On ne fait peur que quand on a peur » (20).
+- **Le vent emporte le dragon de toile** (21) : c'était un risque accepté, signé par les deux (20).
+- **Dernier mot** : « Complet. »
+
+Les mots « chanter, chanson, musique, concert, couplet, partition » ne sont écrits nulle part avant le 21.
+L'épisode *n* est le 14 mars + *n* 2028 : le 1 est un mercredi, le 12 le dimanche où l'on change d'heure, le 18 le 1er avril, le 21 le mardi 4 avril.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1797,8 +1815,29 @@ Dans les dessins, il y a presque toujours une porte, et un trait de lumière en 
 | Déploiement 19 | le monde a eu deux vendredis de suite | leçon 20 : « On ne fait jamais deux fois le même » |
 | Déploiement 20 | un carton : soixante-six paires de lunettes noires | leçon 21 : « … qu'est-ce qu'il nous reste à faire ? — Rien. » |
 | Déploiement 21 | v2.0.0, « Rien » ; sur le toit, le noir devient gris, le gris devient rose ; « Ah. C'est vous. » | rien : le livre est fini |
+| Sécurité 1 | il n'y a pas de dragon : le secret à garder est un zéro ; Tison fait GRAOUH | leçon 2 : une dame, avec une échelle, « pour les gouttières » |
+| Sécurité 2 | il manque un feuillet au carnet de M. Soit : neuf heures dix, « tout » | leçon 3 : « Qui a pris le feuillet ? Et qu'est-ce qu'il attend ? » |
+| Sécurité 3 | une formule dans le livre d'or, signée « un admirateur » | leçon 4 : des gants blancs |
+| Sécurité 4 | la gazette appuyait sur le bouton rouge ; elle est imprimée chez le roi d'À-Côté | leçon 5 : quelqu'un essaie des mots de passe, un par minute |
+| Sécurité 5 | Secundo, réveillé, renifle : « elle sent comme la marchande de journaux » | leçon 6 : le roi Hubert sera le témoin, le 4 avril |
+| Sécurité 6 | la photo de 1928 : des rangées de chaises | leçon 7 : au dos, « Complet » ; et un monsieur ouvre le casier 41 |
+| Sécurité 7 | les gants blancs savent, pour les clous et la toile | leçon 8 : quelqu'un murmure un mot, et une charnière répond |
+| Sécurité 8 | onze secrets oubliés ; un douzième sous le géranium | leçon 9 : quelqu'un a l'oreille collée au tuyau |
+| Sécurité 9 | la plombière repart, très vite, par la haie | leçon 10 : le roi Hubert colle les pays dans un album ; il lui en manque deux |
+| Sécurité 10 | la chiffonnière emporte les feuilles à cinq fils, émue | leçon 11 : une caisse : FROMAGE |
+| Sécurité 11 | un monsieur dans la caisse : « queue, douze mètres. Très ressemblante » | leçon 12 : demain, on change d'heure, et personne n'y pense |
+| Sécurité 12 | une heure de silence ; « sinon, ça finissait trop tard » | leçon 13 : derrière la haie, on a soupiré de soulagement |
+| Sécurité 13 | douze silhouettes, deux cent cinquante fois par nuit | leçon 14 : « Trois mille », dit la régente au général |
+| Sécurité 14 | Primo n'a plus qu'une phrase | leçon 15 : « Et vous n'avez jamais peur d'être si peu ? — Et vous ? » |
+| Sécurité 15 | sous le verre, le bouton rouge ; dans le tiroir, l'album | leçon 16 : la laveuse de vitres a lu les deux noms |
+| Sécurité 16 | le badge du général ouvre tout | leçon 17 : tu le lui rends |
+| Sécurité 17 | jeudi, 17 h 40 : le badge du général, onze minutes, sur le journal du guet | leçon 18 : « Personne ne nous croirait » |
+| Sécurité 18 | la dame est la reine d'en face, et elle savait depuis le deuxième jour | leçon 19 : « Tiens. On a la même » carte postale |
+| Sécurité 19 | le roi Hubert sait tout ; le badge, c'était toi | leçon 20 : ARRIVONS MARDI. SOMMES ONZE MILLE. DRAGON MÉCHANT. |
+| Sécurité 20 | « Vent : risque accepté », signé par les deux | leçon 21 : des pas, beaucoup, au loin |
+| Sécurité 21 | onze mille serviettes de plage, « C'est complet ? » ; l'écriteau relu tout haut | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur » et « On livre demain » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille », « La guerre de midi », « L'adresse est à l'intérieur », « On livre demain » et « Dragon méchant » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.

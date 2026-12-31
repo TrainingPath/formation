@@ -9761,3 +9761,26 @@ Derrière l'horizon, au rez-de-chaussée d'un immeuble aux volets fermés, une �
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 792 gestes, rien de caché ; contraste le plus bas, 4,98, sur 840 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Vingt et une pannes provoquées une par une dans les épisodes, avec les vrais outils : vingt et une vues.
+
+## Les jeux de la sécurité : « Dragon méchant », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Deux villages, une haie. D'un côté, un dragon terrible, qui rugit tous les soirs à huit heures. De l'autre, trois mille soldats. Le 4 avril à midi, le traité de cent ans finit, et chacun montre ce qu'il a. On t'engage comme mage de sûreté, on ferme la porte, on ferme les volets, et l'on souffle : « Il n'y en a pas. » *Comment garder un zéro vingt jours de suite ?*
+
+- **Chaque faille se montre, puis se ferme, avec les vrais outils** : Django, MySQL, Docker, `act`, `gitleaks`, `bandit`, `gpg`, `nh3`, `django-ratelimit`. Tout se passe entre un projet et lui-même, sur la machine de la vérification. Dans la page, rien de cela n'est exécuté : le jeu compare, et il le dit.
+- **Le vrai Chrome** : `chrome("https://…")`, dans les preuves de Django, ouvre les pages de deux sites différents dans le vrai navigateur. C'est lui qui dit si un cookie part (épisode 4), si une formule peut le lire (épisode 6), et ce qu'arrêtent la CSP et `X-Frame-Options` (épisode 15).
+- **SQL et Python s'exécutent dans la page**, comme dans les exercices : trois lignes ajoutées à la fin de `exo-ecriture.js`, les mêmes que dans cinq autres cours.
+- **Quand on répond par un mot ou un nombre, la réponse doit maintenant se lire dans ce que la preuve affiche.** Une panne provoquée (« treize silhouettes » au lieu de douze) n'avait pas été vue : plus rien ne reliait les deux. La règle vaut pour tous les livres. Deux preuves plus anciennes en disent un peu plus (déploiement 12, Laravel 18) ; leurs réponses étaient justes.
+- La machine `projets-3` de la vérification automatique joue aussi ce livre.
+
+### Vu dans les leçons, pas corrigé
+
+- Leçon 4 : l'exercice dit qu'une image, sur la page piège, envoie la demande « avec le cookie de session ». Avec `SameSite=Lax`, le réglage que la leçon conseille et que Django pose déjà, le vrai Chrome ne l'envoie pas. Un clic sur un lien, si. L'image ne marche qu'avec `SameSite=None`.
+- Leçon 17 : `actions/checkout` ne rapporte que le dernier commit. `gitleaks` ne voit donc pas l'histoire, contrairement à ce que dit le commentaire : il manque `fetch-depth: 0`. Vérifié sur une machine de GitHub : un seul commit dans le dépôt.
+- Leçon 17 : `gitleaks` et `trivy` ne sont pas installés d'avance sur les machines de GitHub. Telle quelle, l'étape s'arrête sur « command not found ». Vérifié aussi.
+
+### Contrôles
+
+- 84 étapes ; 116 bonnes réponses acceptées, 289 vides ou fausses refusées avec un message utile ; 121 programmes et 23 requêtes lancés pour de vrai sur GitHub, aucun ignoré.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 846 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Vingt et une pannes provoquées une par une dans les épisodes, avec les vrais outils : vingt et une vues.
