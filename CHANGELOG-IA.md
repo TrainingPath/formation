@@ -9650,3 +9650,23 @@ Port-au-Sec. Il n'a pas plu depuis trois ans, et Mme Embellie y loue des paraplu
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 876 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Dix-sept pannes provoquées une par une, dans le moteur et les épisodes : dix-sept vues.
+
+## Les jeux du projet C++ : « Sans filet », 21 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Le cirque Patatras a planté son chapiteau dans la neige. Tous les soirs, depuis vingt ans, Avalanche saute : dragonne, onze tonnes, pas d'ailes, les yeux fermés. Et tous les soirs, quelqu'un la rattrape. Personne ne l'a jamais vu. Lundi soir : BOUM. *Qui était là tous les soirs, et pas lundi ?*
+
+- **De vrais outils, jusqu'au bout** : g++ et ses surveillants, CMake, le vrai MySQL par son connecteur C++, la vraie libsodium, GoogleTest. 272 programmes compilés ou lancés, 21 requêtes. Rien n'est simulé, et tout se joue ici comme sur GitHub.
+- **Au banc du C++** : `#include "base.h"` ouvre le vrai MySQL, `<gtest/gtest.h>` et `<catch2/…>` donnent les vrais outils de test. Un essai qui n'affirme rien est toujours vert : la preuve de l'épisode 18 rejoue donc l'essai sur une règle abîmée, et exige qu'il devienne rouge.
+- **Une huitième machine pour la vérification** (`projets-3`) : une minute et demie. Les autres n'ont pas bougé.
+- **Vu dans les leçons, pas corrigé** :
+  - leçon 2 (vérifié avec le vrai connecteur), le programme de la partie 3 ne compile pas avec les trois `#include` montrés : il y manque `<cppconn/statement.h>` et `<cppconn/resultset.h>`. L'exercice, lui, les a ;
+  - leçons 7, 13, 17 et 18 (vérifié), la classe `Jeu` n'est plus celle de la leçon 4 : `stockVente()`, `prixAchat()` et `setStockLocation()` n'y existent pas, et `Jeu j(1, "Catan", 4.0, 30.0)` ou `make_unique<Jeu>(id, "Catan", 3.0, 30.0)` ne compilent pas avec son constructeur à six valeurs ;
+  - leçon 14 (vérifié), `lireEntier` tourne sans fin quand l'entrée se termine (Ctrl+D) : `clear()` puis `ignore()` recommencent pour toujours. Même chose dans l'exercice ;
+  - lu : leçon 12, le texte dit de vérifier le stock *dans* la transaction, le code le vérifie avant d'ouvrir le garde ; leçon 15, un `%` tapé par la personne reste un joker dans `LIKE`.
+
+### Contrôles
+
+- 84 étapes ; 137 bonnes réponses acceptées, 296 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 866 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Dix-sept pannes provoquées une par une dans les épisodes : dix-sept vues.

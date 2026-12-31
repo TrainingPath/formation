@@ -44,6 +44,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Frapper avant d'entrer | `cours-projet-python-pro` | Vent-Coulis, une seule rue qui monte sous la pluie, trois cents portes de couleur, et tout en haut la boutique « À la Porte d'à côté » ; du lundi 11 au dimanche 31 octobre 2027 | `toc-…` : `boutique`, `verte`, `balais`, `verre`, `portier`, `vert`, `registre`, `croix`, `maree`, `soupe`, `quai`, `horloge`, `liste`, `calendrier`, `mouette`, `cadenas`, `serrurier`, `cave`, `cidre`, `chaises`, `dimanche`, `sifflet`, `huit`, `soixante`, `seize`, `briques`, `cles`, `papier`, `trottoir`, `crounch`, `titre`, `rendue`, `recette`, `cordes`, `neuve`, `cour`, `repetition`, `demandes`, `tempete`, `louche`, `murs`, `entrez` |
 | Le vingt et unième don | `cours-projet-c` | Coupe-Court, un château au milieu de sa douve, vidé de tout ce qui a un coin, une pointe ou une marche, et le Garde-Meuble royal, qui loue et vend le reste ; du lundi 1er au dimanche 21 novembre 2027 | `don-…` : `baquet`, `tableau`, `copie`, `berceau`, `panier`, `parrains`, `fiches`, `malice`, `sablier`, `fenetre`, `baron`, `griffes`, `piece`, `jeux`, `valet`, `couloir`, `douve`, `escalier`, `experts`, `nage`, `porte`, `canard`, `ficelles`, `canons`, `courbe`, `invitations`, `ecoute`, `scene`, `liste`, `bougie`, `crayon`, `grille`, `puree`, `etoiles`, `mouchoirs`, `oubliette`, `journal`, `flamme`, `orage`, `saut`, `defense`, `rire` |
 | Le client d'en bas | `cours-projet-c-pro` | La Cocotte, un sous-marin de cuivre, au bout de toutes les cordes à linge de Port-au-Sec, et la mer qu'on appelle la Doublure ; du lundi 22 novembre au dimanche 12 décembre 2027 | `bas-…` : `boutique`, `depart`, `chaudiere`, `goutte`, `pepin`, `hublot`, `biscuits`, `lecture`, `balance`, `soupiere`, `contrat`, `nuit`, `relecture`, `veillee`, `soupe`, `manche`, `coin`, `gouter`, `flotte`, `eteint`, `retourne`, `marmite`, `plafond`, `corde`, `manometre`, `ruban`, `chaussette`, `louer`, `relire`, `tourne`, `mains`, `lueur`, `lest`, `fanon`, `coques`, `adresse`, `cuillere`, `couvercle`, `quai`, `jetee`, `flaque`, `rendu` |
+| Sans filet | `cours-projet-cpp` | le cirque Patatras, son chapiteau rapiécé, son guichet et sa petite fente, dans la neige, au-dessus de Moufles ; du lundi 13 décembre 2027 au dimanche 2 janvier 2028 | `filet-…` : `affiche`, `boum`, `pelles`, `douze`, `plan`, `table`, `costaud`, `bras`, `carnet`, `pop`, `toutvu`, `carte`, `regle`, `echarpe`, `quilles`, `baguette`, `badges`, `banderole`, `chapeau`, `gateau`, `echelle`, `maille`, `reveillon`, `noir`, `noel`, `quinze`, `guichet`, `pansement`, `pages`, `clic`, `fente`, `gant`, `lampe`, `attente`, `farine`, `etiquette`, `gala`, `vingt-metres`, `janvier`, `carte-postale`, `dimanche`, `elle-saute` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -819,6 +820,30 @@ La demi-moustache du capitaine Qui-Vive date du 7 : il l'a perdue au jeu. Les au
 
 Un épisode, un jour, cent brasses : le *n* est le 21 novembre 2027 + *n* jours (le 22 est un lundi, le 12 décembre un dimanche), à *n* × 100 brasses. La corde en fait 2 100. Pression = distance à la surface la plus proche.
 Dans les dessins, la cabine se retourne à partir du 11 : le plancher est en haut, la lampe pousse par terre. La mer noircit jusqu'au 11, et s'éclaircit ensuite.
+
+## Le secret de Sans filet
+
+**C'est le public.** Ce qui la tient en l'air, c'est qu'on retienne son souffle. Cinquante personnes, un mètre. Lundi 13, la salle était vide (19).
+
+- **Et une seule personne suffit** (20). Le premier soir, le 13 décembre 2007, il n'y avait qu'un spectateur : un garçon de huit ans, place 1. Il l'a rattrapée à deux centimètres. Il ne l'a jamais su. C'est M. Toutvu, Gérard Toutvu : il cherche le truc depuis vingt ans, et il en vend un faux, à la porte.
+- **Et toi** (21). Tu tiens le guichet : tu ne l'as jamais vue sauter, tu entends. Le dernier soir, Gérard te laisse la une, et prend la deux, celle qui n'a jamais existé (2). Tu connais le truc, tu connais tout. « Allez. Respire, pour voir. »
+- **L'enveloppe** (3, 14) dit : *il y a un fil*. C'est faux. Mais qui croit savoir est tranquille, et qui est tranquille respire. Chaque enveloppe vendue, c'est quelqu'un de moins pour la tenir. Hauteur = (places − enveloppes) ÷ 50 : elle se calcule tous les soirs, sauf dans le noir (12), où l'on ne voit plus de fil.
+- **Pourquoi personne, lundi ?** L'affiche dit CE SOIR, AVALANCHE : tout Moufles s'est mis à la cave (2). Et Gérard ? La fente des abonnés était coincée (19). Il est arrivé au guichet hors d'haleine, « La une ! Comme d'habitude ! », et Tison lui a demandé une petite minute (1). Il avait couru : il n'avait plus de souffle du tout (20).
+- **Les artistes ne la regardaient plus.** Ils l'ont vue sept mille fois (1). Biscoteau, dessous, ferme les yeux (4). Au 21, ils louent leur place, tous.
+- **« Pop »** (5) : la salle rit, et elle perd un mètre. **Baguette**, la taupe, entend tout : « Pas des gens qui se taisent. Un autre » silence, et il rétrécit (8, 19).
+- **Gérard** : un rôle que personne ne connaît (9), présent tous les soirs sauf un (12), à demi-tarif (13). On croit le tenir ; au 18, ce n'est « rien qu'un spectateur ». Fausse piste. Au 20, c'était vrai.
+- **Grand-mère savait.** Sa règle, *une place louée suffit, zéro, on ne joue pas* (7), n'était pas celle d'une avare. Sa note, collée au dos de la première page : *Un seul spectateur : Gérard, huit ans, place 1. Demi-tarif, à vie : il l'a bien mérité. Ne jamais le lui dire. Il le ferait exprès* (20).
+- **Tison tombe** (19) : personne n'avait acheté l'explication de Tison. Huit cents souffles, seize mètres.
+- **Louer**, dernière lecture : *louer sa place, ce n'est pas s'asseoir, c'est tendre les bras.* Jamais avant le 21.
+
+| | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16 | 17 | 18 | 19 | 20 |
+|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|--|
+| places | 0 | 600 | 600 | 600 | 700 | 800 | 800 | 500 | 500 | 600 | 600 | 800 | 800 | 800 | 700 | 700 | 700 | 750 | 800 | 1 |
+| enveloppes | 0 | 0 | 100 | 150 | 300 | 475 | 500 | 250 | 300 | 430 | 460 | 690 | 40 | 730 | 650 | 665 | 680 | 740 | 800 | 0 |
+| hauteur | 0 | 12 | 10 | 9 | 7 | 6,50 | 6 | 5 | 4 | 3,40 | 2,80 | 9,40 | 15,20 | 1,40 | 1 | 0,70 | 0,40 | 0,20 | 0, puis 16 | 0,02 |
+
+L'épisode *n* est le 12 décembre 2027 + *n* jours (le 13 est un lundi, le 2 janvier 2028 un dimanche).
+Dans les dessins, il fait froid : chaque bouche a son petit nuage. Quand elle est en l'air et qu'on tremble pour elle, il n'y en a plus un seul. Avant le 19, ne jamais écrire « souffle », « respirer » ni « haleine », sauf deux fois, exprès : « hors d'haleine » (1) et « maïs soufflé » (2).
 
 ## Ce que chaque épisode a promis
 
@@ -1599,8 +1624,29 @@ Dans les dessins, la cabine se retourne à partir du 11 : le plancher est en hau
 | Projet C pro 19 | ping, et l'on répond ; il pleut | leçon 20 : une seule chaussette ; « Vous venez de si bas ! » |
 | Projet C pro 20 | 1 050, le milieu ; Flammèche ; « Viens » | leçon 21 : « Cette pluie, c'est la mienne » |
 | Projet C pro 21 | « Dehors, c'est chez moi » ; quatre mille parapluies loués ; un jour | rien : le livre est fini |
+| Projet C++ 1 | un monsieur, hors d'haleine, « la une ! comme d'habitude ! » ; pas un chat dans la salle ; les douze à leur poste | leçon 2 : qui était là tous les soirs, et pas lundi ? |
+| Projet C++ 2 | CE SOIR, AVALANCHE : tout le village était à la cave ; six cents personnes, douze mètres ; le billet numéro 2 n'existe pas | leçon 3 : « Il avait dû avoir un empêchement » |
+| Projet C++ 3 | sur le plan de Grand-mère, *est rattrapé par* ne mène à personne ; la petite table, l'enveloppe à un écu | leçon 4 : « Il me rappelle quelqu'un. Quelqu'un de pressé » |
+| Projet C++ 4 | Biscoteau y était, lundi ; il ferme les yeux ; deux kilos | leçon 5 : vingt ans de hauteurs, à l'encre violette |
+| Projet C++ 5 | le premier soir, deux centimètres ; pop, et un mètre de moins | leçon 6 : trois cents enveloppes ; il regarde la Malle |
+| Projet C++ 6 | une vieille carte, une fente à gauche de la porte ; « Il fatigue » | leçon 7 : une règle, barrée au crayon rouge |
+| Projet C++ 7 | *une place louée suffit ; zéro, on ne joue pas* ; « On n'a pas eu peur du tout » | leçon 8 : elle lui tricote une écharpe |
+| Projet C++ 8 | « Pas des gens qui se taisent. Un autre » silence, et il rétrécit | leçon 9 : un nom, et un rôle que le programme n'a jamais vu |
+| Projet C++ 9 | MERCI, GÉRARD ; M. Toutvu regarde longtemps la banderole | leçon 10 : « Il n'a pas répondu. C'est un timide » |
+| Projet C++ 10 | c'est le lapin qui mange le gâteau | leçon 11 : monter voir, tout là-haut ; c'est interdit |
+| Projet C++ 11 | Maille et son filet grand comme un mouchoir : il y a donc un fil | leçon 12 : quatre cent soixante enveloppes |
+| Projet C++ 12 | panne de lumière, neuf mètres quarante ; une seule ligne manque à Gérard, lundi 13 | leçon 13 : « Cette fois, c'est lui » |
+| Projet C++ 13 | huit cents enfants, quinze mètres ; Gérard paie demi-tarif ; il a quelque chose dans l'œil | leçon 14 : il aime les enfants, et le noir |
+| Projet C++ 14 | « Je *sais*. Alors je regarde, tranquille » | leçon 15 : « S'il vient, et que je ne saute pas… » |
+| Projet C++ 15 | les plus hauts soirs : pannes de lampes, Noël, premières fois ; une note, sous la première page | leçon 16 : 19 h 58, *clic* |
+| Projet C++ 16 | la main gantée ; M. Toutvu remet son gant | leçon 17 : il oublie son chapeau |
+| Projet C++ 17 | « Je regarde s'il descend » ; vingt ans qu'il l'attend | leçon 18 : le seul soir où il s'est passé quelque chose, il n'était pas là |
+| Projet C++ 18 | personne ne rattrape la farine ; *Gérard T.*, dans le chapeau | leçon 19 : huit cents places, à minuit, et huit cents enveloppes |
+| Projet C++ 19 | places louées : 0 ; Tison tombe, et ne tombe plus | leçon 20 : « C'est ce silence-là » |
+| Projet C++ 20 | « Lundi, j'avais couru » ; la note de Grand-mère ; deux centimètres | leçon 21 : demain soir, la dernière |
+| Projet C++ 21 | la une, et la deux ; « Allez. Respire, pour voir » | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don » et « Le client d'en bas » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas » et « Sans filet » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
