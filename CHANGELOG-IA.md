@@ -9693,3 +9693,18 @@ Plate-Couture, le village le plus plat du monde, a loué une montagne pour trois
 - Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
   2 856 gestes, rien de caché ; contraste le plus bas, 4,98, sur 862 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
 - Dix-huit pannes provoquées une par une dans les épisodes : dix-huit vues.
+
+## Les jeux du projet assembleur : « La guerre de midi », 8 épisodes (31 décembre 2026, branche `onglet-jeu`)
+
+Garde-à-Vous est en guerre depuis trois cents ans. Tous les jours, à midi pile, un ennemi que personne n'a jamais vu tire des boulets, à travers le brouillard. En trois cents ans : pas un blessé. *Comment fait-on pour rater une ville, tous les jours, pendant trois cents ans ?*
+
+- **De vrais programmes** : nasm, ld et le noyau Linux. 134 programmes traduits, liés et lancés, sans bibliothèque. La machine à compter de la leçon 8 tourne en entier, sur les listes du jeu.
+- **Dans la vérification** : une réponse qui pose une étiquette (`_start:`) était rejouée en majuscules, ce que nasm refuse à raison. Elle garde maintenant sa casse. Et une preuve de MySQL peut se passer d'une base de départ.
+- **Vu dans les leçons** : rien à signaler. Les huit programmes marchent comme elles le disent.
+
+### Contrôles
+
+- 33 étapes ; 62 bonnes réponses acceptées, 116 vides ou fausses refusées avec un message utile.
+- Chaque épisode gagné dans Chrome, sur ordinateur et sur téléphone, rechargé au milieu, rejoué, gagné sans souris, ouvert par double-clic, sans connexion, et dans le fichier unique.
+  1 120 gestes, rien de caché ; contraste le plus bas, 4,98, sur 336 écrans, dans les deux thèmes ; aucune balise en toutes lettres, aucun choix jumeau.
+- Quatorze pannes provoquées une par une dans les épisodes : quatorze vues.

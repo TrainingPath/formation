@@ -46,6 +46,7 @@ formule bien écrite agit ; ce qu'on efface du registre, tout le monde l'oublie.
 | Le client d'en bas | `cours-projet-c-pro` | La Cocotte, un sous-marin de cuivre, au bout de toutes les cordes à linge de Port-au-Sec, et la mer qu'on appelle la Doublure ; du lundi 22 novembre au dimanche 12 décembre 2027 | `bas-…` : `boutique`, `depart`, `chaudiere`, `goutte`, `pepin`, `hublot`, `biscuits`, `lecture`, `balance`, `soupiere`, `contrat`, `nuit`, `relecture`, `veillee`, `soupe`, `manche`, `coin`, `gouter`, `flotte`, `eteint`, `retourne`, `marmite`, `plafond`, `corde`, `manometre`, `ruban`, `chaussette`, `louer`, `relire`, `tourne`, `mains`, `lueur`, `lest`, `fanon`, `coques`, `adresse`, `cuillere`, `couvercle`, `quai`, `jetee`, `flaque`, `rendu` |
 | Sans filet | `cours-projet-cpp` | le cirque Patatras, son chapiteau rapiécé, son guichet et sa petite fente, dans la neige, au-dessus de Moufles ; du lundi 13 décembre 2027 au dimanche 2 janvier 2028 | `filet-…` : `affiche`, `boum`, `pelles`, `douze`, `plan`, `table`, `costaud`, `bras`, `carnet`, `pop`, `toutvu`, `carte`, `regle`, `echarpe`, `quilles`, `baguette`, `badges`, `banderole`, `chapeau`, `gateau`, `echelle`, `maille`, `reveillon`, `noir`, `noel`, `quinze`, `guichet`, `pansement`, `pages`, `clic`, `fente`, `gant`, `lampe`, `attente`, `farine`, `etiquette`, `gala`, `vingt-metres`, `janvier`, `carte-postale`, `dimanche`, `elle-saute` |
 | Un mont et une merveille | `cours-projet-cpp-pro` | Plate-Couture, le village le plus plat du monde, sa mairie, sa Marche de quatorze centimètres, et la montagne qu'on lui a livrée ; du lundi 3 au dimanche 23 janvier 2028 | `mont-…` : `geant`, `bonjour`, `foule`, `toi`, `corde`, `concierge`, `bon`, `soupe`, `luges`, `rire`, `galettes`, `rond`, `marche`, `quinze`, `pousser`, `pain`, `non`, `pigeon`, `pourquoi`, `bille`, `hic`, `berceuse`, `fume`, `guichet`, `cornet`, `genoux`, `conseil`, `reste`, `silence`, `aiguille`, `portes`, `oui`, `attente`, `souris`, `prince`, `formule`, `grue`, `mains`, `couvertures`, `aube`, `depart`, `colline` |
+| La guerre de midi | `cours-projet-asm` | Garde-à-Vous, forteresse sans remparts (on les a lancés), sa Porte toute seule au milieu d'un champ, et le brouillard d'en face ; du lundi 24 au lundi 31 janvier 2028 | `midi-…` : `porte`, `tas`, `tableau`, `dent`, `tube`, `falaise`, `balance`, `courbes`, `douze`, `forges`, `ardoise`, `corde`, `canon`, `poele`, `mire`, `table` |
 | Les Îles de brume | `cours-anglais-a1` | la mer du nord, où les dragons ne parlent qu'anglais | `mer` |
 
 ## Les personnages
@@ -872,6 +873,23 @@ Dans les dessins, il fait froid : chaque bouche a son petit nuage. Quand elle es
 **La Marche**, en centimètres : 14 jusqu'au 8 janvier ; 15 le dimanche 9 ; 31 le 16 ; 95 le samedi 22 ; vingt et un mètres à l'aube du 23. L'épisode *n* est le 2 janvier 2028 + *n* jours (le 3 est un lundi).
 Dans les dessins, le sol du village penche un peu plus à chaque épisode : il monte vers la mairie. La soupe, elle, reste droite, la bulle de Mme Niveau s'en va, et elle revient au milieu au 20. Avant le 19, ne jamais écrire « petit » pour une montagne, ni qu'elle « attend ».
 
+## Le secret de La guerre de midi
+
+**Ce ne sont pas des boulets : c'est le déjeuner.** Des brioches, gelées par le brouillard (7). La petite cloche, avant le tir, c'est la cloche du repas. Et midi, c'est midi.
+
+- **En face, personne ne sait qu'il y a une guerre** (8). Le 31 janvier 1728, dans la neige, Garde-à-Vous n'avait plus rien à manger. Les voisins ont envoyé une brioche, par la fenêtre du réfectoire : la seule vitre jamais cassée (1). *On a riposté.* Depuis, à midi cinq, des amis leur envoient une pierre pour dire merci. Ils n'ont pas de pierres : rien que du blé et de la boue.
+- **L'escalade** (4) : la carrière s'épuise, nos pierres rapetissent. « On s'est dit que vous aviez faim. » Leurs brioches grossissent. La générale : « Plus on faiblit, plus ils tapent fort. »
+- **De nos pierres, ils ont fait un pont** (6). *Un rempart, quand on le couche, ça fait un pont.* Il en manque une, tout en haut : c'est la dernière de la ville, la clé de voûte de la Porte. On allait la tirer dessus au canon (7). On la pose (8).
+- **Treize** (5) : treize à la douzaine. C'est ainsi que comptent les boulangers. Mme Douzaine n'a jamais compté le treizième, « il roule » ; et la machine, elle aussi, perd le dernier : le piège de la leçon.
+- **Un signe entaillé sur chacune** : B O N ␣ A P P E T I T ␣ !, treize. La machine jette tout ce qui n'est pas un chiffre (4 : 66, 79, 78, rien). M. Tare les écrit sans espace, sur une seule ligne : personne ne les a jamais lus. Le petit éclat pointu, près du huitième, c'est l'accent. Tison l'a mangé (4, 8).
+- **Le même rapport, deux fois** : 0, 0, 0. Au 7, il fait peur. Au 8, c'est la paix. Et la machine ne tombe pas : c'est l'essai qui décide la générale.
+- **« LA GUERRE EST FINIE »** : au 2, par erreur, dix octets de trop. Au 8, exprès.
+- **La générale** n'a jamais déjeuné : à midi, elle est au canon (3). Dernière image, elle s'assied. La ville d'en face s'appelle À-Table.
+
+Les autres indices : une place vide, toujours la même, et les boulets bien en tas (1) ; « Et c'est un peu bon » (2) ; toc, toc, toc (3) ; un très long manche avec une plaque au bout, une pelle à four (4) ; trois heures du matin, le brouillard rouge (5).
+L'épisode *n* est le 23 janvier 2028 + *n* jours (le 24 est un lundi). Pierres lancées au samedi 29 : 109 572. Boulets du vendredi : 44 41 47 39 45 43 46 40 48 42 44 45 48, total 572, moyenne 44 ; sans le dernier, 12, 524 et 43.
+Dans les dessins, sous le givre, les boulets ont une forme de brioche, et une arche se devine dans le brouillard. Ne pas finir sur « exit 0, tout s'est bien passé » : c'est la fin de *Pendant qu'Enclume tombe*.
+
 ## Ce que chaque épisode a promis
 
 | Épisode | Ce qu'on y apprend de l'histoire | Ce que la fin promet |
@@ -1693,8 +1711,16 @@ Dans les dessins, le sol du village penche un peu plus à chaque épisode : il m
 | Projet C++ pro 19 | la petite voix a dit NON à la machine ; une main sur la montagne, l'autre sur la Marche | leçon 20 : « Et… le papa ? » |
 | Projet C++ pro 20 | *un mont, rendu ; une colline, restée* | leçon 21 : « Monsieur Mont, c'est quoi ? » |
 | Projet C++ pro 21 | neuf mille tout rond ; la colline dit bonjour la première | rien : le livre est fini |
+| Projet assembleur 1 | midi pile, une petite cloche, une place vide, un tas bien rangé ; une seule vitre, la première | leçon 2 : « Comment fait-on pour rater une ville ? » |
+| Projet assembleur 2 | LA GUERRE EST FINIE, onze minutes, par erreur ; il ne reste que la Porte | leçon 3 : « Et c'est un peu bon » |
+| Projet assembleur 3 | la générale mange debout ; à midi, elle est au canon | leçon 4 : toc, toc, toc, un peu plus près chaque nuit |
+| Projet assembleur 4 | 66, 79, 78, rien ; nos pierres rapetissent, leurs boulets grossissent | leçon 5 : un long manche, une plaque ; un éclat pointu, près du huitième |
+| Projet assembleur 5 | treize, et le treizième roule | leçon 6 : qui se lève à trois heures du matin ? |
+| Projet assembleur 6 | 109 572 pierres : « Et elles sont où ? » ; zéro, « ça n'est jamais arrivé » | leçon 7 : un pont, avec *nos* pierres ; il en manque une ; quelqu'un sifflote |
+| Projet assembleur 7 | dimanche, rien n'est tombé ; la clé de voûte est dans le canon | leçon 8 : « Ce n'est pas un boulet. C'est une brioche » |
+| Projet assembleur 8 | « Quelle guerre ? » ; elle s'assied, à midi, pour la première fois | rien : le livre est fini |
 
 ## Où vont les autres livres (à discuter, rien n'est écrit)
 
-« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet » et « Un mont et une merveille » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
+« Le Registre », « Le Golem », « La Fausse Note », « Le Vol des étoiles », « La Ville qui mue », « La Fenêtre de fil », « Le Col-qui-Gronde », « La Frontière du Vague », « Le Casse à l'envers », « La Dragonne aux vingt et un fils », « Escarbille et Escarbille », « Pendant qu'Enclume tombe », « Un dragon au brouillon », « Les Presque », « La Tour des choses perdues », « Personne au numéro 47 », « Un château avant ce soir », « La Langue fourchue », « Le méchant ne salue pas », « Encore mardi », « Cap sur nulle part », « Où tombe la fièvre », « Compte jusqu'à un milliard », « Le Bureau du printemps », « Séance tenante », « Ne vous levez pas », « Dragons à louer », « L'habit fait le dragon », « Contre vents et petites marées », « Chut, elle dort », « Qui a mangé l'âge du capitaine ? », « Pas l'ombre d'un dragon », « Frapper avant d'entrer », « Le vingt et unième don », « Le client d'en bas », « Sans filet », « Un mont et une merveille » et « La guerre de midi » sont finis. Dans les autres livres, ne dis rien de ces fins : on peut les ouvrir avant.
 Aux Îles, chaque dragon rencontré rend un mot que la brume avait pris.
