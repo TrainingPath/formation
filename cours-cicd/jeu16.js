@@ -13,11 +13,11 @@ var JEU = {
       type: "ecrire", comme: "sortie",
       recit: "L'étiquette s'appelle <code>v1.6.0</code>. Une Seconde lui enlève son <em>v</em>, écrit le reste sur le tableau des Secondes, <code>GITHUB_ENV</code>, et aussitôt le relit à voix haute. Puis la Seconde suivante le lit à son tour.",
       demande: "Qu'entend-on, en deux lignes ?",
-      montre: ["steps:", "  - run: |", "      echo \"VERSION=${GITHUB_REF_NAME#v}\" >> \"$GITHUB_ENV\"", "      echo \"la première : [$VERSION]\"", "  - run: echo \"la deuxième : [$VERSION]\""],
-      reponses: ["la première : []\nla deuxième : [1.6.0]"],
+      montre: ["steps:", "  - run: |", "      echo \"VERSION=${GITHUB_REF_NAME#v}\" >> \"$GITHUB_ENV\"", "      echo \"la première [$VERSION]\"", "  - run: echo \"la deuxième [$VERSION]\""],
+      reponses: ["la première []\nla deuxième [1.6.0]"],
       faux: [
-        { t: "la première : [1.6.0]\nla deuxième : [1.6.0]", non: "Le tableau est dans son dos. Elle l'a écrit pour les suivantes : elle-même ne le voit pas." },
-        { t: "la première : []\nla deuxième : [v1.6.0]", non: "Le petit dièse a retiré le <em>v</em>, avant qu'on écrive." }
+        { t: "la première [1.6.0]\nla deuxième [1.6.0]", non: "Le tableau est dans son dos. Elle l'a écrit pour les suivantes : elle-même ne le voit pas." },
+        { t: "la première []\nla deuxième [v1.6.0]", non: "Le petit dièse a retiré le <em>v</em>, avant qu'on écrive." }
       ],
       preuve: { lang: "actions", dans: ["# etapes.yml", "@", "# evenement.json", "{ \"ref\": \"refs/tags/v1.6.0\" }", "# terminal", "mkdir -p .github/workflows; { printf 'name: Ranger\\non: push\\njobs:\\n  ranger:\\n    runs-on: ubuntu-latest\\n'; sed 's/^/    /' etapes.yml; } > .github/workflows/release.yml; rm etapes.yml", "git init -q -b main . && git config user.name T && git config user.email t@atelier.example && git add -A && git commit -qm un", "chaine() { [ $# -gt 0 ] || set -- push; act \"$@\" > journal 2>&1 || true; sed -n 's/^\\[[^]]*\\] *| //p' journal; }", "chaine push -e evenement.json | grep \"^la \""] },
       indices: [

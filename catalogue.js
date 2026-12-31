@@ -14,7 +14,7 @@ var CATALOGUE = {
 "cours-api": ["🔌","API REST — l'API de la Ludothèque","api21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-asm": ["🖥️","Assembleur","asm21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-c": ["🔧","C","c21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
-"cours-cicd": ["🔁","CI/CD & Git avancé — La livraison automatisée","cicd21-l",21],
+"cours-cicd": ["🔁","CI/CD & Git avancé — La livraison automatisée","cicd21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
 "cours-cisco-ccie": ["👑","Cisco CCIE — Expert","ccie31-j",31],
 "cours-cisco-ccna": ["🎖️","Cisco CCNA — Associate (200-301)","ccna31-j",31],
 "cours-cisco-ccnp": ["🏅","Cisco CCNP — Professional","ccnp31-j",31],
