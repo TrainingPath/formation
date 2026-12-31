@@ -51,7 +51,7 @@ var JEU = {
     },
     {
       type: "toucher", code: true,
-      recit: "« Et s'il écrit sur les murs ? » dit la maire. On peut les rendre inscriptibles par personne : <code>read_only</code>. Mais l'abri a besoin d'un brouillon, dans <code>/tmp</code>. Un seul.",
+      recit: "« Et s'il écrit sur les murs ? » dit la maire. On peut les fermer à tout le monde : <code>read_only</code>. Mais l'abri a besoin d'un brouillon, dans <code>/tmp</code>. Un seul.",
       demande: "Quelle ligne lui rend son brouillon, et rien d'autre ?",
       montre: ["# compose.yaml", "services:", "  abri:", "    image: abri:0.4", "    read_only: true", "    @"],
       choix: [

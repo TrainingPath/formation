@@ -354,7 +354,7 @@ function banc(lang, programmes) {
     const r = spawnSync(...BANCS[lang](), { cwd: ici, input: JSON.stringify(entree), encoding: "utf8", maxBuffer: 1 << 28,
       env: Object.assign({}, process.env, { PYTHONIOENCODING: "utf8" }, lang === "bash" && programmes.some(p => /\bdotnet ef\b/.test(p.texte)) ? { BANC_WEB: JSON.stringify((bancWeb() || [])[1] || []) } : {},
         programmes.some(p => /\bcomposer create-project\b/.test(p.texte)) ? { LARAVEL: laravel() } : {}) });
-    fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 });
+    try { fs.rmSync(ici, { recursive: true, force: true, maxRetries: 5 }); } catch (e) { if (!/EACCES|EPERM/.test(e.code)) throw e; }      // un conteneur y a écrit en root : le système videra son dossier temporaire
     if ((r.error || r.status === 3) && !process.env.CI) return null;                                     // l'outil manque sur ce poste
     if (r.status !== 0) throw new Error("le banc d'essai " + lang + " s'arrête : " + (r.error || r.stderr || r.stdout.slice(-400) || "outil absent"));
     if (!/^\s*\[/.test(r.stdout)) throw new Error("le banc d'essai " + lang + " répond de travers : " + r.stdout.trim().slice(0, 1500));
