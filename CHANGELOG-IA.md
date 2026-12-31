@@ -9744,6 +9744,7 @@ Derrière l'horizon, au rez-de-chaussée d'un immeuble aux volets fermés, une �
 - **`exige` se vérifie aussi quand la page ne fait que comparer** : `A && B` et `A ; B` se ressemblent, et ne disent pas la même chose.
 - **Dans les preuves, quelques remplaçants, et c'est dit** : `ssh`, `docker login`, le site qu'on interroge, et les trois commandes du contrat de l'épisode 8 sont de petits programmes écrits pour l'occasion. Le reste est vrai.
 - La machine `projets-3` de la vérification automatique joue aussi ce livre.
+- **Un hasard ôté chez Docker** (épisode 19) : Docker dit parfois l'arrêt du four avant d'en savoir la cause. La vérification attend, et le lui redemande.
 
 ### Vu dans les leçons, pas corrigé
 
