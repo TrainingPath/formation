@@ -134,7 +134,38 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Ajouter un jeu à une leçon
+## 6. Un tableau à manipuler (cours Trello et Jira)
+
+La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`.
+
+**Un tableau s'écrit en texte**, le même partout. `# ` commence une liste ; `(max 3)` la limite ; `# 🗄 À faire` contient des cartes déjà archivées, qui viennent de « À faire ». Une ligne, une carte, et ses traits séparés par ` | ` :
+
+```
+# À faire
+Louer une sono | rouge Urgent | @Inès | >08/03 | !12/03 | = Pour 60 personnes | Matériel : ☐ Câbles; ☑ Micros | Budget : 120
+# Terminé
+Choisir la date | !01/03 ✓
+```
+
+Dans l'ordre : étiquette (une couleur de `TEINTES`, puis son nom), membre, début, échéance (`✓` : terminée), description, checklist, champ. Aussi : `« un commentaire »`, `📎 devis.pdf`, `🎨 bleu` (couverture). L'année est 2027, et aujourd'hui le mercredi 10 mars.
+
+- **Dans la théorie**, une boîte `<div class="tb-texte">` : le tableau est dessiné.
+- **Dans la pratique**, un exercice d'`ECRITURE.items` a une de ces formes, en plus de `id`, `title`, `level`, `statement`, trois `hints` et `solution` :
+
+| Champ | Ce que c'est |
+| --- | --- |
+| `tableau: { depart, outils, plus, but }` | un tableau à manipuler. `outils` : les gestes offerts, seulement ceux que les leçons ont vus (`deplacer ajouter renommer decrire etiquettes membres dates checklist commenter joindre couvrir copier archiver liste limiter`). `plus` : ce que le texte ne dit pas (`membres`, `etiquettes`, `champs`). `but` : `[["ce qu'on doit voir", t => t.ou("Affiche") === "En cours"], …]` |
+| `tableau: { depart, offre, essais }` | une règle à construire. `offre: { quand, alors, si }` : ce qui est proposé. `essais` : `[["ce qu'on doit voir", "gestes joués", t => …], …]`, dont un où la règle doit rester tranquille |
+| `recherche: { depart, moi, dit, faux }` | une recherche de Trello ; `faux` : au moins deux recherches plausibles qui trouvent autre chose |
+| rien de tout cela | un texte à écrire : la page ne le note pas ; `checklist` aide à le relire |
+
+`solution` est lue par l'élève **et** rejouée par la vérification : une ligne par geste, avec les phrases de `GESTES` dans `tableau.js` (« Déplacer « Affiche » vers « En cours » »). `vrai: { etapes, voir }` dit ce qu'on refait dans le vrai outil ; la page ne peut pas le contrôler, et l'écrit.
+
+`_verify_pratique.js`, appelé par `_verify_all.js`, refuse : un corrigé qui n'atteint pas tous les objectifs, une ligne du corrigé dont on peut se passer, un tableau déjà fini au départ, un geste qu'aucun outil n'offre, une règle qui marche aussi sans une de ses actions ou avec un autre déclencheur, une recherche fausse qui trouve la même chose.
+
+---
+
+## 7. Ajouter un jeu à une leçon
 
 Un jeu est un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon. Il tient dans un seul fichier,
 `cours-X/jeuNN.js`, qui porte le numéro de la leçon : `jeu04.js` pour `lecon04.html` ou `jour04.html`.

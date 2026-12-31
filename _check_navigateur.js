@@ -92,6 +92,7 @@ const CONTROLE = `(async () => {
   if (ecrans.some(s => !s.textContent.trim() && !s.classList.contains("bilan"))) ko.push("un écran vide dans le parcours");
   const lettres = s => s.replace(/[^\\p{L}\\d]/gu, ""), avant = document.createElement("div");
   avant.innerHTML = DAY.theory;
+  if (window.Tableau) avant.querySelectorAll(".tb-texte").forEach(Tableau.figure);        // un tableau se lit une fois dessiné
   const apres = Parcours.etapes.find(e => e.id === "decouverte").ecrans.map(s => { const c = s.cloneNode(true); c.querySelectorAll(".exo, .a-toi, .conseil, .lien, .mb").forEach(x => x.remove()); return c.textContent; }).join("");
   if (lettres(avant.textContent) !== lettres(apres)) ko.push("un morceau de la théorie se perd en route");
   Parcours.remettre(true);

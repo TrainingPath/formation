@@ -9872,3 +9872,17 @@ Une petite annonce : « Gare de Vagabonde cherche chef de poste. Se présenter d
 - Trente et une pannes provoquées une par une dans les épisodes, cinq dans `terminal.js` : trente-six vues.
 - `_check_navigateur.js` ne savait pas taper dans un terminal : il a appris. Les 2 448 pages du site s'ouvrent sans erreur, et chaque jeu s'y gagne deux fois de suite. Entrée sans rien avoir écrit : un message, pas un essai.
 - Deux contrôles pouvaient échouer par hasard, plus maintenant : l'ordre des lignes d'une requête sans `ORDER BY` (Hibernate, épisode 18 : `desordre: true`), et une heure lue à cheval sur deux secondes.
+
+## Un cours Trello, de novice à expérimenté : 21 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Nouvelle catégorie « Gestion de projet ». Fil rouge : la fête du jeu, son affiche, sa sono, et Bernard.
+
+- **Trois semaines** : les gestes de base ; travailler à plusieurs et retrouver ses cartes ; automatiser, concevoir, administrer. Chaque leçon a sa théorie, quinze questions, un exercice final, et une pratique en deux temps : un tableau à manipuler dans la page, qui sait dire si c'est juste, puis les mêmes gestes dans le vrai Trello, que la page ne peut pas contrôler. Elle le dit.
+- **`tableau.js`** (nouveau, 330 lignes, sans réseau) : un petit tableau de cartes, dessiné dans la théorie, manipulé dans la pratique, au doigt, à la souris ou au clavier. Il exécute les règles « quand…, alors… » et les recherches de Trello avec leurs opérateurs. `pratique.js` l'accompagne. Le format est dans `_regles-ajout.md`, § 6.
+- **Sources** : le site et l'aide de Trello, lus le 31 décembre 2026 (offres, limites, opérateurs de recherche, automatisation, droits, Boîte de réception, Planificateur). Quelques libellés de boutons en français viennent de la connaissance de l'outil, pas d'un écran vérifié ce jour-là : la leçon 1 prévient qu'un mot peut différer.
+
+### Contrôles
+
+- 21 leçons, 420 questions, 25 exercices de pratique. La bonne réponse est la plus longue dans 27 % des questions à choix, la plus courte dans 24 % : elle ne se devine pas à sa taille.
+- `_verify_pratique.js` (nouveau) rejoue chaque corrigé, et enlève ses lignes une par une : chacune compte. Huit pannes provoquées, huit vues.
+- Chaque exercice a été fait avec les vrais boutons de la page, à la largeur d'un ordinateur puis d'un téléphone : 25 sur 25, deux fois. 477 écrans mesurés dans les deux thèmes, aucun débordement.
