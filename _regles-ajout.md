@@ -167,7 +167,7 @@ peuvent avoir `tables` (le rappel des colonnes sous la consigne, et les touches 
 | `type` | On fait | Champs requis | Champs possibles |
 |---|---|---|---|
 | `requete` | écrire du SQL, exécuté dans la page | `solution`, `attendu: { colonnes, lignes }`, `faux: [{ t: "SELECT…", non }]` | `nomme: true` si le nom des colonnes compte, `trie: true` si l'ordre des lignes compte, `exige: { motif, non }` si un mot doit figurer dans l'ordre ; `voir` et `ensuite`, ci-dessous |
-| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne ; `preuve` ; `exige`, quand la page exécute la réponse |
+| `ecrire` | écrire un mot, une ligne de code ou un affichage | `reponses: […]`, `faux: [{ t, non }]` | `comme` : `"code"`, `"sql"` (sans regarder les majuscules), `"sortie"`, ou rien pour des mots ; `montre` : le programme affiché, une chaîne par ligne ; `preuve` ; `exige: { motif, non }`, si une réponse juste doit contenir un geste précis (dans un terminal, `&&`, `;` et un retour à la ligne se valent, sauf ainsi) |
 | `toucher` | choisir une phrase, une ligne de code ou un enregistrement | `choix: [{ t, non }, { t, oui: true }]` | `code: true`, avec `preuve` : les choix remplissent le trou de `montre`, ou sont les lignes d'un seul programme ; ou `colonnes`, avec `titre` |
 | `ordonner` | remettre des morceaux en ordre | `morceaux: […]` | `code: true`, avec `preuve` ; `montre` ; `intrus: [{ t, non }]` |
 

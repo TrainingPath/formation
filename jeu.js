@@ -232,7 +232,7 @@ var Jeu = (function () {
   function ecrire(e, v, r) {
     if (e.comme === "code" && seJoue(e)) return jouee(e, v, r);
     const pareil = e.comme === "code" && PAREIL[(e.preuve || {}).lang] || (s => s), comparer = (x, y) => COMPARER[e.comme || "mots"](pareil(x), pareil(y)), essais = e.reponses.map(a => comparer(v, a));
-    if (essais.some(([ok]) => ok)) return [true];
+    if (essais.some(([ok]) => ok)) return e.exige && !RegExp(e.exige.motif).test(v) ? [false, e.exige.non] : [true];
     const connue = e.faux.find(f => comparer(v, f.t)[0]);
     return [false, (connue && connue.non) || essais.sort((x, y) => (y[2] || 0) - (x[2] || 0))[0][1]];                // la réponse admise la plus proche
   }
