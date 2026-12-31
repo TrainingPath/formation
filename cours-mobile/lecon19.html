@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 19</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 19,
+  title: "Un gardien entre la page et le réseau",
+  subtitle: "Le service worker : la page s'ouvre, même au fond d'un tunnel.",
+  theory: `
+<h3>1. L'icône est là, la page non</h3>
+<p>Lila touche l'icône dans l'ascenseur. « Pas de connexion ». Tout est resté sur le serveur : le HTML, le CSS, le JavaScript. Pour que la page s'ouvre quand même, quelqu'un doit en garder une copie dans le téléphone, et la donner à la place du réseau. Ce quelqu'un, c'est le <strong>service worker</strong>.</p>
+<p>C'est un fichier JavaScript à part. Il ne voit pas la page, il n'a ni <code>document</code> ni boutons. Il se tient entre elle et le réseau, et chaque demande passe devant lui.</p>
+
+<h3>2. L'inscrire</h3>
+<p>Une ligne dans la page. Le fichier doit être <strong>à la racine</strong> du site : un gardien ne surveille que son dossier, et ceux d'en dessous.</p>
+<pre class="pseudo">navigator.serviceWorker.register("/sw.js");   // une fois ; ensuite, le navigateur s'en souvient
+if ("serviceWorker" in navigator) { … }       // sur une adresse pas sûre, il n'existe pas</pre>
+
+<h3>3. Sa vie, en trois moments</h3>
+<table><tr><th>Moment</th><th>Quand</th><th>Ce qu'on y fait</th></tr><tr><td><code>install</code></td><td>la première fois, et à chaque nouvelle version</td><td>remplir la réserve</td></tr><tr><td><code>activate</code></td><td>quand il prend son poste</td><td>jeter les vieilles réserves (leçon 20)</td></tr><tr><td><code>fetch</code></td><td>à chaque demande de la page</td><td>répondre, avec la réserve ou le réseau</td></tr></table>
+<p>Une surprise attend tout le monde : à la toute première visite, la page est déjà ouverte quand il arrive. Il ne la garde donc pas encore. Il commence <strong>au chargement suivant</strong>.</p>
+
+<h3>4. Remplir la réserve, puis répondre</h3>
+<p>La réserve s'appelle <code>caches</code>. On y ouvre une boîte, avec un nom, et on y met des adresses. Voici l'application la plus courte qui marche sans réseau :</p>
+<div class="exemple" data-regle='{"telephone":{"hauteur":160,"commandes":"reseau"}}'>
+<p class="at-nom">index.html, dans &lt;body></p><pre class="pseudo" data-f="index.html" data-tout="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Roue Libre&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;roue-libre.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;Roue Libre&lt;/h1&gt;
+  &lt;p id=&quot;etat&quot;&gt;&lt;/p&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+">&lt;h1&gt;Roue Libre&lt;/h1&gt;
+&lt;p id="etat"&gt;&lt;/p&gt;</pre>
+<p class="at-nom">app.js</p><pre class="pseudo" data-f="app.js">navigator.serviceWorker.register("/sw.js");
+document.querySelector("#etat").textContent = "La page est là.";</pre>
+<p class="at-nom">sw.js</p><pre class="pseudo" data-f="sw.js">self.addEventListener("install", (e) =&gt; {
+  e.waitUntil(                                                          // « attends que j'aie fini »
+    caches.open("roue-v1").then((boite) =&gt;                              // une boîte, avec un nom
+      boite.addAll(["/", "/roue-libre.css", "/app.js"])));              // tout, ou rien
+});
+
+self.addEventListener("fetch", (e) =&gt; {
+  e.respondWith(                                                        // « c'est moi qui réponds »
+    caches.match(e.request).then((copie) =&gt; copie ?? fetch(e.request))); // la copie, sinon le réseau
+});</pre>
+<div class="at-vif" data-dit="Réseau coupé, page rechargée : elle s'ouvre" data-gestes='[["attendre","1000"],["reseau","coupé"],["recharger"]]'></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><code>addAll</code> est exigeant : si une seule adresse manque, rien n'est gardé, et le gardien n'est pas installé. Une faute de frappe dans la liste suffit.</p>
+
+<h3>5. waitUntil et respondWith</h3>
+<p>Le navigateur est pressé : dès qu'un événement est fini, il endort le gardien. Ces deux fonctions lui disent de patienter.</p>
+<pre class="pseudo">e.waitUntil(promesse)      // install, activate : « je ne suis pas prêt avant ça »
+e.respondWith(promesse)    // fetch : « voici ma réponse, dès qu'elle est prête »
+rien du tout               // fetch : le navigateur va au réseau, comme d'habitude</pre>
+
+<h3>6. Le piège qui rend fou</h3>
+<p>Tu corriges <code>app.js</code>, tu recharges : rien ne change. Tu recharges dix fois. Rien. Le gardien donne toujours sa copie ! Pendant que tu travailles, ouvre les outils du développeur, onglet « Application », puis « Service workers », et coche <strong>« Update on reload »</strong>. Ou désinscris-le : bouton « Unregister ».</p>
+<p>Et ce n'est pas qu'un ennui de développeur. Tes visiteurs aussi garderont l'ancienne version, si tu n'y penses pas. La leçon 20 règle cela.</p>`,
+  exercises: [
+    { type: "qcm", q: "Où se place le service worker ?", opts: ["Entre la page et le réseau", "Dans le serveur Java", "Entre le téléphone et l'antenne, chez l'opérateur", "Dans la page, à côté des boutons"], a: 0, exp: "Chaque demande passe devant lui." },
+    { type: "vf", q: "Le service worker peut changer le texte d'un bouton.", a: false, exp: "Il n'a pas de <code>document</code> : il ne voit pas la page." },
+    { type: "qcm", q: "Où ranger <code>sw.js</code> ?", opts: ["À la racine du site", "Dans un dossier <code>js/outils</code>, bien rangé avec les autres", "Dans le dossier de Leaflet", "Peu importe"], a: 0, exp: "Il ne garde que son dossier, et ceux d'en dessous." },
+    { type: "input", q: "La ligne qui l'inscrit : <code>navigator.serviceWorker.______(\"/sw.js\")</code>", a: ["register"], ph: "huit lettres", exp: "Une fois suffit." },
+    { type: "qcm", q: "Dans quel événement remplit-on la réserve ?", opts: ["<code>install</code>", "<code>fetch</code>", "<code>load</code>", "<code>activate</code>, une fois au travail"], a: 0, exp: "Avant de prendre son poste." },
+    { type: "qcm", q: "Toute première visite : le gardien répond-il déjà aux demandes de la page ?", opts: ["Non, à partir du chargement suivant", "Oui, tout de suite", "Oui, mais seulement pour les images", "Non, il faut attendre un jour"], a: 0, exp: "La page était là avant lui." },
+    { type: "qcm", q: "Une adresse de la liste d'<code>addAll</code> n'existe pas. Que se passe-t-il ?", opts: ["Rien n'est gardé", "Les autres sont gardées", "Elle est remplacée par une page blanche", "Le navigateur propose une adresse qui ressemble"], a: 0, exp: "Tout, ou rien." },
+    { type: "input", q: "Pour dire « attends que j'aie fini » : <code>e.wait______(promesse)</code>", a: ["Until"], ph: "cinq lettres", exp: "« jusqu'à »." },
+    { type: "qcm", q: "Que fait <code>caches.match(e.request)</code> ?", opts: ["Cherche une copie de cette demande", "Compare deux pages", "Vide la réserve", "Enregistre la demande"], a: 0, exp: "Et rend <code>undefined</code> s'il n'y en a pas." },
+    { type: "qcm", q: "<code>copie ?? fetch(e.request)</code> veut dire :", opts: ["la copie, sinon le réseau", "les deux, et la plus rapide gagne", "le réseau, sinon la copie", "la copie, puis sa mise à jour"], a: 0, exp: "<code>??</code> : si la gauche est vide, la droite." },
+    { type: "qcm", q: "Un gardien n'appelle pas <code>respondWith</code>. Que voit la page ?", opts: ["Le réseau, comme sans gardien", "Une erreur", "Une page blanche, jusqu'à ce qu'il se décide", "La dernière copie"], a: 0, exp: "Il a le droit de laisser passer." },
+    { type: "vf", q: "Tu corriges <code>app.js</code>, tu recharges, et rien ne change. Le gardien donne sa vieille copie.", a: true, exp: "Coche « Update on reload » pendant que tu travailles." },
+    { type: "qcm", q: "Sur <code>http://192.168.0.12:8000</code>, <code>navigator.serviceWorker</code> :", opts: ["n'existe pas", "marche, mais sans réserve", "marche normalement", "demande la permission à la personne"], a: 0, exp: "Adresse pas sûre : leçon 2." },
+    { type: "vf", q: "Une fois inscrit, le gardien reste, même téléphone éteint puis rallumé.", a: true, exp: "Jusqu'à ce qu'on le désinscrive, ou qu'on efface les données du site." },
+    { type: "qcm", q: "Quelles choses mettre dans la première réserve ?", opts: ["La page, son style, son script", "Toutes les photos", "Rien, elle se remplit seule", "La base de données"], a: 0, exp: "La coquille : de quoi s'ouvrir." }
+  ],
+  final: {
+    title: "Exercice final — Un espace de trop",
+    intro: `<p>Noé a écrit son premier service worker. En ligne, tout va bien. Réseau coupé : « Pas de connexion ». Dans la console : <code>Failed to execute 'addAll' on 'Cache': Request failed</code>.</p>
+<pre class="pseudo">boite.addAll(["/", "/style.css ", "/app.js", "/logo.png"])</pre>`,
+    questions: [
+      { type: "qcm", q: "Qu'est-ce qui cloche dans sa liste ?", opts: ["Une espace, après <code>/style.css</code>", "Il manque <code>/index.html</code>", "Les barres ne sont pas dans le bon sens pour Windows", "Il y a trop de fichiers"], a: 0, exp: "<code>\"/style.css \"</code> n'existe pas." },
+      { type: "qcm", q: "Pourquoi la page <code>/</code>, bien écrite, n'est-elle pas gardée non plus ?", opts: ["<code>addAll</code> garde tout, ou rien", "Elle est trop grande", "Une page ne se garde jamais", "Noé a oublié de la nommer"], a: 0, exp: "Une seule absente, et c'est fini." },
+      { type: "qcm", q: "Le gardien est-il installé ?", opts: ["Non, <code>install</code> a échoué", "Oui, avec une réserve vide", "Oui, mais il dort", "Oui, et il réessaiera tout seul toutes les minutes"], a: 0, exp: "<code>waitUntil</code> a reçu une promesse ratée." },
+      { type: "vf", q: "Il corrige la liste et recharge : le navigateur essaie à nouveau.", a: true, exp: "Le fichier <code>sw.js</code> a changé." },
+      { type: "input", q: "La boîte où l'on range les copies s'ouvre avec <code>caches.______(\"roue-v1\")</code>", a: ["open"], ph: "quatre lettres", exp: "Elle est créée si elle n'existe pas." }
+    ],
+    solution: `<pre class="pseudo">const COQUILLE = ["/", "/style.css", "/app.js", "/logo.png"];     // en haut du fichier, bien visible
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open("roue-v1").then((boite) => boite.addAll(COQUILLE)));
+});</pre>
+<p>Et un essai, chaque fois : réseau coupé, on recharge. C'est le seul contrôle qui compte.</p>`
+  }
+};
+</script>
+<script src="../web.js"></script>
+<script src="../telephone.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "téléphone",
+  items: [
+    { id: "mobile-19-1", title: "L'ascenseur", level: 2,
+      statement: `Fais en sorte que Roue Libre s'ouvre sans réseau. Écris <code>sw.js</code>, et inscris-le dans <code>app.js</code> :
+<br>• à l'installation, il garde la page, <code>/roue-libre.css</code>, <code>/app.js</code> et <code>/donnees.js</code> dans la boîte <code>roue-v1</code> ;
+<br>• à chaque demande, il donne la copie, et va au réseau quand il n'en a pas ;
+<br>• la version de l'API, elle, vient toujours du réseau (elle n'est pas en réserve).
+<br>Essaie ensuite avec le bouton « Réseau » et ⟳.`,
+      atelier: { depart: { "sw.js": `// self.addEventListener("install", …)
+`, "app.js": `document.querySelector("#nom").textContent = REPARATEURS[0].nom;
+
+fetch("/api/version/1")
+  .then((r) => r.json())
+  .then((v) => { document.querySelector("#version").textContent = "Version " + v.numero; })
+  .catch(() => { document.querySelector("#version").textContent = "Hors connexion"; });
+`, "donnees.js": `const REPARATEURS = [{ nom: "Margaux Cycles", telephone: "+3265001101" }];
+`, "index.html": `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roue Libre</title>
+  <link rel="stylesheet" href="roue-libre.css">
+</head>
+<body>
+  <h1>Roue Libre</h1>
+  <p id="nom"></p>
+  <a class="bouton principal" href="tel:+3265001101">Appeler</a>
+  <p id="version" class="doux"></p>
+  <script src="donnees.js"><\/script>
+  <script src="app.js"><\/script>
+</body>
+</html>
+` }, lecture: ["donnees.js","index.html"], telephone: { commandes: 'reseau' }, serveur: { version: [{ id: 1, numero: '1.4' }] },
+        buts: [
+          ["Le gardien est installé, et a pris son poste", async e => { await e.attendre(500); return e.etatOuvrier() === "activated"; }],
+          ["Sa boîte « roue-v1 » contient la page, le style et les deux scripts", async e => { await e.attendre(500); const r = e.reserves().find(([n]) => n === "roue-v1"); return !!r && ["/", "/roue-libre.css", "/app.js", "/donnees.js"].every(a => r[1].includes(a)); }],
+          ["Réseau coupé : la page s'ouvre, avec Margaux et ses couleurs", async e => { await e.attendre(500); await e.reseau("coupé"); await e.recharger(); return !e.horsLigne() && e.texte("#nom") === "Margaux Cycles" && e.taille("Appeler").h >= 48; }],
+          ["Sans réseau, la version dit « Hors connexion »", async e => { await e.attendre(500); await e.reseau("coupé"); await e.recharger(); return e.texte("#version") === "Hors connexion"; }],
+          ["Et avec du réseau, elle est toujours fraîche", async e => { await e.attendre(500); await e.recharger(); e.serveur.donnees.version[0].numero = "1.5"; await e.recharger(); return e.texte("#version") === "Version 1.5"; }]
+        ],
+        faux: [
+          ["sw.js", ", \"/roue-libre.css\"", ""],
+          ["sw.js", "\"/\", ", ""],
+          ["sw.js", "copie ?? fetch(e.request)", "fetch(e.request)"],
+          ["app.js", "navigator.serviceWorker.register(\"/sw.js\");\n", ""],
+          ["sw.js", "\"/donnees.js\"]", "\"/donnees.js\", \"/api/version/1\"]"]
+        ] },
+      solution: { "sw.js": `const BOITE = "roue-v1";
+const COQUILLE = ["/", "/roue-libre.css", "/app.js", "/donnees.js"];
+
+self.addEventListener("install", (e) => {
+  e.waitUntil(caches.open(BOITE).then((boite) => boite.addAll(COQUILLE)));
+});
+
+self.addEventListener("fetch", (e) => {
+  e.respondWith(caches.match(e.request).then((copie) => copie ?? fetch(e.request)));
+});
+`, "app.js": `navigator.serviceWorker.register("/sw.js");
+
+document.querySelector("#nom").textContent = REPARATEURS[0].nom;
+
+fetch("/api/version/1")
+  .then((r) => r.json())
+  .then((v) => { document.querySelector("#version").textContent = "Version " + v.numero; })
+  .catch(() => { document.querySelector("#version").textContent = "Hors connexion"; });
+` },
+      hints: ["Trois morceaux : <code>register(\"/sw.js\")</code> dans <code>app.js</code>, puis <code>install</code> et <code>fetch</code> dans <code>sw.js</code>.","À l'installation : <code>e.waitUntil(caches.open(\"roue-v1\").then((boite) => boite.addAll([…])))</code>. La page s'écrit <code>\"/\"</code>.","À chaque demande : <code>e.respondWith(caches.match(e.request).then((copie) => copie ?? fetch(e.request)))</code>."],
+      vrai: {"etapes":["Ajoute <code>sw.js</code> à la racine de ton site en ligne, et inscris-le.","Ouvre la page deux fois, puis coupe le Wi-Fi et la 4G de ton téléphone, et rouvre-la.","Dans l'onglet « Application » de Chrome, trouve ton gardien, et sa réserve."],"voir":"ta page s'ouvre en mode avion."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

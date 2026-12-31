@@ -15,7 +15,7 @@ est appris revient en révision au bon moment.
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
 | 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
 | 🗣️ Langues | 16 | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
-| 🎓 Spécialisations | 8 | Terminal, TypeScript, Angular, SGBD avancé, Git (bases et avancé), GitHub (débutant et avancé) |
+| 🎓 Spécialisations | 9 | Terminal, TypeScript, Angular, application pour téléphone, SGBD avancé, Git (bases et avancé), GitHub (débutant et avancé) |
 | 📚 Cours | 3 | Initiation aux bases de données, projet SGBD en Java et en C# |
 
 ## Par où commencer ? (un parcours à la fois)
@@ -61,9 +61,11 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `web.js` | dessine les pages des jeux du cours Web dans un cadre à part, et dit leurs fautes en français |
 | `tableau.js`, `tableau.css` | un petit tableau de cartes, dessiné dans la théorie et manipulé dans la pratique (Trello, Jira) |
 | `jql.js` | la langue de recherche de Jira, exécutée dans la page sur `cours-jira/tickets.js`, et les graphiques de ses rapports |
-| `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier ; celle d'Angular aussi |
-| `atelier.js`, `atelier.css` | un petit éditeur, plusieurs fichiers, et l'application qu'ils font tourner dans la page, avec un serveur d'essai (Angular) |
+| `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier ; celle des ateliers de code aussi |
+| `atelier.js`, `atelier.css` | un petit éditeur, plusieurs fichiers, et l'application qu'ils font tourner dans la page, avec un serveur d'essai (Angular, téléphone) |
 | `angular.js`, `angular-licences.txt` | le vrai Angular, réuni en un fichier par `_outils/angular/fabriquer.sh`, et les licences de ce qu'il contient |
+| `telephone.js` | le téléphone d'essai du cours « Une application pour téléphone » : de vraies pages, dans un appareil qui imite la position, le réseau, les appels, le service worker, l'installation et les notifications |
+| `leaflet/` | Leaflet 1.9.4, la bibliothèque de cartes, et sa licence. La carte des leçons est dessinée par `telephone.js` : aucune n'est demandée à OpenStreetMap |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -87,6 +89,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
   réponse. `_check_navigateur.js` le joue ensuite de bout en bout dans Chrome.
 - **Chaque atelier de code se gagne aussi** : `_check_navigateur.js` lance la solution, le départ et des fautes, et relit les
   écrans dessinés dans la théorie. `_verify_angular.js` repasse tout le code par le vrai compilateur d'Angular.
+  `_verify_mobile.js` refait les exercices du téléphone d'essai dans le vrai Chrome, avec un vrai service worker et le réseau coupé pour de bon.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux
@@ -121,8 +124,9 @@ Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercic
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
 directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL ou du Python),
 car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
-et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, les pages des jeux du cours Web
-et les applications du cours Angular s'exécutent sans connexion : `pseudo.js`, `web.js` et `angular.js` font partie du site.
+et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, les pages des jeux du cours Web,
+les applications du cours Angular et celles du téléphone d'essai s'exécutent sans connexion : `pseudo.js`, `web.js`, `angular.js`,
+`telephone.js` et `leaflet/` font partie du site.
 
 ### Ouvrir le site en local
 

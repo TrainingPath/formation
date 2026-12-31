@@ -82,6 +82,8 @@ function checkLinks() {
         fail("LIEN", path.relative(ROOT, f) + "  →  " + m[1] + "  (cible absente)");
       }
     }
+    // un fichier à télécharger est nommé dans le texte de la leçon, donc dans un script : on le cherche dans la page entière
+    for (const [, cible] of (read(f) || "").matchAll(/<a href="([^":]+)" download/g)) { checked++; if (!fs.existsSync(path.resolve(path.dirname(f), cible))) fail("LIEN", path.relative(ROOT, f) + "  →  " + cible + "  (fichier à télécharger absent)"); }
   }
   notes.push("Liens .html, .js et .css vérifiés : " + checked);
 }

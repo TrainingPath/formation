@@ -9924,3 +9924,27 @@ Dans « Spécialisations », après TypeScript. Fil rouge : le site d'une ludoth
 - Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 55 sur 55, trois fois. Safari a montré un défaut qu'aucun autre ne voyait : il ralentit à une seconde les minuteurs qui changent un écran hors de vue, et un exercice durait plus de trente secondes. Corrigé.
 - 1 176 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,26, aucun débordement après correction de la barre d'adresse.
 - La leçon 30 (serveur Java, relais, mise en ligne) a été suivie avec un vrai projet : `ng build`, nginx, rechargement d'une adresse profonde, dossier `dist`.
+
+## Un cours « Une application pour téléphone, avec le web » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Spécialisations », après Angular. Fil rouge : Roue Libre, l'application qui trouve un réparateur de vélos en pleine nuit, dans une ville inventée.
+
+- **Quatre semaines** : une page faite pour le pouce ; la position, la carte, les horaires et la garde ; le serveur Java, puis tout sans réseau, l'icône et les notifications ; la vie privée, la vitesse, l'accessibilité, la version Angular, les vrais téléphones et les magasins. La leçon 28 assemble le tout.
+- **`telephone.js`** (nouveau, sans réseau) : un téléphone d'essai. Le HTML, le CSS et le JavaScript y tournent pour de vrai ; le GPS et sa question, le réseau, l'horloge, les claviers, l'appel et le partage, le service worker et sa réserve, l'installation et les notifications y sont imités. Rien ne sort de la page. Il mesure aussi un contraste, et sait lire une page comme le ferait un lecteur d'écran. **`leaflet/`** : la vraie bibliothèque de cartes, 1.9.4, avec sa licence ; les cartes sont dessinées ici, aucune n'est demandée à OpenStreetMap. Le format est dans `_regles-ajout.md`, § 6.
+- Les écrans de la théorie ne sont pas des images : chaque téléphone marche, et s'allume quand on arrive dessus.
+- **Sources**, lues le 31 décembre 2026 : les données de compatibilité de MDN, les règles WCAG 2.2, le règlement des cartes d'OpenStreetMap, les tarifs et les conditions de Google et d'Apple. Les commandes d'Angular, de Capacitor et de Bubblewrap ont été lancées ou lues dans les outils eux-mêmes.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 29 ateliers. La bonne réponse est la plus longue dans 26 % des questions à choix.
+- **Le vrai Chrome refait les exercices** (`_verify_mobile.js`, nouveau) : un vrai serveur, un vrai service worker, le réseau coupé pour de bon. 97 buts atteints sur 97 ; 55 autres demandent un vrai téléphone (répondre à sa question, l'appel, le partage, l'installation, les notifications) et ne sont vérifiés que dans l'imitation. Les 88 noms que donne « Écouter la page » sont ceux de l'arbre d'accessibilité de Chrome. Trois pannes provoquées, trois vues.
+- Le code Java de la leçon 16 tourne dans un vrai Spring, sur un vrai MySQL, et répond comme le petit serveur des exercices (`_verify_mobile.js --java`, sur les machines de GitHub).
+- `_check_navigateur.js` allume chaque téléphone de la théorie. Trois pannes provoquées, trois vues. Le petit pilote de Chrome qu'il contenait est passé dans `_chrome.js`, pour servir aux deux contrôles.
+- La version Angular de la leçon 26 a été construite avec le vrai `ng build`, puis ouverte dans Chrome serveur éteint, et mise à jour : tout ce que dit la leçon s'est produit.
+- Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 29 sur 29, trois fois. Puis chaque solution rejouée dix fois, processeur quatre fois plus lent : 290 essais, aucun échec. Deux échecs de hasard, trouvés juste avant, sont corrigés.
+- 828 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,23, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, et l'arrivée d'une vraie notification.
+
+### Corrigé en passant, dans ce qui n'est pas encore en ligne
+
+- `.gitignore` écarte les `.txt` et les `.csv`. La liste à importer de la leçon 11 de Jira et les licences des bibliothèques d'Angular n'étaient donc pas dans le dépôt. Elles y sont, et `_coherence.js` vérifie maintenant qu'un fichier à télécharger existe.

@@ -210,6 +210,6 @@ var Web = (function () {
     f.className = "jeu-fenetre"; onglet.textContent = "sans titre"; c.title = "Ce que montre ta page"; f.append(onglet, c);
     return f;
   }
-  return { jouer, montrer, relire, estPage, compter, balises, relu };
+  return { jouer, montrer, relire, estPage, compter, balises, relu, traduire };
 })();
 if (typeof module !== "undefined") module.exports = Web;

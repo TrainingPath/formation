@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular)
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone)
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -180,12 +180,31 @@ La page charge `../tableau.css`, `../atelier.css`, puis `../atelier.js` avant `e
 | `buts` | `[["ce qu'on doit voir", async e => …], …]`. Chaque but repart d'une application neuve. `e` a des mains et des yeux : `e.clic("Emprunter")`, `e.ecrire("Nom", "Zoé")`, `e.cocher(…)`, `e.choisir(…)`, `e.quitter(…)`, `e.aller("/jeux/2")`, `e.recharger()`, `e.attendre(300)` ; `e.voit("Épuisé")`, `e.texte("h1")`, `e.tous("li")`, `e.bouton("Suivante")`, `e.adresse()`, `e.console()`, `e.journal()` (les demandes reçues par le serveur), `e.serveur.donnees`. `e.code("app.ts")` ne sert que pour ce qui ne se voit pas à l'écran |
 | `faux` | `[["app.ts", "le bout juste", "le bout faux"], …]` : des fautes plausibles, que les buts doivent refuser |
 | `serveur`, `reglages` | un serveur d'essai, `{ jeux: [{ id: 1, … }] }`, qui répond à `/api/jeux`, `/api/jeux/1`, `?titre=…`, `GET`, `POST`, `PATCH`, `PUT`, `DELETE`. `reglages` : `{ delai: 300 }`, `{ panne: true }`, `{ pages: 3 }` (des pages comme celles de Spring), `{ jeton, comptes, proteges }` (une connexion) |
+| `appareil: { position, refus, delai }` | une position d'essai pour une application Angular ; `e.appareil.demandes` compte les questions, `e.appareil.refus = 1` refuse |
 | `adresse: true`, `depart_adresse` | une barre d'adresse au-dessus de l'écran, pour le routeur |
 | `tests: true`, `pannes` | l'élève écrit les tests : ils passent sur le vrai code, et voient chaque panne de `[["jeux.ts", "le bout juste", "le bout cassé", "ce qui est cassé"], …]` |
 
 **Dans la théorie**, un exemple est une boîte `<div class="exemple">` : un `<pre class="pseudo" data-f="app.ts">` par fichier (`hidden` s'il est montré ailleurs), puis `<div class="at-vu" data-dit="À l'écran">`, son écran copié du vrai par `_outils/angular/figer.js`. `data-gestes` dit les gestes faits avant la copie, `data-regle` le serveur ou l'adresse, `data-faux="NG8001"` une faute voulue. Le bouton `<button type="button" class="at-essayer">` ouvre l'exemple dans l'éditeur.
 
 `_check_navigateur.js` joue chaque atelier dans Chrome (le départ perd, chaque faute perd, la solution gagne sans une erreur) et refait chaque écran dessiné. `node _verify_angular.js 12` compile la leçon 12. Changer de version d'Angular : les numéros en tête de `_outils/angular/fabriquer.sh`, puis `bash _outils/angular/fabriquer.sh`, et relancer les deux contrôles.
+
+### Des pages dans un téléphone d'essai (cours « Une application pour téléphone »)
+
+La page charge en plus `../web.js` et `../telephone.js`, avant `../atelier.js`. Avec `telephone: { … }`, l'atelier n'est plus une application Angular mais un petit site (`index.html`, `style.css`, `app.js`, `sw.js`, `manifest.webmanifest`) ouvert dans un téléphone de 360 pixels, à l'adresse `https://roue-libre.example/`. Le HTML, le CSS et le JavaScript y sont vrais. Le reste est imité, et rien ne sort de la page : le GPS et sa question, le réseau, l'horloge, les claviers, l'appel et le partage, la réserve et le service worker, l'installation, les notifications. Une feuille commune, `roue-libre.css`, est toujours là.
+
+| Réglage de `telephone` | Ce que c'est |
+| --- | --- |
+| `position`, `precision`, `permission`, `gps` | où l'on est (`[50.5, 4]`, le centre de la ville inventée), à combien de mètres près ; `'accordée'`, `'refusée'`, ou rien : le téléphone pose la question ; `gps: 2` introuvable, `3` trop long |
+| `maintenant`, `reseau`, `systeme` | `'2027-01-12T22:40'` ; `'lent'` ou `'coupé'` ; `'iphone'` |
+| `largeur`, `hauteur`, `bureau: true` | 360 sur 560 sans rien dire ; un écran d'ordinateur |
+| `images` | `{ 'atelier.jpg': { l: 800, h: 450, ko: 90 } }` : des images dessinées, avec leur poids |
+| `commandes` | les boutons offerts autour du téléphone : `reseau position heure tourner largeur texte sombre ecouter fermer installer pousser` |
+
+`e` a des mains de plus. Le téléphone : `e.repondre("Autoriser")`, `e.feuille()` (ce qu'il demande), `e.presser("Trouver")` (sans attendre la suite), `e.position(50.51, 4.01)`, `e.gps(2)`, `e.heure("2027-01-13T09:05")`, `e.reseau("coupé")`, `e.recharger()`, `e.rouvrir()`, `e.tourner()`, `e.largeur(320)`, `e.texteAgrandi(2)`, `e.sombre(true)`, `e.iphone()`, `e.sansPartage()`. Ce qu'il en reste : `e.sorties()` (appels, messages, partages), `e.copie()`, `e.memoire()`, `e.demandes()`, `e.suivis()`, `e.poids()`, `e.journal()`. L'écran : `e.taille("Appeler")` (`l`, `h`, `x`, `y`, `bas`), `e.deborde()`, `e.contraste("h1")`, `e.style(…)`, `e.clavier("Téléphone")`, `e.lu()` (ce que dirait un lecteur d'écran). L'application : `e.installable()` (ce qui manque), `e.installer()`, `e.lancerIcone()`, `e.autonome()`, `e.horsLigne()`, `e.reserves()`, `e.etatOuvrier()`, `e.enAttente()`, `e.pousser({ … })`, `e.message()`, `e.toucherMessage()`, `e.carte()`.
+
+**Dans la théorie**, l'écran d'un exemple est un téléphone qui marche : `<div class="at-vif" data-dit="…" data-gestes="…">`, allumé quand on arrive dessus. `data-console` montre aussi la console, `data-panne` annonce une erreur voulue. Un `<pre data-f="index.html" data-tout="…">` montre un morceau de `<body>`, et garde la page entière dans `data-tout`.
+
+`node _verify_mobile.js 19` refait la leçon 19 dans le vrai Chrome : un vrai serveur, un vrai service worker, le réseau coupé pour de bon, et les mêmes buts. Ce qui demande un vrai téléphone (répondre à une question, la feuille d'appel, l'installation) est compté à part. Il compare aussi « Écouter la page » à l'arbre d'accessibilité de Chrome. `--java` : le code de la leçon 16, dans un vrai Spring, sur un vrai MySQL.
 
 ---
 
