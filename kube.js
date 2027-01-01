@@ -121,7 +121,7 @@ var Kube = (function () {
     /* Ce qu'une commande a dit. Les mots de l'erreur standard ne sont une erreur que si la commande a échoué. */
     function ecrire(L) {
       const R = [{ genre: "invite", texte: "$ " + L.commande, fichier: "terminal", ligne: L.ligne }]; for (const s of L.sorties) { const g = s.f !== "erreur" ? "dit" : L.code ? "erreur" : /^Warning/.test(s.t) ? "attention2" : "dit", d = R[R.length - 1]; if (d.genre === g) d.texte += s.t; else R.push({ genre: g, texte: s.t }); } for (const r of R.slice(1)) { r.texte = r.texte.replace(/\n$/, ""); if (r.genre === "attention2") r.genre = "dit"; }
-      const S = R.filter((r, i) => !i || r.texte), e = [...S].reverse().find(r => r.genre === "erreur"); if (e) { const a = aider(L); if (a) e.aide = a; } else if (L.code) S.push({ genre: "temps", texte: "(la commande finit sur le code " + L.code + ")" }); return S;
+      const S = R.filter((r, i) => !i || r.texte), e = [...S].reverse().find(r => r.genre === "erreur"); if (e) { const a = aider(L); if (a) e.aide = a; } else if (L.code && !/\bauth can-i\b/.test(L.commande)) S.push({ genre: "temps", texte: "(la commande finit sur le code " + L.code + ")" }); return S;
     }
     function main(M) {
       const { W, T, F, x } = M, ns0 = () => T ? T.ns : "default", kind = k => (C.sorte(k) || {}).kind, sale = f => (...a) => { M.sali = true; return f(...a); }, simple = o => o && JSON.parse(JSON.stringify(o)), dans = ns => ({ metadata: { name: "visite", namespace: ns || ns0(), labels: {} }, spec: { nodeName: "quai-worker", containers: [] }, status: { podIP: "10.244.9.9", phase: "Running" } });
