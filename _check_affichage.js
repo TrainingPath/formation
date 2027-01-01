@@ -94,6 +94,7 @@ function lireProse(ou, texte) {
 let pages = 0, scripts = 0, textes = 0;
 function visiter(ou, racine, champ, valeur) {
   if (typeof valeur === "string") {
+    if (champ === "ph" && /<\/?[a-z][^<>]*>|&(?:[a-z]+|#\d+);/i.test(valeur)) ko("BALISE", ou, "l'aide écrite dans une case est du texte brut : « " + valeur + " »");
     if (!AFFICHES[racine].has(champ)) return;
     textes++;
     const perdue = balisePerdue(valeur);

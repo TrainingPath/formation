@@ -254,10 +254,15 @@ var Exercices = (function () {
     return b;
   }
 
+  /* L'aide écrite dans une case se coupe au téléphone, et s'efface dès qu'on écrit : au-delà de vingt signes, elle passe au-dessus. */
+  function aide(champ, texte) {
+    if ((texte || "").length > 20) { champ.before(el("p", "aide-case", net(texte))); champ.placeholder = "Ta réponse…"; }
+  }
+
   function saisie(invite, valider) {
     const f = el("form", "saisie"), champ = el("input"), ok = el("button", "check", "Vérifier");
     Object.assign(champ, { type: "text", placeholder: invite, autocomplete: "off", spellcheck: false }); champ.setAttribute("aria-label", invite); champ.setAttribute("autocapitalize", "off");
-    f.append(champ, ok);
+    f.append(champ, ok); aide(champ, invite);
     f.addEventListener("submit", e => { e.preventDefault(); if (champ.value.trim() && valider(champ.value)) champ.disabled = ok.disabled = true; });
     return f;
   }
@@ -394,6 +399,6 @@ var Exercices = (function () {
   /* Les données d'une autre leçon (échauffement, défi). Il faut un serveur : un fichier ouvert seul ne peut pas en lire un autre. */
   const lire = adresse => fetch(adresse).then(r => r.text()).then(h => new Function(h.match(/<script>\s*(var DAY = [\s\S]*?)<\/script>/)[1] + "; return DAY;")());
 
-  return { texte, nu, mots, lire, paires, gammes, compare, melange, annoter, el, net, bouton, question, relier, completer, ordre, memoire, carte, enchainer };
+  return { texte, nu, mots, lire, paires, gammes, compare, melange, annoter, el, net, bouton, aide, question, relier, completer, ordre, memoire, carte, enchainer };
 })();
 if (typeof module !== "undefined") module.exports = Exercices;
