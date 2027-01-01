@@ -1,7 +1,7 @@
 /* L'atelier : du code à écrire, dans un ou plusieurs fichiers, et l'écran qu'il dessine pour de vrai, dans un cadre à part.
    La page agit sur cet écran comme une personne (toucher un bouton, remplir un champ, lire) et dit ce qui marche.
      Atelier.poser({ depart: { "app.ts": "…" }, lecture: ["jeux.ts"], adresse: true, serveur: { jeux: […] }, buts: [[dit, async e => …], …] }, garde)
-     appareil: { position: [50.5, 4], refus: 1, delai: 200 } : une position d'essai, pour une application Angular. telephone: { … } : des pages, dans un téléphone (telephone.js). java: true : des classes Java, et ce que Main affiche (java.js). nosql: { … } : des ordres pour MongoDB et Redis, ou une application qui leur parle (nosql.js). kube: { … } : des objets Kubernetes et un terminal (kube.js).
+     appareil: { position: [50.5, 4], refus: 1, delai: 200 } : une position d'essai, pour une application Angular. telephone: { … } : des pages, dans un téléphone (telephone.js). java: true : des classes Java, et ce que Main affiche (java.js). nosql: { … } : des ordres pour MongoDB et Redis, ou une application qui leur parle (nosql.js). kube: { … } : des objets Kubernetes et un terminal (kube.js). audit: { … } : un site, son serveur et un terminal (audit.js).
      { tests: true, pannes: [[fichier, cherché, remplacé, dit], …] } : l'élève écrit des tests. Ils doivent passer sur le vrai code, et échouer sur chaque panne.
      Atelier.eprouver(atelier, fichiers) : les mêmes essais sans rien montrer, pour les contrôles du site.
    Le vrai Angular (angular.js, 1,7 Mo) n'est chargé qu'au premier lancement, et vient du site lui-même : ça marche sans connexion. */
@@ -84,12 +84,14 @@ var Atelier = (function () {
     return rendre(200, L.map(x => ({ ...x, metres: metres(x) })).filter(x => x.metres <= rayon).sort((a, b) => a.metres - b.metres).slice(0, 20));
   }
 
+  /* Ceux qui ont leur propre ouvrier, et jugent eux-mêmes. */
+  const ouvrierDe = x => x.nosql ? NoSql : x.kube ? Kube : x.audit ? Audit : null;
+
   /* ---------- le cadre où l'application vit ---------- */
   const STYLE = "body{font:16px/1.5 system-ui,sans-serif;margin:14px;color:#1c2333;background:#fff}button,input,select,textarea{font:inherit;margin:2px 8px 2px 0}button{padding:4px 12px}a{color:#0b57a4}a:has(+a){margin-right:14px}img{max-width:100%}h1,h2,h3{margin:.4em 0;line-height:1.25}h1{font-size:1.8rem}h2{font-size:1.4rem}";
   function cadre(boite, x) {
     if (x.java) return Java.cadre(boite, x);
-    if (x.nosql) return NoSql.cadre(boite, x);
-    if (x.kube) return Kube.cadre(boite, x);
+    if (ouvrierDe(x)) return ouvrierDe(x).cadre(boite, x);
     if (x.telephone) return Telephone.cadre(boite, x, { dodo, serveur });                                    // des pages ordinaires, dans un téléphone d'essai
     const f = el("iframe", "at-cadre"); f.title = "L'écran de ton application"; f.setAttribute("sandbox", "allow-scripts allow-same-origin allow-modals allow-forms");
     const C = { f, lignes: [], erreurs: [], serveur: null, surLigne: () => {}, surAdresse: () => {} }, minuteurs = new Set();
@@ -174,19 +176,19 @@ var Atelier = (function () {
   }
   async function juger(C, x, F) {
     if (x.java) { const r = x.buts ? await Java.essayer(F, x.buts) : { points: [] }; return r.premier ? [["ton programme ne démarre pas encore : Java bute sur la ligne " + r.premier.ligne + " de " + r.premier.fichier, false]] : r.points; }
-    if (x.nosql || x.kube) return x.buts ? (await (x.kube ? Kube : NoSql).essayer(F, x)).points : [];
+    if (ouvrierDe(x)) return x.buts ? (await ouvrierDe(x).essayer(F, x)).points : [];
     C.vitesse = x.telephone ? 25 : 1; C.muet = true;                                                           // au téléphone, une attente de cinq secondes n'en prend qu'un cinquième
     try { return x.tests && x.pannes ? await essayerTests(C, x, F) : x.buts ? await essayer(C, x, F) : []; } finally { C.vitesse = 1; C.muet = false; }
   }
   async function eprouver(x, fichiers) {
     if (x.java) return Java.eprouver(x, fichiers);
-    if (x.nosql || x.kube) return (x.kube ? Kube : NoSql).eprouver(x, fichiers);
+    if (ouvrierDe(x)) return ouvrierDe(x).eprouver(x, fichiers);
     const boite = el("div"); boite.style.cssText = "position:fixed;left:0;top:0;width:700px;opacity:0;pointer-events:none;z-index:-1"; document.body.append(boite);
     try { const C = cadre(boite, x); await C.pret; const F = { ...x.depart, ...fichiers }, points = await juger(C, x, F); if (!points.length) await C.lancer(F); if (x.telephone) { C.vitesse = 25; await C.calme(); } for (const [g, ...a] of x.gestes || []) await main(C, F)[g](...a); if (x.apres) x.apres(C.W); return { points, erreurs: C.erreurs.slice(), lignes: C.lignes.slice(), texte: net(C.W.document.body.innerText), autour: net(boite.innerText), html: C.W.document.body.innerHTML }; } finally { boite.remove(); }
   }
 
   /* ---------- un terminal : des commandes, jouées à part dans un ouvrier, et ce qu'elles répondent ----------
-     { ici, fichiers: ["mongo", …] (à charger ; chacun pose une variable, son nom en majuscules ou celui que donne « noms »), source(…leurs valeurs), limite, demande(F, x, buts, largeur), titre, classe, attente, rien, boucle, invites: [[fichier, étiquette, conseil, demande]], apres(réponse, boîte) } */
+     { ici, fichiers: ["mongo", …] (à charger ; chacun pose une variable, son nom en majuscules ou celui que donne « noms »), source(…leurs valeurs), limite, demande(F, x, buts, largeur), titre, classe, attente, rien, boucle, invites: [[fichier, étiquette, conseil]] (« * » : toujours), avant(lignes), apres(réponse, boîte) } */
   function terminal(r) {
     let ouvrier = null, numero = 0, pret = null; const attentes = new Map(), nom = n => (r.noms || {})[n] || n.toUpperCase(), BOUCLE = "Ton code ne s'arrête pas : coupé après " + r.limite / 1000 + " secondes.";
     const charger = n => new Promise((ok, non) => { if (window[nom(n)]) return ok(); const s = el("script"); s.src = r.ici + n + ".js"; s.onload = () => ok(); s.onerror = () => non(new Error("Le fichier " + n + ".js n'a pas pu être chargé.")); document.head.append(s); });
@@ -199,20 +201,20 @@ var Atelier = (function () {
     function cadre(boite, a) {
       const t = el("pre", "at-terminal at-base" + (r.classe ? " " + r.classe : "")), C = { java: true, lignes: [], erreurs: [], surLigne: () => {}, pret: Promise.resolve(), hauteur: () => {}, adresse: () => "", calme: async () => {}, aller: async () => {}, sortie: "" }; t.tabIndex = 0; t.setAttribute("aria-label", r.titre); boite.append(t);
       const largeur = () => { const s = el("span", "", "0".repeat(50)); t.append(s); const l = s.getBoundingClientRect().width / 50; s.remove(); return l ? Math.max(34, Math.min(80, Math.floor((t.clientWidth - 34) / l))) : 80; };
-      const ajouter = L => L.forEach(l => { if (l.genre === "erreur") C.erreurs.push(l.texte); C.lignes.push(l); t.append(ligne(l)); }), apres = d => { if (r.apres && !d.boucle) r.apres(d, boite, a); };
+      const ajouter = L => (r.avant && r.avant(L), L).forEach(l => { if (l.genre === "erreur") C.erreurs.push(l.texte); C.lignes.push(l); t.append(ligne(l)); }), apres = d => { if (r.apres && !d.boucle) r.apres(d, boite, a); };
       C.attente = () => { t.textContent = r.attente; t.classList.add("at-attente"); };
-      C.lancer = async F => { C.lignes.length = C.erreurs.length = 0; let d; try { d = await demander(r.demande(F, a, null, largeur())); } catch (e) { d = { lignes: [{ genre: "erreur", texte: e.message }] }; } t.classList.remove("at-attente"); t.replaceChildren(); if (d.boucle) d.lignes = [{ genre: "erreur", texte: BOUCLE, aide: r.boucle }]; ajouter(d.lignes); if (!d.lignes.length) t.textContent = r.rien; C.sortie = C.lignes.filter(l => l.genre !== "invite").map(l => l.texte).join("\n"); apres(d); return !d.boucle; };
+      C.lancer = async F => { C.lignes.length = C.erreurs.length = 0; let d; try { d = await demander(r.demande(F, a, null, largeur())); } catch (e) { d = { lignes: [{ genre: "erreur", texte: e.message }] }; } t.classList.remove("at-attente"); t.replaceChildren(); if (d.boucle) d.lignes = [{ genre: "erreur", texte: BOUCLE, aide: r.boucle }]; ajouter(d.lignes); if (!d.lignes.length) t.textContent = r.rien; C.sortie = C.lignes.filter(l => l.genre !== "invite").map(l => l.texte).join("\n"); C.reponse = d; apres(d); return !d.boucle; };
       /* Une ligne de plus, après la réponse, pour fouiller soi-même. */
-      if (!a.muet) for (const [base, etiquette, conseil] of r.invites.filter(([b]) => b in a.depart)) {
+      if (!a.muet) for (const [base, etiquette, conseil] of r.invites.filter(([b]) => b === "*" || b in a.depart)) {
         const f = el("form", "at-encore"), i = el("input"), l = el("label", "", etiquette), passe = []; let ou = 0; l.htmlFor = i.id = "bd" + ++numero; i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false; i.setAttribute("autocorrect", "off"); i.setAttribute("enterkeyhint", "send"); i.placeholder = conseil; f.append(l, i); boite.append(f);
-        f.addEventListener("submit", async e => { e.preventDefault(); const texte = i.value.trim(); if (!texte || !C.lignes.length) return; passe.push(texte); ou = passe.length; i.value = ""; const d = await demander({ quoi: "encore", base, texte }); ajouter(d.boucle ? [{ genre: "erreur", texte: BOUCLE }] : d.lignes); apres(d); t.scrollTop = t.scrollHeight; });
+        f.addEventListener("submit", async e => { e.preventDefault(); const texte = i.value.trim(); if (!texte || !C.reponse) return; passe.push(texte); ou = passe.length; i.value = ""; const d = await demander({ quoi: "encore", base, texte }); ajouter(d.boucle ? [{ genre: "erreur", texte: BOUCLE }] : d.lignes); apres(d); t.scrollTop = t.scrollHeight; });
         i.addEventListener("keydown", e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d || !passe.length) return; e.preventDefault(); ou = Math.max(0, Math.min(passe.length, ou + d)); i.value = passe[ou] || ""; });
       }
       return C;
     }
     async function essayer(F, a) { const d = await demander(r.demande(F, a, a.buts, 80)); return d.boucle ? { points: a.buts.map(([x]) => [x + " (ton code ne s'arrête pas)", false]) } : d; }
     async function eprouver(a, fichiers) { const F = { ...a.depart, ...fichiers }, y = a.buts ? await essayer(F, a) : { points: [] }, b = el("div"), C = cadre(b, { ...a, muet: true }); await C.lancer(F); return { points: y.points, erreurs: C.erreurs.slice(), lignes: C.lignes.slice(), texte: C.sortie, html: b.innerHTML }; }
-    return { cadre, essayer, eprouver };
+    return { cadre, essayer, eprouver, demander };
   }
 
   /* ---------- à l'écran : les fichiers, l'éditeur, l'application et sa console ---------- */
@@ -249,7 +251,7 @@ var Atelier = (function () {
       const a = l.genre === "erreur" && (l.aide ?? aider(l.texte, x.telephone)); if (a) consoleBox.append(el("p", "at-aide", a)); consoleBox.hidden = false; };
     function preparer() {
       if (C) return C.pret;
-      const ecran = el("div", "at-ecran"), haut = el("div", "at-barre"), boite = el("div"), neuf = el("button", "", "⟳"); neuf.type = "button"; const relancer = x.java ? "Relancer le programme" : x.nosql || x.kube ? "Relancer depuis le début" : "Recharger la page"; neuf.title = relancer; neuf.setAttribute("aria-label", relancer);
+      const ecran = el("div", "at-ecran"), haut = el("div", "at-barre"), boite = el("div"), neuf = el("button", "", "⟳"); neuf.type = "button"; const relancer = x.java ? "Relancer le programme" : ouvrierDe(x) ? "Relancer depuis le début" : "Recharger la page"; neuf.title = relancer; neuf.setAttribute("aria-label", relancer);
       neuf.addEventListener("click", async () => { const u = C.adresse(); consoleBox.replaceChildren(); consoleBox.hidden = true; await C.lancer(F, u, true); if (barre) barre.vider(); C.hauteur(); }); consoleBox = el("div", "at-console"); consoleBox.setAttribute("role", "log"); consoleBox.setAttribute("aria-label", "La console"); consoleBox.hidden = true;
       if (x.adresse) {
         const f = el("form"), champ = el("input"), passe = [], suivre = u => { champ.value = "http://localhost:4200" + u; };
@@ -257,7 +259,7 @@ var Atelier = (function () {
         barre = { suivre: (u, neuf) => { if (neuf) passe.push(u); else if (passe.length) passe[passe.length - 1] = u; else passe.push(u); suivre(u); retour.disabled = passe.length < 2; }, vider: () => { passe.length = 0; passe.push(C.adresse()); suivre(C.adresse()); retour.disabled = true; } };
         retour.addEventListener("click", async () => { passe.pop(); suivre(passe[passe.length - 1]); retour.disabled = passe.length < 2; await C.aller(passe[passe.length - 1]); });
         f.addEventListener("submit", async e => { e.preventDefault(); const u = champ.value.replace(/^https?:\/\/[^/]*/, "") || "/"; await C.lancer(F, u); barre.vider(); C.hauteur(); });
-      } else haut.append(el("span", "", x.java ? "Ce que ton programme affiche" : x.nosql ? "Ce que répondent les bases" : x.kube ? (x.kube.fiche ? "Tes réponses, relues" : x.kube.machine ? "La machine qui démarre" : "Le terminal, et le cluster") : x.tests ? "Le rapport de tes tests" : x.telephone ? "Le téléphone d'essai" : "L'écran de ton application"), neuf);
+      } else haut.append(el("span", "", x.java ? "Ce que ton programme affiche" : x.nosql ? "Ce que répondent les bases" : x.kube ? (x.kube.fiche ? "Tes réponses, relues" : x.kube.machine ? "La machine qui démarre" : "Le terminal, et le cluster") : x.audit ? (x.audit.fiche ? "Tes réponses, relues" : x.audit.sansSite ? "Le terminal" : "Le site, et ton terminal") : x.tests ? "Le rapport de tes tests" : x.telephone ? "Le téléphone d'essai" : "L'écran de ton application"), neuf);
       ecran.append(haut, boite, consoleBox); vue.append(ecran); C = cadre(boite, x); if (C.telecommande) { ecran.classList.add("at-tel"); haut.after(C.telecommande(() => main(C, { ...F }))); } C.surAdresse = (u, neuf) => barre && barre.suivre(u, neuf);
       return C.pret;
     }
