@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 /* Le cours « Hacking éthique » : le petit monde de la page (audit.js, audit-node.js, audit-rapport.js, sur terminal.js) et le vrai.
    Usage : node _verify_audit.js [NN…]           ce que montrent les leçons est ce que la page répond ; dans chaque atelier, le départ perd, chaque faute prévue perd, la solution gagne.
-                                                 Puis le même travail dans Chrome, avec l'ouvrier que la personne utilise. SANS_PAGE=1 : sans Chrome
+                                                 Puis le même travail dans Chrome, avec l'ouvrier que la personne utilise. SANS_PAGE=1 : sans Chrome. HORS_LIGNE=1 : sans la leçon qui télécharge SQLite
            node _verify_audit.js --vrai [NN…]    les exemples et les solutions, tapés dans un vrai Bash, devant un vrai Node avec le vrai Express ; et les buts de chaque atelier, posés à ce vrai site.
                                                  Il faut Node 24, curl, et « npm install express@5 undici » dans _outils/audit (ou MODULES=…/node_modules)
            node _verify_audit.js --ecrire        refait cours-hacking/bagavelle.js, depuis cours-hacking/bagavelle/ et les solutions des leçons */
@@ -11,7 +11,7 @@ if (args.includes("--ecrire")) { fs.writeFileSync(A.FICHIER, A.texte()); console
 const clair = s => s.replace(/<[^>]+>/g, "").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&"), ko = [], comptes = { exemples: 0, ateliers: 0, fautes: 0, joues: 0 }, V = A.versions();
 /* Le SQLite de sql.js, le même que celui de la page, sans aller le chercher sur Internet. */
 let sql = null; const SQL = () => sql || (sql = require(process.env.SQLJS || "sql.js")());
-const placer = (x, nn) => x.fiche ? { ...x, montrer: x.montrer && String(x.montrer) } : { ...x, base: x.base || A.base(x.lecon ?? +nn, V), comptes: A.COMPTES };
+const placer = (x, nn) => x.fiche ? { ...x, montrer: x.montrer && String(x.montrer) } : { ...x, base: x.base || A.base(x.lecon ?? +nn, V), avant: x.avant === undefined ? undefined : A.base(x.avant, V), comptes: A.COMPTES };
 /* Les exemples et les ateliers de chaque leçon : { nom, exemples: [{ F, x, montre, panne }], ateliers: [{ id, F, S, a, x }] }. */
 const LECONS = fs.readdirSync(COURS).filter(f => /^lecon\d+\.html$/.test(f) && (!choisis.length || choisis.includes(f.slice(5, 7)))).sort().map(f => {
   const w = A.lireLecon(path.join(COURS, f)), nom = f.slice(5, 7);
@@ -33,11 +33,11 @@ async function page() {
   await demander("Page.enable", {}, sessionId);
   for (const L of LECONS) if (L.exemples.length || L.ateliers.length) {                                      // chaque leçon, ouverte comme par un double-clic
     const chargee = new Promise(ok => evenements.set(sessionId, n => { if (n === "Page.loadEventFired") ok(); })); await demander("Page.navigate", { url: pathToFileURL(path.join(COURS, "lecon" + L.nom + ".html")).href }, sessionId); await chargee;
-    const essais = [...L.exemples.filter(e => e.montre.length).map((e, i) => ({ nom: "leçon " + L.nom + ", exemple " + (i + 1), F: e.F, x: e.regle, sortie: e.sortie, v: "" })), ...L.ateliers.flatMap(t => t.essais.map(e => ({ ...e, nom: t.id + ", " + e.nom, i: t.i })))];
+    const seul = x => !process.env.HORS_LIGNE || !x.sql, essais = [...L.exemples.filter(e => e.montre.length && seul(e.regle)).map((e, i) => ({ nom: "leçon " + L.nom + ", exemple " + (i + 1), F: e.F, x: e.regle, sortie: e.sortie, v: "" })), ...L.ateliers.filter(t => seul(t.a.audit)).flatMap(t => t.essais.map(e => ({ ...e, nom: t.id + ", " + e.nom, i: t.i })))];
     const vus = await dire("(async () => { const R = []; for (const { F, x, i } of " + JSON.stringify(essais.map(({ F, x, i }) => ({ F, x, i }))) + ") { const a = i === undefined ? { audit: x, buts: [] } : ECRITURE.items[i].atelier, r = await Audit.essayer(F, a); R.push([r.points.map(p => p[1] ? '✓' : '✗').join(''), (r.lignes || []).map(l => l.texte).join('\\n')]); } return R; })()");
     essais.forEach((e, i) => { comptes.joues++; if (vus[i][0] !== e.v) ko.push(e.nom + " : dans Chrome, le verdict est " + vus[i][0] + " au lieu de " + e.v); else if (vus[i][1] !== e.sortie) ko.push(e.nom + " : dans Chrome, la réponse est différente"); });
   }
-  await fermer(); console.log("Dans Chrome : " + comptes.joues + " exemples et essais rejoués");
+  await fermer(); console.log("Dans Chrome : " + comptes.joues + " exemples et essais rejoués" + (process.env.HORS_LIGNE ? ", sans ceux qui téléchargent SQLite" : ""));
 }
 async function vrai() {
   const B = require("./_outils/audit/banc.js"), O = A({ sql: SQL }), R = A({ sql: SQL, vrai: B.monde }); let pareilles = 0, commandes = 0, buts = 0;

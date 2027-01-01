@@ -5,7 +5,7 @@
    via fetch() (même origine → fonctionne sur GitHub Pages). */
 (function () {
   "use strict";
-  var TOTAL = 28, PREFIX = "hac28-l", NB = 10;
+  var TOTAL = 27, PREFIX = "hac27-l", NB = 10;
   var root = document.getElementById("exam");
 
   function el(tag, cls, html) {

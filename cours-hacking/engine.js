@@ -27,14 +27,14 @@
   document.title = "Leçon " + DAY.num + " — " + DAY.title;
 
   var header = el("header", "day-header",
-    '<div class="kicker">Hacking éthique — 28 leçons</div>' +
+    '<div class="kicker">Hacking éthique — 27 leçons</div>' +
     "<h1>Leçon " + DAY.num + " · " + DAY.title + "</h1>" +
     '<p class="subtitle">' + (DAY.subtitle || "") + "</p>");
   wrap.appendChild(header);
 
   var nav = el("nav", "daynav");
   var prev = DAY.num > 1 ? '<a href="lecon' + pad(DAY.num - 1) + '.html">← Leçon ' + (DAY.num - 1) + "</a>" : "<span></span>";
-  var next = DAY.num < 28 ? '<a href="lecon' + pad(DAY.num + 1) + '.html">Leçon ' + (DAY.num + 1) + " →</a>" : "<span></span>";
+  var next = DAY.num < 27 ? '<a href="lecon' + pad(DAY.num + 1) + '.html">Leçon ' + (DAY.num + 1) + " →</a>" : "<span></span>";
   nav.innerHTML = prev + '<a href="index.html">🏠 Sommaire</a>' + next;
   wrap.appendChild(nav);
 
@@ -73,7 +73,7 @@
     wrap.appendChild(fin);
   }
 
-  wrap.appendChild(el("footer", "pagefoot", "Leçon " + DAY.num + " / 28 — Refais les exercices jusqu'à obtenir un score parfait. Et surtout, essaie ces gestes sur un site à toi, ou sur un site d'entraînement : jamais sur celui des autres."));
+  wrap.appendChild(el("footer", "pagefoot", "Leçon " + DAY.num + " / 27 — Refais les exercices jusqu'à obtenir un score parfait. Et surtout, essaie ces gestes sur un site à toi, ou sur un site d'entraînement : jamais sur celui des autres."));
 
   /* ---------- construction d'une question ---------- */
   function buildQuestion(ex, id, label) {
@@ -158,10 +158,10 @@
     document.getElementById("scorepts").textContent = pts + " / " + totalQuestions;
     document.getElementById("scorefill").style.width = (100 * pts / totalQuestions) + "%";
     try {
-      var key = "hac28-l" + DAY.num;
+      var key = "hac27-l" + DAY.num;
       var prev = parseInt(localStorage.getItem(key) || "0", 10);
       if (pts > prev) localStorage.setItem(key, String(pts));
-      localStorage.setItem("hac28-total-l" + DAY.num, String(totalQuestions));
+      localStorage.setItem("hac27-total-l" + DAY.num, String(totalQuestions));
     } catch (e) { /* stockage indisponible : sans gravité */ }
   }
 

@@ -144,6 +144,9 @@ var BAGAVELLE = {
     ],
     "etiquettes.js": [
       [24, "/* Imprime l'étiquette d'un casier : node etiquettes.js \"L'Étoile\" B31 */\nimport etiquette from \"jolie-etiquette\";\n\nconst [gare, casier] = process.argv.slice(2);\nconst jour = new Date().toLocaleDateString(\"fr-BE\");\nconsole.log(etiquette(gare + \", casier \" + casier, jour));\n"]
+    ],
+    "constat.md": [
+      [26, "# Un client peut lire et annuler la location d'un autre\n\nGravité : élevée, 7,1 (CVSS:3.1/AV:N/AC:L/PR:L/UI:N/S:U/C:H/I:L/A:N)\nOù : /factures/:numero, /factures/:numero/texte, /factures/:numero/annuler (fichier factures.js)\n\n## En une phrase\n\nUn client connecté qui change le numéro dans l'adresse de sa facture voit celle de n'importe quel autre client.\n\n## Pour le refaire\n\nAvec le compte d'essai d'Alba, sur une facture qui n'est pas à elle :\n\n```\naudit/entrer.sh alba\ncurl -s -b alba.txt http://localhost:3000/factures/119 | grep \"<h1>\"\n```\n\nLa page affiche « Facture 119 ». Elle devrait afficher « Facture introuvable ».\n\n## Ce que cela permet\n\nLire toutes les factures, l'une après l'autre : qui laisse ses bagages, où, et quand.\nLa même adresse, terminée par /annuler, annule la location d'un autre client, qui trouvera son casier rendu.\n\n## Pour réparer\n\nChercher la facture avec deux conditions : son numéro, et le client connecté.\nUne seule fonction, utilisée par les trois adresses, dans factures.js.\n\n## Pour vérifier\n\nLa même recette répond « Facture introuvable », comme pour un numéro qui n'existe pas.\n"]
     ]
   }
 };
