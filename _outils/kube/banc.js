@@ -1,6 +1,6 @@
 /* Un vrai Kubernetes, pour _verify_kube.js --vrai : kind démarre le cluster des leçons (trois machines, « quai »), et chaque suite de commandes y est tapée dans un vrai terminal,
    puis comparée à ce que répond la page. Ce qui change d'une fois à l'autre (les noms tirés au sort, les adresses, les durées) est mis de côté.
-   KUBE_VRAI : un fichier kubeconfig, pour se servir d'un cluster déjà là. essais/*.txt : des commandes, puis les fichiers, chacun après « ### son nom ». Le mot zz y veut dire : le namespace de l'essai. */
+   KUBE_VRAI : un fichier kubeconfig, pour se servir d'un cluster déjà là. essais/*.sh : des commandes, puis les fichiers, chacun après « ### son nom ». Le mot zz y veut dire : le namespace de l'essai. */
 "use strict";
 const fs = require("fs"), os = require("os"), path = require("path"), cp = require("child_process"), ICI = process.env.KUBE_VRAI || path.join(os.tmpdir(), "quai.kubeconfig");
 const dodo = ms => new Promise(ok => setTimeout(ok, ms)), ENV = () => ({ ...process.env, KUBECONFIG: ICI, NO_PROXY: "127.0.0.1,localhost,10.0.0.0/8,172.16.0.0/12" }), sh = (c, o = {}) => cp.spawnSync("bash", ["-c", c], { encoding: "utf8", env: ENV(), maxBuffer: 1e8, timeout: 300000, ...o });

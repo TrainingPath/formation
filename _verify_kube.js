@@ -2,7 +2,7 @@
 /* Le cours Cloud et Kubernetes : le petit cluster de la page (kube-yaml.js, kube-champs.js, kube-cluster.js, kube-ctl.js, kube.js) et un vrai.
    Usage : node _verify_kube.js [NN…]           ce que montrent les leçons est ce que la page répond ; dans chaque atelier, le départ perd, chaque faute prévue perd, la solution gagne,
                                                 sans conseil. Puis le même travail dans Chrome, avec l'ouvrier que la personne utilise. SANS_PAGE=1 : sans Chrome
-           node _verify_kube.js --vrai [NN…]    les exemples et les solutions, puis _outils/kube/essais/*.txt, tapés dans un vrai Kubernetes à trois machines (kind, avec Docker). KUBE_VRAI : un cluster déjà là
+           node _verify_kube.js --vrai [NN…]    les exemples et les solutions, puis _outils/kube/essais/*.sh, tapés dans un vrai Kubernetes à trois machines (kind, avec Docker). KUBE_VRAI : un cluster déjà là
            node _verify_kube.js --ecrire        refait cours-kubernetes/billetterie.js depuis billetterie.mjs */
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), { pathToFileURL } = require("url"), Espace = require("./_outils/kube/espace.js"), O = Espace(), args = process.argv.slice(2), choisis = args.filter(a => /^\d+$/.test(a)), COURS = path.join(__dirname, "cours-kubernetes"), ESSAIS = path.join(__dirname, "_outils/kube/essais");
@@ -45,7 +45,7 @@ const SEUL = /\b(drain|cordon|uncordon|taint|docker)\b|\bnodes?\b|\bnamespaces?\
 async function vrai() {
   const B = require("./_outils/kube/banc.js"), CAS = [], cas = async (nom, F, x, avant) => { const { terminal = "", ...reste } = F, zz = /\bzz\b/.test(terminal + JSON.stringify(reste)), pour = t => zz ? t.replace(/\bzz\b/g, "default") : t, r = await O.faire({ F: { terminal: pour(terminal), ...Object.fromEntries(Object.entries(reste).map(([f, t]) => [f, pour(t)])) }, x: { ...x, brut: true, sansConseil: true } }); CAS.push({ nom, F: { ...x.caches, ...reste }, avant: (x.avant || "").split("\n").filter(Boolean), L: r.brut.map(l => ({ ...l, commande: zz ? l.commande.replace(/\bdefault\b/g, "zz") : l.commande })), seul: !zz && SEUL.test(terminal + "\n" + Object.values({ ...x.caches, ...reste }).join("\n") + "\n" + (x.avant || "")) }); };
   for (const L of LECONS) { for (const [i, e] of L.exemples.entries()) if (e.montre.length && !e.x.fiche && !e.x.machine && !e.x.charge) await cas("leçon " + L.nom + ", exemple " + (i + 1), e.F, e.x); for (const t of L.ateliers) if (!t.a.kube.fiche && !t.a.kube.machine && !t.a.kube.charge) await cas(t.id + ", la solution", t.S, t.a.kube); }
-  const filtre = process.env.ESSAIS && new RegExp(process.env.ESSAIS); if (!choisis.length) for (const f of fs.readdirSync(ESSAIS).filter(f => /\.txt$/.test(f) && (!filtre || filtre.test(f))).sort()) { const { texte: t, F } = B.lireEssai(fs.readFileSync(path.join(ESSAIS, f), "utf8")); await cas("essai " + f.slice(0, -4), { ...F, terminal: t }, {}); }
+  const filtre = process.env.ESSAIS && new RegExp(process.env.ESSAIS); if (!choisis.length) for (const f of fs.readdirSync(ESSAIS).filter(f => /\.sh$/.test(f) && (!filtre || filtre.test(f))).sort()) { const { texte: t, F } = B.lireEssai(fs.readFileSync(path.join(ESSAIS, f), "utf8")); await cas("essai " + f.slice(0, -3), { ...F, terminal: t }, {}); }
   await B.ouvrir(); const r = await B.comparer(CAS, { dire: t => ko.push(t) }); console.log("Le vrai Kubernetes : " + r.essais + " essais, " + r.commandes + " commandes, dont " + r.bons + " réponses pareilles");
 }
 if (require.main === module) (async () => {
