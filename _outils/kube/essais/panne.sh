@@ -9,7 +9,7 @@ kubectl get pods
 kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{.items[0].endpoints[*].conditions.ready}'
 kubectl run curieux --image=busybox:1.37 --restart=Never -- sleep 900
 kubectl exec curieux -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- -T 2 http://web/vivante; done'
-sleep 300
+sleep 75
 kubectl get pods -l app=web
 kubectl describe node quai-worker
 docker start quai-worker
@@ -25,7 +25,7 @@ spec:
   selector: { matchLabels: { app: web } }
   template:
     metadata: { labels: { app: web } }
-    spec: { containers: [{ name: web, image: "billetterie:1.0", readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }
+    spec: { tolerations: [{ key: node.kubernetes.io/unreachable, operator: Exists, effect: NoExecute, tolerationSeconds: 60 }], containers: [{ name: web, image: "billetterie:1.0", readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }
 ---
 apiVersion: v1
 kind: Service

@@ -7,16 +7,7 @@ const dodo = ms => new Promise(ok => setTimeout(ok, ms)), ENV = () => ({ ...proc
 const VERSIONS = { kind: "v0.33.0", kubectl: "v1.37.0", portes: "v0.12.0", mesures: "v0.9.2" };
 
 /* ---------- ouvrir le cluster : ce que la leçon 6 et la leçon 12 font faire, à la machine près ---------- */
-const CLUSTER = (cpu, mem) => `kind: Cluster
-apiVersion: kind.x-k8s.io/v1alpha4
-name: quai
-nodes:
-  - role: control-plane
-  - role: worker
-    labels: { topology.kubernetes.io/zone: rive-gauche }
-  - role: worker
-    labels: { topology.kubernetes.io/zone: rive-droite }
-kubeadmConfigPatches:
+const PLAN = (cpu, mem) => fs.readFileSync(path.join(__dirname, "../../cours-kubernetes/quai.yaml"), "utf8") + `kubeadmConfigPatches:
   - |
     kind: KubeletConfiguration
     systemReserved: { cpu: "${cpu}", memory: "${mem}Ki" }
@@ -24,7 +15,7 @@ kubeadmConfigPatches:
 async function ouvrir(dire = console.log) {
   if (process.env.KUBE_VRAI) return; const B = path.join(os.tmpdir(), "outils-kube"); fs.mkdirSync(B, { recursive: true }); process.env.PATH = B + ":" + process.env.PATH; const faire = (c, o) => { const r = sh("set -eo pipefail; " + c, o); if (r.status) throw new Error(c.slice(0, 200) + "\n" + r.stdout.slice(-1500) + r.stderr.slice(-2500)); return r.stdout; };
   faire(`cd ${B}; curl -fsSLo kind https://github.com/kubernetes-sigs/kind/releases/download/${VERSIONS.kind}/kind-linux-amd64; curl -fsSLo kubectl https://dl.k8s.io/release/${VERSIONS.kubectl}/bin/linux/amd64/kubectl; curl -fsSL https://github.com/kubernetes-sigs/cloud-provider-kind/releases/download/${VERSIONS.portes}/cloud-provider-kind_${VERSIONS.portes.slice(1)}_linux_amd64.tar.gz | tar xz cloud-provider-kind; chmod +x kind kubectl cloud-provider-kind`);
-  const cpu = os.cpus().length - 2, mem = Math.round(os.totalmem() / 1024) - 4 * 1024 * 1024; fs.writeFileSync(B + "/quai.yaml", CLUSTER(Math.max(0, cpu), Math.max(0, mem))); dire("Le cluster démarre…");
+  const cpu = os.cpus().length - 2, mem = Math.round(os.totalmem() / 1024) - 4 * 1024 * 1024; fs.writeFileSync(B + "/quai.yaml", PLAN(Math.max(0, cpu), Math.max(0, mem))); dire("Le cluster démarre…");
   const COURS = path.join(__dirname, "../../cours-kubernetes"); await Promise.all([async () => faire(`kind create cluster --config ${B}/quai.yaml --kubeconfig ${ICI} --wait 180s 2>&1`), async () => faire(["1.0", "1.1", "1.2"].map(v => `docker build -q --build-arg VERSION=${v} -t billetterie:${v} ${COURS}`).join(" && ") + " && docker pull -q busybox:1.37 && docker pull -q redis:8")].map(f => new Promise((ok, non) => setImmediate(() => f().then(ok, non)))));
   faire("kind load docker-image billetterie:1.0 billetterie:1.1 billetterie:1.2 --name quai 2>&1"); faire(`curl -fsSL https://github.com/kubernetes-sigs/metrics-server/releases/download/${VERSIONS.mesures}/components.yaml | sed 's/        - --metric-resolution=15s/        - --metric-resolution=15s\\n        - --kubelet-insecure-tls/' | kubectl apply -f -`);
   cp.spawn("sudo", ["-E", B + "/cloud-provider-kind"], { env: ENV(), stdio: ["ignore", fs.openSync(B + "/portes.log", "w"), fs.openSync(B + "/portes.log", "a")], detached: true }).unref(); faire("kubectl -n kube-system rollout status deploy/metrics-server --timeout=120s; kubectl wait --for=create gatewayclass/cloud-provider-kind --timeout=60s"); dire("Le cluster est prêt : " + faire("kubectl get nodes --no-headers | wc -l").trim() + " machines, Kubernetes " + VERSIONS.kubectl);
@@ -70,7 +61,7 @@ async function vrai(cas, n) {
 const lireEssai = t => { const [texte, ...M] = t.split(/^### /m); return { texte, F: Object.fromEntries(M.map(m => [m.slice(0, m.indexOf("\n")).trim(), m.slice(m.indexOf("\n") + 1)])) }; };
 /* Les essais ensemble (chacun son namespace), puis, un par un, ceux qui touchent aux machines. */
 async function comparer(CAS, { dire, connus = () => false, ensemble = 6 } = {}) {
-  let n = 0, commandes = 0, bons = 0; const un = async c => { const i = ++n, t = Date.now(); let E; try { E = await vrai(c, i); } catch (e) { E = [{ commande: "(l'essai)", page: "", vrai: String(e && e.stack || e), codes: [] }]; } E = E.filter(e => !connus(c, e)); commandes += c.L.length; bons += c.L.length - E.length; for (const e of E) { const A = new Set(e.page.split("\n")), B = new Set(e.vrai.split("\n")); dire(c.nom + " | $ " + e.commande.slice(0, 160) + (e.codes[0] !== e.codes[1] ? "   [code " + e.codes.join(" / vrai ") + "]" : "") + e.vrai.split("\n").filter(l => !A.has(l)).slice(0, 25).map(l => "\n     vrai : " + l.slice(0, 260)).join("") + e.page.split("\n").filter(l => !B.has(l)).slice(0, 25).map(l => "\n     page : " + l.slice(0, 260)).join("")); } if (process.env.DUREES) console.log(c.nom, Math.round((Date.now() - t) / 1000) + " s"); };
+  let n = 0, commandes = 0, bons = 0; const un = async c => { const i = ++n, t = Date.now(); let E; try { E = await vrai(c, i); } catch (e) { E = [{ commande: "(l'essai)", page: "", vrai: String(e && e.stack || e), codes: [] }]; } E = E.filter(e => !connus(c, e)); commandes += c.L.length; bons += c.L.length - E.length; for (const e of E) { const A = new Set(e.page.split("\n")), B = new Set(e.vrai.split("\n")); dire(c.nom + " | $ " + e.commande.slice(0, 160) + (e.codes[0] !== e.codes[1] ? "   [code " + e.codes.join(" / vrai ") + "]" : "") + e.vrai.split("\n").filter(l => !A.has(l)).slice(0, 25).map(l => "\n     vrai : " + l.slice(0, 260)).join("") + e.page.split("\n").filter(l => !B.has(l)).slice(0, 25).map(l => "\n     page : " + l.slice(0, 260)).join("")); } console.log(c.nom, Math.round((Date.now() - t) / 1000) + " s"); };
   const file = CAS.filter(c => !c.seul); await Promise.all(Array.from({ length: ensemble }, async () => { while (file.length) await un(file.shift()); })); for (const c of CAS.filter(c => c.seul)) await un(c); return { essais: n, commandes, bons };
 }
 module.exports = { ouvrir, comparer, lireEssai, net, VERSIONS };
