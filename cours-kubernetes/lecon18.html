@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 18</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 18,
+  title: "Une machine part en révision",
+  subtitle: "La vider sans que personne s'en aperçoive. Et survivre quand elle tombe sans prévenir.",
+  theory: `
+<h3>1. Prévu, ou pas</h3>
+<p>Une machine s'en va pour deux raisons. <strong>Prévue</strong> : une mise à jour du système, une nouvelle version de Kubernetes, un modèle plus récent. Cela arrive tous les mois. <strong>Imprévue</strong> : elle tombe, un point c'est tout. La première se prépare. La seconde se supporte.</p>
+
+<h3>2. La vider proprement</h3>
+<p>On ferme le quai, et on demande à chaque péniche d'aller s'amarrer ailleurs. Une seule commande fait les deux.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 3\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }\\n"},"avant":"kubectl apply -f deployment.yaml\\nsleep 20"}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data
+kubectl get nodes
+kubectl get pods -o wide</pre>
+<div class="at-vu at-java at-kube" data-dit="Fermée, puis vide"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data
+</span><span class="bd-dit">node/quai-worker cordoned
+</span><span class="bd-dit">Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-spl9r, kube-system/kube-proxy-rk2pz
+</span><span class="bd-dit">evicting pod default/billetterie-64464f5f74-5bsrn
+evicting pod default/billetterie-64464f5f74-dm58h
+pod/billetterie-64464f5f74-5bsrn evicted
+pod/billetterie-64464f5f74-dm58h evicted
+node/quai-worker drained
+</span><span class="bd-invite">$ kubectl get nodes
+</span><span class="bd-dit">NAME                 STATUS                     ROLES           AGE   VERSION
+quai-control-plane   Ready                      control-plane   10m   v1.37.0
+quai-worker          Ready,SchedulingDisabled   &lt;none&gt;          10m   v1.37.0
+quai-worker2         Ready                      &lt;none&gt;          10m   v1.37.0
+</span><span class="bd-invite">$ kubectl get pods -o wide
+</span><span class="bd-dit">NAME                           READY   STATUS    RESTARTS   AGE   IP           NODE           NOMINATED NODE   READINESS GATES
+billetterie-64464f5f74-2xf78   1/1     Running   0          6s    10.244.2.5   quai-worker2   &lt;none&gt;           &lt;none&gt;
+billetterie-64464f5f74-765kh   1/1     Running   0          28s   10.244.2.3   quai-worker2   &lt;none&gt;           &lt;none&gt;
+billetterie-64464f5f74-vqbwt   1/1     Running   0          6s    10.244.2.4   quai-worker2   &lt;none&gt;           &lt;none&gt;
+</span></pre></div>
+<figure class="kb-port"><figcaption>Tout le monde sur la même rive</figcaption><div class="kb-quais"><section class="kb-quai kb-fermee"><p class="kb-titre">quai-worker <span class="kb-zone">rive-gauche, fermée</span></p><p class="kb-vide">personne</p></section><section class="kb-quai"><p class="kb-titre">quai-worker2 <span class="kb-zone">rive-droite</span></p><ul><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-64464f5f74-2xf78</span><span class="kb-etat">prête · billetterie:1.1</span></li><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-64464f5f74-765kh</span><span class="kb-etat">prête · billetterie:1.1</span></li><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-64464f5f74-vqbwt</span><span class="kb-etat">prête · billetterie:1.1</span></li></ul></section></div></figure>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Deux options reviennent toujours. <code>--ignore-daemonsets</code> : certains pods font partie de la machine, comme <code>kindnet</code>, et il est normal qu'ils restent. <code>--delete-emptydir-data</code> : d'autres ont des brouillons sur son disque, et on accepte de les perdre.</p>
+<p><code>SchedulingDisabled</code> : plus personne n'y monte. Après la révision, on rouvre : <code>kubectl uncordon quai-worker</code>. Les péniches n'y reviennent pas d'elles-mêmes. Les prochaines iront.</p>
+
+<h3>3. Pas toutes à la fois</h3>
+<p>Si les trois billetteries sont sur ce quai, <code>drain</code> les renvoie ensemble. Site coupé. On l'en empêche avec un <strong>PodDisruptionBudget</strong>, ou PDB : « quoi que tu fasses, laisse-m'en au moins deux ».</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 3\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, env: [{ name: DEMARRAGE, value: &#39;8&#39; }], readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }\\n"},"avant":"kubectl apply -f deployment.yaml\\nsleep 30","vue":false}}'>
+<p class="at-nom">pdb.yaml</p><pre class="pseudo" data-f="pdb.yaml">apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: billetterie
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: billetterie</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f pdb.yaml
+kubectl get pdb
+kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data</pre>
+<div class="at-vu at-java at-kube" data-dit="Il insiste, et il attend son tour"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f pdb.yaml
+</span><span class="bd-dit">poddisruptionbudget.policy/billetterie created
+</span><span class="bd-invite">$ kubectl get pdb
+</span><span class="bd-dit">NAME          MIN AVAILABLE   MAX UNAVAILABLE   ALLOWED DISRUPTIONS   AGE
+billetterie   2               N/A               1                     2s
+</span><span class="bd-invite">$ kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data
+</span><span class="bd-dit">node/quai-worker cordoned
+</span><span class="bd-dit">Warning: ignoring DaemonSet-managed Pods: kube-system/kindnet-spl9r, kube-system/kube-proxy-rk2pz
+</span><span class="bd-dit">evicting pod default/billetterie-58fb4d5b7f-5bsrn
+evicting pod default/billetterie-58fb4d5b7f-dm58h
+error when evicting pods/"billetterie-58fb4d5b7f-dm58h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+pod/billetterie-58fb4d5b7f-5bsrn evicted
+evicting pod default/billetterie-58fb4d5b7f-dm58h
+error when evicting pods/"billetterie-58fb4d5b7f-dm58h" -n "default" (will retry after 5s): Cannot evict pod as it would violate the pod's disruption budget.
+evicting pod default/billetterie-58fb4d5b7f-dm58h
+pod/billetterie-58fb4d5b7f-dm58h evicted
+node/quai-worker drained
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>« <em>Cannot evict pod as it would violate the pod's disruption budget</em> » : ce n'est pas une panne, c'est le PDB qui travaille. <code>drain</code> réessaie toutes les cinq secondes, jusqu'à ce qu'une remplaçante soit prête ailleurs.</p>
+<p>Le piège : <code>minAvailable: 3</code> pour trois péniches. Aucune ne peut jamais partir, et la révision n'aura jamais lieu.</p>
+
+<h3>4. Une sur chaque rive</h3>
+<p>Nos deux machines sont dans deux zones : deux bâtiments, deux arrivées d'électricité. On peut demander à Kubernetes de répartir.</p>
+<pre class="pseudo">spec:                                          # celui du pod, sous template
+  topologySpreadConstraints:
+    - maxSkew: 1                               # un écart d'une péniche, au plus
+      topologyKey: topology.kubernetes.io/zone # entre les zones
+      whenUnsatisfiable: ScheduleAnyway        # si c'est impossible, tant pis, loge-la
+      labelSelector:
+        matchLabels: { app: billetterie }</pre>
+<p><code>ScheduleAnyway</code> est important. L'autre choix, <code>DoNotSchedule</code>, refuserait de loger tout le monde sur une seule rive… pendant la révision de l'autre, justement.</p>
+
+<h3>5. Et si elle tombe sans prévenir ?</h3>
+<p>Dans un cluster <code>kind</code>, chaque machine est un conteneur Docker. On peut donc en débrancher une, pour voir. Ne fais pas ça au travail.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 2\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }\\n"},"avant":"kubectl apply -f deployment.yaml\\nsleep 20"}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">docker stop quai-worker
+sleep 90
+kubectl get nodes
+kubectl get pods</pre>
+<div class="at-vu at-java at-kube" data-dit="NotReady, mais ses pods ont l'air d'aller bien"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ docker stop quai-worker
+</span><span class="bd-dit">quai-worker
+</span><span class="bd-invite">$ sleep 90
+</span><span class="bd-invite">$ kubectl get nodes
+</span><span class="bd-dit">NAME                 STATUS     ROLES           AGE   VERSION
+quai-control-plane   Ready      control-plane   11m   v1.37.0
+quai-worker          NotReady   &lt;none&gt;          11m   v1.37.0
+quai-worker2         Ready      &lt;none&gt;          11m   v1.37.0
+</span><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME                           READY   STATUS    RESTARTS   AGE
+billetterie-64464f5f74-5bsrn   1/1     Running   0          114s
+billetterie-64464f5f74-765kh   1/1     Running   0          114s
+</span></pre></div>
+<figure class="kb-port"><figcaption>Le quai ne répond plus</figcaption><div class="kb-quais"><section class="kb-quai kb-muette"><p class="kb-titre">quai-worker <span class="kb-zone">rive-gauche, muette</span></p><ul><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-64464f5f74-5bsrn</span><span class="kb-etat">Running, pas encore prête · billetterie:1.1</span></li></ul></section><section class="kb-quai"><p class="kb-titre">quai-worker2 <span class="kb-zone">rive-droite</span></p><ul><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-64464f5f74-765kh</span><span class="kb-etat">prête · billetterie:1.1</span></li></ul></section></div></figure>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Il faut presque une minute pour que le silence soit remarqué : <code>NotReady</code>. Aussitôt, le Service n'envoie plus personne là-bas. Mais Kubernetes attend encore <strong>cinq minutes</strong> avant de recréer les péniches ailleurs : et si la machine revenait ? Pendant ce temps, celles de l'autre rive font tout le travail. D'où l'intérêt d'en avoir assez.</p>
+
+<h3>6. Une de plus que nécessaire</h3>
+<pre class="pseudo">la foule demande 3 péniches     # alors on en veut 4 ou 5
+le travail remplit 2 machines   # alors on en loue 3
+une zone peut s'éteindre        # alors on répartit sur 2 ou 3 zones
+le pilotage aussi peut tomber   # 3 postes de pilotage, ou un service géré</pre>
+<p>Retiens la question à poser à toute installation : <strong>« si je débranche celle-ci, là, maintenant, que se passe-t-il ? »</strong> La bonne réponse est : rien.</p>`,
+  exercises: [
+    { type: "qcm", q: "Que fait <code>kubectl drain quai-worker</code> ?", opts: ["Il ferme la machine aux nouveaux pods, et renvoie ceux qui y sont", "Il efface la machine", "Il redémarre la machine", "Il vide le disque de la machine, et il en fait une sauvegarde"], a: 0, exp: "<code>cordon</code> ferme seulement. <code>drain</code> ferme et vide." },
+    { type: "qcm", q: "Après la révision, comment rouvrir la machine ?", opts: ["<code>kubectl uncordon quai-worker</code>", "<code>kubectl undrain quai-worker</code>", "<code>kubectl start quai-worker</code>", "Elle se rouvre toute seule, au bout de cinq minutes"], a: 0, exp: "<em>Uncordon</em> : enlever le cordon." },
+    { type: "vf", q: "Après <code>uncordon</code>, les anciens pods reviennent d'eux-mêmes sur la machine.", a: false, exp: "Personne ne les déplace. Les prochains pods créés pourront y aller." },
+    { type: "qcm", q: "À quoi sert <code>--ignore-daemonsets</code> ?", opts: ["À laisser sur place les pods qui font partie de la machine", "À effacer les pods oubliés", "À aller plus vite", "À ignorer les messages d'erreur, pour garder le moral"], a: 0, exp: "Comme <code>kindnet</code> : un par machine, toujours." },
+    { type: "qcm", q: "Que garantit un PodDisruptionBudget ?", opts: ["Qu'il reste assez de pods pendant une opération prévue", "Que les machines ne tombent jamais", "Que les pods redémarrent plus vite", "Que le budget du mois ne sera pas dépassé, pannes comprises"], a: 0, exp: "Il retient <code>drain</code>, pas la foudre." },
+    { type: "input", q: "« Laisse-m'en au moins deux » s'écrit <code>______: 2</code>.", a: ["minAvailable"], ph: "« disponibles au minimum »", exp: "Ou bien <code>maxUnavailable: 1</code>." },
+    { type: "qcm", q: "Trois pods, et <code>minAvailable: 3</code>. Que fait <code>drain</code> ?", opts: ["Il attend pour toujours", "Il passe outre", "Il vide la machine en trois fois", "Il propose d'acheter une quatrième machine, moins chère"], a: 0, exp: "Aucun départ n'est jamais permis. Un PDB trop strict bloque toutes les révisions." },
+    { type: "vf", q: "Un PDB protège contre une panne de courant.", a: false, exp: "Seulement contre les départs prévus. Contre la panne : plusieurs machines, plusieurs zones." },
+    { type: "qcm", q: "« Cannot evict pod as it would violate the pod's disruption budget ». Que fais-tu ?", opts: ["J'attends : <code>drain</code> réessaie tout seul", "J'efface le PDB", "J'éteins la machine", "J'efface les pods à la main, puisqu'ils refusent d'obéir"], a: 0, exp: "Dès qu'une remplaçante est prête, il continue." },
+    { type: "qcm", q: "Pourquoi répartir les pods entre deux zones ?", opts: ["Une zone peut tomber tout entière", "C'est plus rapide", "C'est obligatoire", "Parce que les visiteurs d'une rive ne peuvent pas traverser le canal"], a: 0, exp: "Deux bâtiments, deux arrivées d'électricité." },
+    { type: "qcm", q: "<code>whenUnsatisfiable: ScheduleAnyway</code> : que demandes-tu ?", opts: ["De répartir si possible, et de loger quand même sinon", "De refuser le pod si ce n'est pas parfait", "De planifier les pods la nuit", "De loger tous les pods sur la même machine, par simplicité"], a: 0, exp: "Pendant une révision, mieux vaut une rive chargée que des pods dehors." },
+    { type: "qcm", q: "Une machine tombe d'un coup. Après combien de temps Kubernetes recrée-t-il ses pods ailleurs, par défaut ?", opts: ["Cinq à six minutes", "Une seconde", "Une heure", "Jamais, tant que quelqu'un ne l'a pas demandé par écrit"], a: 0, exp: "Une minute pour remarquer le silence, puis cinq de patience." },
+    { type: "vf", q: "Dès qu'une machine est <code>NotReady</code>, le Service cesse d'envoyer des visiteurs à ses pods.", a: true, exp: "Il n'attend pas les cinq minutes, lui." },
+    { type: "input", q: "Une machine fermée affiche <code>Ready,______</code>.", a: ["SchedulingDisabled"], ph: "deux mots collés : <em>scheduling</em>, <em>disabled</em>", exp: "Elle tourne, mais plus aucun nouveau pod n'y monte." },
+    { type: "qcm", q: "La foule demande trois pods. Combien en prévois-tu, au moins ?", opts: ["Quatre", "Trois", "Deux", "Trente, car un petit prix vaut mieux qu'une grande peur"], a: 0, exp: "Un de plus que nécessaire, pour en perdre un sans bruit." }
+  ],
+  final: {
+    title: "Exercice final — La crèche de garde",
+    intro: `<p>Le site d'inscription d'une crèche tourne sur deux machines. Deux pods, tous les deux sur la première : Kubernetes les a mis là il y a six mois. Mardi, le fournisseur met à jour la première machine. Le PDB dit <code>minAvailable: 2</code>.</p>`,
+    questions: [
+      { type: "qcm", q: "Que va-t-il se passer mardi ?", opts: ["La mise à jour va rester bloquée", "Le site sera coupé une minute", "Tout se passera bien", "Le fournisseur déplacera lui-même les deux pods, avec précaution"], a: 0, exp: "Aucun des deux n'a le droit de partir." },
+      { type: "qcm", q: "Quelle est la correction la plus simple ?", opts: ["Passer à trois pods, avec <code>minAvailable: 2</code>", "Enlever le PDB", "Refuser toutes les mises à jour", "Passer à un seul pod, pour qu'il n'y ait plus rien à répartir"], a: 0, exp: "Un peut partir, deux restent." },
+      { type: "qcm", q: "Et pour que les pods ne soient plus tous au même endroit ?", opts: ["<code>topologySpreadConstraints</code>", "<code>readinessProbe</code>", "<code>resources</code>", "Un mot gentil dans le nom du Deployment, comme <code>a-repartir</code>"], a: 0, exp: "Un écart d'un pod au plus, entre les deux machines." },
+      { type: "input", q: "Avant la mise à jour, on vide la machine avec <code>kubectl ______</code>.", a: ["drain"], ph: "cinq lettres, « vidanger »", exp: "Et on la rouvre ensuite avec <code>uncordon</code>." },
+      { type: "vf", q: "Avec deux machines et trois pods bien répartis, la perte soudaine d'une machine laisse au moins un pod debout.", a: true, exp: "Un seul, au pire. Est-ce assez ? C'est la question de la leçon." }
+    ],
+    solution: `<pre class="pseudo">replicas: 3                     # un de plus que nécessaire
+minAvailable: 2                 # un seul départ à la fois
+topologySpreadConstraints:      # jamais tous au même endroit
+  - { maxSkew: 1, topologyKey: kubernetes.io/hostname, whenUnsatisfiable: ScheduleAnyway,
+      labelSelector: { matchLabels: { app: creche } } }</pre>
+<p>Le fournisseur n'a plus qu'à faire ses mises à jour. Personne ne recevra de coup de téléphone.</p>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-18-1", title: "La révision de quatorze heures", level: 3,
+      statement: `À quatorze heures, <code>quai-worker</code> part en révision. Mais les trois billetteries y sont <strong>toutes</strong> amarrées. Et cinquante visiteurs arrivent chaque seconde.
+<br><br>1. Dans <code>deployment.yaml</code>, demande une répartition <strong>entre les zones</strong>, avec un écart d'une péniche au plus.
+<br>2. Dans <code>pdb.yaml</code>, Driss a été un peu trop prudent : avec son réglage, la révision n'aura jamais lieu. Corrige : il doit toujours rester <strong>deux</strong> billetteries.
+<br>3. Dans le terminal : envoie les fichiers, <strong>vide</strong> <code>quai-worker</code>, puis <strong>rouvre</strong>-la.
+<br><br>Personne ne doit repartir sans réponse. La page videra ensuite l'autre machine, pour vérifier.`,
+      atelier: { depart: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          readinessProbe:
+            httpGet:
+              path: /prete
+              port: 8080
+            periodSeconds: 2
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+`, "pdb.yaml": `apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: billetterie
+spec:
+  minAvailable: 3
+  selector:
+    matchLabels:
+      app: billetterie
+`, "terminal": `kubectl apply -f deployment.yaml -f pdb.yaml
+kubectl get pods -o wide
+kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data --timeout=10s
+` }, kube: { caches: { "avant.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: billetterie }\nspec:\n  replicas: 3\n  selector: { matchLabels: { app: billetterie } }\n  template:\n    metadata: { labels: { app: billetterie } }\n    spec: { containers: [{ name: web, image: 'billetterie:1.1', readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 }, lifecycle: { preStop: { sleep: { seconds: 5 } } } }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n" }, avant: "kubectl cordon quai-worker2\nkubectl apply -f avant.yaml\nsleep 30\nkubectl uncordon quai-worker2", charge: { service: "billetterie", par: [[0, 50]] } },
+        buts: [
+          ["quai-worker a été vidée, jusqu'au bout", e => e.dit(/kubectl drain quai-worker /, /node\/quai-worker drained/)],
+          ["elle est rouverte", e => { const n = e.objet("node", "quai-worker"); return e.essaie(/drain/) && !n.spec.unschedulable; }],
+          ["personne n'est reparti sans réponse", e => e.dit(/kubectl drain/, /drained/) && e.perdues === 0],
+          ["il reste toujours deux billetteries, et un départ reste possible", e => { const b = e.objets("pdb")[0]; return !!b && b.status.desiredHealthy === 2 && b.status.disruptionsAllowed === 1; }],
+          ["relancées, elles se partagent entre les deux rives", async e => { await e.jouer("kubectl rollout restart deployment/billetterie"); await e.attendre(90); const q = e.pods("app=billetterie").map(p => p.spec.nodeName), d = e.objet("deployment", "billetterie"); return q.length === 3 && new Set(q).size === 2 && (d.spec.template.spec.topologySpreadConstraints || []).some(t => t.topologyKey === "topology.kubernetes.io/zone" && t.maxSkew === 1); }],
+          ["la page vide l'autre machine : toujours personne de perdu", async e => { const foule = e.charger("billetterie", 50, 150); await e.jouer("kubectl drain quai-worker2 --ignore-daemonsets --delete-emptydir-data --timeout=140s"); const r = await foule; return r.perdues === 0 && e.prets("app=billetterie") === 3 && !e.pods("app=billetterie").some(p => p.spec.nodeName === "quai-worker2"); }]
+        ],
+        faux: [
+          ["pdb.yaml", "minAvailable: 2", "minAvailable: 3"],
+          ["pdb.yaml", "minAvailable: 2", "minAvailable: 1"],
+          ["deployment.yaml", "      topologySpreadConstraints:\n        - maxSkew: 1\n          topologyKey: topology.kubernetes.io/zone\n          whenUnsatisfiable: ScheduleAnyway\n          labelSelector:\n            matchLabels:\n              app: billetterie\n", ""],
+          ["deployment.yaml", "whenUnsatisfiable: ScheduleAnyway", "whenUnsatisfiable: DoNotSchedule"],
+          ["terminal", "kubectl uncordon quai-worker", "kubectl get nodes"],
+          ["terminal", " --delete-emptydir-data --timeout=120s\nkubectl uncordon", " --delete-emptydir-data --timeout=3s\nkubectl uncordon"]
+        ] },
+      solution: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: billetterie
+      containers:
+        - name: web
+          image: billetterie:1.1
+          readinessProbe:
+            httpGet:
+              path: /prete
+              port: 8080
+            periodSeconds: 2
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+`, "pdb.yaml": `apiVersion: policy/v1
+kind: PodDisruptionBudget
+metadata:
+  name: billetterie
+spec:
+  minAvailable: 2
+  selector:
+    matchLabels:
+      app: billetterie
+`, "terminal": `kubectl apply -f deployment.yaml -f pdb.yaml
+kubectl rollout status deployment/billetterie
+kubectl get pods -o wide
+kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data --timeout=120s
+kubectl uncordon quai-worker
+` },
+      hints: ["<code>topologySpreadConstraints</code> se place dans le <code>spec</code> du pod, au même niveau que <code>containers</code>. Recopie le modèle de la leçon.","Trois billetteries, deux qui restent : <code>minAvailable: 2</code>. Avec 3, <code>drain</code> attend pour toujours : aucune n'a le droit de partir.","Attends la fin de la relève avant de vider : <code>kubectl rollout status deployment/billetterie</code>. Puis <code>drain</code>, avec ses deux options, et enfin <code>kubectl uncordon quai-worker</code>."],
+      vrai: {"etapes":["Passe ta billetterie à trois exemplaires, avec son PDB et sa répartition entre les zones.","<code>kubectl drain quai-worker --ignore-daemonsets --delete-emptydir-data</code>, et regarde les pods déménager. Puis <code>kubectl uncordon quai-worker</code>.","Plus brutal : <code>docker stop quai-worker</code>. Chronomètre le passage à <code>NotReady</code>, puis l'arrivée de nouveaux pods. <code>docker start quai-worker</code> la ramène."],"voir":"tu as perdu une machine, exprès, et ton site n'a pas cessé de répondre."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>
