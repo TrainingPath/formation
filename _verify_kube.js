@@ -55,7 +55,7 @@ async function vrai() {
 async function cloudInit() {
   const D = fs.mkdtempSync(path.join(require("os").tmpdir(), "machine-")); let n = 0;
   for (const L of LECONS) for (const [nom, x, ...T] of [...L.exemples.map((e, i) => ["leçon " + L.nom + ", exemple " + (i + 1), e.x, e.F]), ...L.ateliers.map(t => [t.id, t.a.kube, t.F, t.S, ...t.a.faux.map(([f, de, vers]) => ({ ...t.S, [f]: t.S[f].replace(de, () => vers) }))])]) if (x.machine) for (const F of T) {
-    fs.writeFileSync(path.join(D, x.machine), F[x.machine]); const r = require("child_process").spawnSync("cloud-init", ["schema", "-c", x.machine], { cwd: D, encoding: "utf8" }), dit = (r.stdout + r.stderr).trim(), ici = (await O.faire({ F, x })).lignes[1].texte.trim(); n++; if (dit !== ici) ko.push(nom + " : cloud-init dit « " + dit + " », la page « " + ici + " »");
+    fs.writeFileSync(path.join(D, x.machine), F[x.machine]); const r = require("child_process").spawnSync("cloud-init", ["schema", "-c", x.machine], { cwd: D, encoding: "utf8" }), dit = (r.stdout + r.stderr).replace(/^\d{4}-.*\[WARNING\].*\n?/gm, "").trim(), ici = (await O.faire({ F, x })).lignes[1].texte.trim(); n++; if (dit !== ici) ko.push(nom + " : cloud-init dit « " + dit + " », la page « " + ici + " »");
   }
   fs.rmSync(D, { recursive: true }); if (!n) ko.push("aucun fichier de machine"); console.log("cloud-init : " + n + " fichiers relus");
 }
