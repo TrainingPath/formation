@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 17</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 17,
+  title: "Dix heures, encore",
+  subtitle: "Des péniches qui s'ajoutent toutes seules quand la foule arrive. Et pourquoi, ce jour-là, ça ne suffit pas.",
+  theory: `
+<h3>1. Compter les visiteurs à la place de Driss</h3>
+<p>Un mardi de mars, deux péniches suffisent. Un samedi de vente, il en faut dix. Quelqu'un pourrait regarder la foule toute la journée, et changer <code>replicas</code> à la main. Tu devines la suite : c'est encore un travail de machine.</p>
+<p>Il s'appelle <strong>HorizontalPodAutoscaler</strong>, ou HPA. « Horizontal », parce qu'il ajoute des péniches côte à côte, au lieu d'agrandir celles qui sont là.</p>
+
+<h3>2. Un minimum, un maximum, une cible</h3>
+<p>Ici, la foule passe de 10 à 150 visiteurs par seconde, au bout d'une minute.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, resources: { requests: { cpu: 200m, memory: 96Mi }, limits: { cpu: 500m, memory: 192Mi } }, readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n"},"avant":"kubectl apply -f deployment.yaml\\nsleep 90","charge":{"service":"billetterie","par":[[0,10],[60,150]]},"vue":false}}'>
+<p class="at-nom">hpa.yaml</p><pre class="pseudo" data-f="hpa.yaml">apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billetterie
+spec:
+  scaleTargetRef:                  # qui régler ?
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billetterie
+  minReplicas: 2                   # jamais moins
+  maxReplicas: 10                  # jamais plus : c'est aussi un plafond pour la facture
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60   # en moyenne, 60 % de ce que chacune a réservé</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f hpa.yaml
+sleep 50
+kubectl get hpa
+sleep 50
+kubectl get hpa
+sleep 60
+kubectl get hpa</pre>
+<div class="at-vu at-java at-kube" data-dit="Deux, puis plus, puis assez"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f hpa.yaml
+</span><span class="bd-dit">horizontalpodautoscaler.autoscaling/billetterie created
+</span><span class="bd-invite">$ sleep 50
+</span><span class="bd-invite">$ kubectl get hpa
+</span><span class="bd-dit">NAME          REFERENCE                TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+billetterie   Deployment/billetterie   cpu: 13%/60%   2         10        2          50s
+</span><span class="bd-invite">$ sleep 50
+</span><span class="bd-invite">$ kubectl get hpa
+</span><span class="bd-dit">NAME          REFERENCE                TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+billetterie   Deployment/billetterie   cpu: 145%/60%   2         10        5          100s
+</span><span class="bd-invite">$ sleep 60
+</span><span class="bd-invite">$ kubectl get hpa
+</span><span class="bd-dit">NAME          REFERENCE                TARGETS        MINPODS   MAXPODS   REPLICAS   AGE
+billetterie   Deployment/billetterie   cpu: 54%/60%   2         10        7          2m40s
+</span><span class="bd-temps">Pendant ce temps : 16013 demandes, 16013 servies, 0 perdue.
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>La colonne <code>TARGETS</code> dit tout : à gauche ce qu'on mesure, à droite ce qu'on vise. Au-dessus, il ajoute. En dessous, il enlève.</p>
+
+<h3>3. Son calcul</h3>
+<pre class="pseudo">il en faut = nombre actuel × mesuré ÷ visé     # arrondi au-dessus
+2 × 140 ÷ 60 = 4,7                             # donc 5
+requests: { cpu: 200m }                        # obligatoire : 60 % de quoi, sinon ?
+TARGETS  cpu: &lt;unknown&gt;/60%                    # sans requests, il ne sait pas calculer</pre>
+<p>Et un piège : s'il règle le nombre, <strong>enlève <code>replicas</code> du Deployment</strong>. Sinon, à chaque <code>kubectl apply</code>, ton fichier le remet à deux, en pleine foule.</p>
+
+<h3>4. Mais il arrive en retard</h3>
+<p>Il mesure toutes les quinze secondes. La mesure a déjà quelques secondes de retard. Il commande. Les péniches arrivent, ouvrent, se déclarent prêtes. En tout, <strong>une à trois minutes</strong>. Pour une foule qui grossit doucement, c'est parfait. Mais la vente ouvre à dix heures pile.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, resources: { requests: { cpu: 200m, memory: 96Mi }, limits: { cpu: 500m, memory: 192Mi } }, readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 } }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n---\\napiVersion: autoscaling/v2\\nkind: HorizontalPodAutoscaler\\nmetadata: { name: billetterie }\\nspec:\\n  scaleTargetRef: { apiVersion: apps/v1, kind: Deployment, name: billetterie }\\n  minReplicas: 2\\n  maxReplicas: 10\\n  metrics: [{ type: Resource, resource: { name: cpu, target: { type: Utilization, averageUtilization: 60 } } }]\\n"},"avant":"kubectl apply -f deployment.yaml\\nsleep 90","maintenant":"2027-06-05T09:55+02:00","charge":{"service":"billetterie","par":[[0,10],[300,500]]},"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">date +%H:%M
+kubectl get deployment billetterie
+sleep 420                          # dix heures passent
+date +%H:%M
+kubectl get deployment billetterie</pre>
+<div class="at-vu at-java at-kube" data-dit="Dix péniches… deux minutes trop tard"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ date +%H:%M
+</span><span class="bd-dit">09:56
+</span><span class="bd-invite">$ kubectl get deployment billetterie
+</span><span class="bd-dit">NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+billetterie   2/2     2            2           94s
+</span><span class="bd-invite">$ sleep 420
+</span><span class="bd-invite">$ date +%H:%M
+</span><span class="bd-dit">10:03
+</span><span class="bd-invite">$ kubectl get deployment billetterie
+</span><span class="bd-dit">NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+billetterie   10/10   10           10          8m36s
+</span><span class="bd-temps">Pendant ce temps : 66250 demandes, 60175 servies, 6075 perdues.
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Regarde la dernière ligne : ce sont des gens qui attendaient depuis trois mois.</p>
+
+<h3>5. Préparer avant l'heure</h3>
+<p>L'autoscaler suit la foule, il ne la devine pas. Or toi, tu <strong>sais</strong> : la vente ouvre à dix heures, c'est écrit sur l'affiche. Alors, à dix heures moins le quart, on remonte le minimum.</p>
+<pre class="pseudo">minReplicas: 2     # un mardi de mars
+minReplicas: 6     # samedi, dès 9 h 45 : elles attendent la foule, et non l'inverse
+maxReplicas: 10    # l'autoscaler ajoute le reste, si besoin</pre>
+<p>On le fait à la main, ou avec une tâche programmée (leçon 21). Ce n'est pas tricher : c'est ce que font tous les sites de billets du monde.</p>
+
+<h3>6. Redescendre, sans se presser</h3>
+<p>Quand la foule s'en va, il attend <strong>cinq minutes</strong> avant d'enlever quoi que ce soit. Un creux d'une minute, puis une nouvelle vague : il aurait l'air malin.</p>
+<p>Dernière limite : les péniches ont besoin de quais. Si les machines sont pleines, les nouvelles restent <code>Pending</code>. Dans le cloud, un autre assistant loue alors des machines de plus, mais il lui faut plusieurs minutes. Raison de plus pour préparer l'heure.</p>`,
+  exercises: [
+    { type: "qcm", q: "Que fait un HorizontalPodAutoscaler ?", opts: ["Il change le nombre de pods selon la charge", "Il agrandit chaque pod", "Il déplace les pods vers des machines plus larges", "Il répartit les visiteurs selon leur pays et leur langue"], a: 0, exp: "Plus de monde, plus de péniches." },
+    { type: "input", q: "Son nombre minimum s'écrit <code>______: 2</code>.", a: ["minReplicas"], ph: "deux mots collés, le second avec une majuscule", exp: "Et <code>maxReplicas</code> pour le maximum." },
+    { type: "qcm", q: "<code>averageUtilization: 60</code> : 60 % de quoi ?", opts: ["De ce que chaque pod a réservé", "De la puissance de la machine", "Du nombre maximum de pods", "Des visiteurs du jour, comparés à ceux de la veille"], a: 0, exp: "De ses <code>requests</code>. D'où leur importance." },
+    { type: "qcm", q: "<code>TARGETS</code> affiche <code>&lt;unknown&gt;/60%</code>. Quelle est la cause la plus courante ?", opts: ["Le Deployment n'a pas de <code>requests</code>", "Il n'y a pas assez de visiteurs", "Le maximum est trop grand", "L'autoscaler est en congé, et il reviendra lundi matin"], a: 0, exp: "Sans réservation, pas de pourcentage." },
+    { type: "qcm", q: "Trois pods tournent à 120 %, la cible est 60 %. Combien en demande-t-il ?", opts: ["6", "3", "4", "12, parce que 120 est dix fois plus grand que 12"], a: 0, exp: "3 × 120 ÷ 60." },
+    { type: "qcm", q: "Pourquoi enlever <code>replicas</code> du Deployment ?", opts: ["Pour qu'un <code>apply</code> ne remette pas l'ancien nombre", "Parce que c'est interdit", "Pour alléger le fichier", "Pour que les pods puissent se reproduire librement"], a: 0, exp: "Un seul commandant par nombre." },
+    { type: "vf", q: "L'autoscaler réagit dans la seconde.", a: false, exp: "Une à trois minutes, le temps de mesurer, de commander et d'ouvrir." },
+    { type: "qcm", q: "Une foule de 500 visiteurs par seconde arrive à dix heures pile. Que faut-il faire ?", opts: ["Remonter le minimum avant dix heures", "Rien, l'autoscaler s'en occupe", "Baisser la cible à 1 %", "Fermer le site jusqu'à ce que la foule se décourage"], a: 0, exp: "On sait quand elle arrive : on l'attend." },
+    { type: "qcm", q: "À quoi sert <code>maxReplicas</code> ?", opts: ["À plafonner la facture, et la place prise", "À accélérer la montée", "À choisir la machine", "À donner un objectif à l'équipe, pour la fin du trimestre"], a: 0, exp: "Sans lui, une attaque ou une erreur louerait tout le cloud." },
+    { type: "vf", q: "Dès que la foule baisse, il enlève des pods à la seconde.", a: false, exp: "Il attend cinq minutes, au cas où elle reviendrait." },
+    { type: "qcm", q: "L'autoscaler demande dix pods, et trois restent <code>Pending</code>. Que se passe-t-il ?", opts: ["Les machines sont pleines", "L'image est introuvable", "Le minimum est trop haut", "Les trois derniers pods ont choisi d'attendre la prochaine vente"], a: 0, exp: "Des péniches, oui, mais il faut des quais." },
+    { type: "input", q: "Sans <code>______</code> sous <code>resources</code>, pas de pourcentage, donc pas d'autoscaler.", a: ["requests"], ph: "huit lettres, leçon 16", exp: "<code>requests: { cpu: 200m }</code>" },
+    { type: "vf", q: "L'autoscaler est utile pour une foule qui grossit doucement.", a: true, exp: "C'est là qu'il est parfait : personne ne s'en aperçoit." },
+    { type: "qcm", q: "« Horizontal » veut dire :", opts: ["plus de pods", "des pods plus gros", "des pods couchés", "des pods rangés par ordre alphabétique, de gauche à droite"], a: 0, exp: "L'inverse, « vertical », serait de donner plus de place à chacun." },
+    { type: "qcm", q: "Après la vente, que fait-on du minimum ?", opts: ["On le redescend", "On le laisse à dix pour toujours", "On efface l'autoscaler", "On le remonte encore, au cas où une deuxième vente commencerait"], a: 0, exp: "Chaque péniche au repos se paie." }
+  ],
+  final: {
+    title: "Exercice final — Le match de minuit",
+    intro: `<p>Un site de scores en direct. D'habitude, 20 visiteurs par seconde. Ce soir, match à 21 h. La foule grossit dès 20 h 30, doucement. Puis, au coup de sifflet final, tout le monde recharge la page à la même seconde.</p>`,
+    questions: [
+      { type: "qcm", q: "De 20 h 30 à 21 h, l'autoscaler seul suffit-il ?", opts: ["Oui, la montée est douce", "Non, jamais", "Seulement si le maximum est infini", "Oui, mais à condition que l'équipe locale gagne le match"], a: 0, exp: "Il a le temps de mesurer et d'ajouter." },
+      { type: "qcm", q: "Et au coup de sifflet final ?", opts: ["Il faut avoir remonté le minimum avant", "Il suffit encore", "Il faut couper le site", "Il faut demander aux spectateurs de recharger la page chacun son tour"], a: 0, exp: "Une seconde, c'est trop court pour lui." },
+      { type: "qcm", q: "Comment savoir combien de pods prévoir ?", opts: ["En mesurant le dernier match, et en ajoutant une marge", "En mettant mille", "En doublant le chiffre de la veille", "En demandant au capitaine, qui connaît bien ses supporters"], a: 0, exp: "Les mesures passées sont la meilleure boussole." },
+      { type: "input", q: "Le champ à remonter avant la fin du match : <code>______</code>.", a: ["minReplicas"], ph: "le minimum", exp: "Et on le redescend après." },
+      { type: "vf", q: "Une heure après le match, l'autoscaler aura rendu les pods en trop.", a: true, exp: "Cinq minutes de calme, puis il redescend jusqu'au minimum." }
+    ],
+    solution: `<pre class="pseudo">20 h 15   # minReplicas: 2 → 8, avant la foule
+20 h 30   # la montée douce : l'autoscaler complète si besoin
+22 h 50   # le coup de sifflet : elles sont déjà là
+23 h 30   # minReplicas: 2. Cinq minutes plus tard, tout le monde dort</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-17-1", title: "La vente de dix heures", level: 3,
+      statement: `Il est <strong>9 h 55</strong>. Les premiers curieux arrivent dans une minute : dix par seconde. À dix heures pile, ils seront <strong>cinq cents</strong>.
+<br><br>1. Dans <code>deployment.yaml</code>, chaque billetterie réserve <code>200m</code> de calcul, et plafonne à <code>500m</code>. À <code>500m</code>, elle sert cent visiteurs par seconde.
+<br>2. Dans <code>hpa.yaml</code>, règle l'autoscaler : il s'occupe du Deployment <code>billetterie</code>, vise <strong>60 %</strong>, et ne dépasse pas <strong>10</strong>.
+<br>3. Choisis le <strong>minimum</strong> : personne ne doit repartir sans réponse. Mais chaque péniche se paie : pas plus de <strong>6</strong> d'avance.
+<br>4. Et demande-toi qui commande le nombre de péniches, désormais. En pleine foule, la page renverra ton <code>deployment.yaml</code>.
+<br><br>Le compte des visiteurs est sous la réponse.`,
+      atelier: { depart: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          readinessProbe:
+            httpGet:
+              path: /prete
+              port: 8080
+            periodSeconds: 2
+`, "hpa.yaml": `apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billetterie
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billetterie
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+`, "terminal": `kubectl apply -f deployment.yaml -f hpa.yaml
+sleep 60
+kubectl get hpa
+sleep 540
+kubectl get hpa
+` }, kube: { caches: { "service.yaml": "apiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n" }, avant: "kubectl apply -f service.yaml", maintenant: "2027-06-05T09:55+02:00", charge: { service: "billetterie", par: [[0, 0], [60, 10], [300, 500]] } },
+        buts: [
+          ["chaque billetterie réserve 200m, et plafonne à 500m", e => { const d = e.objet("deployment", "billetterie"), r = d && d.spec.template.spec.containers[0].resources || {}; return !!r.requests && !!r.limits && e.W.q(r.requests.cpu) === 0.2 && e.W.q(r.limits.cpu) === 0.5; }],
+          ["l'autoscaler sait mesurer, vise 60 %, et s'arrête à dix", e => { const h = e.objet("hpa", "billetterie"), m = h && h.spec.metrics[0]; return !!h && h.spec.maxReplicas === 10 && !!m && !!m.resource && m.resource.name === "cpu" && m.resource.target.averageUtilization === 60 && ((h.status.currentMetrics || [])[0] || {}).resource !== undefined; }],
+          ["pas plus de six péniches payées d'avance", e => { const h = e.objet("hpa", "billetterie"); return !!h && h.spec.minReplicas <= 6; }],
+          ["personne n'est reparti sans réponse, avant comme après dix heures", e => e.servies > 100000 && e.perdues <= 5],
+          ["après dix heures, il en a ajouté de lui-même", e => { const h = e.objet("hpa", "billetterie"); return !!h && e.prets("app=billetterie") > h.spec.minReplicas; }],
+          ["en pleine foule, renvoyer deployment.yaml ne fait débarquer personne", async e => { const n = e.prets("app=billetterie"); await e.jouer("kubectl apply -f deployment.yaml"); await e.attendre(8); return n > 3 && e.prets("app=billetterie") >= n; }]
+        ],
+        faux: [
+          ["hpa.yaml", "minReplicas: 6", "minReplicas: 2"],
+          ["hpa.yaml", "minReplicas: 6", "minReplicas: 9"],
+          ["hpa.yaml", "maxReplicas: 10", "maxReplicas: 4"],
+          ["deployment.yaml", "            requests:\n              cpu: 200m\n            limits:\n              cpu: 500m", "            limits:\n              memory: 256Mi"],
+          ["deployment.yaml", "spec:\n  selector:", "spec:\n  replicas: 2\n  selector:"],
+          ["hpa.yaml", "    name: billetterie\n  minReplicas", "    name: billeterie\n  minReplicas"]
+        ] },
+      solution: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          readinessProbe:
+            httpGet:
+              path: /prete
+              port: 8080
+            periodSeconds: 2
+          resources:
+            requests:
+              cpu: 200m
+            limits:
+              cpu: 500m
+`, "hpa.yaml": `apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billetterie
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billetterie
+  minReplicas: 6
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+`, "terminal": `kubectl apply -f deployment.yaml -f hpa.yaml
+sleep 60
+kubectl get hpa
+sleep 540
+kubectl get hpa
+` },
+      hints: ["Lance tel quel, et lis <code>TARGETS</code> : <code>&lt;unknown&gt;</code>. Sans <code>requests</code>, l'autoscaler est aveugle. <code>resources</code> se place au niveau de <code>image</code>.","Fais le calcul : cinq cents visiteurs par seconde, cent par péniche. Combien en faut-il, à la seconde où dix heures sonnent ?","Le nombre est maintenant réglé par l'autoscaler. Dans <code>deployment.yaml</code>, la ligne <code>replicas: 2</code> lui couperait l'herbe sous le pied : enlève-la."],
+      vrai: {"etapes":["metrics-server tourne sur ton cluster (leçon 16). Envoie ton Deployment, avec ses <code>resources</code>, et ton autoscaler.","Dans un terminal : <code>kubectl get hpa --watch</code>. Dans un autre, crée une petite foule : <code>kubectl run foule --image=busybox:1.37 -- sh -c \"while true; do wget -qO- http://billetterie > /dev/null; done\"</code>.","Attends deux minutes. Puis arrête-la : <code>kubectl delete pod foule</code>, et chronomètre la descente."],"voir":"tu as vu le nombre de pods monter, puis redescendre, cinq minutes après le calme."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>
