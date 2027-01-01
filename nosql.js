@@ -248,36 +248,11 @@ var NoSql = (function () {
   const source = (MINGO, MONGO, REDIS) => "var OUTIL = (" + OUVRIER + ")((" + MONGO + ")((" + MINGO + ")()), (" + REDIS + ")(), globalThis);";
   if (!PAGE) return { source, LIMITE };
 
-  let ouvrier = null, numero = 0; const attentes = new Map();
-  const charger = n => new Promise((ok, non) => { if (window[n.toUpperCase()]) return ok(); const s = document.createElement("script"); s.src = ICI + n + ".js"; s.onload = () => ok(); s.onerror = () => non(new Error("Le fichier " + n + ".js n'a pas pu être chargé.")); document.head.append(s); });
-  let pret = null; const charge = () => pret || (pret = Promise.all(["mingo", "mongo", "redis"].map(charger)).catch(e => { pret = null; throw e; }));
-  async function demander(m) {
-    await charge();
-    if (!ouvrier) { const u = URL.createObjectURL(new Blob([source(MINGO, MONGO, REDIS) + "\nself.onmessage = async ({ data }) => { try { postMessage({ n: data.n, ...await OUTIL[data.quoi](data) }); } catch (e) { postMessage({ n: data.n, panne: String(e && e.message || e) }); } };"], { type: "text/javascript" })); ouvrier = new Worker(u); URL.revokeObjectURL(u); ouvrier.onmessage = ({ data: r }) => { const a = attentes.get(r.n); if (!a) return; clearTimeout(a.t); attentes.delete(r.n); if (r.panne) a.non(new Error(r.panne)); else a.ok(r); }; ouvrier.onerror = e => { const a = [...attentes.values()].pop(); if (a) a.non(new Error(e.message || "l'ouvrier s'arrête")); }; }
-    return new Promise((ok, non) => { const n = ++numero; attentes.set(n, { ok, non, t: setTimeout(() => { attentes.delete(n); ouvrier.terminate(); ouvrier = null; ok({ boucle: true, lignes: [], points: [] }); }, LIMITE) }); ouvrier.postMessage({ n, ...m }); });
-  }
   const JEUX = { carnet: () => [CARNET(1), CARNET(2)], vide: () => [{}, null], mesures: () => [{ mesures: CARNET.mesures(1440) }, null] }, donnees = x => { const d = x.donnees ?? "carnet"; if (typeof d !== "string") return [d, x.autre || null]; const T = d.split("+").map(k => JEUX[k]()); return [Object.assign({}, ...T.map(t => t[0])), T.every(t => t[1]) ? Object.assign({}, ...T.map(t => t[1])) : null]; };
   const demande = (F, a, buts, largeur) => { const [d, autre] = donnees(a.nosql); return { quoi: "faire", F, x: { ...a.nosql, donnees: undefined, autre: undefined }, donnees: d, autre, buts: (buts || []).map(([t, f]) => [t, String(f)]), largeur }; };
-  const BOUCLE = "Ton code ne s'arrête pas : coupé après " + LIMITE / 1000 + " secondes.";
-
-  /* ---------- le terminal ---------- */
-  function cadre(boite, a) {
-    const t = document.createElement("pre"), C = { java: true, lignes: [], erreurs: [], surLigne: () => {}, pret: Promise.resolve(), hauteur: () => {}, adresse: () => "", calme: async () => {}, aller: async () => {}, sortie: "" }; t.className = "at-terminal at-base"; t.tabIndex = 0; t.setAttribute("aria-label", "Ce que répondent les bases"); boite.append(t);
-    const largeur = () => { const s = document.createElement("span"); s.textContent = "0".repeat(50); t.append(s); const l = s.getBoundingClientRect().width / 50; s.remove(); return l ? Math.max(34, Math.min(80, Math.floor((t.clientWidth - 34) / l))) : 80; };
-    const ajouter = L => L.forEach(l => { if (l.genre === "erreur") C.erreurs.push(l.texte); C.lignes.push(l); t.append(ligne(l)); }), finir = () => { C.sortie = C.lignes.filter(l => l.genre !== "invite").map(l => l.texte).join("\n"); };
-    C.attente = () => { t.textContent = "Les bases s'ouvrent…"; t.classList.add("at-attente"); };
-    C.lancer = async F => { C.lignes.length = C.erreurs.length = 0; let r; try { r = await demander(demande(F, a, null, largeur())); } catch (e) { r = { lignes: [{ genre: "erreur", texte: e.message }] }; } t.classList.remove("at-attente"); t.replaceChildren(); if (r.boucle) r.lignes = [{ genre: "erreur", texte: BOUCLE, aide: "Une boucle tourne sans fin : sa condition ne devient jamais fausse." }]; ajouter(r.lignes); if (!r.lignes.length) t.textContent = "(rien à montrer : aucun ordre)"; finir(); return !r.boucle; };
-    /* Une ligne de plus, après la réponse, pour fouiller soi-même. */
-    if (!a.muet) for (const base of ["mongosh", "redis-cli"].filter(b => b in a.depart)) {
-      const f = document.createElement("form"), i = document.createElement("input"), l = document.createElement("label"), id = "bd" + ++numero, passe = []; let ou = 0; f.className = "at-encore"; l.htmlFor = id; l.textContent = base === "mongosh" ? "carnet>" : "redis>"; i.id = id; i.autocomplete = "off"; i.autocapitalize = "off"; i.spellcheck = false; i.setAttribute("autocorrect", "off"); i.setAttribute("enterkeyhint", "send"); i.placeholder = base === "mongosh" ? "essaie un autre ordre, puis Entrée" : "essaie une autre commande, puis Entrée"; f.append(l, i); boite.append(f);
-      f.addEventListener("submit", async e => { e.preventDefault(); const texte = i.value.trim(); if (!texte || !C.lignes.length) return; passe.push(texte); ou = passe.length; i.value = ""; const r = await demander({ quoi: "encore", base, texte }); ajouter(r.boucle ? [{ genre: "erreur", texte: BOUCLE }] : r.lignes); t.scrollTop = t.scrollHeight; });
-      i.addEventListener("keydown", e => { const d = { ArrowUp: -1, ArrowDown: 1 }[e.key]; if (!d || !passe.length) return; e.preventDefault(); ou = Math.max(0, Math.min(passe.length, ou + d)); i.value = passe[ou] || ""; });
-    }
-    return C;
-  }
-  const ligne = l => { const s = document.createElement("span"); s.className = "bd-" + l.genre; s.textContent = (l.genre === "attention" ? "⚠ " : "") + l.texte + "\n"; if (!l.aide) return s; const f = document.createDocumentFragment(), a = document.createElement("span"); a.className = "bd-aide"; a.textContent = l.aide + "\n"; f.append(s, a); return f; };
-  async function essayer(F, a) { const r = await demander(demande(F, a, a.buts, 80)); return r.boucle ? { points: a.buts.map(([d]) => [d + " (ton code ne s'arrête pas)", false]) } : r; }
-  async function eprouver(a, fichiers) { const F = { ...a.depart, ...fichiers }, y = a.buts ? await essayer(F, a) : { points: [] }, b = document.createElement("div"), C = cadre(b, { ...a, muet: true }); await C.lancer(F); return { points: y.points, erreurs: C.erreurs.slice(), lignes: C.lignes.slice(), texte: C.sortie, html: b.innerHTML }; }
-  return { cadre, essayer, eprouver, ligne, source };
+  /* L'ouvrier et le terminal viennent de l'atelier. */
+  let terminal = null; const T = () => terminal || (terminal = Atelier.terminal({ ici: ICI, fichiers: ["mingo", "mongo", "redis"], source, limite: LIMITE, demande, titre: "Ce que répondent les bases", attente: "Les bases s'ouvrent…", rien: "(rien à montrer : aucun ordre)", boucle: "Une boucle tourne sans fin : sa condition ne devient jamais fausse.",
+    invites: [["mongosh", "carnet>", "essaie un autre ordre, puis Entrée"], ["redis-cli", "redis>", "essaie une autre commande, puis Entrée"]] }));
+  return { cadre: (...a) => T().cadre(...a), essayer: (...a) => T().essayer(...a), eprouver: (...a) => T().eprouver(...a), source };
 })();
 if (typeof module === "object" && module.exports) module.exports = NoSql;
