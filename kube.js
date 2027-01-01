@@ -1,6 +1,6 @@
 /* Kubernetes, dans la page. kube-cluster.js est le cluster, kube-ctl.js est kubectl et son terminal ; ici, la leçon leur parle :
    des fichiers « *.yaml », et un fichier « terminal », des commandes jouées l'une après l'autre. Entre deux commandes, la page attend que le
-   cluster se calme (sauf avant sleep, -w, rollout status et wait). Tout tourne dans un ouvrier, à part ; le temps est celui de la leçon.
+   cluster se calme (sauf avant sleep, -w, rollout status et wait, et juste après un sleep : on a choisi son moment). Tout tourne dans un ouvrier, à part ; le temps est celui de la leçon.
      Atelier.poser({ depart: { "billetterie.yaml": "…", terminal: "kubectl apply -f billetterie.yaml" }, kube: { … }, buts: [["ce qu'on doit voir", e => …], …] }, garde)
      kube : { avant: "des commandes jouées en silence", caches: { "depart.yaml": "…" } (des fichiers que l'élève ne voit pas), maintenant: "2027-06-05T09:55+02:00",
               charge: { service: "billetterie", par: [[0, 20], [60, 300]] } (à partir de la seconde 60, 300 demandes par seconde), vue: false, sansConseil: true,

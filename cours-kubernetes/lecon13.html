@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 13</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 13,
+  title: "Régler sans reconstruire",
+  subtitle: "Un prix, une phrase d'accueil : on les sort de l'image, et on les range dans un ConfigMap.",
+  theory: `
+<h3>1. Le prix change, le programme non</h3>
+<p>Samedi, la place coûte 15 euros. Dimanche, 12. Va-t-on fabriquer une image par jour ? Non : à la leçon 5, on a dit que les réglages viennent de dehors.</p>
+<p>Jusqu'ici, on écrivait <code>PRIX</code> dans le Deployment, sous <code>env</code>. Ça marche. Mais trois programmes ont besoin du même prix : il faut alors le changer à trois endroits, et en oublier un. Kubernetes propose un petit carnet, à part : le <strong>ConfigMap</strong>.</p>
+
+<h3>2. Un carnet de réglages</h3>
+<div class="exemple" data-regle='{"kube":{}}'>
+<p class="at-nom">reglages.yaml</p><pre class="pseudo" data-f="reglages.yaml">apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reglages
+data:                     # « data », et pas « spec »
+  PRIX: "15"              # une clé, et toujours du texte
+  ACCUEIL: Montez à bord !</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f reglages.yaml
+kubectl get configmap reglages -o yaml | head -6</pre>
+<div class="at-vu at-java at-kube" data-dit="Rangé dans le cluster"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f reglages.yaml
+</span><span class="bd-dit">configmap/reglages created
+</span><span class="bd-invite">$ kubectl get configmap reglages -o yaml | head -6
+</span><span class="bd-dit">apiVersion: v1
+data:
+  ACCUEIL: Montez à bord !
+  PRIX: "15"
+kind: ConfigMap
+metadata:
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le guillemet autour de <code>"15"</code> n'est pas un caprice. Sans lui, YAML y voit un nombre, et Kubernetes, qui n'accepte ici que du texte, refuse le fichier.</p>
+
+<h3>3. Le donner aux pods</h3>
+<p>Dans le Deployment, deux façons de faire. <code>envFrom</code> donne <strong>tout</strong> le carnet. <code>valueFrom</code> choisit <strong>une</strong> clé.</p>
+<pre class="pseudo">envFrom:
+  - configMapRef: { name: reglages }        # chaque clé devient une variable
+env:
+  - name: TARIF                             # le nom de la variable, dans le pod
+    valueFrom:
+      configMapKeyRef: { name: reglages, key: PRIX }   # la clé, dans le carnet</pre>
+<div class="exemple" data-regle='{"kube":{"caches":{"reglages.yaml":"apiVersion: v1\\nkind: ConfigMap\\nmetadata: { name: reglages }\\ndata: { PRIX: &#39;15&#39;, ACCUEIL: &#39;Montez à bord !&#39; }\\n","visiteuse.yaml":"apiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n---\\napiVersion: v1\\nkind: Pod\\nmetadata: { name: visiteuse }\\nspec: { containers: [{ name: c, image: &#39;busybox:1.37&#39;, command: [sleep, 1d] }] }\\n"},"avant":"kubectl apply -f reglages.yaml -f visiteuse.yaml","vue":false}}'>
+<p class="at-nom">deployment.yaml</p><pre class="pseudo" data-f="deployment.yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.2
+          envFrom:
+            - configMapRef:
+                name: reglages</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f deployment.yaml
+kubectl exec visiteuse -- wget -qO- http://billetterie</pre>
+<div class="at-vu at-java at-kube" data-dit="La même image, réglée de l'extérieur"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f deployment.yaml
+</span><span class="bd-dit">deployment.apps/billetterie created
+</span><span class="bd-invite">$ kubectl exec visiteuse -- wget -qO- http://billetterie
+</span><span class="bd-dit">Montez à bord ! Une place coûte 15 euros.
+(version 1.2, servie par billetterie-5c4b85df5d-7klkc)
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>4. Le piège : rien ne bouge</h3>
+<p>Dimanche matin, Colette change le prix dans le carnet.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"depart.yaml":"apiVersion: v1\\nkind: ConfigMap\\nmetadata: { name: reglages }\\ndata: { PRIX: &#39;15&#39;, ACCUEIL: &#39;Montez à bord !&#39; }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n---\\napiVersion: v1\\nkind: Pod\\nmetadata: { name: visiteuse }\\nspec: { containers: [{ name: c, image: &#39;busybox:1.37&#39;, command: [sleep, 1d] }] }\\n---\\napiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 2\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.2&#39;, envFrom: [{ configMapRef: { name: reglages } }] }] }\\n","reglages.yaml":"apiVersion: v1\\nkind: ConfigMap\\nmetadata: { name: reglages }\\ndata: { PRIX: &#39;12&#39;, ACCUEIL: &#39;Montez à bord !&#39; }\\n"},"avant":"kubectl apply -f depart.yaml","vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f reglages.yaml               # PRIX vaut maintenant 12
+kubectl exec visiteuse -- wget -qO- http://billetterie
+kubectl rollout restart deployment/billetterie
+kubectl rollout status deployment/billetterie
+kubectl exec visiteuse -- wget -qO- http://billetterie</pre>
+<div class="at-vu at-java at-kube" data-dit="Quinze… puis douze"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f reglages.yaml
+</span><span class="bd-dit">configmap/reglages configured
+</span><span class="bd-invite">$ kubectl exec visiteuse -- wget -qO- http://billetterie
+</span><span class="bd-dit">Montez à bord ! Une place coûte 15 euros.
+(version 1.2, servie par billetterie-5c4b85df5d-n4drd)
+</span><span class="bd-invite">$ kubectl rollout restart deployment/billetterie
+</span><span class="bd-dit">deployment.apps/billetterie restarted
+</span><span class="bd-invite">$ kubectl rollout status deployment/billetterie
+</span><span class="bd-dit">Waiting for deployment "billetterie" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "billetterie" rollout to finish: 1 old replicas are pending termination...
+deployment "billetterie" successfully rolled out
+</span><span class="bd-invite">$ kubectl exec visiteuse -- wget -qO- http://billetterie
+</span><span class="bd-dit">Montez à bord ! Une place coûte 12 euros.
+(version 1.2, servie par billetterie-7bfc97cc47-swtpx)
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Un programme lit ses variables <strong>à son démarrage</strong>. Ceux qui tournent déjà gardent l'ancienne valeur. <code>rollout restart</code> relance tout le monde, un par un, sans couper. C'est l'oubli le plus fréquent : on change le carnet, et on attend un miracle.</p>
+
+<h3>5. Un fichier entier</h3>
+<p>Une clé peut aussi contenir tout un texte, et apparaître dans le pod <strong>comme un fichier</strong>. Il faut deux choses : un <code>volume</code>, qui dit d'où il vient, et un <code>volumeMount</code>, qui dit où il se pose.</p>
+<pre class="pseudo">spec:
+  containers:
+    - name: web
+      image: billetterie:1.2
+      volumeMounts:
+        - name: textes
+          mountPath: /config        # le dossier où les fichiers apparaissent
+  volumes:
+    - name: textes
+      configMap: { name: textes }   # une clé accueil.txt devient /config/accueil.txt</pre>
+<p>Et là, surprise : quand le carnet change, le fichier change tout seul dans le pod, en une minute environ. Si le programme relit le fichier à chaque visite, comme la billetterie, plus besoin de relancer.</p>
+
+<h3>6. Ce qu'on n'y range pas</h3>
+<p>Un mot de passe : tout le monde peut lire un ConfigMap. Ce sera la leçon suivante. Ni une vidéo : un mégaoctet au plus. Et si le carnet n'existe pas ? Le pod ne démarre pas, et il dit pourquoi.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 1\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.2&#39;, envFrom: [{ configMapRef: { name: reglage } }] }] }\\n"},"avant":"kubectl apply -f deployment.yaml\\nsleep 10","erreur":true,"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl get pods
+kubectl describe pod -l app=billetterie | grep Warning</pre>
+<div class="at-vu at-java at-kube" data-dit=" Il manque un « s »"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME                           READY   STATUS                       RESTARTS   AGE
+billetterie-76dfd7865f-765kh   0/1     CreateContainerConfigError   0          12s
+</span><span class="bd-invite">$ kubectl describe pod -l app=billetterie | grep Warning
+</span><span class="bd-dit">  Warning  Failed     0s (x3 over 13s)  kubelet            spec.containers{web}: Error: configmap "reglage" not found
+</span><span class="bd-attention">⚠ Le pod « billetterie-76dfd7865f-765kh » n'est pas prêt (CreateContainerConfigError). Pour savoir pourquoi : kubectl describe pod billetterie-76dfd7865f-765kh
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Un état de plus pour ton dictionnaire : <code>CreateContainerConfigError</code>, un réglage demandé est introuvable.</p>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi sortir le prix de l'image Docker ?", opts: ["Pour le changer sans refabriquer l'image", "Pour que l'image soit plus jolie", "Parce qu'un nombre prend trop de place", "Pour que les visiteurs puissent le modifier eux-mêmes, depuis la page"], a: 0, exp: "La même image sert partout, avec d'autres réglages." },
+    { type: "input", q: "Le carnet de réglages de Kubernetes s'appelle un ______.", a: ["ConfigMap", "config map"], ph: "deux mots anglais collés : configuration, carte", exp: "<code>kind: ConfigMap</code>, avec <code>data</code>." },
+    { type: "qcm", q: "Pourquoi écrire <code>PRIX: \"15\"</code>, avec des guillemets ?", opts: ["Un ConfigMap n'accepte que du texte", "Pour faire joli", "Pour cacher le prix", "Parce que les nombres impairs posent un problème à YAML"], a: 0, exp: "Sans guillemets, c'est un nombre, et le fichier est refusé." },
+    { type: "qcm", q: "<code>envFrom</code> avec un <code>configMapRef</code> : que fait-il ?", opts: ["Chaque clé du carnet devient une variable", "Il copie le carnet dans un fichier", "Il crée le carnet s'il n'existe pas", "Il envoie les variables du pod dans le carnet, à la fin de la journée"], a: 0, exp: "Toutes d'un coup, avec leur nom." },
+    { type: "qcm", q: "Tu ne veux qu'une clé, sous un autre nom. Que prends-tu ?", opts: ["<code>env</code> avec <code>valueFrom</code>", "<code>envFrom</code>", "Un deuxième ConfigMap", "<code>kubectl rename</code>, suivi de l'ancien nom et du nouveau"], a: 0, exp: "On choisit la clé, et le nom de la variable." },
+    { type: "qcm", q: "Tu changes <code>PRIX</code> dans le ConfigMap, lu par <code>envFrom</code>. Que font les pods qui tournent ?", opts: ["Rien : ils gardent l'ancien prix", "Ils prennent le nouveau prix aussitôt", "Ils s'arrêtent", "Ils affichent la moyenne des deux prix, le temps de s'habituer"], a: 0, exp: "Une variable se lit au démarrage." },
+    { type: "input", q: "Pour que tous relisent leurs réglages : <code>kubectl rollout ______ deployment/billetterie</code>.", a: ["restart"], ph: "sept lettres, « redémarrer »", exp: "Un par un, sans couper le service." },
+    { type: "qcm", q: "Une clé <code>accueil.txt</code>, un <code>mountPath: /config</code>. Où est le fichier, dans le pod ?", opts: ["<code>/config/accueil.txt</code>", "<code>/accueil.txt</code>", "<code>/config</code> tout court", "<code>/app/config/textes/accueil.txt</code>, à côté du programme"], a: 0, exp: "Le nom de la clé devient le nom du fichier." },
+    { type: "qcm", q: "À quoi sert <code>volumes</code>, par rapport à <code>volumeMounts</code> ?", opts: ["<code>volumes</code> dit d'où ça vient, <code>volumeMounts</code> où ça se pose", "C'est la même chose", "<code>volumes</code> règle le son", "<code>volumes</code> sert pour Linux, <code>volumeMounts</code> pour Windows"], a: 0, exp: "Leur <code>name</code> fait le lien entre les deux." },
+    { type: "vf", q: "Quand un ConfigMap monté en fichier change, le fichier change aussi dans les pods, au bout d'un moment.", a: true, exp: "En une minute environ. Encore faut-il que le programme le relise." },
+    { type: "qcm", q: "Le pod reste sur <code>CreateContainerConfigError</code>. Que soupçonnes-tu ?", opts: ["Un ConfigMap ou une clé qui n'existe pas", "Une image introuvable", "Une machine trop petite", "Une erreur de calcul dans le prix, que Kubernetes a remarquée"], a: 0, exp: "<code>describe</code> donne le nom de ce qui manque." },
+    { type: "vf", q: "Un ConfigMap est un bon endroit pour un mot de passe.", a: false, exp: "Tout le monde peut le lire. Leçon suivante : les secrets." },
+    { type: "qcm", q: "Dans un ConfigMap, où écrit-on les réglages ?", opts: ["Sous <code>data</code>", "Sous <code>spec</code>", "Sous <code>metadata</code>", "Sous <code>settings</code>, en lettres capitales"], a: 0, exp: "Un carnet n'a pas de <code>spec</code> : il ne demande rien, il contient." },
+    { type: "qcm", q: "Trois programmes lisent le même prix. Combien de fichiers changer, le dimanche ?", opts: ["Un seul : le ConfigMap", "Trois", "Quatre", "Aucun, car le prix du dimanche se calcule à partir de celui du samedi"], a: 0, exp: "C'est tout l'intérêt d'un carnet partagé." },
+    { type: "vf", q: "Deux Deployments peuvent utiliser le même ConfigMap.", a: true, exp: "Autant qu'on veut." }
+  ],
+  final: {
+    title: "Exercice final — La carte des glaces",
+    intro: `<p>Le glacier de Milo affiche ses parfums en ligne. La liste est dans un fichier, <code>/menu/parfums.txt</code>, que le programme relit à chaque visite. Le titre du site est dans une variable, <code>TITRE</code>. Milo change les deux dans son ConfigMap, à midi.</p>`,
+    questions: [
+      { type: "qcm", q: "À midi cinq, que voient les clients ?", opts: ["Les nouveaux parfums, avec l'ancien titre", "Tout est à jour", "Rien n'a changé", "Le nouveau titre, avec les parfums de la veille"], a: 0, exp: "Le fichier se met à jour tout seul, la variable non." },
+      { type: "qcm", q: "Que doit faire Milo pour le titre ?", opts: ["<code>kubectl rollout restart</code>", "Attendre encore un peu", "Effacer le ConfigMap", "Changer le titre dans l'image, puis reconstruire le site en entier"], a: 0, exp: "Les pods le liront à leur prochain démarrage." },
+      { type: "input", q: "Dans le ConfigMap, la clé qui donnera <code>/menu/parfums.txt</code> s'appelle ______.", a: ["parfums.txt"], ph: "le nom du fichier, avec son extension", exp: "Le dossier, lui, vient de <code>mountPath: /menu</code>." },
+      { type: "vf", q: "Milo peut aussi ranger le mot de passe de sa caisse dans ce ConfigMap.", a: false, exp: "N'importe qui ayant accès au cluster pourrait le lire." },
+      { type: "qcm", q: "Milo écrit <code>PRIX_BOULE: 2</code>, et Kubernetes refuse. Que corrige-t-il ?", opts: ["<code>PRIX_BOULE: \"2\"</code>", "<code>PRIX_BOULE: deux</code>", "<code>PRIX_BOULE = 2</code>", "<code>PRIX_BOULE: 2 euros la boule, 3 avec la chantilly</code>"], a: 0, exp: "Du texte, toujours du texte." }
+    ],
+    solution: `<pre class="pseudo">kind: ConfigMap
+metadata: { name: carte }
+data:
+  TITRE: Les glaces du dimanche        # lu au démarrage : il faut relancer
+  parfums.txt: |                       # un fichier entier, sur plusieurs lignes
+    vanille
+    pistache
+    pain d'épices</pre>
+<p>Le trait vertical <code>|</code> veut dire : ce qui suit est un texte, garde ses lignes. Tu l'as croisé à la leçon 3.</p>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-13-1", title: "Colette prend la main", level: 2,
+      statement: `Colette veut changer le prix et la phrase d'accueil <strong>sans réveiller Driss</strong>. Aujourd'hui, tout est écrit en dur dans <code>deployment.yaml</code>.
+<br><br>1. Dans <code>reglages.yaml</code>, écris deux ConfigMap, séparés par <code>---</code> :
+<br>&nbsp;&nbsp;• <code>reglages</code>, avec la clé <code>PRIX</code>, qui vaut <code>12</code> ;
+<br>&nbsp;&nbsp;• <code>textes</code>, avec la clé <code>accueil.txt</code>, qui contient <code>Dimanche, prix doux.</code>
+<br>2. Dans <code>deployment.yaml</code>, enlève <code>env</code>. Donne à la place tout le carnet <code>reglages</code>.
+<br>3. Pose le carnet <code>textes</code> dans le dossier <code>/config</code> : la billetterie y cherche <code>accueil.txt</code>, et le relit à chaque visite.
+<br><br>À la fin, la page jouera le rôle de Colette : elle changera le prix, puis la phrase.`,
+      atelier: { depart: { "reglages.yaml": `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reglages
+data:
+`, "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.2
+          env:
+            - name: PRIX
+              value: "15"
+            - name: ACCUEIL
+              value: Samedi, c'est la fête.
+`, "terminal": `kubectl apply -f reglages.yaml -f deployment.yaml
+kubectl get configmaps
+kubectl get pods
+` }, kube: { caches: { "service.yaml": "apiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n" }, avant: "kubectl apply -f service.yaml" },
+        buts: [
+          ["les deux carnets existent, avec le bon prix et la bonne phrase", e => { const r = e.objet("configmap", "reglages"), t = e.objet("configmap", "textes"); return !!r && !!t && (r.data || {}).PRIX === "12" && /^Dimanche, prix doux\.\s*$/.test((t.data || {})["accueil.txt"] || ""); }],
+          ["les deux billetteries sont prêtes", e => e.prets("app=billetterie") === 2],
+          ["la page annonce 12 euros, et la phrase du dimanche", async e => /^Dimanche, prix doux\. Une place coûte 12 euros\./.test((await e.demander("http://billetterie/")).texte)],
+          ["plus rien n'est écrit en dur dans le Deployment", e => { const d = e.objet("deployment", "billetterie"); return !!d && !(d.spec.template.spec.containers[0].env || []).some(v => v.value !== undefined); }],
+          ["Colette change le prix, puis relance : 18 euros", async e => { await e.jouer("kubectl patch configmap reglages -p '{\"data\":{\"PRIX\":\"18\"}}'\nkubectl rollout restart deployment/billetterie"); await e.attendre(60); return /coûte 18 euros/.test((await e.demander("http://billetterie/")).texte); }],
+          ["Colette change la phrase, et ne relance rien : elle s'affiche", async e => { await e.jouer("kubectl patch configmap textes -p '{\"data\":{\"accueil.txt\":\"Lundi, relâche.\"}}'"); await e.attendre(150); return /^Lundi, relâche\./.test((await e.demander("http://billetterie/")).texte); }]
+        ],
+        faux: [
+          ["reglages.yaml", "PRIX: \"12\"", "PRIX: 12"],
+          ["reglages.yaml", "  accueil.txt: Dimanche, prix doux.", "  accueil: Dimanche, prix doux."],
+          ["deployment.yaml", "          envFrom:\n            - configMapRef:\n                name: reglages\n", "          env:\n            - name: PRIX\n              value: \"12\"\n"],
+          ["deployment.yaml", "              mountPath: /config", "              mountPath: /app"],
+          ["deployment.yaml", "            name: textes", "            name: texte"],
+          ["reglages.yaml", "  name: textes", "  name: texte"]
+        ] },
+      solution: { "reglages.yaml": `apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: reglages
+data:
+  PRIX: "12"
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: textes
+data:
+  accueil.txt: Dimanche, prix doux.
+`, "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.2
+          envFrom:
+            - configMapRef:
+                name: reglages
+          volumeMounts:
+            - name: textes
+              mountPath: /config
+      volumes:
+        - name: textes
+          configMap:
+            name: textes
+`, "terminal": `kubectl apply -f reglages.yaml -f deployment.yaml
+kubectl get configmaps
+kubectl get pods
+` },
+      hints: ["Le deuxième ConfigMap ressemble au premier : <code>name: textes</code>, et sous <code>data</code>, la clé <code>accueil.txt</code> suivie de la phrase.","<code>envFrom</code> se place au niveau de <code>image</code>. Dessous : <code>- configMapRef:</code>, puis <code>name: reglages</code>, décalé de quatre espaces sous le tiret.","<code>volumeMounts</code> décrit le conteneur : au niveau de <code>image</code>. <code>volumes</code> décrit le pod : au niveau de <code>containers</code>. Les deux portent le même <code>name</code>."],
+      vrai: {"etapes":["Envoie tes deux fichiers à ton cluster. Ouvre la billetterie avec <code>kubectl port-forward deployment/billetterie 8080:8080</code>.","Change la phrase dans <code>reglages.yaml</code>, renvoie le fichier, et recharge la page de temps en temps : combien de secondes faut-il ?","Change le prix, renvoie, recharge. Rien ? <code>kubectl rollout restart deployment/billetterie</code>."],"voir":"tu as vu la phrase changer toute seule, et le prix attendre un redémarrage."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>
