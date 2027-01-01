@@ -10035,6 +10035,9 @@ Dans « Spécialisations », après NoSQL. Fil rouge : le Festival des Péniches
 ### Changé dans les fichiers communs
 
 - `nosql.js` et `kube.js` partagent maintenant le même terminal, dans `atelier.js`.
+- Une aide écrite dans une case de réponse était coupée au téléphone dès qu'elle dépassait vingt signes, et s'effaçait dès qu'on écrivait. Elle passe maintenant au-dessus de la case. 214 questions du site étaient concernées, sur un écran de 360 pixels ; il n'en reste aucune.
+- Neuf de ces aides montraient leurs balises (`<em>follow</em>`). Corrigées, et `_check_affichage.js` refuse désormais une balise à cet endroit.
+- Dans les explications en face du code, un guillemet ou un point d'interrogation ne reste plus seul en début de ligne. Et les étoiles d'un exercice ne passent plus sur le trait de son titre.
 - `schema.js` dessine aussi un simple chemin (`La porte -> Le service`), et accepte des noms en plusieurs mots.
 - Au téléphone, une ligne de code très décalée dont le premier mot ne tenait pas laissait une ligne vide devant elle. Le retrait reste maintenant avec son premier mot, dans tous les cours.
 
