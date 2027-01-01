@@ -42,7 +42,7 @@ async function page() {
     const vus = await dire("(async () => { const R = []; for (const { F, x, i } of " + JSON.stringify(essais.map(({ F, x, i }) => ({ F, x, i }))) + ") { const a = i === undefined ? { kube: x, buts: [] } : ECRITURE.items[i].atelier, r = await Kube.essayer(F, a); R.push([r.points.map(p => p[1] ? '✓' : '✗').join(''), (r.lignes || []).map(l => l.texte).join('\\n')]); } return R; })()");
     essais.forEach((e, i) => { comptes.joues++; if (vus[i][0] !== e.v) ko.push(e.nom + " : dans Chrome, le verdict est " + vus[i][0] + " au lieu de " + e.v); else if (vus[i][1] !== e.sortie) ko.push(e.nom + " : dans Chrome, la réponse est différente"); });
   }
-  await fermer(); console.log("Dans Chrome : " + comptes.joues + " exemples et essais, mêmes réponses et mêmes verdicts");
+  await fermer(); console.log("Dans Chrome : " + comptes.joues + " exemples et essais rejoués");
 }
 /* Ce qui touche aux machines, ou à tout le cluster, se joue seul. */
 const SEUL = /\b(drain|cordon|uncordon|taint|docker)\b|\bnodes?\b|\bnamespaces?\b|\bns\b|kubectl[^|\n]*\s-A\b|--all-namespaces|\s-n\s|clusterrole|ClusterRole|kube-system|kind: Namespace|namespace:/;
