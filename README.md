@@ -70,6 +70,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `schema.js` | un schéma de classes, dessiné dans la leçon depuis quelques lignes de texte |
 | `nosql.js`, `mongo.js`, `redis.js`, `mingo.js` | les bases du cours NoSQL, dans la page : `mongo.js` répond comme MongoDB 9 et mongosh, `redis.js` comme Redis 8 et redis-cli ; `nosql.js` les fait tourner à part, avec leurs pilotes pour Node et les noms de méthodes de Spring Data ; `mingo.js` est la bibliothèque libre mingo (licence MIT), pour les calculs (`_outils/nosql/fabriquer.sh`) |
 | `kube.js`, `kube-cluster.js`, `kube-ctl.js`, `kube-yaml.js`, `kube-champs.js` | le cluster du cours Kubernetes, dans la page : `kube-cluster.js` est le cluster de trois machines, `kube-ctl.js` le terminal et kubectl, `kube-yaml.js` lit le YAML comme eux, `kube-champs.js` est la liste des champs de Kubernetes 1.37 (`_outils/kube/champs.js`), et `kube.js` les fait tourner à part, avec la vraie billetterie du cours (`cours-kubernetes/billetterie.mjs`) |
+| `audit.js`, `audit-node.js`, `audit-rapport.js` | le site du cours « Hacking éthique », dans la page : `audit-node.js` est un petit Node avec Express 5, `audit-rapport.js` calcule la gravité d'un constat (CVSS 3.1) et répond comme npm 11, et `audit.js` les fait tourner à part, avec `terminal.js`, un petit curl et un petit navigateur. Le site lui-même est du vrai code, dans `cours-hacking/bagavelle/` |
 | `maquette.js` | une maquette d'écran, dessinée depuis quelques lignes de texte, que l'on change et que l'on essaie dans la leçon |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
@@ -98,6 +99,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
   `_verify_java.js` fait tourner chaque programme Java des leçons par le vrai JDK, puis par le Java de la page, et compare.
   `_verify_nosql.js` rejoue chaque ordre du cours NoSQL dans un vrai MongoDB, un vrai Redis, leurs vrais pilotes et un vrai Spring, et compare avec les bases de la page.
   `_verify_kube.js` tape chaque commande du cours Kubernetes dans un vrai cluster de trois machines, et compare avec celui de la page.
+  `_verify_audit.js` lance le site du cours « Hacking éthique » avec le vrai Node et le vrai Express, y tape chaque commande avec le vrai curl et le vrai npm, et lui pose les mêmes objectifs que dans la page.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux

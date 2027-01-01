@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL, Kubernetes), une maquette
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL, Kubernetes, audit), une maquette
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -301,6 +301,31 @@ Un but est `["ce qu'on doit voir", e => …]`. `e.prets("app=billetterie")` est 
 **Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"kube":{…}}'>` : un `<pre class="pseudo" data-f="pod.yaml">` par fichier, puis `<div class="at-vu at-java at-kube" data-dit="…">` avec la réponse, et parfois `<figure class="kb-port">`, le port dessiné.
 
 `node _verify_kube.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne sans un conseil, dans Node puis dans Chrome. `--vrai` tape exemples et solutions dans un vrai cluster de trois machines, que `kind` démarre dans Docker, puis les suites de commandes de `_outils/kube/essais/` ; ce qui touche aux machines ou à tout le cluster se joue à part, avec `--machines` (les leçons), `--essais` et `--pannes` (ce qui en arrête une). Ce qui diffère est rejoué une fois : un vrai cluster a ses hasards. Ajouter une commande que la page ne connaissait pas, c'est donc l'ajouter aussi dans un de ces essais. `--cloud-init` fait relire les fichiers de la leçon 3 par le vrai cloud-init. Changer de version de Kubernetes : les numéros en tête de `_outils/kube/banc.js`, la liste des champs avec `_outils/kube/champs.js`, puis `--vrai`, qui dira ce qui a bougé.
+
+### Un site à examiner, puis à réparer (cours Hacking éthique)
+
+La page charge `bagavelle.js`, `../audit.js`, puis `../atelier.js`. Avec `audit: { … }`, les fichiers de l'exercice remplacent ceux du site, le site démarre (`node serveur.js`, sur le port 3000), et le fichier `terminal` est une suite de commandes : le petit Bash de `terminal.js`, avec `curl`, `node`, `npm` et `sha256sum`. L'élève a aussi un petit navigateur, qui garde ses cookies.
+
+**Le site est du vrai code**, dans `cours-hacking/bagavelle/`. Chaque leçon le reçoit tel que les leçons d'avant l'ont réparé. Après avoir changé le site ou une solution : `node _verify_audit.js --ecrire`.
+
+**Ce que ce cours s'interdit** : ni programme malveillant, ni attaque prête à l'emploi, ni fausse page de connexion. Une faille se prouve avec deux comptes d'essai et un témoin sans danger (une apostrophe, un mot en gras, un fichier déjà public), puis se répare. Aucune donnée réelle, et des noms de domaine en `.example`.
+
+| Réglage de `audit` | Ce que c'est |
+| --- | --- |
+| `lecon: 0` | le site tel qu'on l'a reçu, au lieu de celui du début de la leçon |
+| `caches`, `binaires` | des fichiers que l'élève ne voit pas, et des images, en base64 |
+| `page`, `dabord: "terminal"` | la page ouverte d'abord, et le volet montré en premier |
+| `voisins` | d'autres machines : `{ "photos.example": { "/a.png": [200, { "Content-Type": "image/png" }, "…"], "/lente": null } }`. `null` ne répond jamais |
+| `avant: 0` | un deuxième site pour les objectifs, tel qu'on l'a reçu : `e.jadis()`, `e.avant["factures.js"]`, `e.avec({ "factures.js": … })` |
+| `sql: true` | `node:sqlite` répond, avec le SQLite des exercices d'écriture, téléchargé au premier essai |
+| `sansSite: true`, `base: {}` | pas de serveur, ou pas de fichiers du site |
+| `registre`, `avis`, `installe` | des paquets npm inventés : voir en tête d'`audit-rapport.js` |
+| `garder: false` | la solution ne sert pas aux leçons suivantes |
+| `{ fiche: "notes.txt", montrer: r => "…" }` | sans site : des réponses, « clé : valeur ». `CVSS(vecteur)` rend la note |
+
+Un but est `["ce qu'on doit voir", async e => …]`, joué sur un site tout neuf. Mieux vaut essayer que lire le code : `await e.demander("GET /factures/119", { avec: "alba" })` rend `code`, `texte`, `entetes`, `vers` et `duree` ; `await e.entrer("ines")` rend un visiteur connecté, qui sait `voir`, `poster` et `remplir` un formulaire ; `await e.attendre(900)` fait passer un quart d'heure ; `await e.taper("…")` tape une commande ; `e.tirages()` et `e.ordres()` disent ce que le code a demandé au hasard, à scrypt et à la base. Une erreur lancée par un but s'affiche à côté de lui. Le reste est en tête d'`audit.js`.
+
+`node _verify_audit.js 15` refait la leçon 15 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node puis dans Chrome (`HORS_LIGNE=1` sans connexion). `--vrai` lance le même site avec le vrai Node et le vrai Express, compare chaque réponse, et pose les mêmes buts à ce vrai site. C'est lui qui a trouvé que Node range déjà la prise réseau dans `req.client` : sans lui, la leçon 13 aurait enseigné une faille.
 
 ---
 
