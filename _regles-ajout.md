@@ -306,7 +306,7 @@ Un but est `["ce qu'on doit voir", e => …]`. `e.prets("app=billetterie")` est 
 
 La page charge `bagavelle.js`, `../audit.js`, puis `../atelier.js`. Avec `audit: { … }`, les fichiers de l'exercice remplacent ceux du site, le site démarre (`node serveur.js`, sur le port 3000), et le fichier `terminal` est une suite de commandes : le petit Bash de `terminal.js`, avec `curl`, `node`, `npm` et `sha256sum`. L'élève a aussi un petit navigateur, qui garde ses cookies.
 
-**Le site est du vrai code**, dans `cours-hacking/bagavelle/`. Chaque leçon le reçoit tel que les leçons d'avant l'ont réparé. Après avoir changé le site ou une solution : `node _verify_audit.js --ecrire`.
+**Le site est du vrai code**, dans `cours-hacking/bagavelle/`. Chaque leçon le reçoit tel que les leçons d'avant l'ont réparé. Après avoir changé le site ou une solution : `node _verify_audit.js --ecrire`. Il refait aussi `bagavelle.zip`, le site tel qu'on l'a reçu, que l'élève peut emporter. Il y garde toutes ses failles : il n'écoute donc que `127.0.0.1`.
 
 **Ce que ce cours s'interdit** : ni programme malveillant, ni attaque prête à l'emploi, ni fausse page de connexion. Une faille se prouve avec deux comptes d'essai et un témoin sans danger (une apostrophe, un mot en gras, un fichier déjà public), puis se répare. Aucune donnée réelle, et des noms de domaine en `.example`.
 

@@ -1,6 +1,6 @@
 /* L'ouvrier de audit.js, dans Node : le même code, mot pour mot, que celui qui tourne dans la page. Et le site de Bagavelle, leçon par leçon. */
 "use strict";
-const fs = require("fs"), path = require("path"), vm = require("vm"), R = path.join(__dirname, "../.."), COURS = path.join(R, "cours-hacking"), SITE = path.join(COURS, "bagavelle");
+const fs = require("fs"), path = require("path"), vm = require("vm"), zlib = require("zlib"), R = path.join(__dirname, "../.."), COURS = path.join(R, "cours-hacking"), SITE = path.join(COURS, "bagavelle");
 module.exports = ({ sql, vrai } = {}) => {
   const ctx = vm.createContext({ console, Intl, TextEncoder, TextDecoder, URL, URLSearchParams, setTimeout, SQLJS: sql, VRAI: vrai }); vm.runInContext(require(path.join(R, "audit.js")).source(require(path.join(R, "terminal.js")).source, require(path.join(R, "audit-node.js")), require(path.join(R, "audit-rapport.js"))), ctx);
   return vm.runInContext("OUTIL", ctx);
@@ -20,3 +20,14 @@ module.exports.base = (n, F = versions()) => Object.fromEntries(Object.entries(F
 /* cours-hacking/bagavelle.js, le même site en texte, pour que la page le fasse tourner sans le télécharger. */
 module.exports.FICHIER = path.join(COURS, "bagavelle.js");
 module.exports.texte = () => "/* Le site d'essai de Bagavelle, fichier par fichier, et ce que chaque leçon y a réparé. Refait par : node _verify_audit.js --ecrire */\nvar BAGAVELLE = {\n  lecon: () => (window.DAY || {}).num || 0,\n  comptes: " + JSON.stringify(COMPTES) + ",\n  fichiers: {\n" + Object.entries(versions()).map(([f, V]) => "    " + JSON.stringify(f) + ": [\n" + V.map(([n, t]) => "      [" + n + ", " + JSON.stringify(t).replace(/<\/(script)/gi, "<\\/$1") + "]").join(",\n") + "\n    ]").join(",\n") + "\n  }\n};\n";
+/* cours-hacking/bagavelle.zip, le site tel qu'on l'a reçu, à emporter. Sans compression ni vraie date : les mêmes fichiers donnent toujours le même zip. */
+module.exports.ZIP = path.join(COURS, "bagavelle.zip");
+module.exports.zip = () => {
+  const nombres = L => Buffer.concat(L.map(([n, taille]) => { const b = Buffer.alloc(taille); b.writeUIntLE(n, 0, taille); return b; })), fichiers = [], table = []; let ou = 0;
+  for (const [f, t] of Object.entries(module.exports.base(0))) {
+    const nom = Buffer.from("bagavelle/" + f), d = Buffer.from(t), commun = nombres([[10, 2], [0x800, 2], [0, 2], [0, 2], [0x5e21, 2], [zlib.crc32(d), 4], [d.length, 4], [d.length, 4], [nom.length, 2], [0, 2]]);
+    table.push(Buffer.concat([nombres([[0x02014b50, 4], [0x030a, 2]]), commun, nombres([[0, 2], [0, 2], [0, 2], [(f.endsWith(".sh") ? 0o100755 : 0o100644) * 65536, 4], [ou, 4]]), nom]));
+    fichiers.push(nombres([[0x04034b50, 4]]), commun, nom, d); ou += 30 + nom.length + d.length;
+  }
+  const T = Buffer.concat(table); return Buffer.concat([...fichiers, T, nombres([[0x06054b50, 4], [0, 2], [0, 2], [table.length, 2], [table.length, 2], [T.length, 4], [ou, 4], [0, 2]])]);
+};

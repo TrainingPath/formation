@@ -83,7 +83,7 @@ async function jouer(cours, n) {
    une erreur, chaque écran dessiné d'avance dans la théorie dit la même chose que l'application qui tourne, et chaque téléphone d'essai marche. */
 async function ateliers(figer) {
   const ko = [], boite = html => { const d = document.createElement("div"); d.innerHTML = html; return d; }, net = s => s.replace(/\s+/g, " ").trim();
-  for (const x of (window.ECRITURE || { items: [] }).items.filter(x => x.atelier && !x.atelier.java)) {                  // le Java de la page, _verify_java.js s'en charge
+  for (const x of (window.ECRITURE || { items: [] }).items.filter(x => x.atelier && !x.atelier.java && !(x.atelier.audit || {}).sql)) {   // le Java de la page, _verify_java.js s'en charge ; ce qui télécharge SQLite, _verify_audit.js
     const a = x.atelier, nombre = a.tests ? 1 + a.pannes.length : a.buts.length, juste = { ...a.depart, ...x.solution }, rates = r => r.points.length < nombre ? ["l'application ne va pas au bout"] : r.points.filter(p => !p[1]).map(p => p[0]);
     if (!rates(await Atelier.eprouver(a, {})).length) ko.push("atelier « " + x.title + " » : gagné sans rien écrire");
     const r = await Atelier.eprouver(a, juste), manque = rates(r).concat((a.nosql || a.kube || {}).erreur ? [] : r.erreurs); if (manque.length) ko.push("atelier « " + x.title + " » : la solution rate " + manque.join(" ; "));

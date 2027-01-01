@@ -10037,3 +10037,27 @@ Dans « Spécialisations », après NoSQL. Fil rouge : le Festival des Péniches
 - `nosql.js` et `kube.js` partagent maintenant le même terminal, dans `atelier.js`.
 - `schema.js` dessine aussi un simple chemin (`La porte -> Le service`), et accepte des noms en plusieurs mots.
 - Au téléphone, une ligne de code très décalée dont le premier mot ne tenait pas laissait une ligne vide devant elle. Le retrait reste maintenant avec son premier mot, dans tous les cours.
+
+## Un cours « Hacking éthique : l'audit d'un site » : 27 leçons (1er janvier 2027, branche `onglet-jeu`)
+
+Dans « Spécialisations », après Cloud et Kubernetes. Fil rouge : Bagavelle, inventée, qui loue des casiers à bagages dans les gares. Noor, la responsable technique, signe un accord et ouvre son site. Karim, qui a écrit le code, le répare avec toi.
+
+- **Quatre semaines** : le cadre, l'accord écrit, la carte du site et les notes ; la porte d'entrée (mots de passe, essais, lien oublié, bracelet, deuxième cadenas, droits) ; ce que le site croit sur parole (numéros, prix, apostrophe, texte affiché, demande venue d'ailleurs, fichiers) ; enfin les adresses qu'il va chercher, l'API, les paquets des autres, la note de gravité, le rapport et la contre-visite. La loi belge est dans les leçons 1, 2 et 27, relue sur le site du Centre pour la cybersécurité Belgique.
+- **Un vrai site répond dans la page**, sans réseau et sans rien installer : du Node.js avec Express, dans `cours-hacking/bagavelle/`, que l'on peut aussi emporter (`bagavelle.zip`) et lancer chez soi. Il y garde ses failles, et ne répond donc qu'à l'ordinateur qui le lance. À côté, un petit navigateur qui garde ses cookies, et un terminal avec `curl`, `node`, `npm` et `sha256sum`. `audit.js`, `audit-node.js` et `audit-rapport.js` ont été écrits pour ce cours. Chaque leçon reçoit le site tel que les précédentes l'ont réparé.
+- **Ce que le cours s'interdit** : ni programme malveillant, ni attaque prête à l'emploi, ni fausse page de connexion. Une faille se prouve avec deux comptes d'essai et un témoin sans danger, puis elle se répare, et la page rejoue l'essai. Aucune donnée réelle, des adresses en `.example`, et la pratique sur de vraies machines renvoyée à des sites faits pour cela.
+- **Il devait y avoir une leçon de plus** : l'audit complet d'un deuxième petit site, sans aide. Le filtre de sécurité de Claude en a arrêté l'écriture. Elle n'existe pas, et le cours finit sur la contre-visite.
+
+### Contrôles
+
+- 27 leçons, 540 questions, 71 exemples joués par le site, 27 exercices : 26 ateliers et 1 rangement au tableau. La bonne réponse est la plus longue dans 21 % des questions à choix.
+- **`_verify_audit.js`** (nouveau) : ce que montre une leçon est ce que la page répond ; chaque départ perd, chacune des 149 fautes prévues perd, chaque solution gagne. Puis la même chose dans Chrome : 258 exemples et essais.
+- **Un vrai serveur refait tout** (`--vrai`) : le même code, avec le vrai Node 24, le vrai Express 5, le vrai `curl` et le vrai npm 11. 196 commandes, mêmes réponses. 469 objectifs posés à ce vrai serveur, mêmes verdicts. C'est lui qui a trouvé une faille dans une solution du cours : Node range déjà la prise réseau dans `req.client`, et la leçon 13 laissait entrer quelqu'un à cause de cela. Corrigé, et la leçon en parle.
+- La note de gravité : 2 592 cas, mêmes notes que la bibliothèque `cvss` de Python. Le petit npm : 47 commandes, mêmes réponses que le vrai npm 11.21.3.
+- Sept pannes provoquées, toutes vues par `_verify_audit.js`.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 27 sur 27, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 260 essais, aucun échec.
+- 848 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, et Firefox.
+
+### Changé dans les fichiers communs
+
+- `terminal.js` : on peut lui donner d'autres programmes, et le lancer dans un ouvrier. `atelier.js` : les cours à ouvrier (NoSQL, Kubernetes, celui-ci) passent par la même porte.

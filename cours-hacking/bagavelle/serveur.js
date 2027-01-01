@@ -39,4 +39,5 @@ for (const routes of [connexion, oubli, compte, factures, gares, reserver, avis,
   app.use(routes);
 }
 
-app.listen(3000, () => console.log("Bagavelle écoute sur http://localhost:3000"));
+// Le site d'essai ne répond qu'à cet ordinateur
+app.listen(3000, "127.0.0.1", () => console.log("Bagavelle écoute sur http://localhost:3000"));
