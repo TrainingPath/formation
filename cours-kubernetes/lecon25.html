@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 25</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 25,
+  title: "Un dossier, trois endroits",
+  subtitle: "Les mêmes fichiers pour ton PC, les essais et la production. Sans les recopier trois fois.",
+  theory: `
+<h3>1. Trois copies qui s'éloignent</h3>
+<p>Driss a trois dossiers : <code>mon-pc</code>, <code>essais</code>, <code>production</code>. Les mêmes fichiers, à trois détails près. En mars, il corrige une sonde dans <code>production</code>. En juin, il teste dans <code>essais</code>… avec l'ancienne sonde. Les trois copies ne se ressemblent plus, et personne ne sait laquelle a raison.</p>
+<p>L'idée de <strong>Kustomize</strong> : <strong>une base commune</strong>, et pour chaque endroit, <strong>la liste des différences</strong>, rien de plus.</p>
+
+<h3>2. La base, et les retouches</h3>
+<pre class="pseudo">base/
+  deployment.yaml          # la billetterie, telle qu'elle est partout
+  service.yaml
+  kustomization.yaml       # « voici mes fichiers »
+essais/
+  kustomization.yaml       # la base, avec une seule péniche et la version 1.2
+production/
+  kustomization.yaml       # la base, avec quatre péniches</pre>
+<p>Rien à installer : Kustomize est dans <code>kubectl</code>. Il fabrique le YAML final, puis il l'envoie.</p>
+
+<h3>3. Voir, puis envoyer</h3>
+<div class="exemple" data-regle='{"kube":{"caches":{"base/deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata:\\n  name: billetterie\\nspec:\\n  replicas: 2\\n  selector:\\n    matchLabels:\\n      app: billetterie\\n  template:\\n    metadata:\\n      labels:\\n        app: billetterie\\n    spec:\\n      containers:\\n        - name: web\\n          image: billetterie:1.1\\n"},"avant":"kubectl create namespace essais","vue":false}}'>
+<p class="at-nom">base/kustomization.yaml</p><pre class="pseudo" data-f="base/kustomization.yaml">resources:
+  - deployment.yaml        # replicas: 2, image: billetterie:1.1</pre>
+<p class="at-nom">essais/kustomization.yaml</p><pre class="pseudo" data-f="essais/kustomization.yaml">resources:
+  - ../base                # tout ce qui est dans la base…
+namespace: essais          # … mais dans ce bassin
+replicas:
+  - name: billetterie
+    count: 1               # … avec une seule péniche
+images:
+  - name: billetterie
+    newTag: "1.2"          # … et la version à essayer</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl kustomize essais</pre>
+<div class="at-vu at-java at-kube" data-dit="Le YAML fabriqué, sans rien envoyer"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl kustomize essais
+</span><span class="bd-dit">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+  namespace: essais
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+      - image: billetterie:1.2
+        name: web
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Relis-le toujours avant d'envoyer. Puis <code>kubectl apply -k essais</code>, avec un <code>k</code> comme Kustomize. La base, elle, n'a pas bougé d'une virgule.</p>
+
+<h3>4. Les retouches les plus utiles</h3>
+<pre class="pseudo">namespace: essais                       # dans quel bassin
+namePrefix: test-                       # un préfixe devant chaque nom
+images: [{ name: billetterie, newTag: "1.2" }]   # une autre version
+replicas: [{ name: billetterie, count: 4 }]      # un autre nombre
+patches:                                # et pour tout le reste, un morceau de YAML
+  - patch: |-
+      apiVersion: apps/v1
+      kind: Deployment
+      metadata: { name: billetterie }
+      spec: { template: { spec: { terminationGracePeriodSeconds: 60 } } }</pre>
+<p>Un <code>patch</code> ne contient que ce qui change, avec juste assez d'adresse pour savoir où l'appliquer.</p>
+
+<h3>5. Le piège de la leçon 13, désamorcé</h3>
+<p>Changer un ConfigMap ne relançait personne. Kustomize a une parade : il <strong>fabrique</strong> le ConfigMap, et ajoute à son nom une empreinte de son contenu.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"production/deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.2&#39;, envFrom: [{ configMapRef: { name: reglages } }] }] }\\n"},"vue":false}}'>
+<p class="at-nom">production/kustomization.yaml</p><pre class="pseudo" data-f="production/kustomization.yaml">resources:
+  - deployment.yaml
+configMapGenerator:
+  - name: reglages
+    literals:
+      - PRIX=15</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl kustomize production | grep -B 1 -A 1 reglages
+kubectl apply -k production
+kubectl get configmaps</pre>
+<div class="at-vu at-java at-kube" data-dit="Un nom avec une empreinte, au même endroit des deux côtés"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl kustomize production | grep -B 1 -A 1 reglages
+</span><span class="bd-dit">metadata:
+  name: reglages-28cg49df7t
+---
+--
+        - configMapRef:
+            name: reglages-28cg49df7t
+        image: billetterie:1.2
+</span><span class="bd-invite">$ kubectl apply -k production
+</span><span class="bd-dit">configmap/reglages-28cg49df7t created
+deployment.apps/billetterie created
+</span><span class="bd-invite">$ kubectl get configmaps
+</span><span class="bd-dit">NAME                  DATA   AGE
+kube-root-ca.crt      1      9m59s
+reglages-28cg49df7t   1      4s
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Change le prix : l'empreinte change, donc le nom change, donc le Deployment change, donc <strong>les pods sont relancés</strong>. Tout seuls, un par un. Et l'ancien carnet reste là, pour pouvoir revenir en arrière.</p>
+
+<h3>6. Et Helm ?</h3>
+<p>Tu croiseras partout un autre outil, <strong>Helm</strong>. Il fait des <strong>paquets</strong> : un modèle à trous, et un fichier de valeurs pour les remplir. C'est la façon habituelle d'installer le logiciel <em>de quelqu'un d'autre</em> : une base, un outil de surveillance.</p>
+<pre class="pseudo">helm install base fournisseur/postgresql -f valeurs.yaml   # installer
+helm upgrade base fournisseur/postgresql -f valeurs.yaml   # mettre à jour
+helm rollback base 1                                       # revenir en arrière
+replicas: {{ .Values.replicas }}                           # un trou, dans un modèle</pre>
+<p>Pour ta propre billetterie, commence par Kustomize : tes fichiers restent du YAML ordinaire. Et avant d'installer un paquet trouvé sur Internet, lis ce qu'il contient : tu lui ouvres ton cluster.</p>`,
+  exercises: [
+    { type: "qcm", q: "Quel problème Kustomize règle-t-il ?", opts: ["Des copies presque identiques, qui finissent par diverger", "Des fichiers trop courts", "Des clusters trop lents", "Des noms de dossiers trop longs pour tenir dans un terminal"], a: 0, exp: "Une base commune, et la liste des différences." },
+    { type: "qcm", q: "Que met-on dans <code>production/kustomization.yaml</code> ?", opts: ["La base, et ce qui change en production", "Une copie complète de tous les fichiers", "Le mot de passe de production", "La liste des personnes qui ont le droit de livrer le vendredi"], a: 0, exp: "Rien que les différences." },
+    { type: "input", q: "Pour envoyer le dossier <code>essais</code> : <code>kubectl apply -______ essais</code>.", a: ["k"], ph: "une lettre, comme le nom de l'outil", exp: "Avec <code>-f</code>, ce seraient les fichiers bruts." },
+    { type: "qcm", q: "Pour voir le résultat sans rien envoyer ?", opts: ["<code>kubectl kustomize essais</code>", "<code>kubectl get kustomize</code>", "<code>kubectl apply -k essais</code>", "<code>kubectl imagine essais</code>, en fermant les yeux"], a: 0, exp: "Relire avant d'envoyer, toujours." },
+    { type: "qcm", q: "Faut-il installer Kustomize ?", opts: ["Non, il est dans <code>kubectl</code>", "Oui, sur chaque machine", "Oui, et il est payant", "Oui, mais seulement pour les dossiers de plus de trois fichiers"], a: 0, exp: "<code>apply -k</code> et <code>kubectl kustomize</code> suffisent." },
+    { type: "qcm", q: "Quelle retouche change la version de l'image ?", opts: ["<code>images</code>, avec <code>newTag</code>", "<code>version</code>", "<code>replicas</code>", "<code>upgrade: true</code>, suivi du numéro souhaité"], a: 0, exp: "La base garde son image, l'endroit choisit la sienne." },
+    { type: "vf", q: "Modifier <code>essais/kustomization.yaml</code> change aussi la production.", a: false, exp: "Chaque endroit a sa liste. Modifier la base, en revanche, change tout le monde." },
+    { type: "qcm", q: "Pourquoi l'empreinte au bout du nom d'un ConfigMap fabriqué ?", opts: ["Un contenu nouveau donne un nom nouveau, donc les pods sont relancés", "Pour le cacher", "Pour qu'il soit plus facile à taper", "Parce que tous les noms doivent finir par des chiffres et des lettres"], a: 0, exp: "Le piège de la leçon 13 disparaît." },
+    { type: "input", q: "Le bloc qui fabrique des ConfigMap : <code>______</code>.", a: ["configMapGenerator"], ph: "trois mots collés, le dernier veut dire « générateur »", exp: "Avec <code>literals</code> ou <code>files</code>." },
+    { type: "qcm", q: "Tu as besoin d'un changement que les retouches ordinaires ne savent pas faire. Que prends-tu ?", opts: ["<code>patches</code>", "Une copie du fichier entier", "Un autre outil", "De la colle, des ciseaux, et beaucoup de patience"], a: 0, exp: "Un morceau de YAML, avec juste ce qui change." },
+    { type: "qcm", q: "Helm est surtout utile pour…", opts: ["installer le logiciel de quelqu'un d'autre", "écrire ses ConfigMap", "dessiner le cluster", "tenir la barre quand le vent se lève sur le canal"], a: 0, exp: "Un paquet, et un fichier de valeurs." },
+    { type: "vf", q: "Un paquet Helm trouvé sur Internet peut contenir n'importe quoi.", a: true, exp: "Il crée des objets dans ton cluster. On lit avant d'installer." },
+    { type: "qcm", q: "Dans un modèle Helm, que veut dire <code>{{ .Values.replicas }}</code> ?", opts: ["Un trou, à remplir avec une valeur", "Une erreur de frappe", "Un commentaire", "Le nombre de personnes qui ont déjà installé ce paquet"], a: 0, exp: "La valeur vient de <code>valeurs.yaml</code>." },
+    { type: "vf", q: "Avec Kustomize, les fichiers de la base restent du YAML ordinaire.", a: true, exp: "On peut même les envoyer tels quels, avec <code>kubectl apply -f</code>." },
+    { type: "qcm", q: "Une sonde est à corriger, partout. Où fais-tu la correction ?", opts: ["Dans la base", "Dans chaque endroit", "Dans <code>essais</code>, puis on recopie", "Dans le cluster, à la main, en espérant s'en souvenir"], a: 0, exp: "Une seule fois, au bon endroit." }
+  ],
+  final: {
+    title: "Exercice final — La chorale et ses concerts",
+    intro: `<p>Une chorale a un site. Trois concerts par an, dans trois villes. Chaque fois, Inaya recopie le dossier entier et change l'affiche, le nombre de places et l'adresse. Elle a dix-sept dossiers. Dans onze d'entre eux, une faute d'orthographe dans la page d'accueil.</p>`,
+    questions: [
+      { type: "qcm", q: "Que met-elle dans la base ?", opts: ["Tout ce qui est commun aux dix-sept", "Le concert le plus récent", "Rien", "La faute d'orthographe, puisqu'elle est dans la majorité des dossiers"], a: 0, exp: "Le Deployment, le Service, les sondes." },
+      { type: "qcm", q: "Que met-elle dans le dossier <code>namur</code> ?", opts: ["Les places, l'affiche et l'adresse de Namur", "Tout le site", "Une photo de Namur", "Un petit mot pour expliquer pourquoi Namur est différente"], a: 0, exp: "Quelques lignes dans <code>kustomization.yaml</code>." },
+      { type: "qcm", q: "Combien d'endroits à corriger pour la faute ?", opts: ["Un", "Onze", "Dix-sept", "Cela dépend du nombre de choristes qui savent l'orthographe"], a: 0, exp: "La page d'accueil est dans la base." },
+      { type: "input", q: "Dans <code>namur/kustomization.yaml</code>, sous <code>resources</code>, elle écrit <code>- ../______</code>.", a: ["base"], ph: "quatre lettres, le dossier commun", exp: "<code>..</code> : le dossier du dessus." },
+      { type: "vf", q: "L'affiche est un réglage : <code>configMapGenerator</code> relancera le site quand elle change.", a: true, exp: "Nouveau contenu, nouveau nom, pods relancés." }
+    ],
+    solution: `<pre class="pseudo">base/       deployment.yaml  service.yaml  kustomization.yaml
+namur/      kustomization.yaml     # ../base + namespace, réglages, hôte
+liege/      kustomization.yaml
+mons/       kustomization.yaml
+# un nouveau concert ? huit lignes, et pas une de plus</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-25-1", title: "Deux endroits, une base", level: 2,
+      statement: `La <code>base</code> est prête, et elle ne doit <strong>pas</strong> bouger. Décris les deux endroits.
+<br><br>1. <code>essais/kustomization.yaml</code> : la base, dans l'espace <code>essais</code>, avec <strong>une</strong> billetterie, en version <strong>1.2</strong>. Là-bas, les places sont gratuites : <code>PRIX</code> vaut <code>0</code>.
+<br>2. <code>production/kustomization.yaml</code> : la base, dans l'espace <code>production</code>, avec <strong>quatre</strong> billetteries. Rien d'autre ne change.
+<br>3. Regarde le résultat, puis envoie les deux.
+<br><br>Le carnet <code>reglages</code> est fabriqué par la base. Pour y changer une clé, un endroit le redéclare avec <code>behavior: merge</code> :
+<pre class="pseudo">configMapGenerator:
+  - name: reglages
+    behavior: merge
+    literals: [PRIX=…]</pre>`,
+      atelier: { depart: { "base/deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          envFrom:
+            - configMapRef:
+                name: reglages
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080
+`, "base/kustomization.yaml": `resources:
+  - deployment.yaml
+configMapGenerator:
+  - name: reglages
+    literals:
+      - PRIX=15
+`, "essais/kustomization.yaml": `resources:
+  - ../base
+`, "production/kustomization.yaml": `resources:
+  - ../base
+`, "terminal": `kubectl kustomize essais
+` }, lecture: ["base/deployment.yaml","base/kustomization.yaml"], kube: { avant: "kubectl create namespace essais\nkubectl create namespace production" },
+        buts: [
+          ["essais : une billetterie, en version 1.2", e => e.prets("app=billetterie", "essais") === 1 && e.images("app=billetterie", "essais").join() === "billetterie:1.2"],
+          ["là-bas, les places sont gratuites", async e => /Une place coûte 0 euros/.test((await e.demander("http://billetterie.essais/")).texte)],
+          ["production : quatre billetteries, en version 1.1", e => e.prets("app=billetterie", "production") === 4 && e.images("app=billetterie", "production").join() === "billetterie:1.1"],
+          ["en production, la place coûte toujours 15 euros", async e => /Une place coûte 15 euros/.test((await e.demander("http://billetterie.production/")).texte)],
+          ["les deux carnets portent une empreinte différente", e => { const n = ns => e.objets("configmap", ns).map(c => c.metadata.name).find(x => /^reglages-[a-z0-9]{10}$/.test(x)); return !!n("essais") && !!n("production") && n("essais") !== n("production"); }],
+          ["rien ne traîne dans default", e => !e.pods("app=billetterie", "default").length]
+        ],
+        faux: [
+          ["essais/kustomization.yaml", "    newTag: \"1.2\"", "    newTag: \"1.3\""],
+          ["essais/kustomization.yaml", "    behavior: merge\n", ""],
+          ["essais/kustomization.yaml", "namespace: essais\n", ""],
+          ["production/kustomization.yaml", "    count: 4", "    count: 3"],
+          ["production/kustomization.yaml", "  - name: billetterie\n    count: 4", "  - name: billeterie\n    count: 4"],
+          ["terminal", "kubectl apply -k production", "kubectl apply -f production"]
+        ] },
+      solution: { "essais/kustomization.yaml": `resources:
+  - ../base
+namespace: essais
+replicas:
+  - name: billetterie
+    count: 1
+images:
+  - name: billetterie
+    newTag: "1.2"
+configMapGenerator:
+  - name: reglages
+    behavior: merge
+    literals:
+      - PRIX=0
+`, "production/kustomization.yaml": `resources:
+  - ../base
+namespace: production
+replicas:
+  - name: billetterie
+    count: 4
+`, "terminal": `kubectl kustomize essais | head -n 12
+kubectl apply -k essais
+kubectl apply -k production
+kubectl get deployments -n essais
+kubectl get deployments -n production
+` },
+      hints: ["Chaque retouche est une ligne au même niveau que <code>resources</code> : <code>namespace</code>, <code>replicas</code>, <code>images</code>. Le modèle est dans la leçon.","Pour le prix, recopie le bloc <code>configMapGenerator</code> de l'énoncé, avec <code>PRIX=0</code>. Sans <code>behavior: merge</code>, Kustomize croit que tu en crées un deuxième.","Regarde avant d'envoyer : <code>kubectl kustomize essais</code>. Puis <code>kubectl apply -k essais</code> et <code>kubectl apply -k production</code>, avec <code>-k</code>."],
+      vrai: {"etapes":["Range tes fichiers de billetterie dans un dossier <code>base</code>, avec un <code>kustomization.yaml</code> qui les cite.","Crée un dossier <code>essais</code> qui change l'espace, le nombre et la version. Compare avec <code>kubectl diff -k essais</code> : c'est la liste de ce qui va changer.","Envoie avec <code>kubectl apply -k essais</code>. Change un réglage du générateur, renvoie, et regarde les pods se relancer tout seuls."],"voir":"deux endroits différents tournent, et tu n'as recopié aucun fichier."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>

@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 26</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 26,
+  title: "Livrer sans y toucher",
+  subtitle: "Du code au cluster, sans taper une commande. Et montrer la nouveauté à une personne sur dix, d'abord.",
+  theory: `
+<h3>1. « Qui a lancé ça ? »</h3>
+<p>Un <code>kubectl apply</code> tapé à la main ne laisse pas de trace. Qui l'a fait ? Avec quel fichier ? Pourquoi ? Au bout de six mois, le cluster ne ressemble plus à aucun dossier, et personne n'ose y toucher.</p>
+<p>La règle des équipes qui dorment bien : <strong>tout ce qui tourne est écrit dans Git</strong>, et <strong>personne ne touche au cluster à la main</strong>. Sauf en cas d'urgence, et on le raconte ensuite.</p>
+
+<h3>2. La chaîne</h3>
+<p>Tu as construit une chaîne dans le cours CI/CD. Il manquait le dernier maillon.</p>
+<pre class="sc-texte" data-dit="Du code au cluster">
+direction vers le bas
+[Code : v1.2]
+[Image 1.2]
+[YAML : newTag 1.2]
+[Cluster]
+[Code : v1.2] --&gt; [Image 1.2]
+[Image 1.2] --&gt; [YAML : newTag 1.2]
+[YAML : newTag 1.2] --&gt; [Cluster]</pre>
+<pre class="pseudo">docker build -t registre.example/billetterie:1.2 .   # 1. fabriquer, et tester
+docker push registre.example/billetterie:1.2         # 2. ranger dans le registre
+newTag: "1.2"                                        # 3. changer une ligne dans production/
+git commit -m "billetterie 1.2"                      # 4. et l'écrire dans l'histoire</pre>
+<p>La livraison devient un commit. On le relit, on l'approuve, on le retrouve.</p>
+
+<h3>3. Pousser, ou tirer</h3>
+<p>Qui envoie les fichiers au cluster ? Deux écoles.</p>
+<ul>
+<li><strong>La chaîne pousse.</strong> Elle a la clé du cluster, et lance <code>kubectl apply -k</code>. Simple. Mais la clé du royaume dort dans ton outil de CI.</li>
+<li><strong>Le cluster tire.</strong> Un petit programme, <strong>dans</strong> le cluster, lit le dépôt Git toutes les minutes, et applique ce qu'il y trouve. C'est le <strong>GitOps</strong>. Les plus connus s'appellent Argo CD et Flux.</li>
+</ul>
+<p>Avec la seconde, aucune clé ne sort. Quelqu'un change un nombre à la main ? Le programme le remet, tout de suite. Et revenir en arrière, c'est <code>git revert</code>. Tu reconnais l'idée ? Regarder, comparer, corriger. La boucle de la leçon 6, avec Git à la place du tableau.</p>
+
+<h3>4. Relire avant d'envoyer</h3>
+<pre class="pseudo">kubectl diff -k production                       # ce qui va changer, ligne par ligne
+kubectl apply -k production --dry-run=server     # le cluster vérifie tout, et n'applique rien
+kubectl rollout status deployment/billetterie -n production   # attendre, et échouer si ça rate</pre>
+<p>La dernière ligne est la plus oubliée. Sans elle, la chaîne affiche un grand « réussi » vert… pendant que les pods tombent.</p>
+
+<h3>5. Un canari dans la mine</h3>
+<p>Autrefois, les mineurs emmenaient un canari. S'il se taisait, on remontait. Une <strong>livraison canari</strong> fait de même : la nouvelle version reçoit d'abord une petite part des visiteurs. La porte de la leçon 12 sait faire ce partage.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"depart.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 2\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39; }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n---\\napiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: canari }\\nspec:\\n  replicas: 1\\n  selector: { matchLabels: { app: canari } }\\n  template:\\n    metadata: { labels: { app: canari } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.2&#39;, env: [{ name: PRIX, value: &#39;15&#39; }] }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: canari }\\nspec: { selector: { app: canari }, ports: [{ port: 80, targetPort: 8080 }] }\\n---\\napiVersion: gateway.networking.k8s.io/v1\\nkind: Gateway\\nmetadata: { name: porte }\\nspec: { gatewayClassName: cloud-provider-kind, listeners: [{ name: web, protocol: HTTP, port: 80 }] }\\n"},"avant":"kubectl apply -f depart.yaml\\nsleep 20","hasard":true,"vue":false}}'>
+<p class="at-nom">route.yaml</p><pre class="pseudo" data-f="route.yaml">apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billets
+spec:
+  parentRefs:
+    - name: porte
+  rules:
+    - backendRefs:
+        - name: billetterie     # la 1.1
+          port: 80
+          weight: 90
+        - name: canari          # la 1.2
+          port: 80
+          weight: 10</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f route.yaml
+sleep 5
+for i in $(seq 50); do curl -s http://172.18.0.5; done | grep -c "version 1.2"</pre>
+<div class="at-vu at-java at-kube" data-dit="Sur cinquante visiteurs, quelques-uns ont vu la nouvelle"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f route.yaml
+</span><span class="bd-dit">httproute.gateway.networking.k8s.io/billets created
+</span><span class="bd-invite">$ sleep 5
+</span><span class="bd-invite">$ for i in $(seq 50); do curl -s http://172.18.0.5; done | grep -c "version 1.2"
+</span><span class="bd-dit">3
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>On attend, on regarde les erreurs et les temps de réponse. Tout va bien ? 50, puis 100. Un problème ? <code>weight: 0</code>, et une personne sur dix a eu un petit souci, au lieu de tout le monde.</p>
+
+<h3>6. Deux versions à la fois</h3>
+<p>Pendant une relève, un canari, ou un simple retour en arrière, <strong>l'ancienne et la nouvelle version vivent ensemble</strong>. Elles doivent donc se supporter, surtout devant la même base de données.</p>
+<pre class="pseudo">1.2 : ajouter la colonne « prix », sans rien enlever     # les deux versions marchent
+1.3 : ne plus se servir de l'ancienne colonne            # encore un retour possible
+1.4 : enlever l'ancienne colonne                         # plus personne ne la lit</pre>
+<p>En trois livraisons plutôt qu'une. C'est plus long. Mais à chaque étape, on peut faire marche arrière sans rien perdre.</p>`,
+  exercises: [
+    { type: "qcm", q: "Quel est le défaut d'un <code>kubectl apply</code> tapé à la main ?", opts: ["Personne ne sait qui a changé quoi, ni pourquoi", "Il est plus lent", "Il abîme le clavier", "Kubernetes préfère les fichiers envoyés par un autre ordinateur"], a: 0, exp: "Pas de trace, pas de relecture, pas de retour facile." },
+    { type: "qcm", q: "Dans une livraison bien réglée, qu'est-ce qui change dans Git pour livrer la 1.2 ?", opts: ["La version de l'image, dans un fichier", "Le nom du dépôt", "Le mot de passe du cluster", "Le calendrier, pour que tout le monde sache quel jour on est"], a: 0, exp: "Une ligne, un commit." },
+    { type: "input", q: "Le programme lit le dépôt depuis <strong>l'intérieur</strong> du cluster, et applique. Cela s'appelle le ______.", a: ["GitOps"], ph: "Git, et <em>operations</em>", exp: "Le cluster tire, au lieu que la chaîne pousse." },
+    { type: "qcm", q: "Avec le GitOps, quelqu'un change le nombre de pods à la main. Que se passe-t-il ?", opts: ["Le nombre écrit dans Git est remis", "Le changement est gardé", "Git est modifié", "Le cluster envoie une lettre de reproche à toute l'équipe"], a: 0, exp: "La vérité est dans Git." },
+    { type: "qcm", q: "Avec le GitOps, comment revient-on en arrière ?", opts: ["<code>git revert</code>", "En recréant le cluster", "En téléphonant à la personne qui a livré", "En reculant l'horloge de toutes les machines d'une heure"], a: 0, exp: "Un commit de plus, qui remet l'ancien contenu." },
+    { type: "qcm", q: "Quel est l'avantage de « tirer » sur « pousser » ?", opts: ["La clé du cluster ne sort jamais du cluster", "C'est toujours plus rapide", "Il n'y a plus besoin de Git", "Les fichiers arrivent du bon côté de la machine"], a: 0, exp: "Rien à voler dans l'outil de CI." },
+    { type: "qcm", q: "Pourquoi finir la chaîne par <code>kubectl rollout status</code> ?", opts: ["Pour qu'elle échoue si les pods ne démarrent pas", "Pour faire une pause", "Pour effacer les anciens pods", "Pour applaudir la nouvelle version, pod par pod"], a: 0, exp: "<code>apply</code> réussit dès que le fichier est accepté, pas quand tout tourne." },
+    { type: "input", q: "Une petite part des visiteurs d'abord : une livraison ______.", a: ["canari", "canary"], ph: "un oiseau, autrefois emmené dans les mines", exp: "On regarde, puis on augmente." },
+    { type: "qcm", q: "Dans la route, <code>weight: 90</code> et <code>weight: 10</code>. Que se passe-t-il ?", opts: ["Environ une demande sur dix va à la nouvelle version", "La nouvelle répond dix fois moins vite", "Les dix premiers visiteurs ont la nouvelle", "Les visiteurs qui pèsent moins de dix kilos ont la nouvelle"], a: 0, exp: "Un partage au hasard, selon les poids." },
+    { type: "qcm", q: "Le canari montre des erreurs. Que fais-tu ?", opts: ["<code>weight: 0</code>, puis je cherche", "Je passe à 50, pour en voir plus", "Je coupe tout le site", "J'attends de voir si les visiteurs finissent par s'y habituer"], a: 0, exp: "On protège d'abord, on comprend ensuite." },
+    { type: "vf", q: "Pendant une livraison progressive, l'ancienne et la nouvelle version tournent ensemble.", a: true, exp: "D'où l'importance qu'elles se supportent, devant la même base." },
+    { type: "qcm", q: "On veut renommer une colonne de la base. Comment faire sans rien casser ?", opts: ["Ajouter la nouvelle, utiliser les deux, puis enlever l'ancienne plus tard", "Renommer, et livrer très vite", "Arrêter le site une journée", "Renommer la colonne la nuit, quand la base est trop fatiguée pour s'en rendre compte"], a: 0, exp: "En plusieurs livraisons, chacune réversible." },
+    { type: "vf", q: "<code>kubectl apply --dry-run=server</code> modifie le cluster.", a: false, exp: "Le cluster vérifie tout, et n'enregistre rien." },
+    { type: "qcm", q: "Le nom <code>billetterie:latest</code> dans Git. Pourquoi est-ce gênant ?", opts: ["Git ne dit plus quelle version tourne vraiment", "C'est trop court", "Le mot est en anglais", "Parce que le cluster préfère les chiffres aux lettres"], a: 0, exp: "Deux commits identiques, deux contenus différents." },
+    { type: "vf", q: "Une urgence peut justifier une commande tapée à la main.", a: true, exp: "On répare, puis on écrit dans Git ce qu'on a fait. Le jour même." }
+  ],
+  final: {
+    title: "Exercice final — La livraison du vendredi",
+    intro: `<p>Dans l'équipe de Nour, livrer prend une demi-journée. Seul Baptiste connaît les commandes. Il les tape depuis son ordinateur, avec les pleins pouvoirs. Vendredi, Baptiste est en vacances.</p>`,
+    questions: [
+      { type: "qcm", q: "Quel est le premier pas ?", opts: ["Mettre tous les fichiers du cluster dans Git", "Rappeler Baptiste", "Donner les pleins pouvoirs à tout le monde", "Interdire à Baptiste de prendre des vacances un vendredi"], a: 0, exp: "Que le savoir soit écrit, et pas dans une seule tête." },
+      { type: "qcm", q: "Et ensuite ?", opts: ["Une chaîne qui livre à partir de Git", "Un deuxième Baptiste", "Une feuille avec les commandes, collée au mur", "Un grand bouton rouge, sur le bureau de chaque membre de l'équipe"], a: 0, exp: "Un commit, et le reste se fait tout seul." },
+      { type: "qcm", q: "Nour a peur de casser la production. Que lui proposes-tu ?", opts: ["Un canari : une personne sur dix d'abord", "De ne plus livrer", "De livrer la nuit", "De livrer les yeux fermés, pour ne pas voir les erreurs"], a: 0, exp: "Petite part, petite peur." },
+      { type: "input", q: "Pour voir ce qui va changer dans le cluster, sans rien appliquer : <code>kubectl ______ -k production</code>.", a: ["diff"], ph: "quatre lettres", exp: "Ligne par ligne, comme <code>git diff</code>." },
+      { type: "vf", q: "Une fois la chaîne en place, l'ordinateur de Baptiste n'a plus besoin des pleins pouvoirs.", a: true, exp: "Le moindre privilège, encore lui." }
+    ],
+    solution: `<pre class="pseudo">1. tous les fichiers dans Git                 # savoir ce qui tourne
+2. Kustomize : base, essais, production       # une seule source
+3. la chaîne fabrique, teste, change newTag    # un commit = une livraison
+4. GitOps, ou kubectl apply -k + rollout status
+5. un canari pour les grands changements
+# et Baptiste part en vacances sans téléphone</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-26-1", title: "Le canari de Colette", level: 3,
+      statement: `La <strong>1.1</strong> sert tout le monde. La <strong>1.2</strong> tourne à côté, derrière le Service <code>canari</code>, mais personne ne la voit encore.
+<br><br>Dans <code>route.yaml</code> :
+<br>1. d'abord l'équipe : toute demande qui porte l'en-tête <code>equipe: oui</code> va <strong>toujours</strong> sur la nouvelle version. C'est une règle à part, avec <code>matches</code> et <code>headers</code> ;
+<br>2. ensuite les visiteurs : <strong>90</strong> sur 100 vers <code>billetterie</code>, <strong>10</strong> vers <code>canari</code>.
+<br><br>Essaie les deux depuis le terminal. Avec <code>curl</code>, un en-tête s'ajoute avec <code>-H "equipe: oui"</code>.
+<pre class="pseudo">rules:
+  - matches:
+      - headers: [{ name: …, value: … }]
+    backendRefs: […]
+  - backendRefs: […]</pre>`,
+      atelier: { depart: { "route.yaml": `apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billets
+spec:
+  parentRefs:
+    - name: porte
+  rules:
+    - backendRefs:
+        - name: billetterie
+          port: 80
+`, "terminal": `kubectl apply -f route.yaml
+sleep 5
+kubectl get gateway
+curl http://172.18.0.5
+` }, kube: { caches: { "depart.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: billetterie }\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: billetterie } }\n  template:\n    metadata: { labels: { app: billetterie } }\n    spec: { containers: [{ name: web, image: 'billetterie:1.1' }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: canari }\nspec:\n  replicas: 1\n  selector: { matchLabels: { app: canari } }\n  template:\n    metadata: { labels: { app: canari } }\n    spec: { containers: [{ name: web, image: 'billetterie:1.2', env: [{ name: PRIX, value: '15' }] }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: canari }\nspec: { selector: { app: canari }, ports: [{ port: 80, targetPort: 8080 }] }\n---\napiVersion: gateway.networking.k8s.io/v1\nkind: Gateway\nmetadata: { name: porte }\nspec: { gatewayClassName: cloud-provider-kind, listeners: [{ name: web, protocol: HTTP, port: 80 }] }\n" }, avant: "kubectl apply -f depart.yaml\nsleep 20", hasard: true },
+        buts: [
+          ["l'équipe voit toujours la nouvelle version", async e => { for (let i = 0; i < 20; i++) if (!/version 1\.2/.test((await e.visiter("/", "billets.example", { equipe: "oui" })).texte)) return false; return true; }],
+          ["un visiteur sur dix, à peu près, la voit aussi", async e => { let n = 0; for (let i = 0; i < 400; i++) if (/version 1\.2/.test((await e.visiter("/", "billets.example")).texte)) n++; return n >= 20 && n <= 64; }],
+          ["tous les autres ont la 1.1, et personne n'a d'erreur", async e => { for (let i = 0; i < 60; i++) { const r = await e.visiter("/", "billets.example"); if (r.code !== 200 || !/version 1\.[12]/.test(r.texte)) return false; } return true; }],
+          ["les poids sont écrits : 90 et 10", e => { const r = e.objet("httproute", "billets"), B = ((r && r.spec.rules) || []).map(x => x.backendRefs || []).find(b => b.length === 2) || [], p = n => (B.find(b => b.name === n) || {}).weight; return p("billetterie") === 90 && p("canari") === 10; }],
+          ["tu as essayé avec l'en-tête de l'équipe", e => e.dit(/curl .*equipe: ?oui/, /version 1\.2/)]
+        ],
+        faux: [
+          ["route.yaml", "          weight: 10", "          weight: 90"],
+          ["route.yaml", "              value: oui", "              value: non"],
+          ["route.yaml", "    - matches:\n        - headers:\n            - name: equipe\n              value: oui\n      backendRefs:\n        - name: canari\n          port: 80\n", ""],
+          ["route.yaml", "          port: 80\n          weight: 10", "          port: 8080\n          weight: 10"],
+          ["route.yaml", "          port: 80\n          weight: 90", "          port: 80\n          weight: 9"],
+          ["terminal", "curl -H \"equipe: oui\" http://172.18.0.5", "curl http://172.18.0.5"]
+        ] },
+      solution: { "route.yaml": `apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billets
+spec:
+  parentRefs:
+    - name: porte
+  rules:
+    - matches:
+        - headers:
+            - name: equipe
+              value: oui
+      backendRefs:
+        - name: canari
+          port: 80
+    - backendRefs:
+        - name: billetterie
+          port: 80
+          weight: 90
+        - name: canari
+          port: 80
+          weight: 10
+`, "terminal": `kubectl apply -f route.yaml
+sleep 5
+curl -H "equipe: oui" http://172.18.0.5
+for i in $(seq 50); do curl -s http://172.18.0.5; done | grep -c "version 1.2"
+` },
+      hints: ["<code>rules</code> est une liste : la règle de l'équipe d'abord, avec <code>matches</code>, puis celle de tout le monde, sans condition.","Dans <code>backendRefs</code>, deux Services, et un <code>weight</code> chacun : 90 pour <code>billetterie</code>, 10 pour <code>canari</code>. Les deux sur le port <code>80</code>.","Pour essayer en équipe : <code>curl -H \"equipe: oui\" http://</code> et l'adresse de la porte. Une boucle <code>for</code>, comme dans la leçon, montre le partage des visiteurs."],
+      vrai: {"etapes":["Mets les fichiers de ton cluster dans un dépôt Git, si ce n'est pas fait. Un seul commit : « ce qui tourne aujourd'hui ».","Sur ton cluster <code>kind</code>, avec <code>cloud-provider-kind</code>, déploie une deuxième version à côté de la première, et partage les visiteurs 50/50.","Recharge la page plusieurs fois. Puis mets le poids de la nouvelle à 0, et recharge encore."],"voir":"tu as montré une nouvelle version à une partie des visiteurs, et tu l'as retirée en une ligne."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>

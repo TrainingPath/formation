@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 28</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 28,
+  title: "La vente ouvre",
+  subtitle: "Un samedi de juin, dix heures. Tout ce que tu as appris, ensemble, pour de vrai.",
+  theory: `
+<h3>1. Vendredi, dix-huit heures : la liste</h3>
+<p>Driss a imprimé une feuille. Il la lit à voix haute, Colette coche. Chaque ligne, c'est une leçon. Et derrière chaque leçon, c'est une panne qui n'arrivera pas demain.</p>
+<pre class="pseudo">une image, avec son numéro de version   # on sait ce qui tourne, et on sait revenir
+plusieurs péniches, sur les deux rives  # une machine peut mourir
+une sonde, et un départ en douceur      # personne ne tombe sur une péniche fermée
+ce qu'elle réserve, son plafond         # chacune a sa place, aucune n'étouffe les autres
+la caisse a son propre disque           # 480 places, pas 479, pas 481
+une porte, et le reste fermé à clé      # un seul chemin pour entrer
+tout est écrit dans un dossier          # et le dossier est dans Git</pre>
+
+<h3>2. Le festival, d'un coup d'œil</h3>
+<pre class="sc-texte" data-dit="De la porte jusqu'au disque">
+direction vers le bas
+[La porte]
+[Service]
+[Autoscaler]
+[Billetteries × 6]
+[La caisse]
+[Son disque]
+[La porte] --&gt; [Service]
+[Service] --&gt; [Billetteries × 6]
+[Autoscaler] --&gt; [Billetteries × 6]
+[Billetteries × 6] --&gt; [La caisse]
+[La caisse] --&gt; [Son disque]</pre>
+<p>Relis-le du haut vers le bas : c'est le chemin d'une personne qui achète une place. Il y a vingt-huit leçons, tu n'aurais vu que des boîtes.</p>
+
+<h3>3. Un dossier, une commande</h3>
+<div class="exemple" data-regle='{"kube":{"caches":{"festival/caisse.yaml":"apiVersion: v1\\nkind: Service\\nmetadata:\\n  name: caisse\\nspec:\\n  clusterIP: None\\n  selector:\\n    app: caisse\\n  ports:\\n    - port: 6379\\n---\\napiVersion: apps/v1\\nkind: StatefulSet\\nmetadata:\\n  name: caisse\\nspec:\\n  serviceName: caisse\\n  replicas: 1\\n  selector:\\n    matchLabels:\\n      app: caisse\\n  template:\\n    metadata:\\n      labels:\\n        app: caisse\\n    spec:\\n      containers:\\n        - name: redis\\n          image: redis:8\\n          args: [--appendonly, \\"yes\\"]\\n          volumeMounts:\\n            - name: donnees\\n              mountPath: /data\\n  volumeClaimTemplates:\\n    - metadata:\\n        name: donnees\\n      spec:\\n        accessModes: [ReadWriteOnce]\\n        resources:\\n          requests:\\n            storage: 1Gi\\n---\\napiVersion: networking.k8s.io/v1\\nkind: NetworkPolicy\\nmetadata:\\n  name: caisse\\nspec:\\n  podSelector:\\n    matchLabels:\\n      app: caisse\\n  policyTypes: [Ingress]\\n  ingress:\\n    - from:\\n        - podSelector:\\n            matchLabels:\\n              app: billetterie\\n      ports:\\n        - port: 6379\\n","festival/porte.yaml":"apiVersion: gateway.networking.k8s.io/v1\\nkind: Gateway\\nmetadata:\\n  name: porte\\nspec:\\n  gatewayClassName: cloud-provider-kind\\n  listeners:\\n    - name: web\\n      protocol: HTTP\\n      port: 80\\n---\\napiVersion: gateway.networking.k8s.io/v1\\nkind: HTTPRoute\\nmetadata:\\n  name: billets\\nspec:\\n  parentRefs:\\n    - name: porte\\n  hostnames:\\n    - billets.peniches.example\\n  rules:\\n    - backendRefs:\\n        - name: billetterie\\n          port: 80\\n","festival/billetterie.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata:\\n  name: billetterie\\nspec:\\n  selector:\\n    matchLabels:\\n      app: billetterie\\n  template:\\n    metadata:\\n      labels:\\n        app: billetterie\\n    spec:\\n      topologySpreadConstraints:\\n        - maxSkew: 1\\n          topologyKey: topology.kubernetes.io/zone\\n          whenUnsatisfiable: ScheduleAnyway\\n          labelSelector:\\n            matchLabels:\\n              app: billetterie\\n      containers:\\n        - name: web\\n          image: billetterie:1.1\\n          envFrom:\\n            - configMapRef:\\n                name: reglages\\n          env:\\n            - name: DEMARRAGE      # la 1.2 met huit secondes à ouvrir\\n              value: \\"8\\"\\n          ports:\\n            - containerPort: 8080\\n          securityContext:\\n            runAsNonRoot: true\\n            runAsUser: 1000\\n            readOnlyRootFilesystem: true\\n            allowPrivilegeEscalation: false\\n          readinessProbe:\\n            httpGet:\\n              path: /prete\\n              port: 8080\\n            periodSeconds: 2\\n          lifecycle:\\n            preStop:\\n              sleep:\\n                seconds: 5\\n          resources:\\n            requests:\\n              cpu: 200m\\n              memory: 96Mi\\n            limits:\\n              cpu: 500m\\n              memory: 192Mi\\n---\\napiVersion: v1\\nkind: Service\\nmetadata:\\n  name: billetterie\\nspec:\\n  selector:\\n    app: billetterie\\n  ports:\\n    - port: 80\\n      targetPort: 8080\\n","festival/affluence.yaml":"apiVersion: autoscaling/v2\\nkind: HorizontalPodAutoscaler\\nmetadata:\\n  name: billetterie\\nspec:\\n  scaleTargetRef:\\n    apiVersion: apps/v1\\n    kind: Deployment\\n    name: billetterie\\n  minReplicas: 6\\n  maxReplicas: 10\\n  metrics:\\n    - type: Resource\\n      resource:\\n        name: cpu\\n        target:\\n          type: Utilization\\n          averageUtilization: 60\\n","festival/kustomization.yaml":"resources:\\n  - caisse.yaml\\n  - porte.yaml\\n  - billetterie.yaml\\n  - affluence.yaml\\nimages:\\n  - name: billetterie\\n    newTag: \\"1.2\\"\\nconfigMapGenerator:\\n  - name: reglages\\n    literals:\\n      - PRIX=15\\n      - CAISSE=caisse\\n"},"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -k festival
+sleep 45
+kubectl get deployments,statefulsets,gateways
+kubectl get pods --no-headers | wc -l</pre>
+<div class="at-vu at-java at-kube" data-dit="Dix objets, sept pods, une ligne"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -k festival
+</span><span class="bd-dit">configmap/reglages-68452d872f created
+service/billetterie created
+service/caisse created
+deployment.apps/billetterie created
+statefulset.apps/caisse created
+gateway.gateway.networking.k8s.io/porte created
+httproute.gateway.networking.k8s.io/billets created
+horizontalpodautoscaler.autoscaling/billetterie created
+networkpolicy.networking.k8s.io/caisse created
+</span><span class="bd-invite">$ sleep 45
+</span><span class="bd-invite">$ kubectl get deployments,statefulsets,gateways
+</span><span class="bd-dit">NAME                          READY   UP-TO-DATE   AVAILABLE   AGE
+deployment.apps/billetterie   6/6     6            6           45s
+
+NAME                      READY   AGE
+statefulset.apps/caisse   1/1     45s
+
+NAME                                      CLASS                 ADDRESS      PROGRAMMED   AGE
+gateway.gateway.networking.k8s.io/porte   cloud-provider-kind   172.18.0.5   True         45s
+</span><span class="bd-invite">$ kubectl get pods --no-headers | wc -l
+</span><span class="bd-dit">7
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Si le cluster brûle ce soir, on en loue un autre, et on retape cette ligne. C'est la vraie différence avec le PC sous le bureau : <strong>celui-ci, on sait le refaire</strong>.</p>
+
+<h3>4. La répétition générale</h3>
+<p>On ne découvre pas la foule le jour même. Vendredi soir, on joue dix heures… à dix-neuf heures. D'abord dix visiteurs par seconde, puis <strong>quatre cents</strong>, d'un coup.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"festival/caisse.yaml":"apiVersion: v1\\nkind: Service\\nmetadata:\\n  name: caisse\\nspec:\\n  clusterIP: None\\n  selector:\\n    app: caisse\\n  ports:\\n    - port: 6379\\n---\\napiVersion: apps/v1\\nkind: StatefulSet\\nmetadata:\\n  name: caisse\\nspec:\\n  serviceName: caisse\\n  replicas: 1\\n  selector:\\n    matchLabels:\\n      app: caisse\\n  template:\\n    metadata:\\n      labels:\\n        app: caisse\\n    spec:\\n      containers:\\n        - name: redis\\n          image: redis:8\\n          args: [--appendonly, \\"yes\\"]\\n          volumeMounts:\\n            - name: donnees\\n              mountPath: /data\\n  volumeClaimTemplates:\\n    - metadata:\\n        name: donnees\\n      spec:\\n        accessModes: [ReadWriteOnce]\\n        resources:\\n          requests:\\n            storage: 1Gi\\n---\\napiVersion: networking.k8s.io/v1\\nkind: NetworkPolicy\\nmetadata:\\n  name: caisse\\nspec:\\n  podSelector:\\n    matchLabels:\\n      app: caisse\\n  policyTypes: [Ingress]\\n  ingress:\\n    - from:\\n        - podSelector:\\n            matchLabels:\\n              app: billetterie\\n      ports:\\n        - port: 6379\\n","festival/porte.yaml":"apiVersion: gateway.networking.k8s.io/v1\\nkind: Gateway\\nmetadata:\\n  name: porte\\nspec:\\n  gatewayClassName: cloud-provider-kind\\n  listeners:\\n    - name: web\\n      protocol: HTTP\\n      port: 80\\n---\\napiVersion: gateway.networking.k8s.io/v1\\nkind: HTTPRoute\\nmetadata:\\n  name: billets\\nspec:\\n  parentRefs:\\n    - name: porte\\n  hostnames:\\n    - billets.peniches.example\\n  rules:\\n    - backendRefs:\\n        - name: billetterie\\n          port: 80\\n","festival/billetterie.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata:\\n  name: billetterie\\nspec:\\n  selector:\\n    matchLabels:\\n      app: billetterie\\n  template:\\n    metadata:\\n      labels:\\n        app: billetterie\\n    spec:\\n      topologySpreadConstraints:\\n        - maxSkew: 1\\n          topologyKey: topology.kubernetes.io/zone\\n          whenUnsatisfiable: ScheduleAnyway\\n          labelSelector:\\n            matchLabels:\\n              app: billetterie\\n      containers:\\n        - name: web\\n          image: billetterie:1.1\\n          envFrom:\\n            - configMapRef:\\n                name: reglages\\n          env:\\n            - name: DEMARRAGE      # la 1.2 met huit secondes à ouvrir\\n              value: \\"8\\"\\n          ports:\\n            - containerPort: 8080\\n          securityContext:\\n            runAsNonRoot: true\\n            runAsUser: 1000\\n            readOnlyRootFilesystem: true\\n            allowPrivilegeEscalation: false\\n          readinessProbe:\\n            httpGet:\\n              path: /prete\\n              port: 8080\\n            periodSeconds: 2\\n          lifecycle:\\n            preStop:\\n              sleep:\\n                seconds: 5\\n          resources:\\n            requests:\\n              cpu: 200m\\n              memory: 96Mi\\n            limits:\\n              cpu: 500m\\n              memory: 192Mi\\n---\\napiVersion: v1\\nkind: Service\\nmetadata:\\n  name: billetterie\\nspec:\\n  selector:\\n    app: billetterie\\n  ports:\\n    - port: 80\\n      targetPort: 8080\\n","festival/affluence.yaml":"apiVersion: autoscaling/v2\\nkind: HorizontalPodAutoscaler\\nmetadata:\\n  name: billetterie\\nspec:\\n  scaleTargetRef:\\n    apiVersion: apps/v1\\n    kind: Deployment\\n    name: billetterie\\n  minReplicas: 6\\n  maxReplicas: 10\\n  metrics:\\n    - type: Resource\\n      resource:\\n        name: cpu\\n        target:\\n          type: Utilization\\n          averageUtilization: 60\\n","festival/kustomization.yaml":"resources:\\n  - caisse.yaml\\n  - porte.yaml\\n  - billetterie.yaml\\n  - affluence.yaml\\nimages:\\n  - name: billetterie\\n    newTag: \\"1.2\\"\\nconfigMapGenerator:\\n  - name: reglages\\n    literals:\\n      - PRIX=15\\n      - CAISSE=caisse\\n"},"avant":"kubectl apply -k festival\\nsleep 45","vue":false,"charge":{"service":"billetterie","par":[[0,10],[30,400]]}}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">sleep 90
+kubectl get hpa
+kubectl rollout restart deployment/billetterie
+sleep 60
+kubectl get deployment billetterie</pre>
+<div class="at-vu at-java at-kube" data-dit="Une foule, et une relève complète au milieu"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ sleep 90
+</span><span class="bd-invite">$ kubectl get hpa
+</span><span class="bd-dit">NAME          REFERENCE                TARGETS         MINPODS   MAXPODS   REPLICAS   AGE
+billetterie   Deployment/billetterie   cpu: 111%/60%   6         10        10         2m17s
+</span><span class="bd-invite">$ kubectl rollout restart deployment/billetterie
+</span><span class="bd-dit">deployment.apps/billetterie restarted
+</span><span class="bd-invite">$ sleep 60
+</span><span class="bd-invite">$ kubectl get deployment billetterie
+</span><span class="bd-dit">NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+billetterie   10/10   10           10          3m19s
+</span><span class="bd-temps">Pendant ce temps : 50100 demandes, 50100 servies, 0 perdue.
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Regarde la dernière ligne : zéro perdue, alors que <strong>toutes</strong> les péniches ont été remplacées en pleine foule. Personne ne s'en est aperçu. Et c'est exactement le but.</p>
+
+<h3>5. Samedi, dix heures : quoi regarder, quoi faire</h3>
+<pre class="pseudo">kubectl get hpa --watch                     # la foule monte, les péniches suivent
+kubectl get pods                            # tout est « Running », et prêt
+kubectl get events --sort-by=.lastTimestamp # ce qui vient de se passer
+kubectl rollout undo deployment/billetterie # ça casse après une livraison ? D'abord, revenir
+kubectl logs deployment/billetterie         # ensuite seulement, comprendre</pre>
+<p>Et la règle la plus dure à suivre : samedi, <strong>on ne livre rien</strong>. Même pas « juste une petite correction ».</p>
+
+<h3>6. Dix heures une</h3>
+<p>Il est dix heures. Colette ne respire plus. Dans la cuisine, trois bénévoles regardent le même écran. Quatre cents visiteurs par seconde. Six péniches. Huit. Dix.</p>
+<p>Dix heures une. Rien. Aucune page blanche, aucun téléphone qui sonne. À dix heures quatre, la dernière place est vendue, et le site répond « Complet ! », poliment, à tous les autres. Sous le bureau, le vieux PC est éteint depuis mars. Quelqu'un a posé une plante dessus.</p>
+<p>Colette se tourne vers Driss : « C'est tout ? » Oui. C'est à ça qu'on reconnaît un bon travail.</p>
+<p><strong>Et toi ?</strong> Refais ce cluster sur ton PC, sans regarder. Puis mets-y un projet à toi. Si tu veux un papier qui le prouve, l'examen <strong>CKAD</strong> ressemble beaucoup à nos ateliers : deux heures, un terminal, et une quinzaine de choses à faire marcher.</p>`,
+  exercises: [
+    { type: "qcm", q: "Le cluster a brûlé cette nuit. De quoi as-tu besoin pour tout refaire ?", opts: ["Du dossier, et de la sauvegarde des données", "De l'ancien cluster", "De la mémoire de Driss", "D'un extincteur, puis d'une longue explication pour Colette"], a: 0, exp: "Le dossier refait tout, sauf ce que les gens ont écrit." },
+    { type: "qcm", q: "Une personne achète une place. Quel est son chemin ?", opts: ["Porte, Service, billetterie, caisse", "Caisse, porte, billetterie, Service", "Billetterie, autoscaler, porte", "Cuisine, salon, jardin, puis retour par la fenêtre"], a: 0, exp: "Du schéma de la partie 2, de haut en bas." },
+    { type: "qcm", q: "En pleine vente, une péniche disparaît. Que fait-on ?", opts: ["Rien : le Deployment en relance une", "On relance tout le cluster", "On retire le site", "On envoie un plongeur, avec une bonne lampe"], a: 0, exp: "La boucle de la leçon 6, toujours elle." },
+    { type: "qcm", q: "Les visiteurs reçoivent des erreurs <strong>juste après</strong> une livraison. Premier geste ?", opts: ["<code>kubectl rollout undo</code>", "Lire tous les journaux", "Ajouter des péniches", "Organiser une réunion pour trouver une date de réunion"], a: 0, exp: "On revient d'abord, on comprend ensuite." },
+    { type: "input", q: "Pour envoyer tout le dossier <code>festival</code> : <code>kubectl apply -______ festival</code>.", a: ["k"], ph: "une lettre, leçon 25", exp: "<code>k</code>, comme Kustomize." },
+    { type: "qcm", q: "Une péniche est <code>Running</code>, mais <code>0/1</code>. Que fait le Service ?", opts: ["Il ne lui envoie personne", "Il lui envoie la moitié des visiteurs", "Il la supprime", "Il lui fait un clin d'œil, pour l'encourager"], a: 0, exp: "Pas prête, pas de visiteurs : c'est le rôle de la sonde." },
+    { type: "qcm", q: "Pourquoi un <code>preStop</code> de cinq secondes ?", opts: ["Pour servir les visiteurs déjà en route", "Pour que le pod dise au revoir", "Pour économiser du calcul", "Pour laisser aux autres péniches le temps de fêter son départ"], a: 0, exp: "Le temps que tout le monde sache qu'elle part." },
+    { type: "qcm", q: "Qu'est-ce qui n'est <strong>pas</strong> dans le dossier Git ?", opts: ["Les mots de passe, et les places vendues", "Le nombre de péniches", "La version de l'image", "Les règles du réseau"], a: 0, exp: "Le reste y est, et c'est ce qui permet de tout refaire." },
+    { type: "qcm", q: "Une machine s'éteint. Combien de temps avant que Kubernetes s'en rende compte ?", opts: ["Une quarantaine de secondes", "Une seconde", "Une heure", "Le temps qu'un pod aille sonner à la porte du voisin"], a: 0, exp: "Puis ses péniches sortent de la liste du Service." },
+    { type: "vf", q: "L'autoscaler seul aurait suffi, sans remonter le minimum avant dix heures.", a: false, exp: "Il arrive une à trois minutes trop tard. La foule, elle, est à l'heure." },
+    { type: "input", q: "Trois péniches ou plus, mais jamais toutes sur la même rive : <code>topology______Constraints</code>.", a: ["Spread"], ph: "« étaler », en anglais, avec une majuscule", exp: "Leçon 18." },
+    { type: "qcm", q: "Un intrus entre dans la billetterie. Qu'est-ce qui l'arrête ?", opts: ["Pas de droits, un disque en lecture seule, un réseau fermé", "Le mot de passe de Colette", "L'autoscaler", "Le manque de place : il y a déjà quatre cents visiteurs par seconde"], a: 0, exp: "Trois verrous, leçon 24." },
+    { type: "vf", q: "Le samedi de la vente est un bon jour pour livrer une petite amélioration.", a: false, exp: "Même petite, même urgente. Lundi." },
+    { type: "qcm", q: "Le lundi suivant, que fait-on de <code>minReplicas: 6</code> ?", opts: ["On redescend à 2", "On le garde", "On passe à 20", "On le fait encadrer, et on l'accroche dans la cuisine"], a: 0, exp: "La fête est finie, la facture non." },
+    { type: "vf", q: "Tout ce que tu as écrit dans ce cours tourne aussi chez un grand fournisseur, à quelques lignes près.", a: true, exp: "La porte et le disque changent de nom. Le reste est du Kubernetes, partout." }
+  ],
+  final: {
+    title: "Exercice final — Le marathon de Yasmine",
+    intro: `<p>Yasmine organise un marathon. Trois mille dossards, inscriptions ouvertes un dimanche à midi. L'an dernier, le site est tombé à midi deux, et 212 personnes ont reçu le même numéro. Elle a trouvé ton nom. Elle te tend un carnet vide.</p>`,
+    questions: [
+      { type: "qcm", q: "Première question à lui poser ?", opts: ["Combien de personnes attendre à midi ?", "Quelle couleur pour le site ?", "Quel cluster veut-elle ?", "Combien de kilomètres fait un marathon, et pourquoi si loin ?"], a: 0, exp: "Le problème d'abord, l'outil ensuite." },
+      { type: "qcm", q: "212 personnes avec le même numéro. Où était l'erreur ?", opts: ["Chaque machine comptait dans sa propre mémoire", "Le réseau était trop lent", "Il y avait trop de coureurs", "Le numéro leur plaisait, et personne n'a voulu en changer"], a: 0, exp: "Un seul endroit compte, et il est à l'abri : la caisse." },
+      { type: "qcm", q: "Yasmine a deux dimanches par an, et personne pour veiller. Que conseilles-tu ?", opts: ["Une plateforme de conteneurs, sans doute", "Un cluster de vingt machines", "Le PC sous son bureau", "De courir plus vite que les visiteurs, avec une clé USB"], a: 0, exp: "Savoir dire non : leçon 27." },
+      { type: "qcm", q: "Et la veille ?", opts: ["Une répétition, avec une fausse foule", "Rien, pour garder la surprise", "Une nouvelle version", "Une bonne assiette de pâtes, comme avant toute course"], a: 0, exp: "On ne découvre pas la foule le jour même. Et les pâtes, c'est bien aussi." },
+      { type: "vf", q: "Si tout se passe bien dimanche, personne ne remarquera ton travail.", a: true, exp: "C'est le plus beau compliment du métier." }
+    ],
+    solution: `<pre class="pseudo">lundi      # combien de monde, combien de dossards, qui s'en occupe ?
+mardi      # une image, un dossier, une caisse qui compte juste
+jeudi      # la sonde, le départ en douceur, le minimum du dimanche
+samedi     # la répétition, avec mille faux visiteurs par seconde
+dimanche   # midi. Midi une. Rien. On mange
+lundi      # on redescend, et on écrit ce qu'on a appris</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-28-1", title: "La vente de Colette", level: 3,
+      statement: `Vendredi, 19 h. Driss est au lit avec de la fièvre. Son dossier est presque prêt, et c'est toi qui le finis. <code>caisse.yaml</code> et <code>porte.yaml</code> sont bons : n'y touche pas.
+<br><br>1. <code>kustomization.yaml</code> : ajoute <code>affluence.yaml</code>, que Driss a oublié. Passe l'image à la version <strong>1.2</strong>. Et fabrique le carnet <code>reglages</code>, avec <code>PRIX=15</code> et <code>CAISSE=caisse</code>.
+<br>2. <code>billetterie.yaml</code> : il manque la sonde <code>/prete</code>, toutes les 2 secondes, le départ en douceur de <strong>5</strong> secondes, la réservation et le plafond (<code>200m</code> et <code>500m</code> de calcul, <code>96Mi</code> et <code>192Mi</code> de mémoire), et la répartition entre les deux <strong>zones</strong>. Et il y a une ligne de trop.
+<br>3. <code>affluence.yaml</code> : au moins <strong>6</strong> billetteries, au plus <strong>10</strong>.
+<br>4. Dans le terminal, envoie le dossier. Puis mets <strong>480</strong> places en vente : <code>redis-cli SET places 480</code>, dans <code>caisse-0</code>.
+<br><br>Ensuite, la page joue le samedi : la foule, une relève, une machine qui s'éteint, et la dernière place.`,
+      atelier: { depart: { "kustomization.yaml": `resources:
+  - caisse.yaml
+  - porte.yaml
+  - billetterie.yaml
+`, "billetterie.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          envFrom:
+            - configMapRef:
+                name: reglages
+          env:
+            - name: DEMARRAGE      # la 1.2 met huit secondes à ouvrir
+              value: "8"
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080
+`, "affluence.yaml": `apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billetterie
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billetterie
+  minReplicas: 2
+  maxReplicas: 3
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+`, "caisse.yaml": `apiVersion: v1
+kind: Service
+metadata:
+  name: caisse
+spec:
+  clusterIP: None
+  selector:
+    app: caisse
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: caisse
+spec:
+  serviceName: caisse
+  replicas: 1
+  selector:
+    matchLabels:
+      app: caisse
+  template:
+    metadata:
+      labels:
+        app: caisse
+    spec:
+      containers:
+        - name: redis
+          image: redis:8
+          args: [--appendonly, "yes"]
+          volumeMounts:
+            - name: donnees
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: caisse
+spec:
+  podSelector:
+    matchLabels:
+      app: caisse
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: billetterie
+      ports:
+        - port: 6379
+`, "porte.yaml": `apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: porte
+spec:
+  gatewayClassName: cloud-provider-kind
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billets
+spec:
+  parentRefs:
+    - name: porte
+  hostnames:
+    - billets.peniches.example
+  rules:
+    - backendRefs:
+        - name: billetterie
+          port: 80
+`, "terminal": `kubectl apply -k .
+sleep 45
+kubectl get pods
+` }, lecture: ["caisse.yaml","porte.yaml"], kube: {},
+        buts: [
+          ["tout est à quai : la caisse, la porte, et six billetteries en version 1.2", e => { const c = e.objet("pod", "caisse-0"); return !!c && e.pret(c) && !!e.objet("gateway", "porte") && e.prets("app=billetterie") >= 6 && e.images("app=billetterie").join() === "billetterie:1.2"; }],
+          ["par la porte : 15 euros la place, et il en reste 480", async e => /Une place coûte 15 euros\. Il reste 480 places\./.test((await e.visiter("/", "billets.peniches.example")).texte)],
+          ["dix heures : quatre cents visiteurs par seconde, tous servis", async e => { const r = await e.charger("billetterie", s => s < 15 ? 10 : 400, 120); return r.servies > 40000 && r.perdues <= 5 && e.prets("app=billetterie") > 6; }],
+          ["en pleine foule, tout le dossier est renvoyé, et tout relancé : personne de perdu", async e => { const foule = e.charger("billetterie", 300, 100); await e.jouer("kubectl apply -k .\nkubectl rollout restart deployment/billetterie"); const r = await foule; return r.servies > 20000 && r.perdues === 0; }],
+          ["une machine s'éteint : une minute plus tard, l'autre rive suffit", async e => { const c = e.objet("pod", "caisse-0"), d = e.objet("deployment", "billetterie"), q = ["quai-worker", "quai-worker2"].find(n => n !== c.spec.nodeName); e.debrancher(q); await e.attendre(60); const r = await e.charger("billetterie", 200, 40); return r.servies > 7000 && r.perdues === 0 && (d.spec.template.spec.topologySpreadConstraints || []).some(t => t.topologyKey === "topology.kubernetes.io/zone" && t.maxSkew === 1); }],
+          ["480 places vendues, et pas une de plus", async e => { for (let i = 0; i < 480; i++) if ((await e.demander("http://billetterie/acheter")).code !== 200) return false; return (await e.demander("http://billetterie/acheter")).code === 409; }]
+        ],
+        faux: [
+          ["kustomization.yaml", "  - affluence.yaml\n", ""],
+          ["kustomization.yaml", "      - PRIX=15\n", ""],
+          ["billetterie.yaml", "          readinessProbe:\n            httpGet:\n              path: /prete\n              port: 8080\n            periodSeconds: 2\n", ""],
+          ["billetterie.yaml", "          lifecycle:\n            preStop:\n              sleep:\n                seconds: 5\n", ""],
+          ["billetterie.yaml", "          resources:\n            requests:\n              cpu: 200m\n              memory: 96Mi\n            limits:\n              cpu: 500m\n              memory: 192Mi\n", ""],
+          ["billetterie.yaml", "spec:\n  selector:\n    matchLabels:", "spec:\n  replicas: 2\n  selector:\n    matchLabels:"],
+          ["billetterie.yaml", "      topologySpreadConstraints:\n        - maxSkew: 1\n          topologyKey: topology.kubernetes.io/zone\n          whenUnsatisfiable: ScheduleAnyway\n          labelSelector:\n            matchLabels:\n              app: billetterie\n", ""],
+          ["affluence.yaml", "minReplicas: 6", "minReplicas: 2"],
+          ["terminal", "kubectl exec caisse-0 -- redis-cli SET places 480\n", ""]
+        ] },
+      solution: { "kustomization.yaml": `resources:
+  - caisse.yaml
+  - porte.yaml
+  - billetterie.yaml
+  - affluence.yaml
+images:
+  - name: billetterie
+    newTag: "1.2"
+configMapGenerator:
+  - name: reglages
+    literals:
+      - PRIX=15
+      - CAISSE=caisse
+`, "billetterie.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: topology.kubernetes.io/zone
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: billetterie
+      containers:
+        - name: web
+          image: billetterie:1.1
+          envFrom:
+            - configMapRef:
+                name: reglages
+          env:
+            - name: DEMARRAGE      # la 1.2 met huit secondes à ouvrir
+              value: "8"
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+          readinessProbe:
+            httpGet:
+              path: /prete
+              port: 8080
+            periodSeconds: 2
+          lifecycle:
+            preStop:
+              sleep:
+                seconds: 5
+          resources:
+            requests:
+              cpu: 200m
+              memory: 96Mi
+            limits:
+              cpu: 500m
+              memory: 192Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080
+`, "affluence.yaml": `apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: billetterie
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: billetterie
+  minReplicas: 6
+  maxReplicas: 10
+  metrics:
+    - type: Resource
+      resource:
+        name: cpu
+        target:
+          type: Utilization
+          averageUtilization: 60
+`, "terminal": `kubectl apply -k .
+sleep 45
+kubectl get pods --no-headers | wc -l
+kubectl exec caisse-0 -- redis-cli SET places 480
+curl -H "Host: billets.peniches.example" http://172.18.0.5
+` },
+      hints: ["Commence par <code>kustomization.yaml</code> : sans le carnet <code>reglages</code>, aucune billetterie ne démarre. Les blocs <code>images</code> et <code>configMapGenerator</code> sont dans la leçon 25.","Dans <code>billetterie.yaml</code>, <code>readinessProbe</code>, <code>lifecycle</code> et <code>resources</code> vont au niveau de <code>image</code>. <code>topologySpreadConstraints</code> va au niveau de <code>containers</code>. Les modèles sont dans les leçons 15, 16 et 18.","La ligne de trop, c'est <code>replicas: 2</code> : désormais, l'autoscaler commande. Et les places se mettent en vente avec <code>kubectl exec caisse-0 -- redis-cli SET places 480</code>."],
+      vrai: {"etapes":["Éteins et refais ton cluster : <code>kind delete cluster --name quai</code>, puis <code>kind create cluster --config quai.yaml</code>. Recharge tes images, relance <code>cloud-provider-kind</code> et metrics-server.","Range tes cinq fichiers dans un dossier, envoie-les d'une ligne, et achète une place avec <code>curl</code>.","Tape <code>docker stop quai-worker</code>, compte jusqu'à soixante, et achète-en une deuxième."],"voir":"une machine est morte, et la vente continue."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>
