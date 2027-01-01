@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL), une maquette
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL, Kubernetes), une maquette
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -279,6 +279,28 @@ Un but est `["ce qu'on doit voir", e => …]`. `e.trouve(db => db.observations.f
 **Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"nosql":{…}}'>` : un `<pre class="pseudo" data-f="mongosh">` par fichier, puis `<div class="at-vu at-java at-nosql" data-dit="…">` avec la réponse, une fois pour un écran large (`at-terminal bd-large`), une fois pour un téléphone (`bd-etroit`). `data-panne` annonce une erreur voulue.
 
 `node _verify_nosql.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node puis dans Chrome. `--vrai` rejoue exemples et solutions dans le vrai MongoDB, le vrai Redis et leurs vrais pilotes, avec Docker, puis des centaines d'ordres (`_outils/nosql/essais-mongo.txt`, `essais-redis.txt`). `--java` : la leçon 20, dans un vrai Spring. Ajouter un ordre que la page ne connaissait pas, c'est donc ajouter sa ligne dans ces fichiers.
+
+### Un cluster Kubernetes (cours Cloud et Kubernetes)
+
+La page charge `../kube.js`, puis `../atelier.js`. Avec `kube: { … }`, les fichiers `*.yaml` sont des objets, le fichier `terminal` est une suite de commandes, et la page répond comme un cluster `kind` de trois machines, nommé `quai`. Trois images seulement : `billetterie` (1.0, 1.1, et 1.2 qui s'arrête sans `PRIX`), `redis:8`, `busybox:1.37`. La billetterie est un vrai programme, `cours-kubernetes/billetterie.mjs`, que la page exécute tel quel ; après l'avoir changé : `node _verify_kube.js --ecrire`.
+
+Le temps est celui de la leçon. Entre deux commandes, la page attend que le cluster se calme, sauf avant `sleep`, `-w`, `rollout status` et `wait`, et juste après un `sleep` : on a choisi son moment.
+
+| Réglage de `kube` | Ce que c'est |
+| --- | --- |
+| `avant`, `caches` | des commandes jouées en silence avant celles de l'élève, et des fichiers qu'il ne voit pas |
+| `maintenant` | l'heure qu'il est : `"2027-06-05T09:55+02:00"` |
+| `charge` | une foule : `{ service: "billetterie", par: [[0, 10], [60, 400]] }`, soit 400 demandes par seconde à partir de la soixantième. Elle est calculée par la page : un vrai cluster ne la rejoue pas |
+| `erreur: true`, `sansConseil: true` | la solution a le droit d'afficher une erreur, ou un conseil |
+| `vue: false` | ne pas dessiner le port sous la réponse |
+| `hasard: true` | un vrai cluster ne répond pas toujours pareil ici : la comparaison joue l'exemple sans exiger la même réponse |
+| `{ fiche: "reponses.yaml" }`, `{ machine: "machine.yaml" }` | sans cluster : des réponses en YAML, ou une machine qui démarre avec cloud-init |
+
+Un but est `["ce qu'on doit voir", e => …]`. `e.prets("app=billetterie")` est un nombre, `e.pods(…)` et `e.objets("pvc")` des listes, `e.objet("deployment", "billetterie")` un objet. Mieux vaut essayer que lire le fichier : `await e.demander("http://billetterie/")` depuis un pod, `await e.visiter("/", "billets.exemple")` par la porte, `await e.charger("billetterie", 300, 60)` pour une foule (elle rend `perdues`), `e.debrancher("quai-worker")`, `await e.jouer("kubectl …")`, `await e.attendre(30)`. Le reste est en tête de `kube.js`.
+
+**Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"kube":{…}}'>` : un `<pre class="pseudo" data-f="pod.yaml">` par fichier, puis `<div class="at-vu at-java at-kube" data-dit="…">` avec la réponse, et parfois `<figure class="kb-port">`, le port dessiné.
+
+`node _verify_kube.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne sans un conseil, dans Node puis dans Chrome. `--vrai` tape exemples et solutions dans un vrai cluster de trois machines, que `kind` démarre dans Docker, puis les suites de commandes de `_outils/kube/essais/` ; ce qui touche aux machines ou à tout le cluster se joue à part, avec `--machines` (les leçons), `--essais` et `--pannes` (ce qui en arrête une). Ajouter une commande que la page ne connaissait pas, c'est donc l'ajouter aussi dans un de ces essais. `--cloud-init` fait relire les fichiers de la leçon 3 par le vrai cloud-init. Changer de version de Kubernetes : les numéros en tête de `_outils/kube/banc.js`, la liste des champs avec `_outils/kube/champs.js`, puis `--vrai`, qui dira ce qui a bougé.
 
 ---
 

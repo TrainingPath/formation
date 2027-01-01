@@ -36,7 +36,7 @@ const DONNEES = /\b(DAY|ECRITURE|ENTRAINEMENT|FIL|ATELIER|JEU) = [{[]/;
 
 /* ---------- B. balises ---------- */
 const EN_LIGNE = "a abbr b br code del em i ins kbd mark s small span strong sub sup u";
-const BLOCS = "blockquote dd div dl dt h3 h4 hr li ol p pre table tbody td tfoot th thead tr ul";
+const BLOCS = "blockquote dd div dl dt figcaption figure h3 h4 hr li ol p pre section table tbody td tfoot th thead tr ul";
 const DANS_PRE = new Set(EN_LIGNE.split(" "));
 const PARTOUT = new Set((EN_LIGNE + " " + BLOCS).split(" "));
 const ATTRIBUTS = /^(\s+[a-zA-Z-]+(=("[^"]*"|'[^']*'))?)*\s*\/?$/;

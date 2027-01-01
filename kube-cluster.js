@@ -144,16 +144,20 @@ var CLUSTER = function (YAML, CHAMPS, REDIS) {
 
   /* ---------- 6. le monde et l'horloge ---------- */
   const ALPHA = "bcdfghjklmnpqrstvwxz2456789", MIN = 6e4, enJson = v => JSON.stringify(trie(v));
-  function Monde({ debut = "2027-06-05T07:00:00Z", application = "", graine = 7, souffler, zones = true } = {}) {
+  function Monde({ debut = "2027-06-05T07:00:00Z", application = "", graine = 7, zones = true } = {}) {
     let heure = Date.parse(debut), rdv = [], num = 0, g = graine, sale = false; const objets = new Map(), notes = [], VIES = new Map(), W = { objets, notes, VIES, SORTES, sorte, Refus, q, canon, correspond, selecteur, en64, de64, cron, copie, trie, pareil, charge: null, mesures: new Map(), redirections: new Map(), perdues: 0, servies: 0 };
     const hasard = n => { g = (g + 0x6D2B79F5) | 0; let t = Math.imul(g ^ (g >>> 15), 1 | g); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return Math.floor(((t ^ (t >>> 14)) >>> 0) / 4294967296 * n); }, suffixe = n => Array.from({ length: n }, () => ALPHA[hasard(27)]).join(""), hexa = n => Array.from({ length: n }, () => "0123456789abcdef"[hasard(16)]).join(""), unique = () => [8, 4, 4, 4, 12].map(hexa).join("-");
     /* Une empreinte courte et stable : le même modèle de pod donne toujours le même nom. */
     const hache = t => { let h = 2166136261; for (const c of t) h = Math.imul(h ^ c.codePointAt(0), 16777619) >>> 0; return h; }, empreinte = v => String(hache(enJson(v))).split("").map(c => ALPHA[c.charCodeAt(0) % 27]).join(""), digest = t => Array.from({ length: 8 }, (_, i) => hache(i + t + i).toString(16).padStart(8, "0")).join("");
     const dans = (ms, f) => { const r = { quand: heure + Math.max(0, +ms || 0), n: ++num, f }; rdv.push(r); return r.n; }, oublier = n => { rdv = rdv.filter(r => r.n !== n); }, dormir = ms => new Promise(ok => dans(ms, ok)), iso = (t = heure) => new Date(t).toISOString().replace(/\.\d+Z$/, "Z");
-    async function suivant(but = Infinity) { await accorder(); await souffler(); if (sale) return true; let r = null; for (const x of rdv) if (x.quand <= but && (!r || x.quand < r.quand || x.quand === r.quand && x.n < r.n)) r = x; if (!r) return false; oublier(r.n); heure = Math.max(heure, r.quand); r.f(); return true; }
-    async function avancer(s) { const but = heure + s * 1000; while (await suivant(but)); heure = but; await accorder(); await souffler(); }
-    /* Fait passer le temps jusqu'à ce que la promesse réponde. */
-    async function mener(p) { let fini = false; const suite = Promise.resolve(p).then(v => { fini = true; return [v]; }, e => { fini = true; throw e; }); suite.catch(() => {}); for (let vides = 0; ;) { await souffler(); await souffler(); if (fini) break; if (await suivant()) vides = 0; else if (!fini && ++vides > 3) throw Object.assign(new Error("on attend une réponse qui n'arrivera jamais"), { name: "Attente" }); } return (await suite)[0]; }
+    /* Laisser finir ce qui peut l'être à cet instant : des promesses qui en attendent d'autres, vingt au plus. Passer chaque fois par la boucle du navigateur prendrait dix secondes dans Safari. */
+    const souffler = async () => { for (let i = 0; i < 100; i++) await null; };
+    async function suivant(but = Infinity) { if (sale) { await accorder(); await souffler(); if (sale) return true; } let r = null; for (const x of rdv) if (x.quand <= but && (!r || x.quand < r.quand || x.quand === r.quand && x.n < r.n)) r = x; if (!r) return false; oublier(r.n); heure = Math.max(heure, r.quand); r.f(); await souffler(); return true; }
+    /* Une seule pompe fait passer le temps, la dernière arrivée : un but qui tape une commande pendant qu'une foule attend. Les autres se reposent jusqu'à ce qu'elle ait fini. */
+    const pompes = []; async function pomper(f) { const moi = {}; moi.fin = new Promise(ok => { moi.finir = ok; }); pompes.push(moi); try { return await f(async () => { for (let p; (p = pompes[pompes.length - 1]) !== moi;) await p.fin; }); } finally { pompes.splice(pompes.indexOf(moi), 1); moi.finir(); } }
+    const avancer = s => pomper(async libre => { const but = heure + s * 1000; await souffler(); do await libre(); while (await suivant(but)); heure = Math.max(heure, but); await accorder(); await souffler(); });
+    /* Fait passer le temps jusqu'à ce que ce travail réponde. */
+    const mener = travail => pomper(async libre => { let fini = false; const suite = (async () => travail())().then(v => { fini = true; return v; }, e => { fini = true; throw e; }); suite.catch(() => {}); await souffler(); for (let vides = 0; await libre(), !fini;) { if (await suivant()) vides = 0; else if (await souffler(), !fini && ++vides > 3) throw Object.assign(new Error("on attend une réponse qui n'arrivera jamais"), { name: "Attente" }); } return suite; });
     Object.defineProperty(W, "heure", { get: () => heure }); Object.assign(W, { dans, oublier, dormir, avancer, mener, suivant, iso, hasard, suffixe, hexa, unique, accorder: () => accorder() });
 
     /* ---------- 7. ranger, modifier, effacer ---------- */
