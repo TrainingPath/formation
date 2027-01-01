@@ -1,16 +1,16 @@
-/* Un schéma de classes, dessiné dans la page depuis quelques lignes de texte. <pre class="sc-texte" data-dit="la légende"> :
+/* Un schéma de classes, ou un simple chemin d'une boîte à l'autre, dessiné dans la page depuis quelques lignes de texte. <pre class="sc-texte" data-dit="la légende"> :
      Caisse : - tarif: Tarif ; + total(age: int): double        une boîte, ses attributs, ses méthodes ; les boîtes d'une même rangée se séparent par « | »
      Tarif (i) : + prix(age: int): double                       (i) interface, (a) abstraite, (e) enum, (r) record ; (+) classe nouvelle, (!) classe à modifier
      TarifPlein | TarifNuit (+)
-     Caisse --> Tarif : demande                                 --> connaît, ..> utilise, ..|> réalise, --|> hérite, o--> regroupe, *--> possède
+     Caisse --> Tarif : demande                                 --> connaît, ..> utilise, ..|> réalise, --|> hérite, o--> regroupe, *--> possède ; et -> mène à, pour un chemin
    Un trait relie deux boîtes voisines, ou deux rangées qui se suivent. */
 var Schema = (function () {
   "use strict";
-  const L = 7.9, PAS = 18, GENRES = { i: "«interface»", a: "«abstraite»", e: "«enum»", r: "«record»" }, DIT = { "-->": "connaît", "..>": "utilise", "..|>": "réalise", "--|>": "hérite de", "o-->": "regroupe", "*-->": "possède" };
+  const L = 7.9, PAS = 18, GENRES = { i: "«interface»", a: "«abstraite»", e: "«enum»", r: "«record»" }, DIT = { "-->": "connaît", "..>": "utilise", "..|>": "réalise", "--|>": "hérite de", "o-->": "regroupe", "*-->": "possède", "->": "mène à" };
   function lire(texte) {
     const rangs = [], liens = [], B = new Map();
     texte.trim().split("\n").map(l => l.trim()).filter(Boolean).forEach(l => {
-      const r = l.match(/^(\S+) (-->|\.\.>|\.\.\|>|--\|>|o-->|\*-->) (\S+)(?: : (.+))?$/); if (r) { liens.push({ de: r[1], trait: r[2], vers: r[3], dit: r[4] || "" }); return; }
+      const r = l.match(/^(.+?) (-->|->|\.\.>|\.\.\|>|--\|>|o-->|\*-->) (.+?)(?: : (.+))?$/); if (r) { liens.push({ de: r[1], trait: r[2], vers: r[3], dit: r[4] || "" }); return; }
       rangs.push(l.split(" | ").map(t => { const m = t.trim().match(/^(.+?)(?: \(([iaer+!]+)\))?(?: : (.*))?$/), f = m[2] || "", b = { nom: m[1], genre: GENRES[(f.match(/[iaer]/) || [])[0]] || "", sorte: (f.match(/[iaer]/) || [""])[0], neuf: f.includes("+"), touche: f.includes("!"), membres: m[3] ? m[3].split(" ; ") : [] }; b.attributs = b.membres.filter(x => !x.includes("(")); b.methodes = b.membres.filter(x => x.includes("(")); B.set(b.nom, b); return b; }));
     });
     liens.forEach(l => { [l.de, l.vers].forEach(n => { if (!B.has(n)) throw new Error("schéma : « " + n + " » n'a pas de boîte"); }); l.a = B.get(l.de); l.b = B.get(l.vers); }); return { rangs, liens, boites: [...B.values()] };
@@ -47,7 +47,7 @@ var Schema = (function () {
     });
     const boites = S.boites.map(b => { const c = b.x + b.w / 2, haut = [b.genre, etiquette(b)].filter(Boolean).join(" · "), t = (x, y, s, cl, a) => '<text class="' + cl + '" x="' + n(x) + '" y="' + n(y) + '"' + (a ? ' text-anchor="' + a + '"' : "") + ">" + net(s) + "</text>"; let y = b.y + b.tete, h = '<rect x="' + n(b.x) + '" y="' + n(b.y) + '" width="' + b.w + '" height="' + b.h + '" rx="6"/>' + (haut ? t(c, b.y + 16, haut, "sc-genre", "middle") : "") + t(c, b.y + b.tete - 9, b.nom, "sc-nom", "middle");
       [b.attributs, b.methodes].forEach(x => { if (!x.length) return; h += '<path class="sc-filet" d="M' + n(b.x) + " " + n(y) + "h" + b.w + '"/>'; x.forEach((m, i) => { h += t(b.x + 11, y + 17 + i * PAS, m, ""); }); y += x.length * PAS + 9; }); return '<g class="sc-boite' + (b.sorte ? " sc-" + b.sorte : "") + (b.neuf ? " sc-neuf" : b.touche ? " sc-touche" : "") + '">' + h + "</g>"; });
-    return '<svg role="img" aria-label="' + net("Schéma de classes. " + phrase(S)) + '" width="' + Math.ceil(LARGE) + '" height="' + Math.ceil(y) + '" style="min-width:' + Math.ceil(LARGE * .8) + 'px" viewBox="0 0 ' + Math.ceil(LARGE) + " " + Math.ceil(y) + '">' + '<g class="sc-traits">' + T.join("") + "</g>" + boites.join("") + "</svg>";
+    return '<svg role="img" aria-label="' + net((liens.length && liens.every(l => l.trait === "->") ? "Schéma. " : "Schéma de classes. ") + phrase(S)) + '" width="' + Math.ceil(LARGE) + '" height="' + Math.ceil(y) + '" style="min-width:' + Math.ceil(LARGE * .8) + 'px" viewBox="0 0 ' + Math.ceil(LARGE) + " " + Math.ceil(y) + '">' + '<g class="sc-traits">' + T.join("") + "</g>" + boites.join("") + "</svg>";
   }
   const figure = pre => { const f = document.createElement("figure"); f.className = "sc"; f.innerHTML = '<div class="sc-cadre">' + dessiner(pre.textContent) + "</div>"; if (pre.dataset.dit) { const c = document.createElement("figcaption"); c.innerHTML = pre.dataset.dit; f.append(c); } pre.replaceWith(f); const d = f.firstChild; if (d.scrollWidth > d.clientWidth + 1) { d.tabIndex = 0; d.setAttribute("role", "group"); d.setAttribute("aria-label", "Schéma plus large que l'écran : fais-le glisser"); } };
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", () => document.querySelectorAll(".sc-texte").forEach(figure));

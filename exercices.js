@@ -354,8 +354,8 @@ var Exercices = (function () {
     pre.classList.add("annote"); pre.textContent = "";
     const notes = [];
     lignes.forEach((l, i) => {
-      const c = C[i], code = el("span", "l"), x = el("span", "x");
-      code.textContent = c ? c[0].trimEnd() : l; code.style.setProperty("--retrait", l.search(/\S|$/)); if (c) { x.textContent = c[2]; notes.push(x); } else code.classList.add("seule");
+      const c = C[i], t = c ? c[0].trimEnd() : l, r = l.search(/\S|$/), code = el("span", "l"), x = el("span", "x");
+      code.append(el("span", "bord", net(t.slice(0, r + 1))), t.slice(r + 1)); code.style.setProperty("--retrait", r); if (c) { x.textContent = c[2]; notes.push(x); } else code.classList.add("seule");
       pre.append(code, ...(c ? [x] : []), "\n");
     });
     if (nombre < 3) return;
