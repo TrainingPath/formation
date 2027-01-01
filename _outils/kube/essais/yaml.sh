@@ -35,7 +35,6 @@ kubectl explain deployment.spec.replicas
 kubectl explain pod.spec.containers.image
 kubectl explain pod.spec.rien
 kubectl explain rien
-kubectl top pods
 kubectl cluster-info
 kubectl api-resources | grep -E "^(pods|deployments|services) "
 kubectl get all -n rien

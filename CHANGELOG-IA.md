@@ -10012,3 +10012,28 @@ Dans « Spécialisations », après SGBD. Fil rouge : le Carnet des Haies, inven
 ### Corrigé en passant
 
 - Pendant deux vérifications, SQL Server puis MongoDB se sont arrêtés en se réveillant, sans que les cours y soient pour rien. Ils sont maintenant relancés, et MongoDB dit pourquoi il s'est arrêté.
+
+## Un cours « Cloud et Kubernetes » : 28 leçons (1er janvier 2027, branche `onglet-jeu`)
+
+Dans « Spécialisations », après NoSQL. Fil rouge : le Festival des Péniches, inventé. Douze péniches, quarante places dans chacune, une vente qui ouvre un samedi à dix heures, et un vieil ordinateur sous un bureau.
+
+- **Quatre semaines** : louer des machines sans se ruiner (régions, clés, facture, cloud-init), puis le premier pod ; une application qui se relève, se met à jour, se règle et garde ses secrets ; les sondes, les réservations, l'autoscaler, une machine qui part ou qui tombe, les disques, la caisse, les tâches de nuit ; enfin les espaces de noms, les droits, les portes fermées, Kustomize, la livraison sans y toucher, et la question « en as-tu vraiment besoin ? ». La dernière leçon réunit tout.
+- **Un cluster qui répond dans la page**, sans réseau, sans compte et sans rien installer : trois machines, kubectl, un terminal, un port dessiné où chaque machine est un quai et chaque pod une péniche. `kube-cluster.js`, `kube-ctl.js`, `kube-yaml.js`, `kube-champs.js` et `kube.js` ont été écrits pour ce cours. Mêmes affichages et mêmes messages d'erreur que Kubernetes 1.37, et une aide en français sous chacun. La billetterie est un vrai petit programme Node, `billetterie.mjs`, que la page exécute tel quel et que l'on met aussi dans une vraie image.
+- **Ce que la page ne fait pas**, et le dit : le temps y passe plus vite que le vrai, trois images seulement existent, et la foule des leçons 17, 18 et 28 est calculée.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 60 exemples joués par le cluster, 28 exercices : 26 ateliers et 2 rangements au tableau. La bonne réponse est la plus longue dans 3 % des questions à choix.
+- **`_verify_kube.js`** (nouveau) : chaque réponse et chaque port dessiné d'une leçon est celui de la page ; chaque départ perd, chacune des 160 fautes prévues perd, chaque solution gagne sans un conseil. Puis la même chose dans Chrome : 270 exemples et essais.
+- **Un vrai cluster refait tout** (`--vrai`, sur les machines de GitHub) : Kubernetes 1.37 et ses trois machines, démarrées par kind, avec cloud-provider-kind pour la porte. 778 commandes, dont celles de toutes les leçons, et 774 réponses pareilles ; les quatre autres tenaient au hasard ou à une adresse, et l'essai n'en dépend plus. Beaucoup de détails de la page ont été corrigés d'après lui. Le plus instructif : sans sonde, une version qui tombe au démarrage emporte toutes les anciennes. La leçon 11 disait le contraire, elle a été réécrite.
+- Le vrai cloud-init relit les 11 fichiers de la leçon 3 : mêmes mots.
+- Les contrôles de `_verify_kube.js` ont chacun été vus en échec, sur une panne provoquée.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 28 sur 28, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 260 essais, aucun échec.
+- 884 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, l'installation sur un vrai Windows, et un vrai fournisseur de cloud. La foule ne peut pas être comparée à un vrai cluster.
+
+### Changé dans les fichiers communs
+
+- `nosql.js` et `kube.js` partagent maintenant le même terminal, dans `atelier.js`.
+- `schema.js` dessine aussi un simple chemin (`La porte -> Le service`), et accepte des noms en plusieurs mots.
+- Au téléphone, une ligne de code très décalée dont le premier mot ne tenait pas laissait une ligne vide devant elle. Le retrait reste maintenant avec son premier mot, dans tous les cours.
