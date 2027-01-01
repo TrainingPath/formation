@@ -133,7 +133,7 @@ var Kube = (function () {
     async function faire({ F, x, buts }) {
       const points = []; let M = null; const frais = async () => { if (!M || M.sali) M = await neuf({ F, x }); return M; };
       for (const [dit, source] of buts || []) { const but = (0, eval)("(" + source + ")"); let ok = false, raison = ""; const m = await frais(); try { const p = but(main(m)); ok = !!(m.W && p && p.then ? await m.W.mener(p) : await p); } catch (e) { raison = e.message || String(e); } points.push([dit + (raison ? " (" + raison + ")" : ""), ok, raison]); }
-      dernier = await frais(); return { lignes: dernier.lignes.map(propre), points, vue: dernier.W && x.vue !== false ? regarder(dernier.W) : null };
+      dernier = await frais(); return { lignes: dernier.lignes.map(propre), points, vue: dernier.W && x.vue !== false ? regarder(dernier.W) : null, ...(x.brut ? { brut: dernier.L.map(l => ({ commande: l.commande, code: l.code, t: l.sorties.map(s => s.t).join("") })) } : {}) };
     }
     /* Une commande de plus, tapée sous la réponse : elle continue où l'on en était. */
     async function encore({ texte }) { const { T, W } = dernier, L = await T.jouer(texte); dernier.sali = true; await T.calmer(); return { lignes: L.flatMap(ecrire).map(propre), vue: dernier.x.vue !== false ? regarder(W) : null }; }
