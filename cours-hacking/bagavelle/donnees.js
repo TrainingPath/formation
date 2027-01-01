@@ -4,7 +4,7 @@ import { ranger } from "./motdepasse.js";
 export const clients = [
   { id: 41, nom: "Alba Essai", courriel: "alba@essai.example", ville: "Vielrive", mdp: ranger("valise-bleue-41"), role: "client" },
   { id: 42, nom: "Bruno Essai", courriel: "bruno@essai.example", ville: "Mornelieu", mdp: ranger("trois-sacs-a-dos"), role: "client" },
-  { id: 7, nom: "Ines Essai", courriel: "ines@essai.example", ville: "Vielrive", mdp: ranger("casier-du-fond-7"), role: "agent" },
+  { id: 7, nom: "Ines Essai", courriel: "ines@essai.example", ville: "Vielrive", mdp: ranger("casier-du-fond-7"), role: "agent", secret: "JBSWY3DPEHPK3PXP" },
 ];
 
 export const gares = [

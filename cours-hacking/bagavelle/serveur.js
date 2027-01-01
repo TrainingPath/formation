@@ -13,6 +13,7 @@ import photos from "./photos.js";
 import apercu from "./apercu.js";
 import api from "./api.js";
 import agents from "./agents.js";
+import guichet from "./guichet.js";
 
 const app = express();
 app.use(express.static("public"));
@@ -34,7 +35,7 @@ app.get("/etat", (req, res) => {
   res.json({ version: "2.3.0", node: process.version, base: "essai", casiers: 214 });
 });
 
-for (const routes of [connexion, oubli, compte, factures, gares, reserver, avis, photos, apercu, api, agents]) {
+for (const routes of [connexion, oubli, compte, factures, gares, reserver, avis, photos, apercu, api, agents, guichet]) {
   app.use(routes);
 }
 

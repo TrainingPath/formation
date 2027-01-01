@@ -128,7 +128,7 @@ var NOEUD = function (G) {
   }
   class Demande extends Emetteur {
     constructor({ methode, chemin, entetes, corps, de }) {
-      super(); this.method = methode; this.url = chemin; this.httpVersion = "1.1"; this.httpVersionMajor = 1; this.headers = {}; this.rawHeaders = entetes.flat(); this.socket = this.connection = { remoteAddress: de || "::1", destroy: () => { this.coupee = true; } }; this._corps = corps || Buffer.alloc(0);
+      super(); this.method = methode; this.url = chemin; this.httpVersion = "1.1"; this.httpVersionMajor = 1; this.headers = {}; this.rawHeaders = entetes.flat(); this.socket = this.connection = this.client = { remoteAddress: de || "::1", destroy: () => { this.coupee = true; } }; this._corps = corps || Buffer.alloc(0);
       for (const [n, v] of entetes) { const k = n.toLowerCase(); this.headers[k] = k in this.headers ? k === "cookie" ? this.headers[k] + "; " + v : /^(host|content-type|content-length|authorization|user-agent|referer)$/.test(k) ? this.headers[k] : this.headers[k] + ", " + v : v; }
     }
     on(n, f) { super.on(n, f); if (n === "end" && !this._lu) { this._lu = true; Promise.resolve().then(() => { if (this._corps.length) this.emit("data", this._code ? this._corps.toString(this._code) : this._corps); this.emit("end"); }); } return this; }
