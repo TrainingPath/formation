@@ -15,7 +15,7 @@ est appris revient en révision au bon moment.
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
 | 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
 | 🗣️ Langues | 16 | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
-| 🎓 Spécialisations | 11 | Terminal, TypeScript, Angular, application pour téléphone, SGBD avancé, NoSQL (MongoDB et Redis, 28 leçons, des bases qui répondent dans la page), cloud et Kubernetes (28 leçons, un cluster qui répond dans la page), Git (bases et avancé), GitHub (débutant et avancé) |
+| 🎓 Spécialisations | 12 | Terminal, TypeScript, Angular, application pour téléphone, SGBD avancé, NoSQL (MongoDB et Redis, 28 leçons, des bases qui répondent dans la page), cloud et Kubernetes (28 leçons, un cluster qui répond dans la page), hacking éthique (27 leçons, un site à examiner qui tourne dans la page), Git (bases et avancé), GitHub (débutant et avancé) |
 | 📚 Cours | 3 | Initiation aux bases de données, projet SGBD en Java et en C# |
 
 ## Par où commencer ? (un parcours à la fois)
