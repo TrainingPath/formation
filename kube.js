@@ -75,6 +75,7 @@ var Kube = (function () {
       [/\(NotFound\).*?(\S+) "([^"]+)" not found/, m => "Il n'y a pas de « " + m[2] + " » parmi les " + m[1].split(".")[0] + " de ce namespace."],
       [/already exists/, () => "Cet objet existe déjà. « kubectl apply -f » sait le modifier, « kubectl create » non."],
       [/is waiting to start: (\S+)/, () => "Le conteneur n'a pas encore démarré, il n'a donc rien écrit. « kubectl describe pod » dit ce qui le retient."],
+      [/unable to retrieve container logs/, () => "Kubernetes ne garde qu'un conteneur arrêté par pod. Celui-ci vient de s'arrêter : son journal se lit sans --previous."],
       [/previous terminated container/, () => "Ce conteneur n'a jamais redémarré : il n'a pas de journal précédent."],
       [/exceeded its progress deadline/, () => "La nouvelle version n'est pas prête après dix minutes. L'ancienne tourne toujours. « kubectl rollout undo » revient en arrière."],
       [/timed out waiting for the condition/, () => "Ce que tu attendais n'est pas arrivé à temps. « kubectl get pods » montre où ça coince."],

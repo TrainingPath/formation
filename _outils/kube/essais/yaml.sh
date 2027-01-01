@@ -1,5 +1,5 @@
 kubectl apply -f a.yaml
-kubectl wait --for=condition=Ready pod --all --timeout=60s
+kubectl wait --for=condition=Ready pod -l app --timeout=60s
 sleep 4
 kubectl get deploy b -o yaml
 kubectl get rs -l app=b -o yaml
@@ -68,7 +68,7 @@ spec:
           image: billetterie:1.0
           ports: [{ containerPort: 8080 }]
           env: [{ name: PRIX, valueFrom: { configMapKeyRef: { name: r, key: PRIX } } }]
-          readinessProbe: { httpGet: { path: /pret, port: 8080 }, periodSeconds: 2 }
+          readinessProbe: { httpGet: { path: /prete, port: 8080 }, periodSeconds: 2 }
 ---
 apiVersion: v1
 kind: Service

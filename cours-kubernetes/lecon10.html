@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 10</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 10,
+  title: "Quand ça coince",
+  subtitle: "Trois commandes, toujours dans le même ordre. La panne finit par parler.",
+  theory: `
+<h3>1. Ne change rien, regarde</h3>
+<p>Un pod ne démarre pas. Le premier réflexe, c'est de modifier le fichier au hasard, de renvoyer, de recommencer… et de ne plus savoir où on en est. Le bon réflexe tient en trois questions, toujours dans le même ordre :</p>
+<pre class="pseudo">kubectl get pods           # 1. dans quel état est-il ?
+kubectl describe pod NOM   # 2. que raconte Kubernetes ? (tout en bas : Events)
+kubectl logs NOM           # 3. que raconte le programme ?</pre>
+<p>L'état dit <strong>où</strong> chercher. Les événements racontent ce que <strong>Kubernetes</strong> a essayé. Le journal raconte ce que <strong>ton programme</strong> a dit avant de tomber.</p>
+
+<h3>2. ImagePullBackOff : l'image est introuvable</h3>
+<p>Quelqu'un a écrit <code>billeterie</code>, avec un seul « t ».</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"pod.yaml":"apiVersion: v1\\nkind: Pod\\nmetadata: { name: accueil }\\nspec: { containers: [{ name: web, image: &#39;billeterie:1.0&#39; }] }\\n"},"erreur":true,"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f pod.yaml
+kubectl get pods
+kubectl describe pod accueil | grep -A 9 Events</pre>
+<div class="at-vu at-java at-kube" data-dit=" Il a cherché, et n'a rien trouvé"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f pod.yaml
+</span><span class="bd-dit">pod/accueil created
+</span><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME      READY   STATUS             RESTARTS   AGE
+accueil   0/1     ImagePullBackOff   0          7s
+</span><span class="bd-invite">$ kubectl describe pod accueil | grep -A 9 Events
+</span><span class="bd-dit">Events:
+  Type     Reason     Age   From               Message
+  ----     ------     ----  ----               -------
+  Normal   Scheduled  9s    default-scheduler  Successfully assigned default/accueil to quai-worker
+  Normal   Pulling    8s    kubelet            spec.containers{web}: Pulling image "billeterie:1.0"
+  Warning  Failed     7s    kubelet            spec.containers{web}: Failed to pull image "billeterie:1.0": failed to pull and unpack image "docker.io/library/billeterie:1.0": failed to resolve reference "docker.io/library/billeterie:1.0": pull access denied, repository does not exist or may require authorization: server message: insufficient_scope: authorization failed
+  Warning  Failed     7s    kubelet            spec.containers{web}: Error: ErrImagePull
+  Normal   BackOff    3s    kubelet            spec.containers{web}: Back-off pulling image "billeterie:1.0"
+  Warning  Failed     3s    kubelet            spec.containers{web}: Error: ImagePullBackOff
+</span><span class="bd-attention">⚠ Le pod « accueil » n'est pas prêt (ImagePullBackOff). Pour savoir pourquoi : kubectl describe pod accueil
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le journal serait vide : le programme n'a <strong>jamais démarré</strong>. Trois causes, presque toujours : une faute dans le nom, une version qui n'existe pas, ou une image privée sans le mot de passe du registre. Avec <code>kind</code>, il y en a une quatrième : l'oubli de <code>kind load</code>.</p>
+
+<h3>3. Error, encore et encore : il démarre, et il tombe</h3>
+<p>La billetterie 1.2 a besoin du prix d'une place. On a oublié de le lui donner.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"pod.yaml":"apiVersion: v1\\nkind: Pod\\nmetadata: { name: vente }\\nspec: { containers: [{ name: web, image: &#39;billetterie:1.2&#39; }] }\\n"},"avant":"kubectl apply -f pod.yaml\\nsleep 45","erreur":true,"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl get pods
+kubectl logs vente</pre>
+<div class="at-vu at-java at-kube" data-dit=" Cette fois, c'est le programme qui parle"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME    READY   STATUS   RESTARTS      AGE
+vente   0/1     Error    3 (35s ago)   49s
+</span><span class="bd-invite">$ kubectl logs vente
+</span><span class="bd-dit">Erreur : la variable PRIX manque.
+</span><span class="bd-attention">⚠ Le pod « vente » n'est pas prêt (Error). Pour savoir pourquoi : kubectl logs vente
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>L'image est bonne, le conteneur a démarré, puis le programme s'est arrêté. Kubernetes le relance. Il retombe. Regarde <code>RESTARTS</code> : ça monte. Et il attend <strong>de plus en plus longtemps</strong> entre deux essais : 10 secondes, 20, 40… jusqu'à cinq minutes.</p>
+<p>Cette panne a un nom célèbre, que tu liras partout : <strong>CrashLoopBackOff</strong>. Il tombe, en boucle, et on recule pour souffler. Selon le moment, <code>kubectl get pods</code> affiche ce mot-là, ou seulement <code>Error</code>. C'est la même panne, et le même remède : lire le journal.</p>
+
+<h3>4. Pending : aucune machine n'en veut</h3>
+<p>Ce pod réclame quarante processeurs. Aucun quai n'est assez grand.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"pod.yaml":"apiVersion: v1\\nkind: Pod\\nmetadata: { name: photos }\\nspec: { containers: [{ name: web, image: &#39;billetterie:1.0&#39;, resources: { requests: { cpu: 40 } } }] }\\n"},"avant":"kubectl apply -f pod.yaml","erreur":true,"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl get pods
+kubectl describe pod photos | grep -A 4 Events</pre>
+<div class="at-vu at-java at-kube" data-dit=" Il attend une place qui n'existe pas"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME     READY   STATUS    RESTARTS   AGE
+photos   0/1     Pending   0          4s
+</span><span class="bd-invite">$ kubectl describe pod photos | grep -A 4 Events
+</span><span class="bd-dit">Events:
+  Type     Reason            Age   From               Message
+  ----     ------            ----  ----               -------
+  Warning  FailedScheduling  6s    default-scheduler  0/3 nodes are available: 1 node(s) had untolerated taint(s), 2 Insufficient cpu. preemption: 0/3 nodes are available: 3 Preemption is not helpful for scheduling.
+</span><span class="bd-attention">⚠ Le pod « photos » n'est pas prêt (Pending). Pour savoir pourquoi : kubectl describe pod photos
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le message se lit comme un compte rendu : sur trois machines, une est réservée au pilotage, et deux n'ont pas assez de processeurs. Tant qu'aucune place ne se libère, il attend. Sagement. Pour toujours, s'il le faut. On apprendra à demander la bonne quantité à la leçon 16.</p>
+
+<h3>5. Running, et pourtant…</h3>
+<p>Le pod tourne, mais la page ne répond pas. Alors la panne est <strong>autour</strong> :</p>
+<pre class="pseudo">kubectl describe service billetterie  # Endpoints vide ? (leçon 9)
+kubectl port-forward pod/NOM 8080:8080  # et si on lui parle sans passer par le Service ?
+kubectl exec NOM -- env               # a-t-il reçu les bons réglages ?
+kubectl logs NOM -f                   # suivre le journal en direct</pre>
+<p>Chaque commande coupe le problème en deux. Le pod répond par le tunnel ? Alors c'est le Service. Il ne répond pas ? Alors c'est le programme.</p>
+
+<h3>6. Le petit dictionnaire des pannes</h3>
+<pre class="pseudo">Pending           # pas de place, ou il attend un disque : describe
+ContainerCreating # il se prépare. Plus d'une minute ? describe
+ErrImagePull      # l'image est introuvable : relis son nom
+ImagePullBackOff  # pareil, et il attend avant de réessayer
+Error             # le programme s'est arrêté mal : logs
+CrashLoopBackOff  # pareil, en boucle, et il attend : logs
+Completed         # il a fini, sans erreur : normal pour une tâche
+Terminating       # il s'en va poliment : patience</pre>
+<p>Ne l'apprends pas par cœur. Retiens la question : <strong>a-t-il démarré, oui ou non ?</strong> Non : c'est <code>describe</code>. Oui : c'est <code>logs</code>.</p>`,
+  exercises: [
+    { type: "qcm", q: "Un pod ne marche pas. Par quoi commences-tu ?", opts: ["<code>kubectl get pods</code>, pour voir son état", "Effacer le cluster", "Changer l'image, pour voir", "Augmenter le nombre d'exemplaires, jusqu'à ce que l'un d'eux démarre"], a: 0, exp: "Regarder avant de toucher." },
+    { type: "qcm", q: "Où lit-on ce que <strong>Kubernetes</strong> a essayé de faire ?", opts: ["Dans les événements, en bas de <code>kubectl describe</code>", "Dans <code>kubectl logs</code>", "Dans le fichier YAML", "Dans la facture du mois, au détail de chaque tentative"], a: 0, exp: "<code>Events</code>, la dernière partie." },
+    { type: "qcm", q: "Où lit-on ce que <strong>le programme</strong> a écrit ?", opts: ["Dans <code>kubectl logs</code>", "Dans <code>kubectl get events</code>", "Dans <code>kubectl describe node</code>", "Dans un fichier du bureau, créé au moment de la panne"], a: 0, exp: "Ce qu'il affiche à l'écran." },
+    { type: "qcm", q: "<code>ImagePullBackOff</code>. Que vas-tu relire ?", opts: ["Le nom et la version de l'image", "Le code du programme", "Le nombre d'exemplaires", "Le mot de passe de la base de données, lettre par lettre"], a: 0, exp: "Le conteneur n'a même pas pu être créé." },
+    { type: "vf", q: "Avec <code>ImagePullBackOff</code>, <code>kubectl logs</code> montre ce que le programme a dit.", a: false, exp: "Le programme n'a jamais démarré : il n'a rien dit." },
+    { type: "qcm", q: "<code>CrashLoopBackOff</code> : que s'est-il passé ?", opts: ["Le programme démarre, s'arrête, et recommence", "L'image n'existe pas", "La machine est pleine", "Kubernetes a effacé le pod, puis il a présenté ses excuses"], a: 0, exp: "L'image est bonne. C'est le programme qui s'arrête." },
+    { type: "qcm", q: "Pourquoi Kubernetes attend-il de plus en plus longtemps entre deux essais ?", opts: ["Pour ne pas épuiser la machine en relances inutiles", "Parce qu'il se fatigue", "Parce que chaque essai coûte de l'argent", "Pour laisser au développeur le temps de boire un café"], a: 0, exp: "10 secondes, 20, 40… et jamais plus de cinq minutes." },
+    { type: "qcm", q: "La colonne <code>RESTARTS</code> affiche <code>6 (20s ago)</code>. Que comprends-tu ?", opts: ["Le programme est tombé six fois, la dernière relance date de 20 secondes", "Il y a six pods, créés il y a 20 secondes", "Il reste six essais avant l'abandon", "Le pod a changé six fois de machine, toutes les 20 secondes"], a: 0, exp: "Un nombre qui monte : il tombe en boucle." },
+    { type: "qcm", q: "<code>Pending</code> dure depuis dix minutes. Que lis-tu en premier ?", opts: ["<code>kubectl describe pod</code>", "<code>kubectl logs</code>", "Le <code>Dockerfile</code>", "L'historique de ton navigateur, pour retrouver la dernière page utile"], a: 0, exp: "Il n'a pas démarré : pas de journal. Les événements disent pourquoi." },
+    { type: "qcm", q: "« 0/3 nodes are available: … 2 Insufficient cpu » : que comprends-tu ?", opts: ["Aucune machine n'a assez de processeurs libres", "Trois machines sont en panne", "Le programme est trop lent", "Il manque deux processeurs dans le pod, et il faut les brancher"], a: 0, exp: "C'est une question de place." },
+    { type: "vf", q: "Un pod <code>Completed</code> est en panne.", a: false, exp: "Il a fini son travail, sans erreur. C'est le cas des tâches, leçon 21." },
+    { type: "qcm", q: "Le pod est <code>Running</code> et répond très bien par <code>port-forward</code>. Mais le Service est muet. Où est la panne ?", opts: ["Dans le Service", "Dans le programme", "Dans l'image", "Dans ton navigateur, qui a gardé une ancienne page en mémoire"], a: 0, exp: "Le tunnel évite le Service. Si le pod répond, c'est que le Service se trompe." },
+    { type: "qcm", q: "Le programme a-t-il reçu la variable <code>PRIX</code> ? Quelle commande le montre ?", opts: ["<code>kubectl exec NOM -- env</code>", "<code>kubectl env NOM</code>", "<code>kubectl get prix</code>", "<code>kubectl logs NOM</code>, si l'on sait lire entre les lignes"], a: 0, exp: "<code>env</code>, tapé dans le conteneur, liste ses variables." },
+    { type: "input", q: "Pour suivre un journal en direct, on ajoute <code>-______</code> à la commande.", a: ["f"], ph: "une seule lettre, comme <em>follow</em>", exp: "<code>kubectl logs NOM -f</code>, et Ctrl+C pour en sortir." },
+    { type: "vf", q: "Changer trois choses à la fois fait gagner du temps.", a: false, exp: "Si ça marche, tu ne sauras pas pourquoi. Si ça empire, non plus." }
+  ],
+  final: {
+    title: "Exercice final — Les carnets de Malik",
+    intro: `<p>Malik déploie son site de carnets de voyage. Il tape <code>kubectl get pods</code>, et il lit ceci :</p>
+<pre class="pseudo">NAME                      READY   STATUS             RESTARTS      AGE
+carnets-6c9b8d7f5-2xkpv   1/1     Running            0             4m
+cartes-7d5f9c6b8-hq7zt    0/1     CrashLoopBackOff   5 (40s ago)   4m
+photos-58c7b9d4f-lm4wd    0/1     ImagePullBackOff   0             4m</pre>`,
+    questions: [
+      { type: "qcm", q: "Combien de programmes n'ont <strong>jamais</strong> démarré ?", opts: ["Un", "Deux", "Trois", "Aucun, puisque les trois pods figurent bien dans la liste"], a: 0, exp: "<code>photos</code> : son image est introuvable. <code>cartes</code>, lui, a démarré… six fois." },
+      { type: "qcm", q: "Quelle commande pour <code>cartes</code> ?", opts: ["<code>kubectl logs</code>", "<code>kubectl get nodes</code>", "<code>kubectl scale</code>", "<code>kubectl delete</code>, en espérant que le prochain pod sera meilleur"], a: 0, exp: "Il démarre et il tombe : il a sûrement dit pourquoi." },
+      { type: "qcm", q: "Quelle commande pour <code>photos</code> ?", opts: ["<code>kubectl describe pod</code>", "<code>kubectl logs</code>", "<code>kubectl exec</code>", "<code>docker build</code>, puisque l'image n'a pas été trouvée du premier coup"], a: 0, exp: "Pas de journal : il n'a pas démarré. Les événements donnent le nom de l'image cherchée." },
+      { type: "vf", q: "Le nombre 5, dans <code>RESTARTS</code>, compte les redémarrages du conteneur.", a: true, exp: "Il est tombé, et Kubernetes l'a relancé cinq fois." },
+      { type: "input", q: "Dans <code>describe</code>, la partie qui raconte ce qui s'est passé s'appelle ______.", a: ["Events"], ph: "six lettres, « événements »", exp: "Tout en bas." }
+    ],
+    solution: `<pre class="pseudo">carnets   # rien à faire : il tourne
+cartes    # kubectl logs cartes-7d5f9c6b8-hq7zt : lire la dernière phrase
+photos    # kubectl describe pod photos-58c7b9d4f-lm4wd : relire le nom de l'image</pre>
+<p>Une panne à la fois. On répare, on renvoie le fichier, on regarde. Puis seulement, la suivante.</p>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-10-1", title: "Trois pannes sur le quai", level: 2,
+      statement: `Trois péniches refusent de prendre la mer. Chacune a son fichier, et <strong>une seule</strong> erreur.
+<br><br>1. Lance-les, et note dans <code>reponses.yaml</code> <strong>l'état</strong> que <code>kubectl get pods</code> affiche pour chacune, avant réparation.
+<br>2. Répare <code>accueil.yaml</code>, <code>vente.yaml</code> et <code>photos.yaml</code>. Une place coûte <code>15</code> euros. Un seul processeur suffit largement à <code>photos</code>.
+<br>3. Renvoie tes fichiers : les trois doivent être prêtes.
+<br><br>Les noms des pods sont dans la liste. Le mot <code>deployment/</code> évite de les recopier : <code>kubectl logs deployment/vente</code>.`,
+      atelier: { depart: { "accueil.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accueil
+spec:
+  selector:
+    matchLabels:
+      app: accueil
+  template:
+    metadata:
+      labels:
+        app: accueil
+    spec:
+      containers:
+        - name: web
+          image: billeterie:1.0
+`, "vente.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vente
+spec:
+  selector:
+    matchLabels:
+      app: vente
+  template:
+    metadata:
+      labels:
+        app: vente
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.2
+`, "photos.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: photos
+spec:
+  selector:
+    matchLabels:
+      app: photos
+  template:
+    metadata:
+      labels:
+        app: photos
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.0
+          resources:
+            requests:
+              cpu: 40
+`, "reponses.yaml": `accueil:
+vente:
+photos:
+`, "terminal": `kubectl apply -f accueil.yaml -f vente.yaml -f photos.yaml
+sleep 30
+kubectl get pods
+` }, kube: { erreur: true },
+        buts: [
+          ["accueil est prête : son image existe", e => e.prets("app=accueil") === 1 && e.images("app=accueil").join() === "billetterie:1.0"],
+          ["vente est prête, et elle connaît son prix", async e => { const p = e.pods("app=vente").find(e.pret); return !!p && /Une place coûte 15 euros/.test((await e.demander("http://" + p.status.podIP + ":8080/")).texte); }],
+          ["photos est prête, et ne réclame plus qu'un processeur", e => { const p = e.pods("app=photos").find(e.pret); return !!p && ["1", "1000m"].includes(String((((p.spec.containers[0].resources || {}).requests) || {}).cpu)); }],
+          ["l'état d'accueil, avant réparation, a été noté", e => ["ImagePullBackOff", "ErrImagePull"].includes(e.lire("reponses.yaml")[0].accueil)],
+          ["celui de vente aussi", e => ["CrashLoopBackOff", "Error"].includes(e.lire("reponses.yaml")[0].vente)],
+          ["et celui de photos", e => e.lire("reponses.yaml")[0].photos === "Pending"]
+        ],
+        faux: [
+          ["accueil.yaml", "image: billetterie:1.0", "image: billetterie:1.9"],
+          ["vente.yaml", "          env:\n            - name: PRIX\n              value: \"15\"\n", ""],
+          ["vente.yaml", "value: \"15\"", "value: 15"],
+          ["photos.yaml", "cpu: 1\n", "cpu: 20\n"],
+          ["reponses.yaml", "vente: Error", "vente: Pending"],
+          ["reponses.yaml", "photos: Pending", "photos: Running"]
+        ] },
+      solution: { "accueil.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: accueil
+spec:
+  selector:
+    matchLabels:
+      app: accueil
+  template:
+    metadata:
+      labels:
+        app: accueil
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.0
+`, "vente.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vente
+spec:
+  selector:
+    matchLabels:
+      app: vente
+  template:
+    metadata:
+      labels:
+        app: vente
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.2
+          env:
+            - name: PRIX
+              value: "15"
+`, "photos.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: photos
+spec:
+  selector:
+    matchLabels:
+      app: photos
+  template:
+    metadata:
+      labels:
+        app: photos
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.0
+          resources:
+            requests:
+              cpu: 1
+`, "reponses.yaml": `accueil: ImagePullBackOff
+vente: Error
+photos: Pending
+` },
+      hints: ["Commence par l'état : a-t-il démarré, oui ou non ? <code>kubectl get pods</code>, puis <code>describe</code> pour celles qui n'ont pas démarré, <code>logs</code> pour celle qui tombe.","<code>accueil</code> cherche une image introuvable : compte les « t ». <code>vente</code> dit elle-même ce qui lui manque : donne-le-lui avec <code>env</code>, comme à la leçon 7. <code>photos</code> demande quarante processeurs.","Dans <code>env</code>, une valeur est toujours du texte : <code>value: \"15\"</code>, avec des guillemets. Sinon, Kubernetes refuse le fichier."],
+      vrai: {"etapes":["Sur ton cluster, lance un pod qui n'existe pas : <code>kubectl run fantome --image=billetterie:9.9</code>. Suis-le : <code>kubectl get pods --watch</code>.","Puis un pod qui tombe : <code>kubectl run fragile --image=billetterie:1.0 -- node absent.mjs</code>.","Pour chacun, fais le chemin complet : <code>get</code>, <code>describe</code>, <code>logs</code>. Puis efface-les : <code>kubectl delete pod fantome fragile</code>."],"voir":"tu as vu <code>ImagePullBackOff</code>, puis <code>Error</code> avec <code>RESTARTS</code> qui monte, et tu as trouvé chaque cause sans chercher sur Internet."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 kubectl apply -f dep.yaml -f svc.yaml
 kubectl run essai --image=busybox:1.37 --rm -it --restart=Never -- wget -qO- http://billetterie
-kubectl run essai --image=busybox:1.37 --rm -i --restart=Never -- wget -qO- -T 2 http://rien
+kubectl run essai --image=busybox:1.37 --rm -i --restart=Never -- wget -qO- -T 2 http://rien.default.svc.cluster.local.
 kubectl run essai --image=busybox:1.37 --rm -i --restart=Never -- sh -c 'echo bonjour; exit 3'
 kubectl run curieux --image=busybox:1.37 -- sleep 3600
 kubectl exec curieux -- wget -qO- http://billetterie/places
