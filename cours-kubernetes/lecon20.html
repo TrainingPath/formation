@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 20</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+</head>
+<body>
+<script>
+var DAY = {
+  num: 20,
+  title: "La caisse",
+  subtitle: "Toutes les péniches se valent, sauf une. Elle a un nom, un disque à elle, et on ne la remplace pas par n'importe qui.",
+  theory: `
+<h3>1. Une péniche pas comme les autres</h3>
+<p>Trois billetteries : n'importe laquelle peut répondre, n'importe laquelle peut partir. La caisse, elle, compte les places restantes. Si on la remplace par une neuve, elle a tout oublié, et on revend des places déjà vendues.</p>
+<pre class="pseudo">Deployment    # des exemplaires tous pareils, aux noms tirés au sort
+StatefulSet   # des exemplaires numérotés : caisse-0, caisse-1… chacun avec son disque</pre>
+<p>Un <strong>StatefulSet</strong> est fait pour ce qui se souvient : une base, une file d'attente, un Redis.</p>
+
+<h3>2. Le fichier</h3>
+<p>Il ressemble à un Deployment, avec deux lignes en plus : <code>serviceName</code> et <code>volumeClaimTemplates</code>.</p>
+<div class="exemple" data-regle='{"kube":{}}'>
+<p class="at-nom">caisse.yaml</p><pre class="pseudo" data-f="caisse.yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: caisse
+spec:
+  clusterIP: None              # « sans tête » : voir plus bas
+  selector:
+    app: caisse
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: caisse
+spec:
+  serviceName: caisse          # le Service qui donnera un nom à chacune
+  replicas: 1
+  selector:
+    matchLabels:
+      app: caisse
+  template:
+    metadata:
+      labels:
+        app: caisse
+    spec:
+      containers:
+        - name: redis
+          image: redis:8
+          args: [--appendonly, "yes"]   # noter chaque changement sur le disque
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: donnees
+              mountPath: /data
+  volumeClaimTemplates:        # un modèle de PVC : une demande par exemplaire
+    - metadata:
+        name: donnees
+      spec:
+        accessModes: [ReadWriteOnce]
+        resources:
+          requests:
+            storage: 1Gi</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f caisse.yaml
+sleep 40
+kubectl get statefulset,pods,pvc</pre>
+<div class="at-vu at-java at-kube" data-dit="caisse-0, et son disque donnees-caisse-0"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f caisse.yaml
+</span><span class="bd-dit">service/caisse created
+statefulset.apps/caisse created
+</span><span class="bd-invite">$ sleep 40
+</span><span class="bd-invite">$ kubectl get statefulset,pods,pvc
+</span><span class="bd-dit">NAME                      READY   AGE
+statefulset.apps/caisse   1/1     40s
+
+NAME           READY   STATUS    RESTARTS   AGE
+pod/caisse-0   1/1     Running   0          40s
+
+NAME                                     STATUS   VOLUME                                     CAPACITY   ACCESS MODES   STORAGECLASS   VOLUMEATTRIBUTESCLASS   AGE
+persistentvolumeclaim/donnees-caisse-0   Bound    pvc-a735dea3-b037-da8e-2ecb-bf66cc45c4df   1Gi        RWO            standard       &lt;unset&gt;                 40s
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>3. Même nom, même disque</h3>
+<p>On met quatre cents places en vente, on en vend une, et on efface la caisse. Sans trembler.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"caisse.yaml":"apiVersion: v1\\nkind: Service\\nmetadata: { name: caisse }\\nspec: { clusterIP: None, selector: { app: caisse }, ports: [{ port: 6379 }] }\\n---\\napiVersion: apps/v1\\nkind: StatefulSet\\nmetadata: { name: caisse }\\nspec:\\n  serviceName: caisse\\n  replicas: 1\\n  selector: { matchLabels: { app: caisse } }\\n  template:\\n    metadata: { labels: { app: caisse } }\\n    spec: { containers: [{ name: redis, image: &#39;redis:8&#39;, args: [--appendonly, &#39;yes&#39;], ports: [{ containerPort: 6379 }], volumeMounts: [{ name: donnees, mountPath: /data }] }] }\\n  volumeClaimTemplates: [{ metadata: { name: donnees }, spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 1Gi } } } }]\\n"},"avant":"kubectl apply -f caisse.yaml\\nsleep 40","vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl exec caisse-0 -- redis-cli SET places 400
+kubectl exec caisse-0 -- redis-cli DECR places
+kubectl delete pod caisse-0
+kubectl get pods
+kubectl exec caisse-0 -- redis-cli GET places</pre>
+<div class="at-vu at-java at-kube" data-dit="Elle revient, et elle se souvient"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl exec caisse-0 -- redis-cli SET places 400
+</span><span class="bd-dit">OK
+</span><span class="bd-invite">$ kubectl exec caisse-0 -- redis-cli DECR places
+</span><span class="bd-dit">399
+</span><span class="bd-invite">$ kubectl delete pod caisse-0
+</span><span class="bd-dit">pod "caisse-0" deleted from default namespace
+</span><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME       READY   STATUS    RESTARTS   AGE
+caisse-0   1/1     Running   0          4s
+</span><span class="bd-invite">$ kubectl exec caisse-0 -- redis-cli GET places
+</span><span class="bd-dit">399
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>La remplaçante s'appelle <strong>encore</strong> <code>caisse-0</code>, et elle a repris le disque <code>donnees-caisse-0</code>. Pour le reste du cluster, c'est la même.</p>
+
+<h3>4. Un Service sans tête</h3>
+<p>D'habitude, un Service choisit pour toi vers qui t'envoyer. Ici, non : on veut parler à <strong>celle-là</strong>. Avec <code>clusterIP: None</code>, le Service ne répartit plus. Il sert d'annuaire, et chaque péniche y a son propre nom.</p>
+<pre class="pseudo">caisse-0.caisse        # la péniche 0 du Service caisse
+caisse-1.caisse        # la 1, s'il y en avait une
+caisse                 # n'importe laquelle : avec une seule, c'est elle</pre>
+
+<h3>5. Chacun son tour</h3>
+<p>Un StatefulSet est prudent. Il crée ses exemplaires dans l'ordre, l'un après l'autre : la 1 n'arrive que si la 0 est prête. Pour partir, c'est l'inverse. Et si tu l'effaces, <strong>il laisse les disques</strong> : à toi de les effacer, si tu es vraiment sûr de toi.</p>
+<pre class="pseudo">kubectl delete statefulset caisse         # les pods partent, les données restent
+kubectl delete pvc donnees-caisse-0       # là, c'est fini pour de bon</pre>
+
+<h3>6. Trois caisses ? Attention</h3>
+<p>Avec <code>replicas: 3</code>, tu n'obtiens pas une caisse trois fois plus solide. Tu obtiens <strong>trois caisses qui s'ignorent</strong>, chacune avec ses propres comptes. Kubernetes donne des noms et des disques. Il ne sait pas ce qu'il y a dedans.</p>
+<p>Recopier les données de l'une à l'autre, choisir celle qui commande, basculer en cas de panne : c'est le métier de la base. Pour PostgreSQL ou Redis, on installe souvent un <strong>opérateur</strong>, un programme qui connaît ce métier et qui le fait tourner dans le cluster. Ou bien on prend le service tout prêt du fournisseur, comme à la leçon 19.</p>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi ne pas mettre la caisse dans un Deployment ordinaire ?", opts: ["La remplaçante aurait tout oublié", "Un Deployment coûte plus cher", "Redis est trop lent pour un Deployment", "Parce que le mot caisse est réservé par Kubernetes"], a: 0, exp: "Sans disque à elle, elle repart de zéro." },
+    { type: "input", q: "L'objet fait pour ce qui se souvient : <code>kind: ______</code>.", a: ["StatefulSet"], ph: "<em>stateful</em>, avec état ; <em>set</em>, ensemble", exp: "Le contraire de « sans état »." },
+    { type: "qcm", q: "Comment s'appelle la première péniche du StatefulSet <code>caisse</code> ?", opts: ["<code>caisse-0</code>", "<code>caisse-1</code>", "<code>caisse-7d9f8c6b5-x2k4p</code>", "<code>caisse-principale</code>, tant qu'elle est la seule"], a: 0, exp: "On compte à partir de zéro, et le nom ne change jamais." },
+    { type: "qcm", q: "À quoi sert <code>volumeClaimTemplates</code> ?", opts: ["À donner un disque à chaque exemplaire", "À partager un disque entre tous", "À sauvegarder les données", "À dessiner le plan du disque avant de l'acheter au magasin"], a: 0, exp: "Un modèle de demande : une par péniche." },
+    { type: "qcm", q: "On efface <code>caisse-0</code>. Que se passe-t-il ?", opts: ["Elle revient, avec le même nom et le même disque", "Elle revient sous le nom <code>caisse-1</code>", "Rien ne revient", "Le StatefulSet s'efface aussi, puis ses disques, puis le Service"], a: 0, exp: "C'est toute la différence avec un Deployment." },
+    { type: "qcm", q: "<code>clusterIP: None</code> : que fait ce Service ?", opts: ["Il sert d'annuaire, sans répartir", "Il est en panne", "Il est réservé à Internet", "Il bloque toutes les demandes qui arrivent sans rendez-vous"], a: 0, exp: "On s'adresse à une péniche précise, par son nom." },
+    { type: "input", q: "Pour parler à la péniche 0, à travers le Service <code>caisse</code> : <code>______</code>.", a: ["caisse-0.caisse"], ph: "le pod, un point, le Service", exp: "Un nom qui ne change jamais." },
+    { type: "vf", q: "Un StatefulSet démarre tous ses exemplaires en même temps.", a: false, exp: "Un par un, dans l'ordre. La 1 attend que la 0 soit prête." },
+    { type: "vf", q: "Effacer un StatefulSet efface ses disques.", a: false, exp: "Les PVC restent. C'est une sécurité, et parfois une ligne oubliée sur la facture." },
+    { type: "qcm", q: "Avec <code>replicas: 3</code>, as-tu une caisse plus solide ?", opts: ["Non : trois caisses qui s'ignorent", "Oui, trois fois plus", "Oui, si les trois sont sur la même machine", "Oui, car elles se racontent leur journée chaque soir"], a: 0, exp: "Recopier les données est le métier de la base, pas de Kubernetes." },
+    { type: "qcm", q: "Qu'est-ce qu'un opérateur, dans Kubernetes ?", opts: ["Un programme qui sait s'occuper d'une base, et qui tourne dans le cluster", "Une personne, au téléphone", "Un bouton du clavier", "Le nom du fournisseur d'accès à Internet de ton entreprise"], a: 0, exp: "Il fait les copies, les bascules, les mises à jour." },
+    { type: "qcm", q: "À quoi sert <code>--appendonly yes</code> pour Redis ?", opts: ["À noter chaque changement sur le disque", "À interdire les lectures", "À n'accepter qu'un visiteur", "À ajouter des places, sans jamais pouvoir en enlever"], a: 0, exp: "Sans cela, Redis garde surtout ses données en mémoire." },
+    { type: "vf", q: "Deux visiteurs achètent à la même seconde. Redis peut vendre deux fois la dernière place.", a: false, exp: "<code>DECR</code> enlève une place d'un seul geste. C'était une leçon du cours NoSQL." },
+    { type: "qcm", q: "La billetterie et la caisse : lequel est « sans état » ?", opts: ["La billetterie", "La caisse", "Les deux", "Aucun des deux, puisqu'ils tournent dans le même cluster"], a: 0, exp: "On multiplie la première, on soigne la seconde." },
+    { type: "vf", q: "Il est interdit d'installer une base de données avec un Deployment.", a: false, exp: "C'est possible, avec un PVC et un seul exemplaire. Mais un StatefulSet dit mieux ce que l'on veut." }
+  ],
+  final: {
+    title: "Exercice final — La salle d'attente",
+    intro: `<p>Un cabinet de vétérinaires range ses rendez-vous dans une base PostgreSQL. Karim l'a installée avec un Deployment de <strong>trois</strong> exemplaires, sans disque. « Comme ça, si l'un tombe, il en reste deux. » Lundi matin, un rendez-vous sur trois a disparu, et puis il revient.</p>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi les rendez-vous vont-ils et viennent ?", opts: ["Trois bases différentes, et le Service les choisit au hasard", "La base est trop lente", "Les animaux annulent", "La base range les rendez-vous par ordre alphabétique des propriétaires"], a: 0, exp: "Chacune a les rendez-vous qu'elle a reçus, et seulement ceux-là." },
+      { type: "qcm", q: "Et si un pod redémarre ?", opts: ["Ses rendez-vous sont perdus", "Les deux autres les lui rendent", "Rien de grave", "Il demande à la secrétaire de tout retaper avant midi"], a: 0, exp: "Aucun disque : tout était dans le pod." },
+      { type: "qcm", q: "Quelle est la bonne première étape ?", opts: ["Un seul exemplaire, avec un disque", "Six exemplaires", "Un redémarrage chaque nuit", "Trois Services, un pour chaque base, et un tirage au sort"], a: 0, exp: "Une base juste vaut mieux que trois fausses." },
+      { type: "input", q: "Il choisit un <code>______</code>, avec <code>volumeClaimTemplates</code>.", a: ["StatefulSet"], ph: "l'objet de cette leçon", exp: "<code>base-0</code>, et son disque à elle." },
+      { type: "vf", q: "Pour une base qui ne s'arrête jamais, il pourra ensuite installer un opérateur, ou prendre le service du fournisseur.", a: true, exp: "Les deux savent recopier les données et basculer." }
+    ],
+    solution: `<pre class="pseudo">kind: StatefulSet
+metadata: { name: base }
+spec:
+  serviceName: base
+  replicas: 1                 # une seule vérité
+  volumeClaimTemplates:       # sur un vrai disque
+    - metadata: { name: donnees }
+      spec: { accessModes: [ReadWriteOnce], resources: { requests: { storage: 10Gi } } }
+# et une sauvegarde chaque nuit : leçon suivante</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-20-1", title: "Quatre cent quatre-vingts places", level: 3,
+      statement: `La caisse tourne dans un Deployment, sans disque. Chaque fois qu'elle redémarre, elle oublie tout. Pour un festival de 480 places, c'est gênant.
+<br><br>1. Dans <code>caisse.yaml</code>, transforme-la en <strong>StatefulSet</strong> : un exemplaire, nommé <code>caisse</code>, lié au Service <code>caisse</code>, lui-même <strong>sans tête</strong>.
+<br>2. Donne-lui un disque nommé <code>donnees</code>, de <code>1Gi</code>, posé sur <code>/data</code>. Redis note chaque changement (<code>--appendonly yes</code>).
+<br>3. Dans le terminal, une fois la caisse prête, mets les places en vente : <code>redis-cli SET places 480</code>.
+<br><br>La page vendra cinq places, puis effacera la caisse. Il doit en rester 475, ni plus ni moins.`,
+      atelier: { depart: { "caisse.yaml": `apiVersion: v1
+kind: Service
+metadata:
+  name: caisse
+spec:
+  selector:
+    app: caisse
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: caisse
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: caisse
+  template:
+    metadata:
+      labels:
+        app: caisse
+    spec:
+      containers:
+        - name: redis
+          image: redis:8
+          ports:
+            - containerPort: 6379
+`, "terminal": `kubectl apply -f caisse.yaml
+sleep 40
+kubectl get pods,pvc
+` }, kube: { caches: { "billetterie.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: billetterie }\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: billetterie } }\n  template:\n    metadata: { labels: { app: billetterie } }\n    spec: { containers: [{ name: web, image: 'billetterie:1.1', env: [{ name: CAISSE, value: caisse }], ports: [{ containerPort: 8080 }] }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n---\napiVersion: v1\nkind: Pod\nmetadata: { name: visiteuse }\nspec: { containers: [{ name: c, image: 'busybox:1.37', command: [sleep, 1d] }] }\n" }, avant: "kubectl apply -f billetterie.yaml" },
+        buts: [
+          ["caisse-0 est à quai, et prête", e => { const p = e.objet("pod", "caisse-0"); return !!p && e.pret(p) && !!e.objet("statefulset", "caisse"); }],
+          ["elle a son propre disque, posé sur /data", e => { const c = e.objet("pvc", "donnees-caisse-0"), p = e.objet("pod", "caisse-0"); return !!c && c.status.phase === "Bound" && !!p && p.spec.containers[0].volumeMounts.some(m => m.name === "donnees" && m.mountPath === "/data"); }],
+          ["le Service est sans tête : caisse-0.caisse répond", async e => { const s = e.objet("service", "caisse"); return !!s && s.spec.clusterIP === "None" && (await e.jouer("kubectl exec visiteuse -- nslookup caisse-0.caisse.default.svc.cluster.local"))[0].code === 0; }],
+          ["les 480 places sont en vente", async e => /Il reste 480 places/.test((await e.demander("http://billetterie/")).texte)],
+          ["cinq ventes, une caisse effacée : il en reste 475", async e => { for (let i = 0; i < 5; i++) await e.demander("http://billetterie/acheter"); await e.attendre(3); await e.jouer("kubectl delete pod caisse-0"); await e.attendre(60); return /Il reste 475 places/.test((await e.demander("http://billetterie/")).texte); }]
+        ],
+        faux: [
+          ["caisse.yaml", "          args:\n            - --appendonly\n            - \"yes\"\n", "          args:\n            - --appendonly\n            - \"no\"\n            - --save\n            - \"\"\n"],
+          ["caisse.yaml", "              mountPath: /data", "              mountPath: /donnees"],
+          ["caisse.yaml", "  clusterIP: None\n", ""],
+          ["caisse.yaml", "        name: donnees\n      spec:", "        name: donnee\n      spec:"],
+          ["caisse.yaml", "  serviceName: caisse\n", ""],
+          ["terminal", "kubectl exec caisse-0 -- redis-cli SET places 480\n", ""]
+        ] },
+      solution: { "caisse.yaml": `apiVersion: v1
+kind: Service
+metadata:
+  name: caisse
+spec:
+  clusterIP: None
+  selector:
+    app: caisse
+  ports:
+    - port: 6379
+---
+apiVersion: apps/v1
+kind: StatefulSet
+metadata:
+  name: caisse
+spec:
+  serviceName: caisse
+  replicas: 1
+  selector:
+    matchLabels:
+      app: caisse
+  template:
+    metadata:
+      labels:
+        app: caisse
+    spec:
+      containers:
+        - name: redis
+          image: redis:8
+          args:
+            - --appendonly
+            - "yes"
+          ports:
+            - containerPort: 6379
+          volumeMounts:
+            - name: donnees
+              mountPath: /data
+  volumeClaimTemplates:
+    - metadata:
+        name: donnees
+      spec:
+        accessModes:
+          - ReadWriteOnce
+        resources:
+          requests:
+            storage: 1Gi
+`, "terminal": `kubectl apply -f caisse.yaml
+sleep 40
+kubectl get pods,pvc
+kubectl exec caisse-0 -- redis-cli SET places 480
+kubectl exec visiteuse -- wget -qO- http://billetterie
+` },
+      hints: ["<code>kind: StatefulSet</code>, avec <code>serviceName: caisse</code> à côté de <code>replicas</code>. Et <code>clusterIP: None</code> sous le <code>spec</code> du Service.","<code>volumeMounts</code> dit où poser le disque : <code>name: donnees</code>, <code>mountPath: /data</code>. <code>volumeClaimTemplates</code> va tout en bas, au niveau de <code>template</code>, avec le même nom.","Dans le terminal, attends que <code>caisse-0</code> soit prête (<code>sleep 40</code>), puis <code>kubectl exec caisse-0 -- redis-cli SET places 480</code>."],
+      vrai: {"etapes":["Envoie ta caisse à ton cluster, et regarde les trois noms : <code>kubectl get statefulset,pods,pvc</code>.","<code>kubectl exec caisse-0 -- redis-cli SET places 480</code>, puis vends-en quelques-unes avec <code>DECR places</code>.","Efface le pod, attends son retour, et relis : <code>kubectl exec caisse-0 -- redis-cli GET places</code>. Efface ensuite le StatefulSet, et cherche le disque : <code>kubectl get pvc</code>."],"voir":"la caisse a gardé le bon compte, et tu as vu le disque lui survivre."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+</body>
+</html>

@@ -8,12 +8,6 @@ kubectl get pods
 kubectl exec curieux -- wget -qO- http://web/vivante
 kubectl rollout undo deployment web
 kubectl get rs
-kubectl apply -f web12.yaml
-sleep 20
-kubectl get rs
-kubectl get pods
-kubectl exec curieux -- wget -qO- http://web/vivante
-kubectl rollout undo deployment web
 kubectl get deployment web -o wide
 kubectl rollout history deployment web
 kubectl apply -f sonde12.yaml
@@ -42,14 +36,6 @@ spec:
   replicas: 3
   selector: { matchLabels: { app: web } }
   template: { metadata: { labels: { app: web } }, spec: { containers: [{ name: web, image: "billetterie:1.9" }] } }
-### web12.yaml
-apiVersion: apps/v1
-kind: Deployment
-metadata: { name: web }
-spec:
-  replicas: 3
-  selector: { matchLabels: { app: web } }
-  template: { metadata: { labels: { app: web } }, spec: { containers: [{ name: web, image: "billetterie:1.2" }] } }
 ### sonde12.yaml
 apiVersion: apps/v1
 kind: Deployment

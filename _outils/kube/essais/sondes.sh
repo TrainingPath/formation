@@ -53,7 +53,7 @@ spec:
   containers:
     - name: b
       image: billetterie:1.0
-      startupProbe: { tcpSocket: { port: 9090 }, periodSeconds: 5, failureThreshold: 20 }
+      startupProbe: { tcpSocket: { port: 9090 }, periodSeconds: 5, failureThreshold: 60 }
       readinessProbe: { exec: { command: [cat, /pret] } }
 ---
 apiVersion: v1
