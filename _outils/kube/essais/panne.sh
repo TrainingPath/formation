@@ -7,7 +7,7 @@ sleep 60
 kubectl get nodes
 kubectl get pods
 kubectl get endpointslices -l kubernetes.io/service-name=web -o jsonpath='{.items[0].endpoints[*].conditions.ready}'
-kubectl run curieux --image=busybox:1.37 --restart=Never -- sleep 900
+kubectl run curieux --image=busybox:1.37 -- sleep 900
 kubectl exec curieux -- sh -c 'for i in 1 2 3 4 5 6; do wget -qO- -T 2 http://web/vivante; done'
 sleep 75
 kubectl get pods -l app=web
