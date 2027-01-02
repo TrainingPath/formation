@@ -10064,3 +10064,27 @@ Dans « Spécialisations », après Cloud et Kubernetes. Fil rouge : Bagavelle, 
 ### Changé dans les fichiers communs
 
 - `terminal.js` : on peut lui donner d'autres programmes, et le lancer dans un ouvrier. `atelier.js` : les cours à ouvrier (NoSQL, Kubernetes, celui-ci) passent par la même porte.
+
+## Un cours « Enquête après une attaque » : 28 leçons (2 janvier 2027, branche `onglet-jeu`)
+
+Dans « Spécialisations », après Hacking éthique : l'autre côté de la même porte. Fil rouge : la Maison Poudrin, inventée, qui fabrique des boules à neige. Un samedi matin, sa boutique en ligne n'affiche plus que « La neige a fondu ». Fatou enquête, et emmène l'élève.
+
+- **Quatre semaines** : ne rien toucher, photographier, sceller les preuves, mettre les horloges d'accord et chercher dans un journal ; puis les journaux du site, du bruit de fond à la frise ; puis la machine elle-même, les fichiers qui ont bougé, les retours cachés, ce qui est parti et le journal troué ; enfin réparer dans le bon ordre, choisir la sauvegarde, prévenir les gens, écrire le rapport, construire une alarme, et se réunir sans chercher de coupable. La dernière leçon est une autre affaire, à mener sans aide.
+- **Quatre jours de journaux répondent dans la page** : `nginx`, le journal de l'application, celui de la machine, les relevés de l'hébergeur et d'une société de surveillance, trois sauvegardes et la photo du serveur. Tout est tiré du même récit (`cours-enquete/poudrin.js`) : les témoins se recoupent vraiment, et les innocents aussi laissent des traces. `enquete.js` et `enquete-outils.js` ont été écrits pour ce cours.
+- **Ce que le cours s'interdit** : aucun programme malveillant, pas même un morceau. Les fichiers de l'intrus sont vidés : il en reste ce qui suffit à l'enquête. Il n'explique pas comment attaquer, il explique comment le voir.
+- **Les règles belges** de la leçon 24 (72 heures pour l'Autorité de protection des données, puis 21 jours pour compléter ; le Centre pour la Cybersécurité ; la police) ont été relues à la source le 2 janvier 2027. Le cours dit qu'il n'est pas un avis juridique, et de les vérifier le jour venu. Les numéros de techniques viennent des données d'ATT&CK, version 20.2.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 45 exemples joués par la page, 28 exercices : 26 ateliers et 2 rangements au tableau. La bonne réponse est la plus longue dans 35 % des questions à choix.
+- **`_verify_enquete.js`** (nouveau) : ce que montre une leçon est ce que la page répond ; chaque départ perd, chacune des 146 fautes prévues perd, chaque solution gagne. Puis la même chose dans Chrome : 243 exemples et essais, et chaque solution tapée dans la page, avec le vrai bouton.
+- **De vrais outils refont tout** (`--vrai`) : les mêmes pièces sur un vrai disque, et 1 550 commandes tapées dans un vrai Bash d'Ubuntu 24.04, avec les vrais `jq`, `grep`, `awk`, `find`, `stat`, `zgrep` et `diff`. 1 476 donnent la même réponse ; pour les 74 autres, la page dit qu'elle ne connaît pas l'option.
+- Onze pannes provoquées, toutes vues par `_verify_enquete.js`.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 28 sur 28, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 260 essais, aucun échec.
+- 816 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, et Firefox.
+
+### Changé dans les fichiers communs
+
+- `terminal.js` : un monde peut vivre à l'heure UTC ; `date` comprend les dates écrites ; `grep` montre les lignes autour ; `find` cherche par date ; `<( … )`. Les 1 068 ordres du cours Linux comparés au vrai Bash donnent toujours la même chose.
+- `atelier.js` et `atelier.css` : dans un fichier de texte (`.txt`, `.md`), une phrase trop longue passe à la ligne. Au téléphone, on voit donc la fin de ce que l'on écrit. Cela vaut aussi pour quatre leçons du cours Hacking éthique.

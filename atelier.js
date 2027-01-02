@@ -1,7 +1,7 @@
 /* L'atelier : du code à écrire, dans un ou plusieurs fichiers, et l'écran qu'il dessine pour de vrai, dans un cadre à part.
    La page agit sur cet écran comme une personne (toucher un bouton, remplir un champ, lire) et dit ce qui marche.
      Atelier.poser({ depart: { "app.ts": "…" }, lecture: ["jeux.ts"], adresse: true, serveur: { jeux: […] }, buts: [[dit, async e => …], …] }, garde)
-     appareil: { position: [50.5, 4], refus: 1, delai: 200 } : une position d'essai, pour une application Angular. telephone: { … } : des pages, dans un téléphone (telephone.js). java: true : des classes Java, et ce que Main affiche (java.js). nosql: { … } : des ordres pour MongoDB et Redis, ou une application qui leur parle (nosql.js). kube: { … } : des objets Kubernetes et un terminal (kube.js). audit: { … } : un site, son serveur et un terminal (audit.js).
+     appareil: { position: [50.5, 4], refus: 1, delai: 200 } : une position d'essai, pour une application Angular. telephone: { … } : des pages, dans un téléphone (telephone.js). java: true : des classes Java, et ce que Main affiche (java.js). nosql: { … } : des ordres pour MongoDB et Redis, ou une application qui leur parle (nosql.js). kube: { … } : des objets Kubernetes et un terminal (kube.js). audit: { … } : un site, son serveur et un terminal (audit.js). enquete: { … } : des traces à fouiller, dans un terminal (enquete.js).
      { tests: true, pannes: [[fichier, cherché, remplacé, dit], …] } : l'élève écrit des tests. Ils doivent passer sur le vrai code, et échouer sur chaque panne.
      Atelier.eprouver(atelier, fichiers) : les mêmes essais sans rien montrer, pour les contrôles du site.
    Le vrai Angular (angular.js, 1,7 Mo) n'est chargé qu'au premier lancement, et vient du site lui-même : ça marche sans connexion. */
@@ -85,7 +85,7 @@ var Atelier = (function () {
   }
 
   /* Ceux qui ont leur propre ouvrier, et jugent eux-mêmes. */
-  const ouvrierDe = x => x.nosql ? NoSql : x.kube ? Kube : x.audit ? Audit : null;
+  const ouvrierDe = x => x.nosql ? NoSql : x.kube ? Kube : x.audit ? Audit : x.enquete ? Enquete : null;
 
   /* ---------- le cadre où l'application vit ---------- */
   const STYLE = "body{font:16px/1.5 system-ui,sans-serif;margin:14px;color:#1c2333;background:#fff}button,input,select,textarea{font:inherit;margin:2px 8px 2px 0}button{padding:4px 12px}a{color:#0b57a4}a:has(+a){margin-right:14px}img{max-width:100%}h1,h2,h3{margin:.4em 0;line-height:1.25}h1{font-size:1.8rem}h2{font-size:1.4rem}";
@@ -227,7 +227,7 @@ var Atelier = (function () {
     const boutons = noms.map(n => { const b = el("button", "at-onglet", (lecture.includes(n) ? "🔒 " : "") + n), i = b.textContent.lastIndexOf("/") + 1; if (i) b.firstChild.splitText(i).before(el("wbr")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", numero); b.addEventListener("click", () => montrer(n)); onglets.append(b); return b; });
     onglets.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = (noms.indexOf(ici) + d + noms.length) % noms.length; montrer(noms[i]); boutons[i].focus(); });
     const ligne = () => { const t = code.value.slice(0, code.selectionStart); pied.textContent = lecture.includes(ici) ? "Ce fichier est donné : tu peux le lire, pas le modifier." : "Ligne " + t.split("\n").length; };
-    function montrer(n) { ici = n; code.value = F[n]; code.readOnly = lecture.includes(n); code.setAttribute("aria-label", "Le fichier " + n); code.rows = Math.min(24, Math.max(8, F[n].split("\n").length + 1)); boutons.forEach((b, i) => { const oui = noms[i] === n; b.setAttribute("aria-selected", oui); b.tabIndex = oui ? 0 : -1; }); ligne(); }
+    function montrer(n) { ici = n; code.value = F[n]; code.readOnly = lecture.includes(n); code.classList.toggle("at-texte", /\.(txt|md)$/.test(n)); code.setAttribute("aria-label", "Le fichier " + n); code.rows = Math.min(24, Math.max(8, F[n].split("\n").length + 1)); boutons.forEach((b, i) => { const oui = noms[i] === n; b.setAttribute("aria-selected", oui); b.tabIndex = oui ? 0 : -1; }); ligne(); }
     /* Tab indente, Entrée garde l'indentation, et Échap puis Tab sort de l'éditeur au clavier. */
     let sortir = false;
     code.addEventListener("keydown", e => {
@@ -259,7 +259,7 @@ var Atelier = (function () {
         barre = { suivre: (u, neuf) => { if (neuf) passe.push(u); else if (passe.length) passe[passe.length - 1] = u; else passe.push(u); suivre(u); retour.disabled = passe.length < 2; }, vider: () => { passe.length = 0; passe.push(C.adresse()); suivre(C.adresse()); retour.disabled = true; } };
         retour.addEventListener("click", async () => { passe.pop(); suivre(passe[passe.length - 1]); retour.disabled = passe.length < 2; await C.aller(passe[passe.length - 1]); });
         f.addEventListener("submit", async e => { e.preventDefault(); const u = champ.value.replace(/^https?:\/\/[^/]*/, "") || "/"; await C.lancer(F, u); barre.vider(); C.hauteur(); });
-      } else haut.append(el("span", "", x.java ? "Ce que ton programme affiche" : x.nosql ? "Ce que répondent les bases" : x.kube ? (x.kube.fiche ? "Tes réponses, relues" : x.kube.machine ? "La machine qui démarre" : "Le terminal, et le cluster") : x.audit ? (x.audit.fiche ? "Tes réponses, relues" : x.audit.sansSite ? "Le terminal" : "Le site, et ton terminal") : x.tests ? "Le rapport de tes tests" : x.telephone ? "Le téléphone d'essai" : "L'écran de ton application"), neuf);
+      } else haut.append(el("span", "", x.java ? "Ce que ton programme affiche" : x.nosql ? "Ce que répondent les bases" : x.kube ? (x.kube.fiche ? "Tes réponses, relues" : x.kube.machine ? "La machine qui démarre" : "Le terminal, et le cluster") : x.audit ? (x.audit.fiche ? "Tes réponses, relues" : x.audit.sansSite ? "Le terminal" : "Le site, et ton terminal") : x.enquete ? (x.enquete.fiche ? "Tes réponses, relues" : "La machine d'enquête") : x.tests ? "Le rapport de tes tests" : x.telephone ? "Le téléphone d'essai" : "L'écran de ton application"), neuf);
       ecran.append(haut, boite, consoleBox); vue.append(ecran); C = cadre(boite, x); if (C.telecommande) { ecran.classList.add("at-tel"); haut.after(C.telecommande(() => main(C, { ...F }))); } C.surAdresse = (u, neuf) => barre && barre.suivre(u, neuf);
       return C.pret;
     }
