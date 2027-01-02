@@ -205,6 +205,6 @@ def jouer(texte, saisies, tours=200000):
     py.runPython(HARNAIS);
     return expliquer(JSON.parse(py.globals.get("jouer")(texte, saisies || "")));
   });
-  return { HARNAIS, jouer, expliquer, reveiller: () => pyodide().catch(() => { }) };
+  return { HARNAIS, DIRE, jouer, expliquer, reveiller: () => pyodide().catch(() => { }) };
 })();
 if (typeof module !== "undefined") module.exports = Python;

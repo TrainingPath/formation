@@ -351,6 +351,7 @@ var Exercices = (function () {
     return m && [m[1], "", m[2]];
   }
   function annoter(pre) {
+    if (pre.classList.contains("at-terminal")) return;                                       // ce qu'un terminal a répondu se montre tel quel
     const lignes = texte(pre.innerHTML).replace(/\n$/, "").split("\n"), nues = lignes.filter(l => l.trim() && !COMMENTEE.test(l));
     const traduit = deuxColonnes(nues) && nues.filter(l => colonnes(l).length > 2 && !separer(l)).length * 3 <= nues.length;    // un vrai tableau à trois colonnes reste tel quel
     const etiquettes = nues.some(l => /\S\s{2,}:\s/.test(l));                                  // « Phase 1   : revoir… »
