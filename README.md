@@ -15,7 +15,7 @@ est appris revient en révision au bon moment.
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
 | 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
 | 🗣️ Langues | 16 | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
-| 🎓 Spécialisations | 12 | Terminal, TypeScript, Angular, application pour téléphone, SGBD avancé, NoSQL (MongoDB et Redis, 28 leçons, des bases qui répondent dans la page), cloud et Kubernetes (28 leçons, un cluster qui répond dans la page), hacking éthique (27 leçons, un site à examiner qui tourne dans la page), Git (bases et avancé), GitHub (débutant et avancé) |
+| 🎓 Spécialisations | 13 | Terminal, TypeScript, Angular, application pour téléphone, SGBD avancé, NoSQL (MongoDB et Redis, 28 leçons, des bases qui répondent dans la page), cloud et Kubernetes (28 leçons, un cluster qui répond dans la page), hacking éthique (27 leçons, un site à examiner qui tourne dans la page), enquête après une attaque (28 leçons, quatre jours de journaux à fouiller dans la page), Git (bases et avancé), GitHub (débutant et avancé) |
 | 📚 Cours | 3 | Initiation aux bases de données, projet SGBD en Java et en C# |
 
 ## Par où commencer ? (un parcours à la fois)
@@ -71,6 +71,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `nosql.js`, `mongo.js`, `redis.js`, `mingo.js` | les bases du cours NoSQL, dans la page : `mongo.js` répond comme MongoDB 9 et mongosh, `redis.js` comme Redis 8 et redis-cli ; `nosql.js` les fait tourner à part, avec leurs pilotes pour Node et les noms de méthodes de Spring Data ; `mingo.js` est la bibliothèque libre mingo (licence MIT), pour les calculs (`_outils/nosql/fabriquer.sh`) |
 | `kube.js`, `kube-cluster.js`, `kube-ctl.js`, `kube-yaml.js`, `kube-champs.js` | le cluster du cours Kubernetes, dans la page : `kube-cluster.js` est le cluster de trois machines, `kube-ctl.js` le terminal et kubectl, `kube-yaml.js` lit le YAML comme eux, `kube-champs.js` est la liste des champs de Kubernetes 1.37 (`_outils/kube/champs.js`), et `kube.js` les fait tourner à part, avec la vraie billetterie du cours (`cours-kubernetes/billetterie.mjs`) |
 | `audit.js`, `audit-node.js`, `audit-rapport.js` | le site du cours « Hacking éthique », dans la page : `audit-node.js` est un petit Node avec Express 5, `audit-rapport.js` calcule la gravité d'un constat (CVSS 3.1) et répond comme npm 11, et `audit.js` les fait tourner à part, avec `terminal.js`, un petit curl et un petit navigateur. Le site lui-même est du vrai code, dans `cours-hacking/bagavelle/` |
+| `enquete.js`, `enquete-outils.js` | la machine d'enquête du cours « Enquête après une attaque », dans la page : `terminal.js`, avec jq, sha256sum, stat, zgrep, strings, xxd, comm et diff. Les traces sont fabriquées par `cours-enquete/poudrin.js` et `cours-enquete/parapluie.js`, toujours les mêmes |
 | `maquette.js` | une maquette d'écran, dessinée depuis quelques lignes de texte, que l'on change et que l'on essaie dans la leçon |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
@@ -100,6 +101,7 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
   `_verify_nosql.js` rejoue chaque ordre du cours NoSQL dans un vrai MongoDB, un vrai Redis, leurs vrais pilotes et un vrai Spring, et compare avec les bases de la page.
   `_verify_kube.js` tape chaque commande du cours Kubernetes dans un vrai cluster de trois machines, et compare avec celui de la page.
   `_verify_audit.js` lance le site du cours « Hacking éthique » avec le vrai Node et le vrai Express, y tape chaque commande avec le vrai curl et le vrai npm, et lui pose les mêmes objectifs que dans la page.
+  `_verify_enquete.js` pose les traces du cours « Enquête après une attaque » sur un vrai disque, y tape chaque commande avec les vrais outils d'Ubuntu, et compare.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux

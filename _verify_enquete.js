@@ -23,9 +23,9 @@ const essaisDe = t => [["le départ", t.F, false], ["la solution", t.S, true], .
 /* Dans la page : taper la solution dans les onglets, puis presser le vrai bouton. */
 const presser = async () => {
   const dodo = () => new Promise(ok => setTimeout(ok, 10)), R = []; for (let n = 0; n < 1000 && !(window.Parcours && Parcours.pret); n++) await dodo(); if (!window.Parcours) return ["la leçon ne s'ouvre pas"]; const i = Parcours.etapes.findIndex(x => x.id === "pratique");
-  for (const [k, x] of ECRITURE.items.entries()) if (x.atelier) {
-    Parcours.aller(i, k); const s = document.querySelector(".ecran.ici"), c = s.querySelector("textarea.at-code"), bouton = t => [...s.querySelectorAll("button")].find(b => b.textContent === t); for (const [n, t] of Object.entries(x.solution)) { bouton(n).click(); c.value = t; c.dispatchEvent(new Event("input", { bubbles: true })); }
-    bouton("▶ Lancer et vérifier").click(); for (let n = 0; n < 1500 && !s.querySelector(".verdict .total"); n++) await dodo(); if (!s.querySelector(".verdict .total.ok")) R.push((s.querySelector(".verdict") || s).textContent || "rien");
+  for (const [k, x] of ECRITURE.items.entries()) {
+    Parcours.aller(i, k); const s = document.querySelector(".ecran.ici"); if (/\bundefined\b|\[object |\bNaN\b/.test(s.innerText)) R.push("il s'affiche « " + s.innerText.match(/.{0,40}(\bundefined\b|\[object |\bNaN\b)/)[0] + " »"); if (!x.atelier) continue; const c = s.querySelector("textarea.at-code"), bouton = t => [...s.querySelectorAll("button")].find(b => b.textContent === t); for (const [n, t] of Object.entries(x.solution)) { bouton(n).click(); c.value = t; c.dispatchEvent(new Event("input", { bubbles: true })); }
+    bouton("▶ Lancer et vérifier").click(); for (let n = 0; n < 1500 && !s.querySelector(".verdict .total"); n++) await dodo(); if (!s.querySelector(".verdict .total.ok")) R.push("la solution tapée, puis « Lancer et vérifier », ne gagne pas : " + ((s.querySelector(".verdict") || s).textContent || "rien"));
   } return R;
 };
 async function page() {
@@ -38,12 +38,12 @@ async function page() {
   const { demander, evenements, fermer } = await require("./_chrome.js").piloter(), { targetId } = await demander("Target.createTarget", { url: "about:blank" }), { sessionId } = await demander("Target.attachToTarget", { targetId, flatten: true });
   const dire = async expression => { const r = await demander("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true }, sessionId); if (r.exceptionDetails) throw new Error((r.exceptionDetails.exception && r.exceptionDetails.exception.description || r.exceptionDetails.text).slice(0, 600)); return r.result.value; };
   await demander("Page.enable", {}, sessionId);
-  for (const L of LECONS) if (L.exemples.length || L.ateliers.length) {                                      // chaque leçon, ouverte comme par un double-clic
+  for (const L of LECONS) {                                      // chaque leçon, ouverte comme par un double-clic
     const chargee = new Promise(ok => evenements.set(sessionId, n => { if (n === "Page.loadEventFired") ok(); })); await demander("Page.navigate", { url: pathToFileURL(path.join(COURS, "lecon" + L.nom + ".html")).href }, sessionId); await chargee;
     const essais = [...L.exemples.filter(e => e.montre.length).map((e, i) => ({ nom: "leçon " + L.nom + ", exemple " + (i + 1), F: e.F, x: e.x, sortie: e.sortie, v: "" })), ...L.ateliers.flatMap(t => t.essais.map(e => ({ ...e, nom: t.id + ", " + e.nom, i: t.i })))];
     const vus = await dire("(async () => { const R = []; for (const { F, x, i } of " + JSON.stringify(essais.map(({ F, x, i }) => ({ F, x, i }))) + ") { const a = i === undefined ? { enquete: x, buts: [] } : ECRITURE.items[i].atelier, r = await Enquete.essayer(F, a); R.push([r.points.map(p => p[1] ? '✓' : '✗').join(''), (r.lignes || []).map(l => l.texte).join('\\n')]); } return R; })()");
     essais.forEach((e, i) => { comptes.joues++; if (vus[i][0] !== e.v) ko.push(e.nom + " : dans Chrome, le verdict est " + vus[i][0] + " au lieu de " + e.v); else if (vus[i][1] !== e.sortie) ko.push(e.nom + " : dans Chrome, la réponse est différente"); });
-    (await dire("(" + presser + ")()")).forEach(t => ko.push("leçon " + L.nom + " : la solution tapée dans la page, puis « Lancer et vérifier », ne gagne pas : " + t.slice(0, 200))); comptes.presses += L.ateliers.length;
+    (await dire("(" + presser + ")()")).forEach(t => ko.push("leçon " + L.nom + ", dans la page : " + t.slice(0, 260))); comptes.presses += L.ateliers.length;
   }
   await fermer(); console.log("Dans Chrome : " + comptes.joues + " exemples et essais rejoués, puis " + comptes.presses + " solutions tapées dans la page, et vérifiées avec son bouton");
 }

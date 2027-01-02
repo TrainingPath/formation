@@ -227,7 +227,7 @@ var Atelier = (function () {
     const boutons = noms.map(n => { const b = el("button", "at-onglet", (lecture.includes(n) ? "🔒 " : "") + n), i = b.textContent.lastIndexOf("/") + 1; if (i) b.firstChild.splitText(i).before(el("wbr")); b.type = "button"; b.setAttribute("role", "tab"); b.setAttribute("aria-controls", numero); b.addEventListener("click", () => montrer(n)); onglets.append(b); return b; });
     onglets.addEventListener("keydown", e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; const i = (noms.indexOf(ici) + d + noms.length) % noms.length; montrer(noms[i]); boutons[i].focus(); });
     const ligne = () => { const t = code.value.slice(0, code.selectionStart); pied.textContent = lecture.includes(ici) ? "Ce fichier est donné : tu peux le lire, pas le modifier." : "Ligne " + t.split("\n").length; };
-    function montrer(n) { ici = n; code.value = F[n]; code.readOnly = lecture.includes(n); code.setAttribute("aria-label", "Le fichier " + n); code.rows = Math.min(24, Math.max(8, F[n].split("\n").length + 1)); boutons.forEach((b, i) => { const oui = noms[i] === n; b.setAttribute("aria-selected", oui); b.tabIndex = oui ? 0 : -1; }); ligne(); }
+    function montrer(n) { ici = n; code.value = F[n]; code.readOnly = lecture.includes(n); code.classList.toggle("at-texte", /\.(txt|md)$/.test(n)); code.setAttribute("aria-label", "Le fichier " + n); code.rows = Math.min(24, Math.max(8, F[n].split("\n").length + 1)); boutons.forEach((b, i) => { const oui = noms[i] === n; b.setAttribute("aria-selected", oui); b.tabIndex = oui ? 0 : -1; }); ligne(); }
     /* Tab indente, Entrée garde l'indentation, et Échap puis Tab sort de l'éditeur au clavier. */
     let sortir = false;
     code.addEventListener("keydown", e => {

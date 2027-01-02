@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL, Kubernetes, audit), une maquette
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL, Kubernetes, audit, enquête), une maquette
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -326,6 +326,26 @@ La page charge `bagavelle.js`, `../audit.js`, puis `../atelier.js`. Avec `audit:
 Un but est `["ce qu'on doit voir", async e => …]`, joué sur un site tout neuf. Mieux vaut essayer que lire le code : `await e.demander("GET /factures/119", { avec: "alba" })` rend `code`, `texte`, `entetes`, `vers` et `duree` ; `await e.entrer("ines")` rend un visiteur connecté, qui sait `voir`, `poster` et `remplir` un formulaire ; `await e.attendre(900)` fait passer un quart d'heure ; `await e.taper("…")` tape une commande ; `e.tirages()` et `e.ordres()` disent ce que le code a demandé au hasard, à scrypt et à la base. Une erreur lancée par un but s'affiche à côté de lui. Le reste est en tête d'`audit.js`.
 
 `node _verify_audit.js 15` refait la leçon 15 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node puis dans Chrome (`HORS_LIGNE=1` sans connexion). `--vrai` lance le même site avec le vrai Node et le vrai Express, compare chaque réponse, et pose les mêmes buts à ce vrai site. C'est lui qui a trouvé que Node range déjà la prise réseau dans `req.client` : sans lui, la leçon 13 aurait enseigné une faille.
+
+### Des traces à fouiller (cours Enquête après une attaque)
+
+La page charge `../enquete.js`, puis `../atelier.js`. Avec `enquete: { … }`, le fichier `terminal` est une suite de commandes, tapées sur la machine d'enquête (`loupe`, à l'heure UTC) : le petit Bash de `terminal.js`, avec en plus `jq`, `sha256sum`, `stat`, `zcat`, `zgrep`, `strings`, `xxd`, `comm` et `diff` (`enquete-outils.js`). Les réponses vont dans un fichier `carnet.txt`, une par ligne : « clé : valeur ».
+
+**Les traces sont fabriquées**, jamais recopiées. `cours-enquete/poudrin.js` raconte la nuit, puis en tire chaque journal ; il rend aussi `V`, ce qui s'est vraiment passé, que les buts et les leçons relisent. Changer une heure là-bas la change donc partout. Les pièces arrivent leçon après leçon (`V.arrive`). Après avoir touché aux journaux compressés : `node _verify_enquete.js --ecrire`.
+
+**Ce que ce cours s'interdit** : aucun programme malveillant, pas même un morceau. Le contenu d'un fichier de l'intrus est « retiré par le labo » : restent son nom, sa taille, sa date et son premier octet. Les adresses sont celles que les normes réservent aux exemples (`192.0.2.*`, `198.51.100.*`, `203.0.113.*`, `2001:db8:…`), les sites finissent par `.example`.
+
+| Réglage de `enquete` | Ce que c'est |
+| --- | --- |
+| `affaire: "parapluie"` | l'autre affaire (`cours-enquete/parapluie.js`), celle de la leçon 28 |
+| `plus: { "releve.txt": "…" }` | des fichiers de plus, à côté des pièces |
+| `maintenant: "2027-02-08 12:30:00"` | l'heure de la machine d'enquête, en UTC |
+| `flocon: true` | le terminal est celui du serveur attaqué, le matin de la photo (leçon 3) |
+| `{ fiche: "plan.txt", montrer: (r, V, F) => "…" }` | sans terminal : des réponses, et ce que la page en raconte |
+
+Un but est `["ce qu'on doit trouver", e => …]`. `e.r` contient les réponses, `e.V` la vérité. `e.heure(e.r["il entre, en utc"], e.V.entree)` et `e.nombre(…)` comparent, et disent ce qui cloche : une heure de Bruxelles au lieu d'UTC, l'horloge qui avance, une ligne de trop. `e.essai("bash veilleur.sh …")` lance un script sur un disque tout neuf. `e.ligne("preuves/…", 12)` rend une ligne d'une pièce. `e.rate("…")` explique un refus. Le reste est en tête d'`enquete.js`.
+
+`node _verify_enquete.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node, puis dans Chrome, avec le vrai bouton. `--vrai` pose les mêmes pièces sur un vrai disque, avec leurs dates, et tape les mêmes commandes dans un vrai Bash (Ubuntu 24.04), puis celles de `_outils/enquete/essais.txt`. Un outil qui apprend une option gagne donc une ligne dans ce fichier. Ce que la page ne sait pas faire, elle le dit (« 🔧 … »).
 
 ---
 
