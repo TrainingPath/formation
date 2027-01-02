@@ -1,5 +1,5 @@
 /* enquete.js répond-il comme un vrai Linux ? Les mêmes pièces, posées sur un vrai disque avec leurs dates et leurs droits ; les mêmes commandes, tapées dans un vrai Bash, avec les vrais jq, grep, find, stat…
-   Il faut un Ubuntu 24.04, avec jq, xxd, binutils et file (sur GitHub : un conteneur). Rend ce que le vrai affiche, ordre par ordre. */
+   Il faut un Ubuntu 24.04, avec jq, xxd, binutils, file, less et tzdata (sur GitHub : un conteneur). Rend ce que le vrai affiche, ordre par ordre. */
 "use strict";
 const fs = require("fs"), path = require("path"), os = require("os"), { spawn, spawnSync } = require("child_process"), dodo = ms => new Promise(ok => setTimeout(ok, ms));
 const QUI = process.getuid && process.getuid() === 0 ? { uid: 65534, gid: 65534 } : {}, GZ = new Map(), gzip = exports.gzip = t => GZ.get(t) || (GZ.set(t, spawnSync("gzip", ["-nc"], { input: t, maxBuffer: 1e8 }).stdout), GZ.get(t)), secondes = le => Date.parse(le.replace(" ", "T") + "Z") / 1000;
