@@ -14,7 +14,7 @@ Carnet.pret(function () {
   const wrap = document.querySelector(".wrap");
   const theorie = wrap.querySelector("section.theory"), exos = theorie.nextElementSibling, defi = wrap.querySelector("section.final");
   const questions = new Map();                                             // boîte du moteur → { id, q }
-  const reperer = (section, liste, lettre) => section && [...section.querySelectorAll(".exo")].forEach((b, i) => { questions.set(b, { id: lettre + i, q: liste[i] }); b.querySelector(".feedback").setAttribute("role", "status"); });
+  const reperer = (section, liste, lettre) => section && [...section.querySelectorAll(".exo")].forEach((b, i) => { const champ = b.querySelector("input[type=text]"); if (champ) Exercices.aide(champ, (liste[i] || {}).ph); questions.set(b, { id: lettre + i, q: liste[i] }); b.querySelector(".feedback").setAttribute("role", "status"); });
   reperer(exos, DAY.exercises, "e"); reperer(defi, DAY.final ? DAY.final.questions : [], "f");
   const carteDe = (id, q, lecon = n) => [cours + "/" + lecon + "/" + id, { q }];
 
@@ -143,7 +143,7 @@ Carnet.pret(function () {
   }
   wrap.addEventListener("click", e => {
     const b = e.target.closest("button.reveal, .ex-btn.sol"), bloc = b && b.closest(".ecriture, .ex, .filrouge"), zone = bloc && bloc.querySelector("textarea");
-    if (!zone || zone.value.trim() || zone.dataset.prevenu) return;
+    if (!zone || zone.value.trim() || zone.dataset.prevenu || zone.matches(".at-code")) return;       // un atelier a plusieurs fichiers, dont un peut être vide : pratique.js s'en occupe
     zone.dataset.prevenu = "1"; e.stopPropagation();
     b.insertAdjacentElement("afterend", el("p", "conseil", "Essaie d'abord, même deux lignes : c'est en cherchant qu'on retient. Tu peux aussi appuyer encore une fois pour la voir."));
   }, true);

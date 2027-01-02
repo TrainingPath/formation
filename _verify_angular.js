@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-/* Compile avec le vrai compilateur d'Angular, réglages stricts, tout le code des leçons du cours Angular : les exemples que l'on
-   peut essayer, et les solutions des ateliers. La page, elle, les exécute sans contrôler les types (_check_navigateur.js s'en assure).
+/* Compile avec le vrai compilateur d'Angular, réglages stricts, tout le code Angular des leçons : les exemples que l'on peut
+   essayer, ceux qui portent data-compile, et les solutions des ateliers. La page, elle, les exécute sans contrôler les types (_check_navigateur.js s'en assure).
    Un exemple volontairement faux porte data-faux="TS2551" : le compilateur doit alors le refuser, avec ce message-là.
    Usage : node _verify_angular.js [NN…]      ANGULAR=dossier où sont installés @angular/compiler-cli et typescript (sinon, npm les installe à part) */
 "use strict";
@@ -9,16 +9,16 @@ const VERSIONS = fs.readFileSync(path.join(__dirname, "_outils/angular/fabriquer
 const outils = process.env.ANGULAR || path.join(os.tmpdir(), "angular-" + VERSIONS[1]);
 if (!fs.existsSync(path.join(outils, "node_modules/@angular/compiler-cli"))) {
   fs.mkdirSync(outils, { recursive: true });
-  execFileSync("npm", ["install", "--prefix", outils, "--no-audit", "--no-fund", "--silent", ...["core", "common", "compiler", "compiler-cli", "platform-browser", "forms", "router"].map(p => "@angular/" + p + "@" + VERSIONS[1]), "rxjs@" + VERSIONS[2], "typescript@~6.0.2", "tslib@^2.3.0", "vitest@5.1.2"], { stdio: "inherit", shell: process.platform === "win32" });
+  execFileSync("npm", ["install", "--prefix", outils, "--no-audit", "--no-fund", "--silent", ...["core", "common", "compiler", "compiler-cli", "platform-browser", "forms", "router", "service-worker"].map(p => "@angular/" + p + "@" + VERSIONS[1]), "rxjs@" + VERSIONS[2], "typescript@~6.0.2", "tslib@^2.3.0", "vitest@5.1.2"], { stdio: "inherit", shell: process.platform === "win32" });
 }
 const D = fs.mkdtempSync(path.join(outils, "essai-")), clair = s => s.replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&amp;/g, "&"), cas = new Map();
 const poser = (nom, fichiers, faux) => { if (!Object.keys(fichiers).some(f => f.endsWith(".ts"))) return; cas.set(nom, { faux, vus: [] }); for (const [f, t] of Object.entries(fichiers)) { const p = path.join(D, "src", nom, f); fs.mkdirSync(path.dirname(p), { recursive: true }); fs.writeFileSync(p, t); } };
 for (const c of fs.readdirSync(__dirname).filter(d => /^cours-/.test(d))) for (const f of fs.readdirSync(path.join(__dirname, c)).filter(f => /^lecon\d+\.html$/.test(f)).sort()) {
   const page = fs.readFileSync(path.join(__dirname, c, f), "utf8"), nn = f.slice(5, 7); if (!page.includes("../atelier.js") || (choisis.length && !choisis.includes(nn))) continue;
   const w = vm.createContext({}); [...page.matchAll(/<script>([\s\S]*?)<\/script>/g)].forEach(m => vm.runInContext(m[1], w));
-  const lire = html => html.split('<div class="exemple"').slice(1).filter(x => x.includes('class="at-essayer"')).map(x => [Object.fromEntries([...x.matchAll(/<pre class="pseudo" data-f="([^"]+)"[^>]*>([\s\S]*?)<\/pre>/g)].map(m => [m[1], clair(m[2])])), (x.match(/^[^>]*data-faux="([^"]+)"/) || [])[1]]);
-  ["theory", ["final", "intro"], ["final", "solution"]].forEach(k => lire(typeof k === "string" ? w.DAY[k] : w.DAY[k[0]][k[1]]).forEach(([e, faux], i) => poser("l" + nn + "-" + [].concat(k).pop() + (i + 1), e, faux)));
-  w.ECRITURE.items.filter(x => x.atelier && !x.atelier.page).forEach((x, i) => poser("l" + nn + "-atelier" + (i + 1), { ...x.atelier.depart, ...x.solution }));
+  const lire = html => html.split('<div class="exemple"').slice(1).filter(x => x.includes('class="at-essayer"') || /^[^>]*data-compile/.test(x)).map(x => [Object.fromEntries([...x.matchAll(/<pre class="pseudo" data-f="([^"]+)"[^>]*>([\s\S]*?)<\/pre>/g)].map(m => [m[1], clair(m[2])])), (x.match(/^[^>]*data-faux="([^"]+)"/) || [])[1]]);
+  ["theory", ["final", "intro"], ["final", "solution"]].forEach(k => lire(typeof k === "string" ? w.DAY[k] : w.DAY[k[0]][k[1]]).forEach(([e, faux], i) => poser(c.slice(6) + "-l" + nn + "-" + [].concat(k).pop() + (i + 1), e, faux)));
+  w.ECRITURE.items.filter(x => x.atelier && !x.atelier.page).forEach((x, i) => poser(c.slice(6) + "-l" + nn + "-atelier" + (i + 1), { ...x.atelier.depart, ...x.solution }));
 }
 fs.writeFileSync(path.join(D, "tsconfig.json"), JSON.stringify({ compilerOptions: { strict: true, noImplicitOverride: true, noPropertyAccessFromIndexSignature: true, noImplicitReturns: true, noFallthroughCasesInSwitch: true, skipLibCheck: true, isolatedModules: true, experimentalDecorators: true, importHelpers: true, target: "ES2022", module: "preserve", noEmit: true, types: fs.existsSync(path.join(outils, "node_modules/vitest")) ? ["vitest/globals"] : [] },
   angularCompilerOptions: { strictTemplates: true, strictInjectionParameters: true, strictInputAccessModifiers: true }, include: ["src/**/*.ts"] }));

@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 22</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 22,
+  title: "Chacun chez soi",
+  subtitle: "Deux équipes, deux billetteries, un seul cluster. Des cloisons, et une part du gâteau pour chacun.",
+  theory: `
+<h3>1. Deux billetteries du même nom</h3>
+<p>Driss veut essayer une nouvelle version sans toucher à la vraie. Même nom, même Service, mêmes réglages… et le même cluster. S'il envoie ses fichiers, il écrase tout.</p>
+<p>La réponse : un <strong>espace de noms</strong>, ou <em>namespace</em>. Un bassin dans le port. Dans chaque bassin, les noms repartent de zéro : il peut y avoir une <code>billetterie</code> ici, et une autre là.</p>
+
+<h3>2. Ouvrir un bassin, et y travailler</h3>
+<div class="exemple" data-regle='{"kube":{"caches":{"billetterie.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 2\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39; }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n"},"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl create namespace essais
+kubectl apply -f billetterie.yaml -n essais
+kubectl get pods
+kubectl get pods -n essais</pre>
+<div class="at-vu at-java at-kube" data-dit="Ici, rien. Dans l'autre bassin, deux pods"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl create namespace essais
+</span><span class="bd-dit">namespace/essais created
+</span><span class="bd-invite">$ kubectl apply -f billetterie.yaml -n essais
+</span><span class="bd-dit">deployment.apps/billetterie created
+service/billetterie created
+</span><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">No resources found in default namespace.
+</span><span class="bd-invite">$ kubectl get pods -n essais
+</span><span class="bd-dit">NAME                           READY   STATUS    RESTARTS   AGE
+billetterie-7685d8bd58-ftf5d   1/1     Running   0          6s
+billetterie-7685d8bd58-h6dd9   1/1     Running   0          6s
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Jusqu'ici, tout se passait dans un bassin sans le savoir : <code>default</code>. L'option <code>-n</code> dit lequel on vise. Et l'oubli de <code>-n</code> est la cause numéro un des « mais où sont passés mes pods ? ».</p>
+<pre class="pseudo">kubectl get namespaces                                   # la liste des bassins
+kubectl get pods -A                                      # partout à la fois
+kubectl config set-context --current --namespace=essais  # s'installer dans un bassin</pre>
+
+<h3>3. S'appeler d'un bassin à l'autre</h3>
+<p>Depuis <code>production</code>, le nom <code>billetterie</code> désigne celle de <code>production</code>. Pour l'autre, on ajoute le nom du bassin, comme un nom de famille : <code>http://billetterie.essais</code>.</p>
+<p>Voilà pourquoi les mêmes fichiers marchent dans les deux : chacun appelle sa propre <code>caisse</code>, par son prénom.</p>
+
+<h3>4. Ce que ce n'est pas</h3>
+<ul>
+<li><strong>Pas un mur.</strong> Par défaut, un pod d'<code>essais</code> peut parler à la caisse de <code>production</code>. On fermera les portes à la leçon 24.</li>
+<li><strong>Pas une machine à part.</strong> Les deux bassins partagent les mêmes quais. Une erreur d'essai peut affamer la production.</li>
+<li><strong>Pas pour tout.</strong> Les machines, les disques et les classes de disques n'appartiennent à aucun bassin.</li>
+</ul>
+
+<h3>5. Une part du gâteau</h3>
+<p>Contre les affamés, il y a le <strong>ResourceQuota</strong> : un plafond pour tout le bassin. Essayons d'y mettre dix billetteries.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"billetterie.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie, namespace: essais }\\nspec:\\n  replicas: 2\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, resources: { requests: { cpu: 100m, memory: 128Mi } } }] }\\n"},"avant":"kubectl create namespace essais\\nkubectl apply -f billetterie.yaml","vue":false}}'>
+<p class="at-nom">quota.yaml</p><pre class="pseudo" data-f="quota.yaml">apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: part-du-gateau
+  namespace: essais
+spec:
+  hard:
+    pods: "4"                 # quatre pods au plus, tous ensemble
+    requests.cpu: "1"         # un processeur réservé, en tout
+    requests.memory: 2Gi</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f quota.yaml
+kubectl scale deployment billetterie --replicas=10 -n essais
+kubectl get deployment billetterie -n essais
+kubectl get events -n essais | grep quota | head -n 1</pre>
+<div class="at-vu at-java at-kube" data-dit=" Quatre, pas un de plus"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f quota.yaml
+</span><span class="bd-dit">resourcequota/part-du-gateau created
+</span><span class="bd-invite">$ kubectl scale deployment billetterie --replicas=10 -n essais
+</span><span class="bd-dit">deployment.apps/billetterie scaled
+</span><span class="bd-invite">$ kubectl get deployment billetterie -n essais
+</span><span class="bd-dit">NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+billetterie   4/10    4            4           12s
+</span><span class="bd-invite">$ kubectl get events -n essais | grep quota | head -n 1
+</span><span class="bd-dit">6s          Warning   FailedCreate        replicaset/billetterie-7ccd6f6996   Error creating: pods "billetterie-7ccd6f6996-2xf78" is forbidden: exceeded quota: part-du-gateau, requested: pods=1, used: pods=4, limited: pods=4
+</span><span class="bd-attention">⚠ « billetterie » n'arrive pas à créer tous ses pods. Pour savoir pourquoi : kubectl get events -n essais
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le Deployment en veut toujours dix. Mais les six derniers sont refusés, et la production n'a rien senti.</p>
+
+<h3>6. Ceux qui n'écrivent rien</h3>
+<p>Avec un quota sur le calcul, un pod sans <code>requests</code> est refusé : impossible de le compter. Plutôt que de corriger tous les fichiers, on donne des valeurs par défaut au bassin, avec un <strong>LimitRange</strong>.</p>
+<pre class="pseudo">apiVersion: v1
+kind: LimitRange
+metadata: { name: par-defaut, namespace: essais }
+spec:
+  limits:
+    - type: Container
+      defaultRequest: { cpu: 100m, memory: 128Mi }   # si rien n'est réservé
+      default: { memory: 256Mi }                     # si aucun plafond</pre>
+<p>Un dernier avertissement, en majuscules : <code>kubectl delete namespace essais</code> efface <strong>TOUT</strong> ce qu'il contient. C'est merveilleux pour ranger après un essai. Relis deux fois le nom.</p>`,
+  exercises: [
+    { type: "qcm", q: "À quoi sert un espace de noms ?", opts: ["À séparer des objets qui portent le même nom", "À accélérer les pods", "À louer une deuxième machine", "À donner un joli nom au cluster, pour les visiteurs du site"], a: 0, exp: "Un bassin dans le port." },
+    { type: "input", q: "L'option qui vise un espace précis : <code>kubectl get pods -______ essais</code>.", a: ["n"], ph: "une lettre", exp: "Et <code>-A</code> pour les voir tous." },
+    { type: "qcm", q: "Tu tapes <code>kubectl get pods</code>, et tu ne vois rien. Tes pods tournent pourtant. Que vérifies-tu ?", opts: ["L'espace de noms", "La couleur du terminal", "La version de Docker", "Si quelqu'un d'autre n'a pas caché tes pods par jalousie"], a: 0, exp: "Tu regardes peut-être dans le mauvais bassin." },
+    { type: "qcm", q: "Dans quel espace travaille-t-on si l'on ne dit rien ?", opts: ["<code>default</code>", "<code>kube-system</code>", "<code>production</code>", "Dans un espace tiré au sort, différent à chaque commande"], a: 0, exp: "Depuis la leçon 6, sans le savoir." },
+    { type: "qcm", q: "Depuis <code>production</code>, comment appeler la billetterie d'<code>essais</code> ?", opts: ["<code>http://billetterie.essais</code>", "<code>http://billetterie</code>", "<code>http://essais/billetterie</code>", "<code>http://billetterie@essais</code>, comme une adresse de courriel"], a: 0, exp: "Le prénom, puis le nom du bassin." },
+    { type: "vf", q: "Par défaut, un pod d'un espace ne peut pas parler à un pod d'un autre espace.", a: false, exp: "Il le peut. Un espace de noms n'est pas un mur." },
+    { type: "qcm", q: "Quel objet plafonne ce qu'un espace entier peut consommer ?", opts: ["Le ResourceQuota", "Le ConfigMap", "Le Service", "Le PodDisruptionBudget, puisqu'il y a le mot budget dedans"], a: 0, exp: "Tant de pods, tant de calcul, tant de mémoire." },
+    { type: "qcm", q: "Le quota autorise quatre pods. Le Deployment en veut dix. Que vois-tu ?", opts: ["<code>READY 4/10</code>", "<code>READY 10/10</code>", "Une erreur, et plus aucun pod", "Quatre pods très gros, qui font le travail des six autres"], a: 0, exp: "Les suivants sont refusés un par un." },
+    { type: "qcm", q: "Dans un espace avec un quota de calcul, un pod sans <code>requests</code> est refusé. Pourquoi ?", opts: ["On ne saurait pas combien il compte", "Il est mal élevé", "Son image est trop ancienne", "Parce que Kubernetes n'accepte que les pods qui demandent poliment"], a: 0, exp: "On ne peut pas additionner « rien »." },
+    { type: "input", q: "L'objet qui donne des valeurs par défaut aux pods d'un espace : ______.", a: ["LimitRange"], ph: "deux mots collés : limite, plage", exp: "<code>defaultRequest</code> et <code>default</code>." },
+    { type: "vf", q: "Les machines du cluster appartiennent à l'espace <code>default</code>.", a: false, exp: "À aucun. Les machines et les disques sont communs à tous." },
+    { type: "qcm", q: "Que fait <code>kubectl delete namespace essais</code> ?", opts: ["Il efface l'espace et tout ce qu'il contient", "Il efface l'espace, et déplace les pods dans <code>default</code>", "Il ferme l'espace pour la nuit", "Il demande trois fois confirmation, puis il envoie un courrier"], a: 0, exp: "Relis deux fois le nom." },
+    { type: "vf", q: "Les mêmes fichiers YAML peuvent servir dans deux espaces.", a: true, exp: "Tant que le nom de l'espace n'est pas écrit dedans, et qu'on le donne avec <code>-n</code>." },
+    { type: "qcm", q: "Une erreur d'essai consomme tout le calcul du cluster. Qu'est-ce qui aurait protégé la production ?", opts: ["Un quota sur l'espace des essais", "Un nom plus joli", "Deux Services", "Une pancarte « ne pas affamer la production », dans le dépôt"], a: 0, exp: "Les bassins partagent les mêmes quais." },
+    { type: "vf", q: "Un Secret créé dans <code>essais</code> est utilisable par les pods de <code>production</code>.", a: false, exp: "Chaque espace a les siens. On l'a vu à la leçon 14." }
+  ],
+  final: {
+    title: "Exercice final — L'auberge du code",
+    intro: `<p>Une école donne un petit cluster à ses 24 élèves. Le premier jour, tout le monde travaille dans <code>default</code>. À 9 h 05, les Deployments nommés <code>site</code> s'écrasent les uns les autres. À 9 h 20, Théo demande 500 pods « pour voir ».</p>`,
+    questions: [
+      { type: "qcm", q: "Comment éviter que les noms se marchent dessus ?", opts: ["Un espace de noms par élève", "Interdire le nom <code>site</code>", "Un cluster par élève", "Un tableau au mur, où chacun réserve ses noms à la craie"], a: 0, exp: "<code>theo</code>, <code>nadia</code>, <code>sam</code> : chacun son bassin." },
+      { type: "qcm", q: "Et pour les 500 pods de Théo ?", opts: ["Un ResourceQuota dans chaque espace", "Une punition", "Une machine de plus", "Un mot dans son carnet, à faire signer pour le lendemain"], a: 0, exp: "Il en aura cinq. Les autres travaillent tranquilles." },
+      { type: "qcm", q: "Les élèves oublient toujours <code>resources</code>. Que fait l'école ?", opts: ["Un LimitRange, avec des valeurs par défaut", "Elle corrige les fichiers le soir", "Elle retire le quota", "Elle affiche la liste des oublis à l'entrée de la cantine"], a: 0, exp: "Rien à écrire pour les élèves, et tout est compté." },
+      { type: "input", q: "À la fin de l'année, tout ranger pour Théo : <code>kubectl delete ______ theo</code>.", a: ["namespace", "ns", "namespaces"], ph: "l'objet de cette leçon, en anglais", exp: "Ses pods, ses services, ses secrets : tout part." },
+      { type: "vf", q: "Avec un espace par élève, personne ne peut lire les secrets des autres.", a: false, exp: "Il faut aussi régler les droits. C'est la leçon suivante." }
+    ],
+    solution: `<pre class="pseudo">kind: Namespace       # theo
+kind: ResourceQuota   # 5 pods, 1 processeur, 2 Gi
+kind: LimitRange      # 100m et 128Mi, si rien n'est écrit
+# et, à la leçon 23 : Théo a tous les droits chez lui, et aucun ailleurs</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-22-1", title: "Deux bassins", level: 2,
+      statement: `Driss veut un bassin pour ses essais, sans aucun risque pour la vraie vente.
+<br><br>1. Dans <code>espaces.yaml</code>, à côté de <code>production</code>, crée l'espace <code>essais</code>.
+<br>2. Dans ce même fichier, donne à <code>essais</code> un quota nommé <code>part</code> : <strong>4</strong> pods au plus, et <strong>1</strong> processeur réservé en tout.
+<br>3. <code>billetterie.yaml</code> ne contient pas de <code>requests</code>, et tu n'as <strong>pas le droit</strong> de le modifier. Ajoute à <code>essais</code> des valeurs par défaut : <code>100m</code> et <code>128Mi</code> réservés par conteneur.
+<br>4. Dans le terminal, envoie la même billetterie dans les <strong>deux</strong> espaces.
+<br><br>La page demandera ensuite dix billetteries d'essai, pour voir qui tient bon.`,
+      atelier: { depart: { "espaces.yaml": `apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+`, "billetterie.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080
+`, "terminal": `kubectl apply -f espaces.yaml
+kubectl apply -f billetterie.yaml -n production
+kubectl get pods -n production
+` }, lecture: ["billetterie.yaml"], kube: {},
+        buts: [
+          ["une billetterie tourne dans chaque espace", e => e.prets("app=billetterie", "production") === 2 && e.prets("app=billetterie", "essais") === 2],
+          ["depuis la production, billetterie.essais répond", async e => (await e.demander("http://billetterie.essais/", { ns: "production" })).code === 200],
+          ["essais a son quota : 4 pods, 1 processeur", e => { const q = e.objet("quota", "part", "essais"), h = (q && q.spec.hard) || {}; return String(h.pods) === "4" && e.W.q(String(h["requests.cpu"] || 0)) === 1; }],
+          ["les pods d'essais ont reçu leurs valeurs par défaut", e => { const P = e.pods("app=billetterie", "essais"); return P.length > 0 && P.every(p => { const r = (p.spec.containers[0].resources || {}).requests || {}; return e.W.q(r.cpu || "0") === 0.1 && e.W.q(r.memory || "0") === 128 * 1048576; }); }],
+          ["dix billetteries d'essai demandées : quatre à quai, et la production intacte", async e => { await e.jouer("kubectl scale deployment billetterie --replicas=10 -n essais"); await e.attendre(40); return e.pods("app=billetterie", "essais").length === 4 && e.prets("app=billetterie", "production") === 2; }],
+          ["rien ne traîne dans default", e => !e.pods("app=billetterie", "default").length]
+        ],
+        faux: [
+          ["espaces.yaml", "    pods: \"4\"", "    pods: \"40\""],
+          ["espaces.yaml", "---\napiVersion: v1\nkind: LimitRange\nmetadata:\n  name: par-defaut\n  namespace: essais\nspec:\n  limits:\n    - type: Container\n      defaultRequest:\n        cpu: 100m\n        memory: 128Mi\n", ""],
+          ["espaces.yaml", "  name: part\n  namespace: essais", "  name: part\n  namespace: production"],
+          ["espaces.yaml", "  name: part\n  namespace: essais", "  name: part"],
+          ["espaces.yaml", "        cpu: 100m", "        cpu: 500m"],
+          ["terminal", "kubectl apply -f billetterie.yaml -n essais", "kubectl apply -f billetterie.yaml"]
+        ] },
+      solution: { "espaces.yaml": `apiVersion: v1
+kind: Namespace
+metadata:
+  name: production
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: essais
+---
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: part
+  namespace: essais
+spec:
+  hard:
+    pods: "4"
+    requests.cpu: "1"
+---
+apiVersion: v1
+kind: LimitRange
+metadata:
+  name: par-defaut
+  namespace: essais
+spec:
+  limits:
+    - type: Container
+      defaultRequest:
+        cpu: 100m
+        memory: 128Mi
+`, "terminal": `kubectl apply -f espaces.yaml
+kubectl apply -f billetterie.yaml -n production
+kubectl apply -f billetterie.yaml -n essais
+kubectl get pods -n production
+kubectl get pods -n essais
+` },
+      hints: ["Un espace tient en quatre lignes : <code>apiVersion: v1</code>, <code>kind: Namespace</code>, et son nom. Sépare-le du premier par <code>---</code>.","Le quota et les valeurs par défaut doivent dire où ils habitent : <code>namespace: essais</code>, sous <code>metadata</code>. Sinon, ils atterrissent dans <code>default</code>.","Aucun pod dans <code>essais</code> ? <code>kubectl get events -n essais</code> : sans <code>requests</code>, le quota refuse. Le <code>LimitRange</code>, avec <code>defaultRequest</code>, règle le problème."],
+      vrai: {"etapes":["Sur ton cluster : <code>kubectl create namespace essais</code>, puis envoie-y ta billetterie avec <code>-n essais</code>. Elle vit à côté de l'autre.","Ajoute un quota de quatre pods, et demande-en dix. Regarde <code>kubectl describe resourcequota -n essais</code>.","Range tout d'un coup : <code>kubectl delete namespace essais</code>. Relis bien le nom avant."],"voir":"tu as eu deux billetteries du même nom dans un seul cluster, et l'une a disparu sans toucher l'autre."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

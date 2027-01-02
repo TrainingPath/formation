@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 14</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 14,
+  title: "Les secrets",
+  subtitle: "Un mot de passe n'est pas un réglage comme un autre. Où le ranger, et qui peut le lire.",
+  theory: `
+<h3>1. La caisse est fermée à clé</h3>
+<p>La billetterie doit parler à la caisse, un Redis qui compte les places. La caisse demande un mot de passe. Où l'écrire ?</p>
+<pre class="pseudo">dans le code ?        # toute personne qui lit le projet le voit
+dans l'image ?        # toute personne qui la télécharge le voit
+dans deployment.yaml ? # il part dans Git, pour toujours
+dans un ConfigMap ?   # tout le monde l'affiche d'une commande
+dans un Secret        # un carnet à part, traité avec plus d'égards</pre>
+
+<h3>2. Un Secret</h3>
+<p>Il ressemble à un ConfigMap, à un mot près. Sous <code>stringData</code>, on l'écrit en clair, et Kubernetes le range.</p>
+<div class="exemple" data-regle='{"kube":{}}'>
+<p class="at-nom">secret.yaml</p><pre class="pseudo" data-f="secret.yaml">apiVersion: v1
+kind: Secret
+metadata:
+  name: caisse
+stringData:
+  mot-de-passe: lanterne</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f secret.yaml
+kubectl describe secret caisse</pre>
+<div class="at-vu at-java at-kube" data-dit="describe ne montre que sa longueur"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f secret.yaml
+</span><span class="bd-dit">secret/caisse created
+</span><span class="bd-invite">$ kubectl describe secret caisse
+</span><span class="bd-dit">Name:         caisse
+Namespace:    default
+Labels:       &lt;none&gt;
+Annotations:  &lt;none&gt;
+
+Type:  Opaque
+
+Data
+====
+mot-de-passe:  8 bytes
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>« 8 bytes » : huit caractères, et rien d'autre. Par-dessus ton épaule, personne n'a rien vu. Le même Secret, sans fichier, en une commande : <code>kubectl create secret generic caisse --from-literal=mot-de-passe=lanterne</code>.</p>
+
+<h3>3. Ce n'est pas un coffre-fort</h3>
+<p>Attention, la déception arrive.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"secret.yaml":"apiVersion: v1\\nkind: Secret\\nmetadata: { name: caisse }\\nstringData: { mot-de-passe: lanterne }\\n"},"avant":"kubectl apply -f secret.yaml","vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl get secret caisse -o jsonpath='{.data.mot-de-passe}{"\\n"}'
+kubectl get secret caisse -o jsonpath='{.data.mot-de-passe}' | base64 -d</pre>
+<div class="at-vu at-java at-kube" data-dit="Deux commandes, et le mot de passe est là"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl get secret caisse -o jsonpath='{.data.mot-de-passe}{"\\n"}'
+</span><span class="bd-dit">bGFudGVybmU=
+</span><span class="bd-invite">$ kubectl get secret caisse -o jsonpath='{.data.mot-de-passe}' | base64 -d
+</span><span class="bd-dit">lanterne
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><code>bGFudGVybmU=</code> n'est pas chiffré. C'est du <strong>base64</strong>, une façon d'écrire n'importe quoi avec des lettres ordinaires. Un alphabet, pas un cadenas : tout le monde sait le relire.</p>
+<p>La vraie protection est ailleurs : <strong>qui a le droit de lire les Secrets</strong> de ce cluster. On le règle à la leçon 23. Un ConfigMap, lui, est ouvert à tous par habitude.</p>
+
+<h3>4. Le donner au pod</h3>
+<p>Comme pour un ConfigMap, mais avec <code>secretKeyRef</code>.</p>
+<pre class="pseudo">env:
+  - name: MOT_DE_PASSE
+    valueFrom:
+      secretKeyRef:
+        name: caisse           # quel Secret
+        key: mot-de-passe      # quelle clé</pre>
+<p>Ou comme un fichier, avec un <code>volume</code> de type <code>secret</code>. C'est souvent mieux : une variable s'échappe facilement, dans un journal ou dans un message d'erreur qui affiche tout. Un fichier reste à sa place, et il se met à jour quand le Secret change.</p>
+
+<h3>5. Git n'oublie jamais</h3>
+<p><code>deployment.yaml</code> peut aller dans Git : il cite le Secret, il ne le contient pas. Mais <code>secret.yaml</code> ? <strong>Jamais tel quel.</strong> Trois solutions honnêtes :</p>
+<pre class="pseudo">le créer à la main        # simple, pour un petit projet. On note où il est rangé
+le chiffrer avant Git     # avec SOPS ou Sealed Secrets : le cluster seul sait l'ouvrir
+le laisser dans un coffre # chez le fournisseur, et le cluster va l'y chercher</pre>
+<p>Et s'il est déjà parti dans Git, même une minute, même effacé depuis ? L'effacer ne sert à rien, l'historique le garde. On en <strong>change</strong>.</p>
+
+<h3>6. Changer de mot de passe</h3>
+<p>On change le Secret, et on relance ceux qui s'en servent, comme pour un ConfigMap. Une petite astuce fait les deux d'un coup, sans écrire de fichier :</p>
+<pre class="pseudo">kubectl create secret generic caisse --from-literal=mot-de-passe=phare \\
+  --dry-run=client -o yaml | kubectl apply -f -      # fabriquer le fichier, sans le garder
+kubectl rollout restart deployment/billetterie       # et faire relire tout le monde</pre>
+<p>Un dernier détail : ce qu'on tape dans un terminal reste dans son historique. Pour un vrai mot de passe, mets-le dans un petit fichier, utilise <code>--from-file</code>, puis efface le fichier.</p>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi ne pas mettre un mot de passe dans l'image Docker ?", opts: ["Toute personne qui a l'image peut le lire", "L'image deviendrait trop lourde", "Docker l'effacerait à chaque construction", "Parce qu'un mot de passe doit contenir un chiffre, et qu'une image n'en a pas"], a: 0, exp: "Et le changer obligerait à refabriquer l'image." },
+    { type: "input", q: "L'objet fait pour les mots de passe : <code>kind: ______</code>.", a: ["Secret"], ph: "six lettres, le même mot qu'en français", exp: "Il se manipule comme un ConfigMap." },
+    { type: "qcm", q: "Sous quelle clé écrit-on un secret en clair, dans le fichier ?", opts: ["<code>stringData</code>", "<code>data</code>", "<code>spec</code>", "<code>password</code>, suivi du nom de la personne qui l'a choisi"], a: 0, exp: "Kubernetes le convertit en base64 sous <code>data</code>." },
+    { type: "vf", q: "Le base64 est un chiffrement.", a: false, exp: "C'est un alphabet. Tout le monde sait le relire, sans clé." },
+    { type: "qcm", q: "Que montre <code>kubectl describe secret caisse</code> ?", opts: ["Les noms des clés et leur longueur", "Les mots de passe en clair", "Rien du tout", "La liste des personnes qui ont lu le secret, avec l'heure"], a: 0, exp: "Une discrétion bien utile quand quelqu'un regarde ton écran." },
+    { type: "qcm", q: "Qu'est-ce qui protège vraiment un Secret ?", opts: ["Le droit de le lire, donné à peu de monde", "Sa longueur", "Le base64", "Son nom, qu'il faut choisir difficile à deviner"], a: 0, exp: "Les droits : leçon 23." },
+    { type: "input", q: "Pour donner une clé d'un Secret à une variable, sous <code>valueFrom</code> : <code>______</code>.", a: ["secretKeyRef"], ph: "comme configMapKeyRef, mais pour un secret", exp: "Avec <code>name</code> et <code>key</code>." },
+    { type: "qcm", q: "Pourquoi préférer parfois un fichier à une variable ?", opts: ["Une variable s'échappe facilement dans un journal", "Un fichier est plus rapide à lire", "Une variable ne peut contenir que des chiffres", "Un fichier s'efface tout seul après avoir été lu une première fois"], a: 0, exp: "Et un fichier se met à jour quand le Secret change." },
+    { type: "vf", q: "On peut mettre <code>deployment.yaml</code> dans Git, même s'il utilise un Secret.", a: true, exp: "Il cite son nom, pas son contenu." },
+    { type: "qcm", q: "Un mot de passe est resté une minute dans un dépôt Git public. Que fais-tu ?", opts: ["J'en change", "Je l'efface, et le tour est joué", "Je renomme le dépôt", "J'attends quelques jours, pour voir si quelqu'un s'en est servi"], a: 0, exp: "L'historique garde tout, et des robots lisent les dépôts en continu." },
+    { type: "qcm", q: "À quoi servent SOPS ou Sealed Secrets ?", opts: ["À chiffrer un secret avant de le ranger dans Git", "À inventer des mots de passe", "À cacher les pods", "À envoyer les mots de passe par courrier recommandé à toute l'équipe"], a: 0, exp: "Le dépôt ne contient alors qu'un texte illisible." },
+    { type: "qcm", q: "Le Secret a changé. Le pod le lisait dans une variable. Que faut-il faire ?", opts: ["Relancer le pod", "Rien", "Effacer le Secret et le recréer", "Attendre une minute, le temps que la variable se mette à jour seule"], a: 0, exp: "Une variable se lit au démarrage, comme à la leçon 13." },
+    { type: "vf", q: "Ce que tu tapes dans un terminal peut rester dans son historique.", a: true, exp: "D'où <code>--from-file</code> pour un vrai mot de passe." },
+    { type: "qcm", q: "Un Secret demandé par un pod n'existe pas. Que voit-on ?", opts: ["<code>CreateContainerConfigError</code>", "<code>ImagePullBackOff</code>", "<code>Running</code>, mais avec un mot de passe vide", "Le cluster entier qui s'arrête, par mesure de sécurité"], a: 0, exp: "Comme pour un ConfigMap absent." },
+    { type: "vf", q: "Un Secret appartient au cluster : les pods de tous les espaces peuvent le lire.", a: false, exp: "Un pod ne peut utiliser que les Secrets de son propre espace." }
+  ],
+  final: {
+    title: "Exercice final — Le carnet de Zoé",
+    intro: `<p>Zoé reprend le site d'une association. Dans le dépôt Git, public depuis deux ans, elle trouve ceci. Le site tourne toujours.</p>
+<pre class="pseudo">env:
+  - name: DB_PASSWORD
+    value: soleil2024</pre>`,
+    questions: [
+      { type: "qcm", q: "Quel est le premier geste ?", opts: ["Changer le mot de passe de la base", "Supprimer la ligne", "Rendre le dépôt privé", "Prévenir les membres que le mot de passe était facile à trouver"], a: 0, exp: "Deux ans en public : il faut le considérer comme connu." },
+      { type: "qcm", q: "Où range-t-elle le nouveau ?", opts: ["Dans un Secret", "Dans un ConfigMap", "Dans le code, en commentaire", "Dans la même ligne, mais en remplaçant les lettres par des étoiles"], a: 0, exp: "Et le Deployment le cite par son nom." },
+      { type: "input", q: "Dans le Deployment, sous <code>valueFrom</code>, elle écrit <code>______</code>, avec un <code>name</code> et une <code>key</code>.", a: ["secretKeyRef"], ph: "trois mots collés : secret, clé, référence", exp: "Le mot de passe a disparu du fichier." },
+      { type: "vf", q: "Une fois la ligne supprimée et poussée, l'ancien mot de passe n'est plus visible nulle part.", a: false, exp: "Git garde toutes les versions. D'où le premier geste." },
+      { type: "qcm", q: "Un collègue propose : « on n'a qu'à l'écrire en base64 dans le dépôt ». Ta réponse ?", opts: ["Ce n'est pas un chiffrement", "Bonne idée", "Seulement le week-end", "D'accord, à condition de le convertir deux fois de suite"], a: 0, exp: "Deux fois non plus." }
+    ],
+    solution: `<pre class="pseudo"># 1. changer le mot de passe dans la base
+# 2. kubectl create secret generic base --from-literal=mot-de-passe=…
+env:
+  - name: DB_PASSWORD
+    valueFrom:
+      secretKeyRef: { name: base, key: mot-de-passe }
+# 3. relancer, vérifier, et seulement alors nettoyer le dépôt</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-14-1", title: "La clé de la caisse", level: 2,
+      statement: `La caisse refuse de démarrer : elle cherche son mot de passe dans un Secret qui <strong>n'existe pas encore</strong>. Et Driss a écrit ce mot de passe en clair dans <code>deployment.yaml</code>, juste à côté du mot « temporaire ». C'était en mars.
+<br><br>1. Dans <code>secret.yaml</code>, crée le Secret <code>caisse</code>, avec une clé <code>mot-de-passe</code> qui vaut <code>lanterne</code>.
+<br>2. Dans <code>deployment.yaml</code>, remplace la valeur écrite en clair par une référence à ce Secret.
+<br><br>Quand tout va bien, <code>http://billetterie/prete</code> répond : « oui, et la caisse aussi ». La page essaiera ensuite de changer le mot de passe, pour voir si tout suit.`,
+      atelier: { depart: { "secret.yaml": `apiVersion: v1
+kind: Secret
+metadata:
+  name:
+stringData:
+`, "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          env:
+            - name: CAISSE
+              value: caisse
+            - name: MOT_DE_PASSE
+              value: lanterne        # temporaire !
+`, "terminal": `kubectl get pods
+kubectl describe pod -l app=caisse | grep Warning
+kubectl apply -f deployment.yaml
+` }, kube: { caches: { "caisse.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: caisse }\nspec:\n  replicas: 1\n  selector: { matchLabels: { app: caisse } }\n  template:\n    metadata: { labels: { app: caisse } }\n    spec:\n      containers:\n        - name: redis\n          image: redis:8\n          args: [--requirepass, $(MOT_DE_PASSE)]\n          env: [{ name: MOT_DE_PASSE, valueFrom: { secretKeyRef: { name: caisse, key: mot-de-passe } } }]\n          ports: [{ containerPort: 6379 }]\n---\napiVersion: v1\nkind: Service\nmetadata: { name: caisse }\nspec: { selector: { app: caisse }, ports: [{ port: 6379 }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n---\napiVersion: v1\nkind: Pod\nmetadata: { name: visiteuse }\nspec: { containers: [{ name: c, image: 'busybox:1.37', command: [sleep, 1d] }] }\n" }, avant: "kubectl apply -f caisse.yaml" },
+        buts: [
+          ["le Secret caisse contient le mot de passe", e => { const s = e.objet("secret", "caisse"); return !!s && (s.data || {})["mot-de-passe"] === "bGFudGVybmU="; }],
+          ["la caisse a pu démarrer", e => e.prets("app=caisse") === 1],
+          ["la billetterie parle à la caisse", async e => /^oui, et la caisse aussi/.test((await e.demander("http://billetterie/prete")).texte)],
+          ["le mot de passe n'est plus écrit en clair dans le Deployment", e => { const d = e.objet("deployment", "billetterie"), v = d && (d.spec.template.spec.containers[0].env || []).find(x => x.name === "MOT_DE_PASSE"); return !/lanterne/.test(e.code("deployment.yaml")) && !!v && !!(v.valueFrom || {}).secretKeyRef; }],
+          ["la page change le mot de passe et relance : tout suit", async e => { await e.jouer("kubectl create secret generic caisse --from-literal=mot-de-passe=phare --dry-run=client -o yaml | kubectl apply -f -\nkubectl rollout restart deployment/caisse deployment/billetterie"); await e.attendre(90); return /^oui, et la caisse aussi/.test((await e.demander("http://billetterie/prete")).texte); }]
+        ],
+        faux: [
+          ["secret.yaml", "  mot-de-passe: lanterne", "  mot_de_passe: lanterne"],
+          ["secret.yaml", "  mot-de-passe: lanterne", "  mot-de-passe: phare"],
+          ["secret.yaml", "stringData:", "data:"],
+          ["deployment.yaml", "              valueFrom:\n                secretKeyRef:\n                  name: caisse\n                  key: mot-de-passe\n", "              value: lanterne\n"],
+          ["deployment.yaml", "                  key: mot-de-passe", "                  key: motdepasse"],
+          ["deployment.yaml", "                secretKeyRef:", "                configMapKeyRef:"]
+        ] },
+      solution: { "secret.yaml": `apiVersion: v1
+kind: Secret
+metadata:
+  name: caisse
+stringData:
+  mot-de-passe: lanterne
+`, "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          env:
+            - name: CAISSE
+              value: caisse
+            - name: MOT_DE_PASSE
+              valueFrom:
+                secretKeyRef:
+                  name: caisse
+                  key: mot-de-passe
+`, "terminal": `kubectl apply -f secret.yaml -f deployment.yaml
+sleep 20
+kubectl get pods
+kubectl exec visiteuse -- wget -qO- http://billetterie/prete
+` },
+      hints: ["<code>secret.yaml</code> suit le modèle de la leçon : <code>name: caisse</code>, puis, sous <code>stringData</code>, <code>mot-de-passe: lanterne</code>.","Dans <code>deployment.yaml</code>, remplace la ligne <code>value: lanterne</code> par <code>valueFrom:</code>, puis, décalé, <code>secretKeyRef:</code>, puis <code>name</code> et <code>key</code>.","La clé doit être écrite exactement pareil aux deux endroits : <code>mot-de-passe</code>, avec des tirets. <code>kubectl describe pod</code> dit ce qui lui manque."],
+      vrai: {"etapes":["Cherche dans un de tes projets un mot de passe écrit en clair, dans le code ou dans un fichier de réglages.","Sur ton cluster : <code>kubectl create secret generic essai --from-literal=cle=bonjour</code>, puis relis-le avec <code>kubectl get secret essai -o yaml</code>, et décode la valeur avec <code>base64 -d</code>.","Efface-le : <code>kubectl delete secret essai</code>."],"voir":"tu sais dire pourquoi un Secret n'est pas un coffre-fort, et où tes mots de passe devraient être."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

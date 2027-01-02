@@ -431,23 +431,32 @@ with concurrent.futures.ThreadPoolExecutor(max_workers=8) as ex:
     for res in ex.map(joue, lot):
         resultats.append(res)
 
-echecs = []
 depart = os.getcwd()
-for x, d, sortie, echec in resultats:
+def juge(x, d, sortie, echec):
     if echec is not None:
-        echecs.append([x["ref"], echec])
-        continue
+        return [[x["ref"], echec]]
     ns = {"__output__": sortie, "__dossier__": d}
+    refus = []
     os.chdir(d)
     try:
         for t in x["tests"]:
             try:
                 exec(t["code"], ns)
             except Exception as e:
-                echecs.append([x["ref"], "test refuse par la solution de reference : %s (%s)"
-                                          % (t["label"], type(e).__name__)])
+                refus.append([x["ref"], "test refuse par la solution de reference : %s (%s)"
+                                         % (t["label"], type(e).__name__)])
     finally:
         os.chdir(depart)
+    return refus
+
+echecs = []
+for x, d, sortie, echec in resultats:
+    refus = juge(x, d, sortie, echec)
+    # Un corrige qui tire au sort peut tomber sur un hasard rare : une fois sur 64,
+    # les deux sels de la lecon 28 commencent par la meme lettre. On le rejoue une fois.
+    if refus and ("password_hash" in x["solution"] or "random_" in x["solution"]):
+        refus = juge(*joue(x))
+    echecs += refus
 print(json.dumps(echecs))
 `;
 

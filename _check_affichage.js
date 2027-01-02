@@ -36,12 +36,13 @@ const DONNEES = /\b(DAY|ECRITURE|ENTRAINEMENT|FIL|ATELIER|JEU) = [{[]/;
 
 /* ---------- B. balises ---------- */
 const EN_LIGNE = "a abbr b br code del em i ins kbd mark s small span strong sub sup u";
-const BLOCS = "blockquote dd div dl dt h3 h4 hr li ol p pre table tbody td tfoot th thead tr ul";
+const BLOCS = "blockquote dd div dl dt figcaption figure h3 h4 hr li ol p pre section table tbody td tfoot th thead tr ul";
 const DANS_PRE = new Set(EN_LIGNE.split(" "));
 const PARTOUT = new Set((EN_LIGNE + " " + BLOCS).split(" "));
 const ATTRIBUTS = /^(\s+[a-zA-Z-]+(=("[^"]*"|'[^']*'))?)*\s*\/?$/;
 function balisePerdue(texte) {
   texte = texte.replace(/<button type="button" class="at-essayer">([^<]*)<\/button>/g, "$1");          // « ▶ Essayer cet exemple », d'atelier.js
+  texte = texte.replace(/<svg [^<>]*role="img" aria-label="[^"]+"[^<>]*>[\s\S]*?<\/svg>/g, "");                       // un dessin, à condition qu'il dise ce qu'il montre
   const ouvertes = [];
   for (const [tout, ferme, nom, reste] of texte.matchAll(/<(\/?)([a-zA-Z][\w:.-]*)([^<>]*)>|<[a-zA-Z\/!?]/g)) {
     const permises = ouvertes.includes("pre") && nom !== "pre" ? DANS_PRE : PARTOUT;
@@ -93,6 +94,7 @@ function lireProse(ou, texte) {
 let pages = 0, scripts = 0, textes = 0;
 function visiter(ou, racine, champ, valeur) {
   if (typeof valeur === "string") {
+    if (champ === "ph" && /<\/?[a-z][^<>]*>|&(?:[a-z]+|#\d+);/i.test(valeur)) ko("BALISE", ou, "l'aide écrite dans une case est du texte brut : « " + valeur + " »");
     if (!AFFICHES[racine].has(champ)) return;
     textes++;
     const perdue = balisePerdue(valeur);

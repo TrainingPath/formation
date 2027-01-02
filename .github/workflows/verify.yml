@@ -11,11 +11,11 @@ on:
 jobs:
   verify:
     name: verify (${{ matrix.partie }})
-    # Dix machines à la fois : les textes et les solutions, les jeux, ceux de SQL Server, ceux de Spring, ceux des projets, de Docker, du déploiement et de la sécurité (quatre machines), les pages, les ateliers de code. Chacune finit bien avant un quart d'heure.
+    # Dix-sept machines à la fois : les textes et les solutions, les jeux, ceux de SQL Server, ceux de Spring, ceux des projets, de Docker, du déploiement et de la sécurité (quatre machines), les pages, les ateliers de code, le cours NoSQL, le cours Kubernetes (quatre machines), le cours Hacking éthique (deux machines). Chacune finit bien avant un quart d'heure.
     strategy:
       fail-fast: false
       matrix:
-        partie: [textes, jeux, sqlserver, spring, projets, projets-2, projets-3, projets-4, pages, ateliers]
+        partie: [textes, jeux, sqlserver, spring, projets, projets-2, projets-3, projets-4, pages, ateliers, nosql, kube, kube-machines, kube-essais, kube-pannes, audit, audit-2]
         include:
           - partie: projets
             cours: cours-projet-java-pro
@@ -43,7 +43,7 @@ jobs:
       # gcc, g++, python3 (avec le module sqlite3), php, dotnet et Chrome sont préinstallés sur ubuntu-latest.
       # java (mode fichier unique de _verify.js) nécessite un JDK : on l'installe.
       - name: Installer un JDK (pour la vérification Java)
-        if: matrix.partie == 'textes' || matrix.partie == 'jeux' || matrix.partie == 'spring' || matrix.partie == 'projets'
+        if: matrix.partie == 'textes' || matrix.partie == 'jeux' || matrix.partie == 'spring' || matrix.partie == 'projets' || matrix.partie == 'ateliers' || matrix.partie == 'nosql'
         uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -51,7 +51,7 @@ jobs:
 
       # Maven Central renvoie parfois les machines de GitHub (429, trop de demandes) : ce qu'il a déjà donné se garde d'une fois à l'autre.
       - name: Garder les bibliothèques de Maven
-        if: matrix.partie == 'spring' || matrix.partie == 'projets'
+        if: matrix.partie == 'spring' || matrix.partie == 'projets' || matrix.partie == 'nosql'
         uses: actions/cache@v6
         with:
           path: ~/.m2/repository
@@ -180,13 +180,14 @@ jobs:
           node _outils/jeu/banc-terminal.js --essais
 
       # Les bibliothèques de Spring viennent de Maven, déjà installé sur ces machines. Chaque programme des jeux y est une vraie application, avec son Tomcat et sa base. Hibernate et le projet parlent au MySQL de la machine (root / root).
-      - name: Jeux de Spring, d'Hibernate et du projet Java (vraies applications, et vrai MySQL)
+      - name: Jeux de Spring, d'Hibernate et du projet Java, serveur du cours téléphone (vraies applications, et vrai MySQL)
         if: matrix.partie == 'spring'
         run: |
           sudo systemctl start mysql
           node _verify_jeu.js cours-spring/jeu*.js
           node _verify_jeu.js cours-hibernate/jeu*.js
           node _verify_jeu.js cours-projet-java/jeu*.js
+          node _verify_mobile.js --java
 
       # Les projets : le vrai Docker, déjà sur ces machines, le vrai Maven, le vrai MySQL (root / root), et deux outils que les leçons emploient. act joue ici les workflows de GitHub Actions.
       - name: Jeux des projets (vrais conteneurs, vrais pipelines)
@@ -210,7 +211,8 @@ jobs:
         env:
           SQLSERVER_MDP: Valbraise-2027
         run: |
-          docker run --detach --env ACCEPT_EULA=Y --env MSSQL_SA_PASSWORD="$SQLSERVER_MDP" --publish 1433:1433 mcr.microsoft.com/mssql/server:2025-latest
+          # Il arrive que SQL Server s'arrête en se réveillant : il recommence alors tout seul.
+          docker run --detach --restart on-failure:5 --env ACCEPT_EULA=Y --env MSSQL_SA_PASSWORD="$SQLSERVER_MDP" --publish 1433:1433 mcr.microsoft.com/mssql/server:2025-latest
           npm install --prefix "$RUNNER_TEMP/tedious" --no-audit --no-fund tedious@20.6.0
           export NODE_PATH="$RUNNER_TEMP/tedious/node_modules"
           node _outils/jeu/banc-sqlserver.js --essais
@@ -227,6 +229,69 @@ jobs:
       - name: Code des ateliers (vrai compilateur d'Angular)
         if: matrix.partie == 'ateliers'
         run: node _verify_angular.js
+
+      # Le téléphone d'essai imite un navigateur : le vrai Chrome refait les mêmes exercices, avec un vrai service worker et le réseau coupé pour de bon.
+      - name: Exercices du téléphone d'essai (vrai Chrome)
+        if: matrix.partie == 'ateliers'
+        run: node _verify_mobile.js
+
+      # Le cours de patrons de conception fait tourner un compilateur Java dans la page. Le vrai JDK refait chaque exemple, chaque solution et chaque faute, et l'on compare.
+      - name: Java dans la page (comparé au vrai JDK)
+        if: matrix.partie == 'ateliers'
+        run: node _verify_java.js
+
+      # mongo:9 et redis:8, les noms des leçons, désignent ici des versions précises : une nouvelle version ne casse pas la vérification un matin.
+      - name: Bases du cours NoSQL (la page répond comme le vrai MongoDB, le vrai Redis, leurs pilotes et le vrai Spring)
+        if: matrix.partie == 'nosql'
+        run: |
+          docker pull -q mongo:9.0.9 && docker tag mongo:9.0.9 mongo:9
+          docker pull -q redis:8.12.2 && docker tag redis:8.12.2 redis:8
+          rate=0
+          node _verify_nosql.js || rate=1
+          node _verify_nosql.js --vrai || rate=1
+          node _verify_nosql.js --java || rate=1
+          exit $rate
+
+      # Le cours Cloud et Kubernetes : la page, puis les mêmes commandes dans un vrai cluster à trois machines, que kind démarre dans le Docker de cette machine.
+      - name: Cours Cloud et Kubernetes (la page, puis un vrai cluster)
+        if: matrix.partie == 'kube'
+        run: |
+          rate=0
+          node _verify_kube.js || rate=1
+          node _verify_kube.js --vrai || rate=1
+          exit $rate
+
+      # Le cours Hacking éthique : la page, puis le même site derrière un vrai Node, un vrai Express, un vrai curl et un vrai npm. Deux machines : les leçons 1 à 14, puis les autres.
+      - name: Cours Hacking éthique (la page, puis un vrai serveur)
+        if: matrix.partie == 'audit' || matrix.partie == 'audit-2'
+        run: |
+          npm install --global npm@11.21.3
+          npm install --prefix "$RUNNER_TEMP/audit" --no-audit --no-fund express@5.3.0 undici@8.14.1 sql.js@1.10.3
+          export MODULES="$RUNNER_TEMP/audit/node_modules" NODE_PATH="$RUNNER_TEMP/audit/node_modules"
+          if [ "${{ matrix.partie }}" = audit ]; then lecons="$(seq -w 1 14)"; else lecons="$(seq -w 15 27)"; fi
+          rate=0
+          node _verify_audit.js $lecons || rate=1
+          node _verify_audit.js --vrai $lecons || rate=1
+          exit $rate
+
+      # Ce qui vide une machine, et ce qui l'arrête, se joue seul, sur un cluster à part.
+      - name: Cours Cloud et Kubernetes (les machines qu'on vide)
+        if: matrix.partie == 'kube-machines'
+        run: node _verify_kube.js --vrai --machines
+
+      - name: Cours Cloud et Kubernetes (des commandes qui touchent à tout le cluster)
+        if: matrix.partie == 'kube-essais'
+        run: node _verify_kube.js --vrai --essais
+
+      # Et la leçon 3 : le vrai cloud-init relit les fichiers qui décrivent une machine.
+      - name: Cours Cloud et Kubernetes (les machines qui tombent, et celles qui s'allument)
+        if: matrix.partie == 'kube-pannes'
+        run: |
+          rate=0
+          sudo apt-get update -qq && sudo apt-get install -y -qq cloud-init
+          node _verify_kube.js --cloud-init || rate=1
+          node _verify_kube.js --vrai --pannes || rate=1
+          exit $rate
 
       - name: Vérifier qu'aucun artefact n'a été écrit dans le dépôt
         run: |

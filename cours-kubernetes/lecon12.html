@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 12</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 12,
+  title: "Ouvrir la porte",
+  subtitle: "Le cluster vit en vase clos. Il est temps de laisser entrer les visiteurs.",
+  theory: `
+<h3>1. Dehors, personne ne nous voit</h3>
+<p>Nos trois péniches tournent, le guichet répond… et le reste du monde l'ignore. Un Service ordinaire n'existe qu'à l'intérieur du cluster. Il y a trois façons d'ouvrir.</p>
+<pre class="pseudo">NodePort       # un port entre 30000 et 32767, ouvert sur chaque machine : pour dépanner
+LoadBalancer   # une adresse publique rien que pour ce Service
+Gateway        # une seule porte pour tous tes sites, avec un portier qui lit les noms</pre>
+
+<h3>2. Une adresse publique : LoadBalancer</h3>
+<p>Une ligne à ajouter au Service : son type.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 3\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, ports: [{ containerPort: 8080 }] }] }\\n"},"avant":"kubectl apply -f deployment.yaml","vue":false}}'>
+<p class="at-nom">service.yaml</p><pre class="pseudo" data-f="service.yaml">apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  type: LoadBalancer       # sans cette ligne : ClusterIP, à l'intérieur seulement
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f service.yaml
+kubectl get service billetterie
+curl http://172.18.0.5</pre>
+<div class="at-vu at-java at-kube" data-dit="La colonne EXTERNAL-IP n'est plus vide"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f service.yaml
+</span><span class="bd-dit">service/billetterie created
+</span><span class="bd-invite">$ kubectl get service billetterie
+</span><span class="bd-dit">NAME          TYPE           CLUSTER-IP      EXTERNAL-IP   PORT(S)        AGE
+billetterie   LoadBalancer   10.96.153.117   172.18.0.5    80:30037/TCP   3s
+</span><span class="bd-invite">$ curl http://172.18.0.5
+</span><span class="bd-dit">Bienvenue à bord
+(version 1.1, servie par billetterie-74c79477b7-765kh)
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Qui a donné cette adresse ? Pas Kubernetes. Il a demandé au <strong>fournisseur</strong> : « il me faut un répartiteur, avec une adresse ». Chez Azure, AWS ou Google, c'est une vraie machine du catalogue, avec une vraie ligne sur la facture. Chez toi, un petit programme nommé <code>cloud-provider-kind</code> joue ce rôle. Personne pour répondre ? <code>EXTERNAL-IP</code> reste sur <code>&lt;pending&gt;</code>, pour toujours.</p>
+
+<h3>3. Dix sites, dix adresses ?</h3>
+<p>Un LoadBalancer par site, c'est une adresse par site, et une facture par adresse. Le festival a deux sites : les billets, et le programme. Mieux vaut <strong>une seule porte</strong>, avec un portier qui lit le nom demandé et qui oriente.</p>
+<pre class="sc-texte" data-dit="Une adresse, deux sites">
+Les visiteurs
+La porte du port
+Billets | Programme
+Les visiteurs -&gt; La porte du port
+La porte du port -&gt; Billets
+La porte du port -&gt; Programme</pre>
+<p>Dans Kubernetes, la porte s'appelle <strong>Gateway</strong>, et chaque consigne donnée au portier est une <strong>HTTPRoute</strong>.</p>
+
+<h3>4. La porte, et la consigne</h3>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 3\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, ports: [{ containerPort: 8080 }] }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: billetterie }\\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\\n"},"avant":"kubectl apply -f deployment.yaml"}}'>
+<p class="at-nom">porte.yaml</p><pre class="pseudo" data-f="porte.yaml">apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: porte
+spec:
+  gatewayClassName: cloud-provider-kind   # qui fabrique la porte
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billets
+spec:
+  parentRefs:
+    - name: porte                         # chez quel portier ?
+  hostnames:
+    - billets.peniches.example            # pour quel nom ?
+  rules:
+    - backendRefs:
+        - name: billetterie               # vers quel Service ?
+          port: 80</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f porte.yaml
+kubectl get gateway porte
+curl -H "Host: billets.peniches.example" http://172.18.0.5
+curl -w "%{http_code}\\n" http://172.18.0.5</pre>
+<div class="at-vu at-java at-kube" data-dit="Avec le bon nom, puis sans"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f porte.yaml
+</span><span class="bd-dit">gateway.gateway.networking.k8s.io/porte created
+httproute.gateway.networking.k8s.io/billets created
+</span><span class="bd-invite">$ kubectl get gateway porte
+</span><span class="bd-dit">NAME    CLASS                 ADDRESS      PROGRAMMED   AGE
+porte   cloud-provider-kind   172.18.0.5   True         5s
+</span><span class="bd-invite">$ curl -H "Host: billets.peniches.example" http://172.18.0.5
+</span><span class="bd-dit">Bienvenue à bord
+(version 1.1, servie par billetterie-74c79477b7-w8ljw)
+</span><span class="bd-invite">$ curl -w "%{http_code}\\n" http://172.18.0.5
+</span><span class="bd-dit">404
+</span></pre></div>
+<figure class="kb-port"><figcaption>Les visiteurs passent par la porte</figcaption><div class="kb-quais"><section class="kb-quai"><p class="kb-titre">quai-worker <span class="kb-zone">rive-gauche</span></p><ul><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-74c79477b7-9dhxw</span><span class="kb-etat">prête · billetterie:1.1</span></li><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-74c79477b7-w8ljw</span><span class="kb-etat">prête · billetterie:1.1</span></li></ul></section><section class="kb-quai"><p class="kb-titre">quai-worker2 <span class="kb-zone">rive-droite</span></p><ul><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-74c79477b7-pt9sz</span><span class="kb-etat">prête · billetterie:1.1</span></li></ul></section></div></figure>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Deux objets dans un fichier : on les sépare par <code>---</code>. En vrai, c'est le DNS qui mène <code>billets.peniches.example</code> à cette adresse. Ici, on annonce le nom à la main, avec <code>-H "Host: …"</code>. Sans lui, le portier ne sait pas où nous envoyer : <strong>404</strong>.</p>
+
+<h3>5. Trier aussi par chemin</h3>
+<p>Un même nom peut mener à plusieurs Services. Le chemin le plus précis l'emporte.</p>
+<pre class="pseudo">rules:
+  - matches:
+      - path: { type: PathPrefix, value: /acheter }
+    backendRefs: [{ name: billetterie, port: 80 }]   # /acheter et tout ce qui suit
+  - backendRefs: [{ name: programme, port: 80 }]     # tout le reste</pre>
+<p>C'est aussi à la porte que l'on s'occupe de <strong>HTTPS</strong> : un <code>listener</code> sur le port 443, avec son certificat. Un outil comme cert-manager le demande et le renouvelle tout seul. Derrière la porte, tes programmes n'ont pas à s'en soucier.</p>
+
+<h3>6. Et Ingress, dans tout ça ?</h3>
+<p>Dans beaucoup d'articles et de vieux projets, tu verras <code>kind: Ingress</code>. C'est l'ancien portier. Il marche toujours, mais il est <strong>gelé</strong> : plus aucune nouveauté. Et le plus répandu de ses programmes, Ingress NGINX, n'est plus entretenu depuis mars 2026. Pour un nouveau projet, la réponse est Gateway. Pour un ancien, sache reconnaître un Ingress : un nom, un chemin, un Service. La même idée, en moins précis.</p>`,
+  exercises: [
+    { type: "qcm", q: "Un Service sans <code>type</code>, d'où est-il joignable ?", opts: ["De l'intérieur du cluster seulement", "De partout", "Du réseau de la maison", "De toutes les machines du fournisseur, même celles des autres clients"], a: 0, exp: "C'est un <code>ClusterIP</code>, le type par défaut." },
+    { type: "qcm", q: "Qui fournit l'adresse d'un Service <code>LoadBalancer</code> ?", opts: ["Le fournisseur de cloud", "kubectl", "Le pod le plus ancien", "L'office international des adresses, sur présentation du fichier YAML"], a: 0, exp: "Kubernetes demande, le fournisseur répond… et facture." },
+    { type: "qcm", q: "<code>EXTERNAL-IP</code> reste sur <code>&lt;pending&gt;</code> sur ton PC. Pourquoi ?", opts: ["Personne ne joue le rôle du fournisseur", "Le fichier est trop long", "Le port 80 est un port interdit", "Ton PC doit d'abord recevoir une autorisation de ton fournisseur d'accès"], a: 0, exp: "Avec <code>kind</code>, c'est <code>cloud-provider-kind</code> qui s'en charge." },
+    { type: "qcm", q: "Cinq sites, cinq Services <code>LoadBalancer</code>. Quel est le problème ?", opts: ["Cinq adresses, et cinq lignes sur la facture", "Ils se mélangent", "Un seul fonctionne à la fois", "Les visiteurs doivent retenir cinq mots de passe différents"], a: 0, exp: "Une porte pour tous coûte moins cher." },
+    { type: "input", q: "L'objet qui représente la porte s'appelle ______.", a: ["Gateway"], ph: "sept lettres, « passerelle »", exp: "Les consignes sont des <code>HTTPRoute</code>." },
+    { type: "qcm", q: "À quoi sert une <code>HTTPRoute</code> ?", opts: ["À dire vers quel Service envoyer tel nom ou tel chemin", "À accélérer les pages", "À ouvrir un port sur chaque machine", "À dessiner la carte du réseau, avec les quais et les péniches"], a: 0, exp: "Une consigne pour le portier." },
+    { type: "qcm", q: "Dans une <code>HTTPRoute</code>, à quoi sert <code>parentRefs</code> ?", opts: ["À dire à quelle porte elle appartient", "À donner le nom du Service", "À donner le nom du créateur", "À citer la version précédente de la route, pour pouvoir y revenir"], a: 0, exp: "Sans porte, une consigne ne sert à rien." },
+    { type: "qcm", q: "Un visiteur arrive à la bonne adresse, avec un nom que personne n'attend. Que reçoit-il ?", opts: ["404", "200", "La première page venue", "Une page qui lui propose de choisir parmi tous les sites du cluster"], a: 0, exp: "Le portier ne sait pas où l'envoyer." },
+    { type: "input", q: "Entre deux objets, dans un même fichier YAML, on écrit une ligne avec trois ______.", a: ["tirets", "tiret", "-", "---"], ph: "le même signe que dans une liste", exp: "<code>---</code>, seul sur sa ligne." },
+    { type: "qcm", q: "Un nom, deux chemins : <code>/acheter</code> et tout le reste. Une demande arrive sur <code>/acheter/2</code>. Où va-t-elle ?", opts: ["Vers le Service de <code>/acheter</code>", "Vers l'autre", "Vers les deux", "Nulle part, car ce chemin exact n'est écrit dans aucune règle"], a: 0, exp: "<code>PathPrefix</code> : tout ce qui commence par là. Le plus précis gagne." },
+    { type: "vf", q: "Avec une porte, chaque programme doit gérer lui-même HTTPS.", a: false, exp: "La porte s'en occupe pour tous." },
+    { type: "qcm", q: "Tu trouves <code>kind: Ingress</code> dans un vieux projet. Que penses-tu ?", opts: ["C'est l'ancien portier : il marche, mais il est gelé", "C'est une erreur de frappe", "C'est une nouveauté de l'année", "C'est un virus, et il faut effacer le cluster sans attendre"], a: 0, exp: "Pour du neuf : Gateway." },
+    { type: "vf", q: "Un <code>NodePort</code> ouvre le port 80 sur toutes les machines.", a: false, exp: "Entre 30000 et 32767. Pas très élégant dans une adresse." },
+    { type: "qcm", q: "Pourquoi ajouter <code>-H \"Host: billets.peniches.example\"</code> à <code>curl</code> ?", opts: ["Pour annoncer le nom du site, puisque le DNS ne le connaît pas", "Pour aller plus vite", "Pour se connecter avec un mot de passe", "Pour que la réponse arrive chez le bon habitant de l'immeuble"], a: 0, exp: "Un navigateur envoie ce nom à chaque demande, sans te le dire." },
+    { type: "vf", q: "Derrière une porte, les Services peuvent rester de type <code>ClusterIP</code>.", a: true, exp: "Seule la porte a besoin d'une adresse publique." }
+  ],
+  final: {
+    title: "Exercice final — Trois sites pour le village",
+    intro: `<p>Le village de Sofia veut mettre trois sites dans un cluster : la mairie, la bibliothèque et la piscine. Son cousin lui a écrit trois Services <code>LoadBalancer</code>. À la fin du mois, trois adresses publiques sur la facture, pour quarante visiteurs par jour.</p>`,
+    questions: [
+      { type: "qcm", q: "Combien d'adresses publiques lui faut-il ?", opts: ["Une", "Deux", "Trois", "Quarante, pour que chaque visiteur ait la sienne"], a: 0, exp: "Une porte, et un portier." },
+      { type: "qcm", q: "Que deviennent les trois Services ?", opts: ["De simples <code>ClusterIP</code>, derrière la porte", "Trois <code>NodePort</code>", "Ils disparaissent", "Ils fusionnent en un seul Service, avec les trois étiquettes à la fois"], a: 0, exp: "On enlève <code>type: LoadBalancer</code>, et c'est tout." },
+      { type: "qcm", q: "Combien de <code>HTTPRoute</code> ?", opts: ["Trois, une par nom", "Une, sans rien préciser", "Zéro", "Une par page de chaque site, soit environ deux cents"], a: 0, exp: "Une consigne par site, c'est clair et facile à relire." },
+      { type: "input", q: "Dans chaque route, le nom du site s'écrit sous ______.", a: ["hostnames", "hostname", "hosts"], ph: "« noms d'hôtes », en anglais, au pluriel", exp: "<code>hostnames: [piscine.village.example]</code>" },
+      { type: "vf", q: "Il faudra acheter un certificat HTTPS différent pour chaque pod.", a: false, exp: "Le certificat est à la porte. Les pods n'en savent rien." }
+    ],
+    solution: `<pre class="pseudo">kind: Gateway            # une seule, avec l'adresse publique
+kind: HTTPRoute          # mairie.village.example        → Service mairie
+kind: HTTPRoute          # bibliotheque.village.example  → Service bibliotheque
+kind: HTTPRoute          # piscine.village.example       → Service piscine
+type: ClusterIP          # les trois Services, bien au chaud à l'intérieur</pre>
+<p>Un quatrième site ? Une consigne de plus. La porte ne change pas, et la facture non plus.</p>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-12-1", title: "Une seule porte", level: 2,
+      statement: `Le festival a deux sites. <code>billetterie</code> vend les billets, <code>programme</code> annonce les concerts. Les deux tournent déjà.
+<br><br>Driss a ouvert chacun avec un <code>LoadBalancer</code>. Colette vient de voir la facture : <strong>deux adresses publiques</strong>.
+<br><br>1. Dans <code>services.yaml</code>, referme les deux Services : ils n'ont plus besoin d'une adresse à eux.
+<br>2. Dans <code>porte.yaml</code>, ajoute à la porte ses deux consignes :
+<br>&nbsp;&nbsp;• <code>billets.peniches.example</code> mène à <code>billetterie</code> ;
+<br>&nbsp;&nbsp;• <code>programme.peniches.example</code> mène à <code>programme</code>.
+<br>3. Essaie les deux noms, depuis ton terminal. L'adresse de la porte est dans <code>kubectl get gateway</code>.`,
+      atelier: { depart: { "services.yaml": `apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  type: LoadBalancer
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: programme
+spec:
+  type: LoadBalancer
+  selector:
+    app: programme
+  ports:
+    - port: 80
+      targetPort: 8080
+`, "porte.yaml": `apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: porte
+spec:
+  gatewayClassName: cloud-provider-kind
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: 80
+`, "terminal": `kubectl apply -f services.yaml -f porte.yaml
+kubectl get services
+kubectl get gateway
+` }, kube: { caches: { "sites.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: billetterie }\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: billetterie } }\n  template:\n    metadata: { labels: { app: billetterie } }\n    spec: { containers: [{ name: web, image: 'billetterie:1.1', env: [{ name: ACCUEIL, value: 'Ici, on achète ses places.' }], ports: [{ containerPort: 8080 }] }] }\n---\napiVersion: apps/v1\nkind: Deployment\nmetadata: { name: programme }\nspec:\n  replicas: 2\n  selector: { matchLabels: { app: programme } }\n  template:\n    metadata: { labels: { app: programme } }\n    spec: { containers: [{ name: web, image: 'billetterie:1.1', env: [{ name: ACCUEIL, value: 'Ce soir, à vingt heures : fanfare sur la péniche numéro 4.' }], ports: [{ containerPort: 8080 }] }] }\n" }, avant: "kubectl apply -f sites.yaml" },
+        buts: [
+          ["une seule adresse publique : celle de la porte", e => !e.objets("service").some(s => s.metadata.name !== "kubernetes" && s.spec.type !== "ClusterIP") && e.objets("gateway").length === 1],
+          ["les deux Services trouvent leurs pods", e => e.servent("billetterie") === 2 && e.servent("programme") === 2],
+          ["billets.peniches.example mène à la billetterie", async e => /on achète ses places/.test((await e.visiter("/", "billets.peniches.example")).texte)],
+          ["programme.peniches.example mène au programme", async e => /fanfare sur la péniche numéro 4/.test((await e.visiter("/", "programme.peniches.example")).texte)],
+          ["un nom inconnu reçoit une erreur 404", async e => (await e.visiter("/", "ailleurs.example")).code === 404],
+          ["tu as essayé les deux noms toi-même", e => e.dit(/curl.*billets\.peniches\.example/, /on achète ses places/) && e.dit(/curl.*programme\.peniches\.example/, /fanfare/)]
+        ],
+        faux: [
+          ["services.yaml", "spec:\n  selector:\n    app: billetterie", "spec:\n  type: LoadBalancer\n  selector:\n    app: billetterie"],
+          ["porte.yaml", "    - programme.peniches.example", "    - billets.peniches.example"],
+          ["porte.yaml", "        - name: programme\n", "        - name: billetterie\n"],
+          ["porte.yaml", "    - name: porte\n  hostnames:\n    - billets", "    - name: port\n  hostnames:\n    - billets"],
+          ["porte.yaml", "  hostnames:\n    - programme.peniches.example\n", ""],
+          ["terminal", "curl -H \"Host: programme.peniches.example\" http://172.18.0.5", "curl http://172.18.0.5"]
+        ] },
+      solution: { "services.yaml": `apiVersion: v1
+kind: Service
+metadata:
+  name: billetterie
+spec:
+  selector:
+    app: billetterie
+  ports:
+    - port: 80
+      targetPort: 8080
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: programme
+spec:
+  selector:
+    app: programme
+  ports:
+    - port: 80
+      targetPort: 8080
+`, "porte.yaml": `apiVersion: gateway.networking.k8s.io/v1
+kind: Gateway
+metadata:
+  name: porte
+spec:
+  gatewayClassName: cloud-provider-kind
+  listeners:
+    - name: web
+      protocol: HTTP
+      port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: billets
+spec:
+  parentRefs:
+    - name: porte
+  hostnames:
+    - billets.peniches.example
+  rules:
+    - backendRefs:
+        - name: billetterie
+          port: 80
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: programme
+spec:
+  parentRefs:
+    - name: porte
+  hostnames:
+    - programme.peniches.example
+  rules:
+    - backendRefs:
+        - name: programme
+          port: 80
+`, "terminal": `kubectl apply -f services.yaml -f porte.yaml
+kubectl get gateway
+curl -H "Host: billets.peniches.example" http://172.18.0.5
+curl -H "Host: programme.peniches.example" http://172.18.0.5
+` },
+      hints: ["Dans <code>services.yaml</code>, il suffit d'effacer deux lignes : les deux <code>type: LoadBalancer</code>.","Recopie la <code>HTTPRoute</code> de la leçon à la suite de la porte, après une ligne <code>---</code>. Puis fais-en une deuxième, avec un autre <code>name</code>, un autre <code>hostnames</code> et un autre Service.","<code>curl -H \"Host: billets.peniches.example\" http://</code>, suivi de l'adresse de la colonne <code>ADDRESS</code>. Fais de même avec l'autre nom."],
+      vrai: {"etapes":["Télécharge <code>cloud-provider-kind</code> pour ton système, sur sa page GitHub (kubernetes-sigs/cloud-provider-kind, « Releases »). Lance-le dans un terminal à part, en administrateur, et laisse-le tourner : c'est lui qui prête des adresses.","Envoie ta porte et une consigne vers ta billetterie : <code>kubectl apply -f porte.yaml</code>, puis <code>kubectl get gateway</code>.","<code>curl -H \"Host: billets.peniches.example\" http://ADRESSE</code>. Sous Windows et macOS, si l'adresse ne répond pas, regarde <code>docker ps</code> : un conteneur <code>kindccm-…</code> y montre un port sur <code>localhost</code>. Passe par lui."],"voir":"la billetterie te répond par la porte, et un autre nom reçoit 404."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

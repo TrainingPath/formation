@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 24</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 24,
+  title: "Fermer les portes",
+  subtitle: "Imagine que quelqu'un soit déjà entré. Jusqu'où peut-il aller ? Le moins loin possible.",
+  theory: `
+<h3>1. Il est déjà dans la cuisine</h3>
+<p>Une faille dans une bibliothèque, un mot de passe trop simple : un jour, quelqu'un fait exécuter ses commandes par un de tes pods. Ce n'est pas le moment de se demander comment l'empêcher d'entrer. C'est le moment de se demander <strong>ce qu'il trouve une fois dedans</strong>.</p>
+<pre class="pseudo">peut-il devenir administrateur ?        # lui retirer les pouvoirs
+peut-il déposer un programme ?          # un disque en lecture seule
+peut-il parler à la caisse ?            # fermer le réseau
+peut-il commander à Kubernetes ?        # aucun droit : c'était la leçon 23</pre>
+
+<h3>2. Un conteneur sans pouvoirs</h3>
+<p>Cinq lignes, sous <code>securityContext</code>, changent beaucoup de choses.</p>
+<div class="exemple" data-regle='{"kube":{}}'>
+<p class="at-nom">pod.yaml</p><pre class="pseudo" data-f="pod.yaml">apiVersion: v1
+kind: Pod
+metadata:
+  name: sage
+spec:
+  containers:
+    - name: web
+      image: billetterie:1.1
+      securityContext:
+        runAsNonRoot: true                  # jamais administrateur
+        runAsUser: 1000                     # mais l'utilisateur numéro 1000
+        allowPrivilegeEscalation: false     # et il ne peut pas le devenir
+        readOnlyRootFilesystem: true        # rien à écrire, rien à déposer
+        capabilities:
+          drop: [ALL]                       # aucun pouvoir spécial du système</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f pod.yaml
+kubectl exec sage -- id
+kubectl exec sage -- touch /app/virus</pre>
+<div class="at-vu at-java at-kube" data-dit=" Il est là, mais il ne peut rien poser" data-panne="1"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f pod.yaml
+</span><span class="bd-dit">pod/sage created
+</span><span class="bd-invite">$ kubectl exec sage -- id
+</span><span class="bd-dit">uid=1000(node) gid=1000(node) groups=1000(node)
+</span><span class="bd-invite">$ kubectl exec sage -- touch /app/virus
+</span><span class="bd-erreur">touch: /app/virus: Read-only file system
+command terminated with exit code 1
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>La billetterie, elle, tourne très bien ainsi. La plupart des programmes web n'ont besoin d'aucun de ces pouvoirs. Un programme qui doit écrire des brouillons ? On lui donne un <code>emptyDir</code> sur <code>/tmp</code>, et rien d'autre.</p>
+
+<h3>3. Une règle pour tout le bassin</h3>
+<p>Compter sur la mémoire de chacun ne suffit pas. On colle une étiquette sur l'espace de noms, et Kubernetes <strong>refuse</strong> tout pod qui n'est pas assez sage.</p>
+<div class="exemple" data-regle='{"kube":{}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl create namespace vente
+kubectl label namespace vente pod-security.kubernetes.io/enforce=restricted
+kubectl run imprudent --image=billetterie:1.1 -n vente</pre>
+<div class="at-vu at-java at-kube" data-dit=" Refusé à l'entrée, avec la liste des corrections" data-panne="1"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl create namespace vente
+</span><span class="bd-dit">namespace/vente created
+</span><span class="bd-invite">$ kubectl label namespace vente pod-security.kubernetes.io/enforce=restricted
+</span><span class="bd-dit">namespace/vente labeled
+</span><span class="bd-invite">$ kubectl run imprudent --image=billetterie:1.1 -n vente
+</span><span class="bd-erreur">Error from server (Forbidden): pods "imprudent" is forbidden: violates PodSecurity "restricted:latest": allowPrivilegeEscalation != false (container "imprudent" must set securityContext.allowPrivilegeEscalation=false), unrestricted capabilities (container "imprudent" must set securityContext.capabilities.drop=["ALL"]), runAsNonRoot != true (pod or container "imprudent" must set securityContext.runAsNonRoot=true), seccompProfile (pod or container "imprudent" must set securityContext.seccompProfile.type to "RuntimeDefault" or "Localhost")
+</span><span class="bd-aide">Le namespace exige le niveau « restricted » : le message dit, pour chaque conteneur, ce qu'il doit ajouter.
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le message est long, mais il est aimable : il donne, un par un, les réglages qui manquent. Il existe trois niveaux : <code>privileged</code> (tout est permis), <code>baseline</code> (le minimum) et <code>restricted</code> (sérieux). Commence tes nouveaux projets en <code>restricted</code>. Plus tard, c'est plus dur.</p>
+
+<h3>4. Le réseau : tout le monde parle à tout le monde</h3>
+<p>Par défaut, n'importe quel pod peut appeler n'importe quel autre, même dans un autre espace. Une <strong>NetworkPolicy</strong> ferme les portes. Ici, seuls les pods <code>app: billetterie</code> pourront parler au coffre.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"depart.yaml":"apiVersion: v1\\nkind: Pod\\nmetadata: { name: coffre, labels: { app: coffre } }\\nspec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, env: [{ name: ACCUEIL, value: &#39;Le coffre est ouvert.&#39; }] }] }\\n---\\napiVersion: v1\\nkind: Service\\nmetadata: { name: coffre }\\nspec: { selector: { app: coffre }, ports: [{ port: 80, targetPort: 8080 }] }\\n---\\napiVersion: v1\\nkind: Pod\\nmetadata: { name: vendeuse, labels: { app: billetterie } }\\nspec: { containers: [{ name: c, image: &#39;busybox:1.37&#39;, command: [sleep, 1d] }] }\\n---\\napiVersion: v1\\nkind: Pod\\nmetadata: { name: intrus }\\nspec: { containers: [{ name: c, image: &#39;busybox:1.37&#39;, command: [sleep, 1d] }] }\\n"},"avant":"kubectl apply -f depart.yaml\\nsleep 20","erreur":true,"vue":false}}'>
+<p class="at-nom">reseau.yaml</p><pre class="pseudo" data-f="reseau.yaml">apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: coffre
+spec:
+  podSelector:                  # quels pods protège-t-on ?
+    matchLabels:
+      app: coffre
+  policyTypes: [Ingress]        # on règle ce qui entre
+  ingress:
+    - from:
+        - podSelector:          # qui a le droit d'entrer ?
+            matchLabels:
+              app: billetterie
+      ports:
+        - port: 8080            # et par quelle porte : celle du pod</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl exec intrus -- wget -qO- -T 2 http://coffre
+kubectl apply -f reseau.yaml
+sleep 3
+kubectl exec intrus -- wget -qO- -T 2 http://coffre
+kubectl exec vendeuse -- wget -qO- -T 2 http://coffre</pre>
+<div class="at-vu at-java at-kube" data-dit=" L'intrus frappe dans le vide. La vendeuse entre" data-panne="1"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl exec intrus -- wget -qO- -T 2 http://coffre
+</span><span class="bd-dit">Le coffre est ouvert.
+(version 1.1, servie par coffre)
+</span><span class="bd-invite">$ kubectl apply -f reseau.yaml
+</span><span class="bd-dit">networkpolicy.networking.k8s.io/coffre created
+</span><span class="bd-invite">$ sleep 3
+</span><span class="bd-invite">$ kubectl exec intrus -- wget -qO- -T 2 http://coffre
+</span><span class="bd-erreur">wget: download timed out
+command terminated with exit code 1
+</span><span class="bd-aide">La demande part, et rien ne revient : une règle du réseau l'arrête, ou la machine est muette.
+</span><span class="bd-invite">$ kubectl exec vendeuse -- wget -qO- -T 2 http://coffre
+</span><span class="bd-dit">Le coffre est ouvert.
+(version 1.1, servie par coffre)
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Remarque le silence : pas de refus, juste une attente qui s'épuise. C'est le signe d'une porte fermée par le réseau.</p>
+
+<h3>5. Comment elles s'additionnent</h3>
+<pre class="pseudo">aucune règle sur un pod      # tout entre, tout sort
+une première règle           # tout est fermé, sauf ce qu'elle autorise
+une deuxième règle           # elle ajoute une ouverture, elle n'en ferme aucune
+podSelector: {}              # tous les pods de l'espace à la fois
+policyTypes: [Egress]        # ce qui sort. Attention : pense au DNS, port 53</pre>
+<p>Beaucoup d'équipes commencent par une règle qui ferme tout dans l'espace, puis ouvrent une porte à la fois. Et si rien ne semble filtré, vérifie que ton cluster sait le faire : c'est le rôle de son programme réseau, et certains ignorent ces règles sans un mot.</p>
+
+<h3>6. Et l'image ?</h3>
+<p>Le meilleur cadenas ne sert à rien sur une image vérolée. Une version précise, jamais <code>latest</code>. Une base petite et à jour. Un examen automatique des failles connues, à chaque construction (cours CI/CD). Et deux choses qu'un pod ne devrait <strong>jamais</strong> avoir : <code>privileged: true</code>, et l'accès au moteur de conteneurs de la machine. Avec l'un des deux, il n'est plus dans une boîte : il est chez toi.</p>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi se protéger d'un intrus qui serait déjà dans un pod ?", opts: ["Parce qu'une faille finit toujours par arriver", "Parce que les pods sont naturellement méfiants", "Pour faire plaisir aux auditeurs", "Parce que Kubernetes invite un intrus par mois, pour l'exercice"], a: 0, exp: "On limite les dégâts d'avance." },
+    { type: "qcm", q: "<code>readOnlyRootFilesystem: true</code> : qu'est-ce que cela empêche ?", opts: ["De déposer ou de modifier des fichiers dans le conteneur", "De lire les fichiers", "De lancer le programme", "D'ouvrir un fichier qui contient des mots de passe trop courts"], a: 0, exp: "L'intrus ne peut rien installer." },
+    { type: "input", q: "Pour retirer tous les pouvoirs spéciaux : <code>capabilities: { drop: [______] }</code>.", a: ["ALL", "\"ALL\""], ph: "trois lettres majuscules, « tous »", exp: "On en rend un par un, si vraiment il le faut." },
+    { type: "qcm", q: "Ces réglages s'écrivent sous quelle clé ?", opts: ["<code>securityContext</code>", "<code>resources</code>", "<code>metadata</code>", "<code>police</code>, avec un numéro à appeler en cas de besoin"], a: 0, exp: "Dans le conteneur, ou pour tout le pod." },
+    { type: "qcm", q: "L'étiquette <code>pod-security.kubernetes.io/enforce=restricted</code> est sur un espace. Un pod imprudent arrive. Que se passe-t-il ?", opts: ["Il est refusé, avec la liste de ce qui manque", "Il est accepté, mais surveillé", "Il est corrigé tout seul", "Il reçoit un avertissement, puis un deuxième, puis une amende"], a: 0, exp: "<code>enforce</code> : on impose." },
+    { type: "qcm", q: "Des trois niveaux, lequel est le plus strict ?", opts: ["<code>restricted</code>", "<code>baseline</code>", "<code>privileged</code>", "<code>paranoid</code>, réservé aux banques et aux sous-marins"], a: 0, exp: "Du plus ouvert au plus fermé : privileged, baseline, restricted." },
+    { type: "vf", q: "Par défaut, un pod d'un espace peut appeler un pod d'un autre espace.", a: true, exp: "Tant qu'aucune NetworkPolicy ne dit le contraire." },
+    { type: "input", q: "L'objet qui ferme les portes du réseau : ______.", a: ["NetworkPolicy"], ph: "deux mots collés : réseau, règle", exp: "Il choisit des pods, et dit qui peut entrer." },
+    { type: "qcm", q: "Une seule NetworkPolicy vise la caisse, et autorise la billetterie. Que peuvent faire les autres pods ?", opts: ["Plus rien : ils ne peuvent plus l'appeler", "Tout, comme avant", "Seulement lire", "L'appeler une fois par heure, en s'excusant"], a: 0, exp: "La première règle ferme tout, sauf ce qu'elle autorise." },
+    { type: "qcm", q: "Une deuxième règle autorise aussi le programme de copie. La billetterie a-t-elle toujours accès ?", opts: ["Oui, les ouvertures s'additionnent", "Non, la dernière règle gagne", "Non, il faut choisir", "Oui, mais seulement les jours où la copie est en vacances"], a: 0, exp: "Une règle n'enlève jamais ce qu'une autre a donné." },
+    { type: "qcm", q: "Un appel bloqué par une NetworkPolicy, à quoi ressemble-t-il ?", opts: ["Il attend, puis le temps est écoulé", "« Accès refusé », en rouge", "« 404 »", "Un petit rire, au loin, dans les haut-parleurs de l'ordinateur"], a: 0, exp: "Pas de réponse du tout. C'est le silence qui met la puce à l'oreille." },
+    { type: "vf", q: "Le port à écrire dans une NetworkPolicy est celui du Service.", a: false, exp: "Celui du pod : 8080, et non 80. La règle est posée à la porte du pod." },
+    { type: "qcm", q: "Tu fermes tout ce qui <strong>sort</strong> d'un pod, et plus rien ne marche, même vers un Service autorisé. Qu'as-tu oublié ?", opts: ["Le DNS", "Le mot de passe", "Le redémarrage", "De prévenir le pod, qui s'est senti enfermé"], a: 0, exp: "Sans le port 53, il ne sait plus transformer un nom en adresse." },
+    { type: "qcm", q: "Quel réglage un pod ne devrait-il presque jamais avoir ?", opts: ["<code>privileged: true</code>", "<code>runAsNonRoot: true</code>", "<code>replicas: 2</code>", "<code>readinessProbe</code>, car elle pose trop de questions"], a: 0, exp: "Avec lui, le pod a presque tous les pouvoirs sur la machine." },
+    { type: "vf", q: "Si une NetworkPolicy est acceptée par Kubernetes, elle est forcément appliquée.", a: false, exp: "C'est le programme réseau du cluster qui l'applique. Certains l'ignorent." }
+  ],
+  final: {
+    title: "Exercice final — L'imprimante du troisième étage",
+    intro: `<p>Chez un imprimeur, un pod convertit les fichiers des clients. Il tourne en administrateur, peut écrire partout, et le réseau est grand ouvert. Un client envoie un fichier piégé. Dix minutes plus tard, l'intrus lit la base des factures, trois pods plus loin.</p>`,
+    questions: [
+      { type: "qcm", q: "Qu'est-ce qui aurait empêché l'intrus d'atteindre la base ?", opts: ["Une NetworkPolicy sur la base", "Une image plus légère", "Plus de mémoire", "Une imprimante plus lente, qui lui aurait fait perdre patience"], a: 0, exp: "Seuls les pods qui en ont besoin peuvent l'appeler." },
+      { type: "qcm", q: "Et de déposer ses outils dans le conteneur ?", opts: ["<code>readOnlyRootFilesystem: true</code>", "<code>replicas: 1</code>", "<code>livenessProbe</code>", "Un fond d'écran avec un gros cadenas, pour l'impressionner"], a: 0, exp: "Il lui reste un pod où il ne peut rien poser." },
+      { type: "qcm", q: "La conversion a besoin d'écrire des fichiers temporaires. Comment faire ?", opts: ["Un <code>emptyDir</code>, posé sur <code>/tmp</code>", "Renoncer à la lecture seule", "Écrire dans la base", "Imprimer les fichiers temporaires, puis les scanner à nouveau"], a: 0, exp: "Un seul dossier ouvert, effacé avec le pod." },
+      { type: "input", q: "Pour imposer ces règles à tous les pods de l'espace, on lui colle l'étiquette <code>enforce=______</code>.", a: ["restricted"], ph: "le niveau sérieux", exp: "Et Kubernetes refuse les imprudents à l'entrée." },
+      { type: "vf", q: "Ces réglages rendent toute attaque impossible.", a: false, exp: "Ils réduisent ce qu'elle peut atteindre. C'est déjà immense." }
+    ],
+    solution: `<pre class="pseudo">securityContext:
+  runAsNonRoot: true
+  runAsUser: 1000
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities: { drop: [ALL] }
+volumeMounts: [{ name: brouillon, mountPath: /tmp }]
+volumes: [{ name: brouillon, emptyDir: {} }]
+# et, sur la base : une NetworkPolicy qui n'ouvre qu'à « factures »</pre>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-24-1", title: "Trois verrous pour la vente", level: 3,
+      statement: `L'espace <code>default</code> vient de passer en <code>restricted</code>. La billetterie de Driss n'y entre plus. Et la caisse, elle, est ouverte à tout le monde.
+<br><br>1. Lis le refus : <code>kubectl get events</code>. Puis, dans <code>deployment.yaml</code>, ajoute au conteneur tout ce qui est réclamé. L'utilisateur de cette image porte le numéro <code>1000</code>. N'oublie pas <code>seccompProfile</code>, avec <code>type: RuntimeDefault</code>.
+<br>2. Ajoute aussi un disque en <strong>lecture seule</strong>, même si personne ne le réclame.
+<br>3. Dans <code>reseau.yaml</code>, écris une NetworkPolicy nommée <code>caisse</code> : seuls les pods <code>app: billetterie</code> peuvent lui parler, sur le port <code>6379</code>.`,
+      atelier: { depart: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          env:
+            - name: CAISSE
+              value: caisse
+          ports:
+            - containerPort: 8080
+`, "reseau.yaml": `apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: caisse
+spec:
+  podSelector:
+    matchLabels:
+      app: caisse
+`, "terminal": `kubectl apply -f deployment.yaml
+kubectl get deployment billetterie
+kubectl get events | grep FailedCreate | tail -n 1
+` }, kube: { caches: { "depart.yaml": "apiVersion: apps/v1\nkind: Deployment\nmetadata: { name: caisse }\nspec:\n  selector: { matchLabels: { app: caisse } }\n  template:\n    metadata: { labels: { app: caisse } }\n    spec: { containers: [{ name: redis, image: 'redis:8', ports: [{ containerPort: 6379 }] }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: caisse }\nspec: { selector: { app: caisse }, ports: [{ port: 6379 }] }\n---\napiVersion: v1\nkind: Service\nmetadata: { name: billetterie }\nspec: { selector: { app: billetterie }, ports: [{ port: 80, targetPort: 8080 }] }\n---\napiVersion: v1\nkind: Pod\nmetadata: { name: visiteuse }\nspec: { containers: [{ name: c, image: 'busybox:1.37', command: [sleep, 1d] }] }\n" }, avant: "kubectl apply -f depart.yaml\nsleep 40\nkubectl label namespace default pod-security.kubernetes.io/enforce=restricted" },
+        buts: [
+          ["la billetterie est entrée : deux exemplaires, prêts", e => e.prets("app=billetterie") === 2],
+          ["elle n'a aucun pouvoir, et son disque est en lecture seule", e => { const P = e.pods("app=billetterie"); return P.length > 0 && P.every(p => { const s = { ...(p.spec.securityContext || {}), ...(p.spec.containers[0].securityContext || {}) }; return s.runAsNonRoot === true && s.allowPrivilegeEscalation === false && s.readOnlyRootFilesystem === true && ((s.capabilities || {}).drop || []).includes("ALL") && (s.seccompProfile || {}).type === "RuntimeDefault"; }); }],
+          ["la règle stricte est toujours en place", e => ((e.objet("namespace", "default").metadata || {}).labels || {})["pod-security.kubernetes.io/enforce"] === "restricted"],
+          ["la billetterie parle toujours à la caisse", async e => /^oui, et la caisse aussi/.test((await e.demander("http://billetterie/prete")).texte)],
+          ["un inconnu ne peut plus appeler la caisse", async e => (await e.demander("http://caisse:6379/", { etiquettes: { app: "intrus" }, delai: 3 })).erreur === "delai"],
+          ["même un pod app=billetterie n'entre que par la bonne porte", e => { const r = e.objet("networkpolicy", "caisse"), I = (r && r.spec.ingress) || []; return I.length > 0 && I.every(i => (i.ports || []).length && i.ports.every(p => p.port === 6379) && (i.from || []).length); }]
+        ],
+        faux: [
+          ["deployment.yaml", "            runAsUser: 1000\n", ""],
+          ["deployment.yaml", "            readOnlyRootFilesystem: true\n", ""],
+          ["deployment.yaml", "            seccompProfile:\n              type: RuntimeDefault\n", ""],
+          ["reseau.yaml", "              app: billetterie", "              app: billeterie"],
+          ["reseau.yaml", "        - port: 6379", "        - port: 80"],
+          ["reseau.yaml", "  ingress:\n    - from:\n        - podSelector:\n            matchLabels:\n              app: billetterie\n      ports:\n        - port: 6379\n", "  ingress:\n    - {}\n"]
+        ] },
+      solution: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          env:
+            - name: CAISSE
+              value: caisse
+          ports:
+            - containerPort: 8080
+          securityContext:
+            runAsNonRoot: true
+            runAsUser: 1000
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+            capabilities:
+              drop: [ALL]
+            seccompProfile:
+              type: RuntimeDefault
+`, "reseau.yaml": `apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: caisse
+spec:
+  podSelector:
+    matchLabels:
+      app: caisse
+  policyTypes: [Ingress]
+  ingress:
+    - from:
+        - podSelector:
+            matchLabels:
+              app: billetterie
+      ports:
+        - port: 6379
+`, "terminal": `kubectl apply -f deployment.yaml -f reseau.yaml
+kubectl get deployment billetterie
+kubectl exec deployment/billetterie -- id
+kubectl exec visiteuse -- wget -qO- http://billetterie/prete
+` },
+      hints: ["Le refus donne la liste : <code>allowPrivilegeEscalation</code>, <code>capabilities</code>, <code>runAsNonRoot</code>, <code>seccompProfile</code>. Tout se place sous <code>securityContext</code>, au niveau de <code>image</code>.","Le pod est là, mais il reste sur <code>CreateContainerConfigError</code> ? Kubernetes ne sait pas si « node » est un administrateur : donne son numéro, <code>runAsUser: 1000</code>.","Dans <code>reseau.yaml</code>, il manque <code>policyTypes: [Ingress]</code> et <code>ingress</code>. Recopie ceux de la leçon, et change l'étiquette autorisée et le port."],
+      vrai: {"etapes":["Ajoute le <code>securityContext</code> de la leçon à ta billetterie. Démarre-t-elle encore ? Essaie d'y créer un fichier avec <code>kubectl exec</code>.","Crée un espace, colle-lui l'étiquette <code>restricted</code>, et envoie-lui un pod ordinaire. Lis le refus en entier.","Pose une NetworkPolicy sur ta caisse, et vérifie depuis deux pods, l'un avec la bonne étiquette, l'autre sans. <code>kind</code> sait appliquer ces règles."],"voir":"un pod a été refusé à l'entrée, et un autre a frappé à une porte fermée."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

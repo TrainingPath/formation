@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 16</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 16,
+  title: "Le serveur Java cherche autour de toi",
+  subtitle: "Trois mille réparateurs dans la base, vingt dans le téléphone.",
+  theory: `
+<h3>1. Quand la liste ne tient plus</h3>
+<p>Cinq réparateurs tiennent dans <code>donnees.js</code>. Mais Roue Libre plaît : bientôt, il y en a trois mille, dans tout le pays, et leurs horaires changent chaque semaine. Envoyer les trois mille à chaque téléphone, c'est lent, cher, et déjà périmé. Le téléphone va plutôt <strong>poser une question</strong> au serveur : « qui est à moins de cinq kilomètres d'ici ? »</p>
+<pre class="pseudo">GET /api/reparateurs/proches?lat=50.5&amp;lon=4&amp;rayon=5000   // la question : où, et jusqu'où
+[ { "nom": "Chez Hassan", "telephone": "+3265001102", "metres": 815 }, … ]   // la réponse : déjà mesurée, déjà triée</pre>
+
+<h3>2. Le contrôleur</h3>
+<p>Rien que tu n'aies vu dans le cours Spring : trois paramètres, vérifiés, et une liste qui revient en JSON.</p>
+<div class="exemple" data-regle='{"telephone":true}'>
+<p class="at-nom">ReparateurController.java</p><pre class="pseudo" data-f="ReparateurController.java">@RestController
+@RequestMapping("/api/reparateurs")
+public class ReparateurController {
+
+    private final ReparateurRepository reparateurs;
+
+    public ReparateurController(ReparateurRepository reparateurs) {
+        this.reparateurs = reparateurs;
+    }
+
+    @GetMapping("/proches")
+    public List&lt;Proche&gt; proches(
+            @RequestParam @Min(-90) @Max(90) double lat,               // hors du globe : 400
+            @RequestParam @Min(-180) @Max(180) double lon,
+            @RequestParam(defaultValue = "5000") @Max(50000) int rayon) {   // en mètres, 50 km au plus
+        return reparateurs.autour(lat, lon, rayon);
+    }
+}</pre>
+</div>
+<p>Le <code>@Max(50000)</code> protège le serveur : sans lui, un curieux demande le monde entier. Les lignes <code>import</code> manquent ici : ton éditeur les ajoute pour toi.</p>
+
+<h3>3. La base sait mesurer</h3>
+<p>On pourrait lire les trois mille lignes en Java, et refaire haversine. MySQL le fait mieux, avec <code>ST_Distance_Sphere</code>, et ne rend que ce qu'il faut :</p>
+<div class="exemple" data-regle='{"telephone":true}'>
+<p class="at-nom">ReparateurRepository.java</p><pre class="pseudo" data-f="ReparateurRepository.java">public interface ReparateurRepository extends JpaRepository&lt;Reparateur, Long&gt; {
+
+    @Query(value = """
+        SELECT id, nom, telephone, latitude, longitude,
+               ROUND(ST_Distance_Sphere(
+                   POINT(longitude, latitude),
+                   POINT(:lon, :lat))) AS metres
+        FROM reparateur
+        HAVING metres &lt;= :rayon
+        ORDER BY metres
+        LIMIT 20
+        """, nativeQuery = true)
+    List&lt;Proche&gt; autour(double lat, double lon, int rayon);
+}</pre>
+</div>
+<p>Le piège : <code>POINT</code> veut la <strong>longitude d'abord</strong>. L'inverse de Leaflet. <code>HAVING</code>, et pas <code>WHERE</code>, parce que <code>metres</code> n'existe qu'une fois calculé.</p>
+<div class="exemple" data-regle='{"telephone":true}'>
+<p class="at-nom">Proche.java</p><pre class="pseudo" data-f="Proche.java">public interface Proche {          // les colonnes de la requête, une par méthode
+    Long getId();
+    String getNom();
+    String getTelephone();
+    double getLatitude();
+    double getLongitude();
+    int getMetres();               // la distance, calculée par la base
+}</pre>
+</div>
+
+<h3>4. Aller plus vite</h3>
+<p>Pour trois mille lignes, c'est instantané. Pour trois millions, la base mesurerait chacune avant de jeter presque tout. On lui fait d'abord écarter les autres villes, avec un simple rectangle et un index. Un degré de latitude fait 111 kilomètres, donc :</p>
+<pre class="pseudo">CREATE INDEX ici ON reparateur (latitude, longitude);                    -- une seule fois
+WHERE latitude BETWEEN :lat - :rayon / 111000 AND :lat + :rayon / 111000   -- la bande est-ouest, grâce à l'index</pre>
+
+<h3>5. Demander sans tout dire</h3>
+<p>Une adresse web laisse des traces : dans les journaux du serveur, chez l'hébergeur. <code>lat=50.501234</code>, c'est la porte de la maison de Lila. A-t-on besoin d'autant ? Trois chiffres après la virgule font une centaine de mètres : bien assez pour trouver un atelier, et beaucoup moins gênant.</p>
+<pre class="pseudo">50.501234.toFixed(1)     // "50.5"     : dix kilomètres, trop vague
+50.501234.toFixed(3)     // "50.501"   : une centaine de mètres, parfait
+50.501234.toFixed(6)     // "50.501234" : dix centimètres, indiscret</pre>
+
+<h3>6. Côté téléphone</h3>
+<div class="exemple" data-regle='{"telephone":{"hauteur":210},"serveur":{"reparateurs":[{"id":1,"nom":"Margaux Cycles","lat":50.505,"lon":4.0116},{"id":2,"nom":"Chez Hassan","lat":50.4937,"lon":4.0059},{"id":3,"nom":"Loin d&#39;ici","lat":50.8,"lon":4.3}]}}'>
+<p class="at-nom">index.html, dans &lt;body></p><pre class="pseudo" data-f="index.html" data-tout="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Roue Libre&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;roue-libre.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;ul class=&quot;liste&quot;&gt;&lt;/ul&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+">&lt;ul class="liste"&gt;&lt;/ul&gt;</pre>
+<p class="at-nom">app.js</p><pre class="pseudo" data-f="app.js">async function chercher(moi) {
+  const question = new URLSearchParams({ lat: moi.lat.toFixed(3), lon: moi.lon.toFixed(3), rayon: 5000 });
+  const r = await fetch("/api/reparateurs/proches?" + question);   // la page et l'API à la même adresse
+  if (!r.ok) throw new Error("Le serveur répond " + r.status);     // fetch ne se plaint pas d'un 500
+  return r.json();
+}
+
+chercher({ lat: 50.5, lon: 4 }).then((liste) =&gt; {
+  document.querySelector("ul").append(...liste.map((x) =&gt; {
+    const li = document.createElement("li");
+    li.textContent = x.nom + ", à " + x.metres + " m";
+    return li;
+  }));
+});</pre>
+<div class="at-vif" data-dit="À l'écran"></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi ne pas envoyer les trois mille réparateurs au téléphone ?", opts: ["C'est lent, et déjà périmé", "Un téléphone ne sait pas lire plus de mille objets", "C'est interdit", "Leaflet refuse"], a: 0, exp: "Il pose plutôt une question." },
+    { type: "qcm", q: "Que contient la question ?", opts: ["Où, et jusqu'où", "Le nom du réparateur qu'on préfère", "Le modèle du téléphone", "L'heure"], a: 0, exp: "lat, lon et rayon." },
+    { type: "qcm", q: "<code>lat=200</code> arrive au contrôleur. Que répond Spring, grâce à <code>@Max(90)</code> ?", opts: ["400", "200, avec une liste vide", "500", "404, car aucune ville n'est là-bas"], a: 0, exp: "La demande est mal faite : c'est à celui qui demande de corriger." },
+    { type: "qcm", q: "À quoi sert <code>@Max(50000)</code> sur le rayon ?", opts: ["À ne pas laisser demander le monde entier", "À arrondir le rayon", "À trier", "À économiser la batterie"], a: 0, exp: "Une limite, toujours, quand on ouvre une porte." },
+    { type: "input", q: "La fonction de MySQL qui mesure sur une boule : <code>ST_Distance_______</code>", a: ["Sphere"], ph: "six lettres", exp: "Elle rend des mètres." },
+    { type: "qcm", q: "Dans <code>POINT(…, …)</code>, que met-on en premier ?", opts: ["La longitude", "La latitude, comme dans Leaflet et partout ailleurs", "Le rayon", "Le nom"], a: 0, exp: "L'inverse de Leaflet : le piège classique." },
+    { type: "qcm", q: "Pourquoi <code>HAVING metres <= :rayon</code>, et pas <code>WHERE</code> ?", opts: ["<code>metres</code> est calculé dans le <code>SELECT</code>", "<code>WHERE</code> ne sait pas comparer des nombres à virgule", "C'est plus court", "Pour trier"], a: 0, exp: "WHERE passe avant le calcul." },
+    { type: "qcm", q: "Que fait <code>LIMIT 20</code> ?", opts: ["Vingt lignes au plus", "Vingt kilomètres au plus", "Vingt secondes au plus, puis abandon", "Vingt demandes par jour"], a: 0, exp: "Au-delà, personne ne lit." },
+    { type: "vf", q: "Sur trois mille lignes, l'index est indispensable.", a: false, exp: "C'est déjà instantané. Il compte à partir de centaines de milliers." },
+    { type: "qcm", q: "Combien de chiffres après la virgule pour trouver un atelier sans être indiscret ?", opts: ["3", "0", "6", "12, le maximum que donne le téléphone"], a: 0, exp: "Une centaine de mètres." },
+    { type: "input", q: "Pour garder trois chiffres : <code>moi.lat.to______(3)</code>", a: ["Fixed"], ph: "cinq lettres", exp: "Il rend un texte." },
+    { type: "vf", q: "<code>fetch</code> lance une erreur quand le serveur répond 500.", a: false, exp: "Il faut regarder <code>r.ok</code>." },
+    { type: "qcm", q: "Pourquoi <code>fetch(\"/api/…\")</code> marche-t-il sans nom de site ?", opts: ["La page et l'API sont à la même adresse", "Le téléphone devine le serveur le plus proche", "C'est du Java", "Le service worker complète"], a: 0, exp: "Pas de CORS non plus." },
+    { type: "qcm", q: "Qui trie les réparateurs, maintenant ?", opts: ["La base de données", "Le téléphone", "Le contrôleur, avec une boucle", "Personne"], a: 0, exp: "<code>ORDER BY metres</code>." },
+    { type: "vf", q: "<code>URLSearchParams</code> traduit les espaces et les accents pour toi.", a: true, exp: "Plus besoin d'<code>encodeURIComponent</code> ici." }
+  ],
+  final: {
+    title: "Exercice final — Tout le monde est en Somalie",
+    intro: `<p>Noé met son API en ligne. Il cherche autour de Brumeval : liste vide. Il agrandit le rayon, toujours rien. Dans le journal : <code>GET /api/reparateurs/proches?lat=50.501234&amp;lon=4.001987</code>. Et dans sa requête : <code>POINT(latitude, longitude)</code>.</p>`,
+    questions: [
+      { type: "qcm", q: "Où cherche MySQL ?", opts: ["Autour du point 4° nord, 50° est", "À Brumeval", "Nulle part, il ignore l'ordre et devine", "Au pôle Nord"], a: 0, exp: "Au large de la Somalie. Longitude d'abord." },
+      { type: "qcm", q: "Pourquoi MySQL n'a-t-il rien dit ?", opts: ["Les deux nombres sont valides, à l'envers aussi", "MySQL ne dit jamais rien", "Il a écrit l'erreur ailleurs", "Il a corrigé"], a: 0, exp: "Presque juste, c'est pire que faux." },
+      { type: "qcm", q: "Le journal révèle un second défaut. Lequel ?", opts: ["La position y est écrite à dix centimètres près", "Il manque le nom de Lila", "L'adresse est trop courte pour être sûre", "Il est en anglais"], a: 0, exp: "<code>toFixed(3)</code> avant d'envoyer." },
+      { type: "vf", q: "Pour trouver ce genre d'erreur, il suffit d'un essai avec une distance connue.", a: true, exp: "Deux villes, une distance : tout de suite visible." },
+      { type: "qcm", q: "Où mettre cet essai, pour qu'il serve toujours ?", opts: ["Dans un test automatique", "Dans un commentaire", "Dans la tête de Noé", "Sur le mur, à côté de la règle en français"], a: 0, exp: "JUnit, avec une vraie base." }
+    ],
+    solution: `<pre class="pseudo">POINT(longitude, latitude)               -- MySQL : longitude d'abord
+L.marker([latitude, longitude])          // Leaflet : latitude d'abord
+"lat=" + moi.lat.toFixed(3)              // une centaine de mètres suffit</pre>
+<p>Écris ces trois lignes quelque part. Tu te tromperas une fois, comme tout le monde. Pas deux.</p>`
+  }
+};
+</script>
+<script src="../web.js"></script>
+<script src="../telephone.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "téléphone",
+  items: [
+    { id: "mobile-16-1", title: "Demander au serveur", level: 2,
+      statement: `L'API est prête, avec ses données. Complète <code>app.js</code> :
+<br>• « Près de moi » demande la position, puis <code>/api/reparateurs/proches</code> avec <code>lat</code>, <code>lon</code> (trois chiffres après la virgule) et <code>rayon</code> à 5000 ;
+<br>• la liste montre « Chez Hassan, à 815 m » ;
+<br>• liste vide : « Personne à moins de 5 km. », et le bouton « Chercher plus loin » apparaît, qui recommence avec 50000 ;
+<br>• si le serveur répond mal : « Le serveur a un problème. »`,
+      atelier: { depart: { "app.js": `const phrase = document.querySelector("#phrase");
+const liste = document.querySelector("ul");
+const plusLoin = document.querySelector("#plus-loin");
+
+const ouSuisJe = () => new Promise((oui, non) =>
+  navigator.geolocation.getCurrentPosition((p) => oui(p.coords), non, { timeout: 10000 }));
+
+async function chercher(rayon) {
+
+}
+
+document.querySelector("#pres").addEventListener("click", () => chercher(5000));
+plusLoin.addEventListener("click", () => chercher(50000));
+`, "index.html": `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roue Libre</title>
+  <link rel="stylesheet" href="roue-libre.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Roue Libre</h1>
+  <button id="pres" class="principal">Près de moi</button>
+  <p id="phrase" role="status"></p>
+  <ul class="liste"></ul>
+  <button id="plus-loin" hidden>Chercher plus loin</button>
+  <script src="app.js"><\/script>
+</body>
+</html>
+`, "style.css": `[hidden] { display: none; }
+#phrase { min-height: 1.5em; margin-top: 12px; }
+` }, lecture: ["index.html","style.css"], telephone: { position: [50.500123, 4.000456], permission: 'accordée', commandes: 'position' }, serveur: { reparateurs: [{ id: 1, nom: 'Margaux Cycles', lat: 50.505, lon: 4.0116, telephone: '+3265001101' }, { id: 2, nom: 'Chez Hassan', lat: 50.4937, lon: 4.0059, telephone: '+3265001102' }] },
+        buts: [
+          ["La question part avec trois chiffres après la virgule, et le bon rayon", async e => { await e.clic("Près de moi"); const u = new URL(e.journal().filter(l => /proches/.test(l)).at(-1).slice(4), "https://x.example"); return u.pathname === "/api/reparateurs/proches" && u.searchParams.get("lat") === "50.500" && u.searchParams.get("lon") === "4.000" && u.searchParams.get("rayon") === "5000"; }],
+          ["« Chez Hassan, à 815 m », puis « Margaux Cycles, à 991 m »", async e => { await e.clic("Près de moi"); return e.tous("li").map(l => l.innerText.trim()).join(" / ") === "Chez Hassan, à 815 m / Margaux Cycles, à 991 m" && e.un("#plus-loin").hidden; }],
+          ["Au milieu des bois : « Personne à moins de 5 km. », et « Chercher plus loin »", async e => { await e.position(50.65, 4.2); await e.clic("Près de moi"); return e.texte("#phrase") === "Personne à moins de 5 km." && !e.un("#plus-loin").hidden && e.tous("li").length === 0; }],
+          ["« Chercher plus loin » les trouve, à 50 kilomètres", async e => { await e.position(50.65, 4.2); await e.clic("Près de moi"); await e.clic("Chercher plus loin"); return e.tous("li").length === 2 && e.texte("#phrase") === "" && e.un("#plus-loin").hidden; }],
+          ["Le serveur tombe : « Le serveur a un problème. »", async e => { e.serveur.panne = 500; await e.clic("Près de moi"); return e.texte("#phrase") === "Le serveur a un problème."; }]
+        ],
+        faux: [
+          ["app.js", "moi.latitude.toFixed(3)", "moi.latitude"],
+          ["app.js", "  phrase.textContent = \"\";\n", ""],
+          ["app.js", "    plusLoin.hidden = trouves.length > 0;\n", ""],
+          ["app.js", ", rayon });", ", rayon: 5000 });"]
+        ] },
+      solution: { "app.js": `const phrase = document.querySelector("#phrase");
+const liste = document.querySelector("ul");
+const plusLoin = document.querySelector("#plus-loin");
+
+const ouSuisJe = () => new Promise((oui, non) =>
+  navigator.geolocation.getCurrentPosition((p) => oui(p.coords), non, { timeout: 10000 }));
+
+function ligne(r) {
+  const li = document.createElement("li");
+  li.textContent = r.nom + ", à " + r.metres + " m";
+  return li;
+}
+
+async function chercher(rayon) {
+  phrase.textContent = "";
+  try {
+    const moi = await ouSuisJe();
+    const question = new URLSearchParams({ lat: moi.latitude.toFixed(3), lon: moi.longitude.toFixed(3), rayon });
+    const r = await fetch("/api/reparateurs/proches?" + question);
+    if (!r.ok) throw new Error(r.status);
+    const trouves = await r.json();
+    liste.replaceChildren(...trouves.map(ligne));
+    plusLoin.hidden = trouves.length > 0;
+    if (!trouves.length) phrase.textContent = "Personne à moins de " + rayon / 1000 + " km.";
+  } catch (e) {
+    phrase.textContent = "Le serveur a un problème.";
+  }
+}
+
+document.querySelector("#pres").addEventListener("click", () => chercher(5000));
+plusLoin.addEventListener("click", () => chercher(50000));
+` },
+      hints: ["Dans <code>chercher</code>, un <code>try</code> qui contient tout : <code>const moi = await ouSuisJe();</code>, la question, le <code>fetch</code>, la liste. Et la phrase du serveur dans le <code>catch</code>.","La question : <code>new URLSearchParams({ lat: moi.latitude.toFixed(3), lon: moi.longitude.toFixed(3), rayon })</code>.","N'oublie pas <code>if (!r.ok) throw new Error(r.status);</code> : <code>fetch</code> ne se plaint pas tout seul. Puis <code>plusLoin.hidden = trouves.length > 0</code>."],
+      vrai: {"etapes":["Dans ton projet Spring, crée la table, la requête et le contrôleur. Mets-y cinq lieux que tu connais.","Appelle <code>/api/reparateurs/proches</code> dans ton navigateur, avec la position de ta maison. Compare les distances avec une carte.","Essaie <code>lat=200</code>, puis inverse <code>lat</code> et <code>lon</code>."],"voir":"les distances sont justes, 200 donne une erreur 400, et l'inversion donne une liste vide."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

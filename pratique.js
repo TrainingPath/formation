@@ -21,7 +21,7 @@
     const s = el("section", "card ecriture"), titre = el("h2", "", "✍️ " + x.title + ' <span class="niveau" title="Difficulté">' + "★".repeat(x.level) + "☆".repeat(3 - x.level) + "</span>"), exo = el("div", "exo"), verdict = el("div", "verdict"), aides = el("div");
     verdict.setAttribute("role", "status"); aides.setAttribute("role", "status");
     let essaye = false, prevenu = false;
-    const controle = x.atelier || x.tableau || x.recherche || x.jql || x.workflow || x.message, noter = () => { s.classList.add("valide"); if (!titre.querySelector(".valide-note")) titre.insertBefore(el("span", "valide-note", "réussi ✅"), titre.lastChild); };
+    const controle = x.atelier || x.tableau || x.recherche || x.jql || x.workflow || x.message || x.maquette, noter = () => { s.classList.add("valide"); if (!titre.querySelector(".valide-note")) titre.insertBefore(el("span", "valide-note", "réussi ✅"), titre.lastChild); };
     if (controle) s.classList.add("controle");
     if (controle && lire("ecrpass-" + x.id)) noter();
     s.append(titre, exo); exo.append(el("div", "q", x.statement));
@@ -44,6 +44,9 @@
         go.disabled = false; go.textContent = "▶ Lancer et vérifier";
       });
       exo.append(A.zone); vue = A.vue; boutons.append(go, bouton("↺ Recommencer", "check", () => { A.remettre(); verdict.replaceChildren(); }));
+    } else if (x.maquette) {
+      const M = Maquette.poser(x.maquette, { lire: () => lire("ecr-" + x.id), ecrire: v => garder("ecr-" + x.id, v) }); exo.append(M.zone);
+      boutons.append(bouton("Vérifier", "check", () => juger(Maquette.essayer(x.maquette, M.texte()))), bouton("↺ Recommencer", "check", () => { M.remettre(); verdict.replaceChildren(); }));
     } else if (x.tableau) {
       const T = Tableau.poser(x.tableau), y = x.tableau; exo.append(T.zone);
       boutons.append(bouton("Vérifier", "check", () => y.essais ? T.regles().length ? juger(Tableau.eprouver(y, T.regles())) : juger([["La règle est complète : un déclencheur, et au moins une action", false]]) : juger(Tableau.juger(y.but, T.etat()))), bouton("↺ Repartir du début", "reveal", () => { T.remettre(); verdict.replaceChildren(); }));
@@ -85,10 +88,10 @@
       if (champ && !champ.value.trim() && !prevenu && !controle) { prevenu = true; return; }                  // parcours.js vient de le dire
       voir.textContent = solution.classList.toggle("show") ? "🙈 Masquer la solution" : "👁 Voir la solution";
     });
-    Object.entries(typeof x.solution === "string" ? { "": x.solution } : x.solution).forEach(([f, texte]) => { if (f) solution.append(el("p", "at-nom", f)); const code = el("pre", "pseudo"); code.textContent = texte.trim(); solution.append(code); }); if (x.note) solution.append(el("p", "note", "💬 " + x.note));
+    Object.entries(typeof x.solution === "string" ? { "": x.solution } : x.solution).forEach(([f, texte]) => { if (f) solution.append(el("p", "at-nom", f)); const code = el("pre", "pseudo"); code.textContent = texte.trim(); solution.append(code); }); if (x.maquette) solution.append(Maquette.dessiner(x.solution, x.maquette)); if (x.note) solution.append(el("p", "note", "💬 " + x.note));
     exo.append(voir, solution);
 
-    if (x.vrai) { const v = el("div", "vrai-outil"); v.append(el("h3", "", "🧭 Dans le vrai " + (ECRITURE.outil || "outil")), el("ol", "", x.vrai.etapes.map(e => "<li>" + e + "</li>").join("")), el("p", "", "<strong>Tu as réussi si :</strong> " + x.vrai.voir), el("p", "note", "La page ne voit pas ce que tu fais là-bas : ici, c'est toi qui vérifies.")); exo.append(v); }
+    if (x.vrai) { const v = el("div", "vrai-outil"); v.append(el("h3", "", "🧭 " + (ECRITURE.ou || "Dans le vrai " + (ECRITURE.outil || "outil"))), el("ol", "", x.vrai.etapes.map(e => "<li>" + e + "</li>").join("")), el("p", "", "<strong>Tu as réussi si :</strong> " + x.vrai.voir), el("p", "note", "La page ne voit pas ce que tu fais là-bas : ici, c'est toi qui vérifies.")); exo.append(v); }
     document.querySelector(".wrap").append(s);
   });
 })();

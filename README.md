@@ -9,13 +9,13 @@ est appris revient en révision au bon moment.
 | Catégorie | Cours | Contenu |
 | --- | --- | --- |
 | 💻 Programmation | 39 | Algorithmique, langages (Java, C#, PHP, Python, C, C++, assembleur), frameworks, bases de données, projets full-stack, outillage et sécurité |
-| 🧠 Analyse | 2 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) |
+| 🧠 Analyse | 4 | Merise · UML (31 jours, les 14 diagrammes, fil rouge Ludothèque) · patrons de conception et SOLID (28 leçons, du vrai Java dans la page) · maquettes, ergonomie et accessibilité (28 leçons, des écrans à dessiner et de vraies pages à réparer) |
 | 📋 Gestion de projet | 2 | Trello, puis Jira, de novice à expérimenté, avec des tableaux et des recherches à faire dans la page |
 | 🖥️ Système d'exploitation | 3 | Linux · Active Directory (interface graphique et scripts PowerShell) |
 | 🌐 Réseau | 10 | Fondamentaux, routage, transport, services, sécurité, réseau avancé · les certifications Cisco, du CCST au CCIE |
 | 📊 Office | 4 | Excel (débutant et avancé/pro), Word, PowerPoint |
 | 🗣️ Langues | 16 | Anglais, néerlandais, espagnol, allemand — de A1 à B2, avec lexiques et ateliers d'exercices. Un **test de placement** par langue conseille le palier d'entrée (`test-<langue>.html`). Un onglet **Vocabulaire** (`vocabulaire-<langue>.html`) interroge sur 553 à 667 mots par langue, en QCM générés, avec révision espacée à trois boîtes |
-| 🎓 Spécialisations | 8 | Terminal, TypeScript, Angular, SGBD avancé, Git (bases et avancé), GitHub (débutant et avancé) |
+| 🎓 Spécialisations | 12 | Terminal, TypeScript, Angular, application pour téléphone, SGBD avancé, NoSQL (MongoDB et Redis, 28 leçons, des bases qui répondent dans la page), cloud et Kubernetes (28 leçons, un cluster qui répond dans la page), hacking éthique (27 leçons, un site à examiner qui tourne dans la page), Git (bases et avancé), GitHub (débutant et avancé) |
 | 📚 Cours | 3 | Initiation aux bases de données, projet SGBD en Java et en C# |
 
 ## Par où commencer ? (un parcours à la fois)
@@ -61,9 +61,17 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
 | `web.js` | dessine les pages des jeux du cours Web dans un cadre à part, et dit leurs fautes en français |
 | `tableau.js`, `tableau.css` | un petit tableau de cartes, dessiné dans la théorie et manipulé dans la pratique (Trello, Jira) |
 | `jql.js` | la langue de recherche de Jira, exécutée dans la page sur `cours-jira/tickets.js`, et les graphiques de ses rapports |
-| `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier ; celle d'Angular aussi |
-| `atelier.js`, `atelier.css` | un petit éditeur, plusieurs fichiers, et l'application qu'ils font tourner dans la page, avec un serveur d'essai (Angular) |
+| `pratique.js` | la pratique de Trello et de Jira : manipuler, chercher, construire une règle ou un workflow, et vérifier ; celle des ateliers de code aussi |
+| `atelier.js`, `atelier.css` | un petit éditeur, plusieurs fichiers, et l'application qu'ils font tourner dans la page, avec un serveur d'essai (Angular, téléphone, Java) |
 | `angular.js`, `angular-licences.txt` | le vrai Angular, réuni en un fichier par `_outils/angular/fabriquer.sh`, et les licences de ce qu'il contient |
+| `telephone.js` | le téléphone d'essai des cours « Une application pour téléphone » et « Maquettes, ergonomie et accessibilité » : de vraies pages, dans un appareil qui imite la position, le réseau, les appels, le service worker, l'installation, les notifications, la touche Tab et ce qu'annonce un lecteur d'écran |
+| `leaflet/` | Leaflet 1.9.4, la bibliothèque de cartes, et sa licence. La carte des leçons est dessinée par `telephone.js` : aucune n'est demandée à OpenStreetMap |
+| `java.js`, `java-moteur.js`, `java-licences.txt` | du vrai Java dans la page : `java.js` lance les programmes et explique les erreurs en français ; `java-moteur.js` réunit javac et TeaVM (`_outils/java/fabriquer.sh`), 5,9 Mo chargés au premier essai seulement ; puis leurs licences |
+| `schema.js` | un schéma de classes, dessiné dans la leçon depuis quelques lignes de texte |
+| `nosql.js`, `mongo.js`, `redis.js`, `mingo.js` | les bases du cours NoSQL, dans la page : `mongo.js` répond comme MongoDB 9 et mongosh, `redis.js` comme Redis 8 et redis-cli ; `nosql.js` les fait tourner à part, avec leurs pilotes pour Node et les noms de méthodes de Spring Data ; `mingo.js` est la bibliothèque libre mingo (licence MIT), pour les calculs (`_outils/nosql/fabriquer.sh`) |
+| `kube.js`, `kube-cluster.js`, `kube-ctl.js`, `kube-yaml.js`, `kube-champs.js` | le cluster du cours Kubernetes, dans la page : `kube-cluster.js` est le cluster de trois machines, `kube-ctl.js` le terminal et kubectl, `kube-yaml.js` lit le YAML comme eux, `kube-champs.js` est la liste des champs de Kubernetes 1.37 (`_outils/kube/champs.js`), et `kube.js` les fait tourner à part, avec la vraie billetterie du cours (`cours-kubernetes/billetterie.mjs`) |
+| `audit.js`, `audit-node.js`, `audit-rapport.js` | le site du cours « Hacking éthique », dans la page : `audit-node.js` est un petit Node avec Express 5, `audit-rapport.js` calcule la gravité d'un constat (CVSS 3.1) et répond comme npm 11, et `audit.js` les fait tourner à part, avec `terminal.js`, un petit curl et un petit navigateur. Le site lui-même est du vrai code, dans `cours-hacking/bagavelle/` |
+| `maquette.js` | une maquette d'écran, dessinée depuis quelques lignes de texte, que l'on change et que l'on essaie dans la leçon |
 | `sommaire.js` | où reprendre, les étoiles et les défis sur le sommaire d'un cours |
 | `catalogue.js` | la liste des cours, écrite par `_dates.js` |
 
@@ -87,6 +95,11 @@ Tout cela tient dans quelques fichiers partagés, sans rien changer aux leçons 
   réponse. `_check_navigateur.js` le joue ensuite de bout en bout dans Chrome.
 - **Chaque atelier de code se gagne aussi** : `_check_navigateur.js` lance la solution, le départ et des fautes, et relit les
   écrans dessinés dans la théorie. `_verify_angular.js` repasse tout le code par le vrai compilateur d'Angular.
+  `_verify_mobile.js` refait les exercices du téléphone d'essai dans le vrai Chrome, avec un vrai service worker, de vraies touches et le réseau coupé pour de bon.
+  `_verify_java.js` fait tourner chaque programme Java des leçons par le vrai JDK, puis par le Java de la page, et compare.
+  `_verify_nosql.js` rejoue chaque ordre du cours NoSQL dans un vrai MongoDB, un vrai Redis, leurs vrais pilotes et un vrai Spring, et compare avec les bases de la page.
+  `_verify_kube.js` tape chaque commande du cours Kubernetes dans un vrai cluster de trois machines, et compare avec celui de la page.
+  `_verify_audit.js` lance le site du cours « Hacking éthique » avec le vrai Node et le vrai Express, y tape chaque commande avec le vrai curl et le vrai npm, et lui pose les mêmes objectifs que dans la page.
 - **La cohérence structurelle** est contrôlée par `_coherence.js` : tout lien interne pointe vers une page qui
   existe, les compteurs de l'accueil et des parcours correspondent aux dossiers réels, et pour chaque cours le
   nombre de leçons se recoupe (titres = fichiers = borne de navigation = semaines). Un lien mort, un compteur faux
@@ -121,8 +134,9 @@ Presque tout fonctionne **hors ligne** : lire les leçons, répondre aux exercic
 suivre sa progression. **Une seule fonctionnalité a besoin d'Internet** : l'exécution du code
 directement dans le navigateur (bouton ▶ des exercices d'écriture, étapes de jeu où l'on écrit du SQL ou du Python),
 car l'interpréteur est chargé depuis un CDN au premier clic. Sans connexion, la page le dit clairement
-et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, les pages des jeux du cours Web
-et les applications du cours Angular s'exécutent sans connexion : `pseudo.js`, `web.js` et `angular.js` font partie du site.
+et tout le reste continue de marcher normalement. Le pseudocode des jeux d'algorithmique, les pages des jeux du cours Web,
+les applications du cours Angular, celles du téléphone d'essai et les programmes Java du cours de patrons s'exécutent sans connexion :
+`pseudo.js`, `web.js`, `angular.js`, `telephone.js`, `leaflet/` et `java-moteur.js` font partie du site.
 
 ### Ouvrir le site en local
 

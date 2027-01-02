@@ -134,7 +134,7 @@ Le graphe Graphify répond à la question 2 en une requête, sans ouvrir un fich
 
 ---
 
-## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular)
+## 6. Un tableau à manipuler (cours Trello et Jira), un atelier de code (Angular, téléphone, Java, NoSQL, Kubernetes, audit), une maquette
 
 La page charge `../tableau.css`, puis `../tableau.js` avant `engine.js`, et `../pratique.js` à la place d'`exo-ecriture.js`. Les leçons de Jira chargent en plus `../jql.js` et `tickets.js`, dans cet ordre, avant `engine.js`.
 
@@ -162,6 +162,7 @@ Pour Jira : une clé devant le titre (`LUD-17 Page blanche | Type : Bug | Priori
 | `jql: { dit, faux }` | une recherche de Jira, comparée au corrigé sur deux projets : une phrase qui recopie des numéros échoue sur le second |
 | `workflow: { etats, depart, but }` | un workflow à écrire, un passage par ligne (`En revue > Terminé : Malik`, `* > Annulé`). `but` : `w => w.peut("Tom", "À faire > En cours", "commentaire")` |
 | `message: { tickets, but }` | le message d'une règle, avec ses `{{issue.key}}`, rempli pour deux tickets. `but` : `(message, ticket, texte) => …` |
+| `maquette: { depart, buts, faux }` | un écran à dessiner, une ligne par bloc : voir plus bas |
 | rien de tout cela | un texte à écrire : la page ne le note pas ; `checklist` aide à le relire |
 
 `solution` est lue par l'élève **et** rejouée par la vérification : une ligne par geste, avec les phrases de `GESTES` dans `tableau.js` (« Déplacer « Affiche » vers « En cours » »). `vrai: { etapes, voir }` dit ce qu'on refait dans le vrai outil ; la page ne peut pas le contrôler, et l'écrit.
@@ -180,12 +181,151 @@ La page charge `../tableau.css`, `../atelier.css`, puis `../atelier.js` avant `e
 | `buts` | `[["ce qu'on doit voir", async e => …], …]`. Chaque but repart d'une application neuve. `e` a des mains et des yeux : `e.clic("Emprunter")`, `e.ecrire("Nom", "Zoé")`, `e.cocher(…)`, `e.choisir(…)`, `e.quitter(…)`, `e.aller("/jeux/2")`, `e.recharger()`, `e.attendre(300)` ; `e.voit("Épuisé")`, `e.texte("h1")`, `e.tous("li")`, `e.bouton("Suivante")`, `e.adresse()`, `e.console()`, `e.journal()` (les demandes reçues par le serveur), `e.serveur.donnees`. `e.code("app.ts")` ne sert que pour ce qui ne se voit pas à l'écran |
 | `faux` | `[["app.ts", "le bout juste", "le bout faux"], …]` : des fautes plausibles, que les buts doivent refuser |
 | `serveur`, `reglages` | un serveur d'essai, `{ jeux: [{ id: 1, … }] }`, qui répond à `/api/jeux`, `/api/jeux/1`, `?titre=…`, `GET`, `POST`, `PATCH`, `PUT`, `DELETE`. `reglages` : `{ delai: 300 }`, `{ panne: true }`, `{ pages: 3 }` (des pages comme celles de Spring), `{ jeton, comptes, proteges }` (une connexion) |
+| `appareil: { position, refus, delai }` | une position d'essai pour une application Angular ; `e.appareil.demandes` compte les questions, `e.appareil.refus = 1` refuse |
 | `adresse: true`, `depart_adresse` | une barre d'adresse au-dessus de l'écran, pour le routeur |
 | `tests: true`, `pannes` | l'élève écrit les tests : ils passent sur le vrai code, et voient chaque panne de `[["jeux.ts", "le bout juste", "le bout cassé", "ce qui est cassé"], …]` |
 
 **Dans la théorie**, un exemple est une boîte `<div class="exemple">` : un `<pre class="pseudo" data-f="app.ts">` par fichier (`hidden` s'il est montré ailleurs), puis `<div class="at-vu" data-dit="À l'écran">`, son écran copié du vrai par `_outils/angular/figer.js`. `data-gestes` dit les gestes faits avant la copie, `data-regle` le serveur ou l'adresse, `data-faux="NG8001"` une faute voulue. Le bouton `<button type="button" class="at-essayer">` ouvre l'exemple dans l'éditeur.
 
 `_check_navigateur.js` joue chaque atelier dans Chrome (le départ perd, chaque faute perd, la solution gagne sans une erreur) et refait chaque écran dessiné. `node _verify_angular.js 12` compile la leçon 12. Changer de version d'Angular : les numéros en tête de `_outils/angular/fabriquer.sh`, puis `bash _outils/angular/fabriquer.sh`, et relancer les deux contrôles.
+
+### Des pages dans un téléphone d'essai (cours « Une application pour téléphone » et « Maquettes, ergonomie et accessibilité »)
+
+La page charge en plus `../web.js` et `../telephone.js`, avant `../atelier.js`. Avec `telephone: { … }`, l'atelier n'est plus une application Angular mais un petit site (`index.html`, `style.css`, `app.js`, `sw.js`, `manifest.webmanifest`) ouvert dans un téléphone de 360 pixels, à l'adresse `https://roue-libre.example/`. Le HTML, le CSS et le JavaScript y sont vrais. Le reste est imité, et rien ne sort de la page : le GPS et sa question, le réseau, l'horloge, les claviers, l'appel et le partage, la réserve et le service worker, l'installation, les notifications. Deux feuilles communes sont toujours là : `roue-libre.css`, et `guichet.css` pour le cours d'ergonomie (`site: 'guichet.example'` change l'adresse affichée).
+
+| Réglage de `telephone` | Ce que c'est |
+| --- | --- |
+| `position`, `precision`, `permission`, `gps` | où l'on est (`[50.5, 4]`, le centre de la ville inventée), à combien de mètres près ; `'accordée'`, `'refusée'`, ou rien : le téléphone pose la question ; `gps: 2` introuvable, `3` trop long |
+| `maintenant`, `reseau`, `systeme` | `'2027-01-12T22:40'` ; `'lent'` ou `'coupé'` ; `'iphone'` |
+| `largeur`, `hauteur`, `bureau: true` | 360 sur 560 sans rien dire ; un écran d'ordinateur |
+| `images` | `{ 'atelier.jpg': { l: 800, h: 450, ko: 90 } }` : des images dessinées, avec leur poids |
+| `oreille: true` | la page parle comme à un lecteur d'écran : « Écouter la page » dit aussi les repères, les listes, « obligatoire », « non valide » et le texte d'aide ; ce qui change dans une zone vivante (`role="status"`, `role="alert"`) est annoncé dans la console |
+| `commandes` | les boutons offerts autour du téléphone : `reseau position heure tourner largeur texte sombre ecouter fermer installer pousser`, `clavier` (Tab, Entrée, Échap), `yeux` (vue nette, floue, ou celle d'un daltonien). `largeurs: [360, 700]` : les largeurs que propose `largeur` |
+
+`e` a des mains de plus. Le téléphone : `e.repondre("Autoriser")`, `e.feuille()` (ce qu'il demande), `e.presser("Trouver")` (sans attendre la suite), `e.position(50.51, 4.01)`, `e.gps(2)`, `e.heure("2027-01-13T09:05")`, `e.reseau("coupé")`, `e.recharger()`, `e.rouvrir()`, `e.tourner()`, `e.largeur(320)`, `e.texteAgrandi(2)`, `e.sombre(true)`, `e.iphone()`, `e.sansPartage()`. Ce qu'il en reste : `e.sorties()` (appels, messages, partages), `e.copie()`, `e.memoire()`, `e.demandes()`, `e.suivis()`, `e.poids()`, `e.journal()`. L'écran : `e.taille("Appeler")` (`l`, `h`, `x`, `y`, `bas`), `e.deborde()`, `e.contraste("h1")` (ou `e.contraste(champ, "border-top-color")` : un bord avec la page), `e.ligne("p")` (les lettres de la première ligne), `e.style(…)`, `e.clavier("Téléphone")`, `e.lu()` (ce que dirait un lecteur d'écran), `e.annonces()` (ce qu'il dirait sans qu'on le lui demande). Le clavier : `e.tab(3)`, `e.arriere()`, `e.presse("Enter")` (`Espace`, `Escape`), `e.focus()` (le nom de ce qui est choisi), `e.anneau()` (cela se voit-il ?), `e.arrets()` (toute la file de Tab). L'application : `e.installable()` (ce qui manque), `e.installer()`, `e.lancerIcone()`, `e.autonome()`, `e.horsLigne()`, `e.reserves()`, `e.etatOuvrier()`, `e.enAttente()`, `e.pousser({ … })`, `e.message()`, `e.toucherMessage()`, `e.carte()`.
+
+**Dans la théorie**, l'écran d'un exemple est un téléphone qui marche : `<div class="at-vif" data-dit="…" data-gestes="…">`, allumé quand on arrive dessus. `data-console` montre aussi la console, `data-panne` annonce une erreur voulue, `data-averti` un avertissement voulu. Un `<pre data-f="index.html" data-tout="…">` montre un morceau de `<body>`, et garde la page entière dans `data-tout`.
+
+`node _verify_mobile.js cours-mobile 19` refait la leçon 19 dans le vrai Chrome : un vrai serveur, un vrai service worker, de vraies touches, le réseau coupé pour de bon, et les mêmes buts. Ce qui demande un vrai téléphone (répondre à une question, la feuille d'appel, l'installation) est compté à part. Il compare aussi « Écouter la page » à l'arbre d'accessibilité de Chrome, et la file de Tab à la sienne. `--java` : le code de la leçon 16, dans un vrai Spring, sur un vrai MySQL.
+
+### Une maquette d'écran (cours « Maquettes, ergonomie et accessibilité »)
+
+La page charge `../maquette.js`, et `../atelier.css` pour les styles. Une maquette s'écrit en texte, une ligne par bloc : le genre, puis ce qui s'y lit. Les genres et le détail du format sont en tête de `maquette.js`.
+
+```
+=== Signaler
+titre Signaler un lampadaire
+champ Rue | rue des Ormes | aide : Celle où tu te trouves
+choix Que se passe-t-il ? | Il est éteint | Il clignote
+bouton Annuler → Accueil // action Envoyer → Merci
+
+=== Merci
+reussi C'est reçu.
+```
+
+`|` sépare ce qui est déjà dans la case, ou les réponses ; `//` met deux blocs côte à côte ; `→` mène à un autre écran ; `①` à `⑨`, en fin de ligne, pose un repère.
+
+- **Dans la théorie** : `<pre class="mq-texte" data-dit="la légende">` (et `data-bureau` pour un écran large). Le dessin remplace le texte, avec un bouton pour le changer.
+- **Dans la pratique** : `maquette: { depart, buts, faux, outils, bureau }`, et `solution`, le texte du corrigé. `outils` : les genres proposés en boutons. `faux` : `[["ce qu'on remplace dans le corrigé", "par quoi"], …]`. `buts` : `[["ce qu'on doit voir", m => m.combien("action") === 1], …]`, où `m` sait `m.tous("champ")`, `m.un("titre")`, `m.combien(…)`, `m.dit(/jour|date/)`, `m.avant("plan", "image")`, `m.cote("bouton", "action")`, `m.dans("Merci")`, `m.gestes("Accueil", "Merci")` (combien de touches d'un écran à l'autre), `m.questions` et `m.ecrans`. Un bloc a `texte`, `options`, `aide`, `erreur`, `vers`, et `nu`, tout son texte sans majuscules ni accents.
+
+`_verify_pratique.js` refuse un corrigé qui rate un but, un départ déjà fini, une faute qui passe, et un but que rien ne met en échec.
+
+### Du Java dans la page, et des schémas de classes (cours « Patrons de conception et SOLID »)
+
+La page charge `../java.js`, `../schema.js`, puis `../atelier.js`. Avec `java: true`, l'atelier est un petit programme de plusieurs fichiers `.java`, sans paquet, compilé et lancé dans la page par `java-moteur.js` (javac et TeaVM en WebAssembly, 5,9 Mo, chargés au premier essai). Il faut un navigateur à jour (WebAssembly GC : Chrome 119, Firefox 120, Safari 18.2) ; sur un autre, la page le dit.
+
+| Champ | Ce que c'est |
+| --- | --- |
+| `depart`, `lecture`, `faux` | comme pour Angular. `Main.java` est lancé, et ce qu'il affiche se voit |
+| `buts` | `["ce qu'on doit voir", "return …;"]` : du Java qui répond vrai ou faux, à côté des classes de l'élève. Un troisième texte ajoute des classes : c'est **la demande du lendemain**, `"static class TarifNuit implements Tarif { … }"`, qui doit se brancher sans rien rouvrir. `proche(a, b)` compare deux `double`, `ecrit(() -> …)` rend ce qui s'affiche |
+| `buts`, en JavaScript | `["…", e => …]` lit le code : `e.code("Caisse.java")` sans commentaires ni textes entre guillemets, `e.fichiers["Caisse.java"]` tel quel, `e.sortie` ce que `Main` affiche. Pour ce qu'aucun essai ne montre (« plus de `static` ») |
+
+Le Java de la page n'a ni fichiers, ni réseau, ni fenêtres. Trois différences avec le vrai, à éviter dans un but : un appel sur `null`, une case hors d'un tableau et une pile trop haute arrêtent le programme sans qu'un `catch` les voie ; un mauvais changement de type rend `null` au lieu d'une `ClassCastException` ; une liste modifiée pendant son parcours ne tombe pas toujours au même moment.
+
+**Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"java":true}'>` : un `<pre class="pseudo" data-f="Caisse.java">` par fichier, puis `<div class="at-vu at-java" data-dit="Ce que Main affiche"><pre class="at-terminal">`, la sortie du vrai JDK. Un schéma est `<pre class="sc-texte" data-dit="la légende">`, une ligne de boîtes par rangée, puis les traits (le format est en tête de `schema.js`) :
+
+```
+Caisse : + total(age: int): int
+Tarif (i) : + prix(age: int): int
+TarifPlein | TarifNuit (+)
+Caisse o--> Tarif
+TarifPlein ..|> Tarif
+TarifNuit ..|> Tarif
+```
+
+`node _verify_java.js 12` refait la leçon 12 par le vrai JDK (21 ou plus), puis par le Java de la page, dans Chrome, et compare tout : ce que chaque exemple affiche, et chaque but, pour le départ, les fautes et la solution. Changer de version du moteur : le numéro en tête de `_outils/java/fabriquer.sh`, puis `bash _outils/java/fabriquer.sh`, et relancer ce contrôle.
+
+### Des ordres pour MongoDB et Redis (cours NoSQL)
+
+La page charge `carnet.js` (les données du cours), `../nosql.js`, puis `../atelier.js`. Avec `nosql: { … }`, les fichiers sont des ordres, et la page répond comme les vraies bases. Le nom du fichier dit qui parle :
+
+| Fichier | Ce qu'il contient |
+| --- | --- |
+| `mongosh` | des ordres de mongosh. Une suite s'écrit `find(…).sort(…)`, jamais une ligne qui commence par un point : le vrai mongosh ne la lirait pas |
+| `redis-cli` | une commande par ligne. `# …` est un commentaire, `Nour> SUBSCRIBE alertes` se passe dans la fenêtre de Nour, `(attendre 61)` fait avancer l'horloge |
+| `app.js`, et ses voisins | un programme Node, avec les paquets `mongodb` et `redis`, `node:crypto` (`randomUUID`) et `node:timers/promises` |
+| `*.java` | un `record` annoté `@Document`, une interface qui étend `MongoRepository`, et des appels `montrer(observations.…)`. La page traduit le nom de chaque méthode, `@Query` et `@Update`. Le reste du Java n'est pas lu |
+
+| Réglage de `nosql` | Ce que c'est |
+| --- | --- |
+| `donnees` | `"carnet"` (sans rien dire), `"vide"`, `"mesures"` (1 440 températures), `"carnet+mesures"`, ou `{ collection: […] }` |
+| `avant`, `redis` | des ordres mongosh, des commandes Redis, joués en silence avant ceux de l'élève |
+| `maintenant` | l'heure qu'il est : `"2026-11-08T09:00"` |
+| `lenteurs` | `{ mongo: 40, redis: 1 }`, en millisecondes, pour montrer ce qu'un cache fait gagner |
+| `erreur: true` | la solution a le droit d'afficher une erreur |
+
+Un but est `["ce qu'on doit voir", e => …]`. `e.trouve(db => db.observations.find({ … }).sort({ … }), 2)` : l'une des réponses de l'élève est celle de cette requête ; le numéro sert au message, et la requête est rejouée sur un second carnet, mélangé, pour démasquer une réponse recopiée. L'ordre des documents ne compte que si la requête attendue trie. `e.db` : la base, comme dans mongosh. `e.redis("GET", "a")`. `e.valeurs`, `e.ordres`, `e.sortie`, `e.code("mongosh")`. Pour un programme : `await e.importer("depot.js")`, `e.pilote()` (la base, par le pilote), `await e.redisNode()`, `await e.attendre(60)`, `e.dormir(20)`, `e.appels("mongo")`, `e.compte("observations", { … })`.
+
+**Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"nosql":{…}}'>` : un `<pre class="pseudo" data-f="mongosh">` par fichier, puis `<div class="at-vu at-java at-nosql" data-dit="…">` avec la réponse, une fois pour un écran large (`at-terminal bd-large`), une fois pour un téléphone (`bd-etroit`). `data-panne` annonce une erreur voulue.
+
+`node _verify_nosql.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node puis dans Chrome. `--vrai` rejoue exemples et solutions dans le vrai MongoDB, le vrai Redis et leurs vrais pilotes, avec Docker, puis des centaines d'ordres (`_outils/nosql/essais-mongo.txt`, `essais-redis.txt`). `--java` : la leçon 20, dans un vrai Spring. Ajouter un ordre que la page ne connaissait pas, c'est donc ajouter sa ligne dans ces fichiers.
+
+### Un cluster Kubernetes (cours Cloud et Kubernetes)
+
+La page charge `../kube.js`, puis `../atelier.js`. Avec `kube: { … }`, les fichiers `*.yaml` sont des objets, le fichier `terminal` est une suite de commandes, et la page répond comme un cluster `kind` de trois machines, nommé `quai`. Trois images seulement : `billetterie` (1.0, 1.1, et 1.2 qui s'arrête sans `PRIX`), `redis:8`, `busybox:1.37`. La billetterie est un vrai programme, `cours-kubernetes/billetterie.mjs`, que la page exécute tel quel ; après l'avoir changé : `node _verify_kube.js --ecrire`.
+
+Le temps est celui de la leçon. Entre deux commandes, la page attend que le cluster se calme, sauf avant `sleep`, `-w`, `rollout status` et `wait`, et juste après un `sleep` : on a choisi son moment.
+
+| Réglage de `kube` | Ce que c'est |
+| --- | --- |
+| `avant`, `caches` | des commandes jouées en silence avant celles de l'élève, et des fichiers qu'il ne voit pas |
+| `maintenant` | l'heure qu'il est : `"2027-06-05T09:55+02:00"` |
+| `charge` | une foule : `{ service: "billetterie", par: [[0, 10], [60, 400]] }`, soit 400 demandes par seconde à partir de la soixantième. Elle est calculée par la page : un vrai cluster ne la rejoue pas |
+| `erreur: true`, `sansConseil: true` | la solution a le droit d'afficher une erreur, ou un conseil |
+| `vue: false` | ne pas dessiner le port sous la réponse |
+| `hasard: true` | un vrai cluster ne répond pas toujours pareil ici : la comparaison joue l'exemple sans exiger la même réponse |
+| `{ fiche: "reponses.yaml" }`, `{ machine: "machine.yaml" }` | sans cluster : des réponses en YAML, ou une machine qui démarre avec cloud-init |
+
+Un but est `["ce qu'on doit voir", e => …]`. `e.prets("app=billetterie")` est un nombre, `e.pods(…)` et `e.objets("pvc")` des listes, `e.objet("deployment", "billetterie")` un objet. Mieux vaut essayer que lire le fichier : `await e.demander("http://billetterie/")` depuis un pod, `await e.visiter("/", "billets.exemple")` par la porte, `await e.charger("billetterie", 300, 60)` pour une foule (elle rend `perdues`), `e.debrancher("quai-worker")`, `await e.jouer("kubectl …")`, `await e.attendre(30)`. Le reste est en tête de `kube.js`.
+
+**Dans la théorie**, un exemple est `<div class="exemple" data-regle='{"kube":{…}}'>` : un `<pre class="pseudo" data-f="pod.yaml">` par fichier, puis `<div class="at-vu at-java at-kube" data-dit="…">` avec la réponse, et parfois `<figure class="kb-port">`, le port dessiné.
+
+`node _verify_kube.js 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne sans un conseil, dans Node puis dans Chrome. `--vrai` tape exemples et solutions dans un vrai cluster de trois machines, que `kind` démarre dans Docker, puis les suites de commandes de `_outils/kube/essais/` ; ce qui touche aux machines ou à tout le cluster se joue à part, avec `--machines` (les leçons), `--essais` et `--pannes` (ce qui en arrête une). Ce qui diffère est rejoué une fois : un vrai cluster a ses hasards. Ajouter une commande que la page ne connaissait pas, c'est donc l'ajouter aussi dans un de ces essais. `--cloud-init` fait relire les fichiers de la leçon 3 par le vrai cloud-init. Changer de version de Kubernetes : les numéros en tête de `_outils/kube/banc.js`, la liste des champs avec `_outils/kube/champs.js`, puis `--vrai`, qui dira ce qui a bougé.
+
+### Un site à examiner, puis à réparer (cours Hacking éthique)
+
+La page charge `bagavelle.js`, `../audit.js`, puis `../atelier.js`. Avec `audit: { … }`, les fichiers de l'exercice remplacent ceux du site, le site démarre (`node serveur.js`, sur le port 3000), et le fichier `terminal` est une suite de commandes : le petit Bash de `terminal.js`, avec `curl`, `node`, `npm` et `sha256sum`. L'élève a aussi un petit navigateur, qui garde ses cookies.
+
+**Le site est du vrai code**, dans `cours-hacking/bagavelle/`. Chaque leçon le reçoit tel que les leçons d'avant l'ont réparé. Après avoir changé le site ou une solution : `node _verify_audit.js --ecrire`. Il refait aussi `bagavelle.zip`, le site tel qu'on l'a reçu, que l'élève peut emporter. Il y garde toutes ses failles : il n'écoute donc que `127.0.0.1`.
+
+**Ce que ce cours s'interdit** : ni programme malveillant, ni attaque prête à l'emploi, ni fausse page de connexion. Une faille se prouve avec deux comptes d'essai et un témoin sans danger (une apostrophe, un mot en gras, un fichier déjà public), puis se répare. Aucune donnée réelle, et des noms de domaine en `.example`.
+
+| Réglage de `audit` | Ce que c'est |
+| --- | --- |
+| `lecon: 0` | le site tel qu'on l'a reçu, au lieu de celui du début de la leçon |
+| `caches`, `binaires` | des fichiers que l'élève ne voit pas, et des images, en base64 |
+| `page`, `dabord: "terminal"` | la page ouverte d'abord, et le volet montré en premier |
+| `voisins` | d'autres machines : `{ "photos.example": { "/a.png": [200, { "Content-Type": "image/png" }, "…"], "/lente": null } }`. `null` ne répond jamais |
+| `avant: 0` | un deuxième site pour les objectifs, tel qu'on l'a reçu : `e.jadis()`, `e.avant["factures.js"]`, `e.avec({ "factures.js": … })` |
+| `sql: true` | `node:sqlite` répond, avec le SQLite des exercices d'écriture, téléchargé au premier essai |
+| `sansSite: true`, `base: {}` | pas de serveur, ou pas de fichiers du site |
+| `registre`, `avis`, `installe` | des paquets npm inventés : voir en tête d'`audit-rapport.js` |
+| `garder: false` | la solution ne sert pas aux leçons suivantes |
+| `{ fiche: "notes.txt", montrer: r => "…" }` | sans site : des réponses, « clé : valeur ». `CVSS(vecteur)` rend la note |
+
+Un but est `["ce qu'on doit voir", async e => …]`, joué sur un site tout neuf. Mieux vaut essayer que lire le code : `await e.demander("GET /factures/119", { avec: "alba" })` rend `code`, `texte`, `entetes`, `vers` et `duree` ; `await e.entrer("ines")` rend un visiteur connecté, qui sait `voir`, `poster` et `remplir` un formulaire ; `await e.attendre(900)` fait passer un quart d'heure ; `await e.taper("…")` tape une commande ; `e.tirages()` et `e.ordres()` disent ce que le code a demandé au hasard, à scrypt et à la base. Une erreur lancée par un but s'affiche à côté de lui. Le reste est en tête d'`audit.js`.
+
+`node _verify_audit.js 15` refait la leçon 15 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne, dans Node puis dans Chrome (`HORS_LIGNE=1` sans connexion). `--vrai` lance le même site avec le vrai Node et le vrai Express, compare chaque réponse, et pose les mêmes buts à ce vrai site. C'est lui qui a trouvé que Node range déjà la prise réseau dans `req.client` : sans lui, la leçon 13 aurait enseigné une faille.
 
 ---
 

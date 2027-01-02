@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 21</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 21,
+  title: "Écrire sans réseau",
+  subtitle: "Une boîte d'envoi : noter tout de suite, envoyer quand on peut, et jamais deux fois.",
+  theory: `
+<h3>1. « Chez Hassan, c'est fermé »</h3>
+<p>Lila est devant l'atelier de Hassan. Un papier sur la porte : « fermé pour travaux ». Elle veut le signaler, pour éviter le détour aux autres. Pas de réseau. L'application dit « Erreur », et efface son message. Elle ne recommencera pas.</p>
+<p>Lire sans réseau, c'était la leçon 20. Écrire, c'est plus délicat : il ne faut <strong>ni perdre</strong> le message, <strong>ni l'envoyer deux fois</strong>.</p>
+
+<h3>2. La boîte d'envoi</h3>
+<p>Comme une boîte aux lettres : on y dépose la lettre, et le facteur passe quand il peut. Le message est d'abord écrit dans le téléphone. Ensuite seulement, on essaie de l'envoyer.</p>
+<pre class="pseudo">const lire = () => JSON.parse(localStorage.getItem("envois") ?? "[]");   // la boîte, une liste
+const garder = (L) => localStorage.setItem("envois", JSON.stringify(L)); // remise dans le téléphone
+garder([...lire(), message]);                                            // 1. déposer
+envoyer();                                                               // 2. essayer</pre>
+<p><code>localStorage</code> ne range que du texte : d'où <code>JSON.stringify</code> pour y mettre une liste, et <code>JSON.parse</code> pour la relire. Pour de gros volumes, ou des photos, on prendrait <code>IndexedDB</code>, la vraie base de données du navigateur.</p>
+
+<h3>3. Le passage du facteur</h3>
+<p>On prend les messages un par un. Celui qui est bien arrivé quitte la boîte. Au premier échec, on s'arrête : on repassera.</p>
+<pre class="pseudo">async function envoyer() {
+  for (const m of lire()) {
+    const r = await fetch("/api/signalements", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(m) }).catch(() => null);
+    if (!r?.ok) return;                                  // pas arrivé : il reste, on repassera
+    garder(lire().filter((x) => x.cle !== m.cle));       // arrivé : il quitte la boîte
+  }
+}
+addEventListener("online", envoyer);                     // le réseau revient
+envoyer();                                               // et à chaque ouverture de l'application</pre>
+
+<h3>4. Jamais deux fois</h3>
+<p>Voici le cas sournois. Le message arrive au serveur, il est enregistré, et la réponse se perd dans le tunnel. Pour le téléphone, c'est un échec : il recommencera. Le serveur aura deux signalements.</p>
+<p>La solution tient en un mot : une <strong>clé</strong>, fabriquée au moment où Lila écrit, et envoyée avec le message, à chaque essai la même. Le serveur refuse une clé qu'il a déjà vue.</p>
+<pre class="pseudo">const message = {
+  cle: crypto.randomUUID(),        // "3b2f…" : unique au monde, fabriquée une seule fois
+  reparateur: 2,
+  texte: "Fermé pour travaux"
+};</pre>
+<p>Et en Java, la table refuse les doublons d'elle-même :</p>
+<pre class="pseudo">ALTER TABLE signalement ADD UNIQUE (cle);           -- la base refuse une clé déjà vue
+if (signalements.existsByCle(m.cle())) {
+  return ResponseEntity.ok().build();               // déjà reçu : tout va bien, le téléphone peut l'oublier
+}</pre>
+<p>Certains serveurs répondent plutôt 409, « déjà pris ». Pour le téléphone, c'est la même bonne nouvelle : le message est arrivé.</p>
+
+<h3>5. Dire la vérité à Lila</h3>
+<p>« Envoyé ! » serait un mensonge. « Erreur » aussi. Il y a un troisième état :</p>
+<div class="exemple" data-regle='{"telephone":{"hauteur":190,"commandes":"reseau"},"serveur":{"signalements":[]}}'>
+<p class="at-nom">index.html, dans &lt;body></p><pre class="pseudo" data-f="index.html" data-tout="&lt;!DOCTYPE html&gt;
+&lt;html lang=&quot;fr&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;Roue Libre&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;roue-libre.css&quot;&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;button class=&quot;principal&quot;&gt;C'est fermé&lt;/button&gt;
+  &lt;p role=&quot;status&quot;&gt;&lt;/p&gt;
+  &lt;script src=&quot;app.js&quot;&gt;&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+">&lt;button class="principal"&gt;C'est fermé&lt;/button&gt;
+&lt;p role="status"&gt;&lt;/p&gt;</pre>
+<p class="at-nom">app.js</p><pre class="pseudo" data-f="app.js">const phrase = document.querySelector("p");
+
+document.querySelector("button").addEventListener("click", async () =&gt; {
+  const r = await fetch("/api/signalements", { method: "POST", body: '{"texte":"fermé"}' }).catch(() =&gt; null);
+  phrase.textContent = r?.ok ? "Merci, c'est signalé."                         // arrivé
+    : "C'est noté. Je l'enverrai dès que tu auras du réseau.";                 // gardé, pas encore parti
+});</pre>
+<div class="at-vif" data-dit="Sans réseau" data-gestes='[["reseau","coupé"],["clic","C&#39;est fermé"]]'></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>6. Et si l'application est fermée ?</h3>
+<p>Chrome, sur Android, sait réveiller le service worker quand le réseau revient, même application fermée : c'est le <em>Background Sync</em>. L'iPhone et Firefox ne le font pas. La boîte d'envoi, elle, marche partout, à la prochaine ouverture. Commence par elle.</p>`,
+  exercises: [
+    { type: "qcm", q: "Quel est le premier geste quand Lila appuie sur « Signaler » ?", opts: ["Écrire le message dans le téléphone", "L'envoyer au serveur", "Vérifier le réseau, et refuser s'il est coupé", "Vider le formulaire"], a: 0, exp: "On note, puis on essaie." },
+    { type: "qcm", q: "Pourquoi <code>JSON.stringify</code> avant <code>localStorage.setItem</code> ?", opts: ["Il ne range que du texte", "Pour cacher le message aux curieux", "Pour le raccourcir", "Le serveur le demande"], a: 0, exp: "Et <code>JSON.parse</code> pour relire." },
+    { type: "qcm", q: "Quand un message quitte-t-il la boîte ?", opts: ["Quand le serveur a dit oui", "Dès qu'il est parti", "Au bout d'une heure, arrivé ou non", "Quand Lila ferme l'application"], a: 0, exp: "Pas avant." },
+    { type: "qcm", q: "Le message est arrivé, mais la réponse s'est perdue. Que croit le téléphone ?", opts: ["Que c'est un échec", "Que c'est réussi", "Que le serveur est en vacances", "Rien, il a déjà oublié"], a: 0, exp: "Il recommencera : d'où la clé." },
+    { type: "input", q: "La fonction qui fabrique une clé unique : <code>crypto.random______()</code>", a: ["UUID"], ph: "quatre lettres", exp: "« 3b2f9c… »." },
+    { type: "qcm", q: "Quand fabriquer cette clé ?", opts: ["Une fois, au moment où l'on écrit", "À chaque essai d'envoi, pour être sûr", "Dans le serveur", "Quand le réseau revient"], a: 0, exp: "Sinon chaque essai paraît nouveau." },
+    { type: "qcm", q: "Que fait le serveur d'une clé qu'il connaît déjà ?", opts: ["Il répond que tout va bien, sans rien ajouter", "Il ajoute un signalement", "Il efface le premier", "Il bloque le téléphone"], a: 0, exp: "Ou 409 : « déjà reçu »." },
+    { type: "vf", q: "Pour le téléphone, une réponse 409 « déjà reçu » est une bonne nouvelle.", a: true, exp: "Le message est arrivé : il peut quitter la boîte." },
+    { type: "qcm", q: "Sans réseau, quelle phrase est juste ?", opts: ["« C'est noté, je l'enverrai plus tard »", "« Envoyé ! »", "« Erreur réseau : votre message n'a pas pu être transmis »", "Aucune"], a: 0, exp: "Le troisième état." },
+    { type: "qcm", q: "Quand essayer d'envoyer la boîte ?", opts: ["Au retour du réseau, et à chaque ouverture", "Une seule fois", "Toutes les secondes, jusqu'à ce que ça passe", "La nuit, quand le serveur est libre"], a: 0, exp: "Et juste après l'écriture." },
+    { type: "vf", q: "Le Background Sync marche sur iPhone.", a: false, exp: "Seulement Chrome et ses cousins. La boîte d'envoi, partout." },
+    { type: "qcm", q: "Au premier échec, faut-il essayer les messages suivants ?", opts: ["Non, on repassera", "Oui, tous, pour gagner du temps au retour du réseau", "Oui, dans l'ordre inverse", "Oui, en les regroupant"], a: 0, exp: "Si l'un ne passe pas, les autres non plus." },
+    { type: "input", q: "L'événement du retour du réseau : <code>addEventListener(\"______\", envoyer)</code>", a: ["online"], ph: "six lettres", exp: "Comme à la leçon 17." },
+    { type: "qcm", q: "Pour des photos, que choisir plutôt que <code>localStorage</code> ?", opts: ["<code>IndexedDB</code>", "Un très long texte", "Le service worker, qui garde tout en mémoire", "Un cookie"], a: 0, exp: "La vraie base de données du navigateur." },
+    { type: "vf", q: "Il est plus sûr que ce soit la base, avec <code>UNIQUE</code>, qui refuse les doublons.", a: true, exp: "Deux demandes au même instant : seule la base tranche à coup sûr." }
+  ],
+  final: {
+    title: "Exercice final — Trois fois fermé",
+    intro: `<p>Le lendemain, Hassan a trois signalements identiques, à la même minute, du même téléphone. Lila jure n'avoir touché le bouton qu'une fois. Voici l'envoi de Noé :</p>
+<pre class="pseudo">for (const m of lire()) {
+  await fetch("/api/signalements", { method: "POST", body: JSON.stringify({ ...m, cle: crypto.randomUUID() }) });
+}
+garder([]);</pre>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi trois ?", opts: ["Une nouvelle clé à chaque essai", "Lila a menti", "Hassan a rechargé sa page trois fois ce matin-là", "Le serveur est trop rapide"], a: 0, exp: "Pour le serveur, trois messages différents." },
+      { type: "qcm", q: "Où fabriquer la clé ?", opts: ["Quand Lila touche le bouton", "Dans la boucle, mais une fois sur deux", "Dans le serveur, à l'arrivée du message", "Dans la base"], a: 0, exp: "Elle voyage ensuite avec le message." },
+      { type: "qcm", q: "Le serveur est en panne pendant cette boucle. Que devient la boîte ?", opts: ["Elle est vidée, et les messages sont perdus", "Elle est gardée", "Elle double de taille à chaque passage", "Elle part chez Margaux"], a: 0, exp: "<code>garder([])</code> n'attend aucune réponse positive." },
+      { type: "vf", q: "<code>fetch</code> seul, sans regarder <code>r.ok</code>, ne dit pas si le message est enregistré.", a: true, exp: "Un 500 ne lance aucune erreur." },
+      { type: "input", q: "Pour ôter un seul message de la boîte : <code>lire().______((x) => x.cle !== m.cle)</code>", a: ["filter"], ph: "six lettres", exp: "Tous, sauf lui." }
+    ],
+    solution: `<pre class="pseudo">bouton.addEventListener("click", () => {
+  garder([...lire(), { cle: crypto.randomUUID(), texte: champ.value }]);   // la clé naît ici, une fois
+  envoyer();
+});
+// et dans la boucle :
+if (!r || !(r.ok || r.status === 409)) return;     // ni reçu, ni déjà reçu : on garde tout
+garder(lire().filter((x) => x.cle !== m.cle));     // reçu : celui-là seulement</pre>`
+  }
+};
+</script>
+<script src="../web.js"></script>
+<script src="../telephone.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "téléphone",
+  items: [
+    { id: "mobile-21-1", title: "La boîte d'envoi", level: 3,
+      statement: `Complète <code>app.js</code> :
+<br>• « Signaler » note le message dans <code>localStorage</code>, sous le nom <code>envois</code>, avec une clé fabriquée une seule fois, puis essaie de l'envoyer à <code>/api/signalements</code> ;
+<br>• arrivé : « Merci, c'est signalé. » ; sinon : « C'est noté. Je l'enverrai plus tard. » ;
+<br>• la boîte repart au retour du réseau, et à l'ouverture de la page ;
+<br>• un message ne quitte la boîte que si le serveur dit oui, ou 409 (« déjà reçu »).`,
+      atelier: { depart: { "app.js": `const champ = document.querySelector("#texte");
+const phrase = document.querySelector("#phrase");
+
+const lire = () => JSON.parse(localStorage.getItem("envois") ?? "[]");
+const garder = (L) => localStorage.setItem("envois", JSON.stringify(L));
+
+// rend vrai si la boîte est vide à la fin
+async function envoyer() {
+  return false;
+}
+
+document.querySelector("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+});
+`, "index.html": `<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Roue Libre</title>
+  <link rel="stylesheet" href="roue-libre.css">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h1>Chez Hassan</h1>
+  <form>
+    <label>Que se passe-t-il ? <input id="texte" enterkeyhint="send" required></label>
+    <button class="principal">Signaler</button>
+  </form>
+  <p id="phrase" role="status"></p>
+  <script src="app.js"><\/script>
+</body>
+</html>
+`, "style.css": `#phrase { min-height: 3em; margin-top: 12px; }
+` }, lecture: ["index.html","style.css"], telephone: { commandes: 'reseau' }, serveur: { signalements: [] }, reglages: { unique: 'cle' },
+        buts: [
+          ["Avec du réseau : le serveur l'a, la boîte est vide, « Merci, c'est signalé. »", async e => { await e.ecrire("Que se passe-t-il ?", "Fermé pour travaux"); await e.clic("Signaler"); const D = e.serveur.donnees.signalements; return D.length === 1 && D[0].texte === "Fermé pour travaux" && !!D[0].cle && e.memoire().envois === "[]" && e.texte("#phrase") === "Merci, c'est signalé."; }],
+          ["Sans réseau : rien n'est perdu, et la page ne ment pas", async e => { await e.reseau("coupé"); await e.ecrire("Que se passe-t-il ?", "Fermé"); await e.clic("Signaler"); return JSON.parse(e.memoire().envois).length === 1 && e.texte("#phrase") === "C'est noté. Je l'enverrai plus tard."; }],
+          ["Le réseau revient : le message part tout seul, une seule fois", async e => { await e.reseau("coupé"); await e.ecrire("Que se passe-t-il ?", "Fermé"); await e.clic("Signaler"); await e.reseau("bon"); await e.attendre(500); return e.serveur.donnees.signalements.length === 1 && e.memoire().envois === "[]"; }],
+          ["Page fermée entre-temps : il part à la prochaine ouverture", async e => { e.serveur.panne = 503; await e.ecrire("Que se passe-t-il ?", "Fermé"); await e.clic("Signaler"); const garde = JSON.parse(e.memoire().envois).length === 1; e.serveur.panne = 0; await e.recharger(); await e.attendre(500); return garde && e.serveur.donnees.signalements.length === 1; }],
+          ["La réponse s'est perdue en route : le deuxième essai ne crée pas de doublon, et vide la boîte", async e => { await e.reseau("coupé"); await e.ecrire("Que se passe-t-il ?", "Fermé"); await e.clic("Signaler"); e.serveur.donnees.signalements.push({ id: 1, ...JSON.parse(e.memoire().envois)[0] }); await e.reseau("bon"); await e.attendre(500); return e.serveur.donnees.signalements.length === 1 && e.memoire().envois === "[]"; }],
+          ["Deux messages en attente partent tous les deux", async e => { await e.reseau("coupé"); for (const t of ["Fermé", "Ouvre lundi"]) { await e.ecrire("Que se passe-t-il ?", t); await e.clic("Signaler"); } await e.reseau("bon"); await e.attendre(800); return e.serveur.donnees.signalements.map(s => s.texte).join() === "Fermé,Ouvre lundi"; }]
+        ],
+        faux: [
+          ["app.js", "body: JSON.stringify(m)", "body: JSON.stringify({ ...m, cle: crypto.randomUUID() })"],
+          ["app.js", "r.ok || r.status === 409", "r.ok"],
+          ["app.js", "    if (!r || !(r.ok || r.status === 409)) return false;\n", ""],
+          ["app.js", "addEventListener(\"online\", envoyer);\n", ""],
+          ["app.js", "    garder(lire().filter((x) => x.cle !== m.cle));\n", ""]
+        ] },
+      solution: { "app.js": `const champ = document.querySelector("#texte");
+const phrase = document.querySelector("#phrase");
+
+const lire = () => JSON.parse(localStorage.getItem("envois") ?? "[]");
+const garder = (L) => localStorage.setItem("envois", JSON.stringify(L));
+
+// rend vrai si la boîte est vide à la fin
+async function envoyer() {
+  for (const m of lire()) {
+    const r = await fetch("/api/signalements", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(m)
+    }).catch(() => null);
+    if (!r || !(r.ok || r.status === 409)) return false;
+    garder(lire().filter((x) => x.cle !== m.cle));
+  }
+  return true;
+}
+
+document.querySelector("form").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  garder([...lire(), { cle: crypto.randomUUID(), texte: champ.value }]);
+  champ.value = "";
+  phrase.textContent = await envoyer() ? "Merci, c'est signalé." : "C'est noté. Je l'enverrai plus tard.";
+});
+
+addEventListener("online", envoyer);
+envoyer();
+` },
+      hints: ["Dans l'écouteur : <code>garder([...lire(), { cle: crypto.randomUUID(), texte: champ.value }])</code>, puis <code>await envoyer()</code>.","<code>envoyer</code> : une boucle <code>for (const m of lire())</code>, un <code>fetch</code> en POST avec <code>.catch(() => null)</code>, et <code>return false</code> au premier échec.","Après un oui ou un 409 : <code>garder(lire().filter((x) => x.cle !== m.cle))</code>. Enfin, <code>addEventListener(\"online\", envoyer)</code>, et un premier <code>envoyer()</code> au démarrage."],
+      checklist: ["Où la clé est-elle fabriquée, et combien de fois ?","Que devient le message si le serveur répond 500 ?","La page dit-elle toujours la vérité ?"],
+      vrai: {"etapes":["Ajoute une boîte d'envoi à ta page, et une colonne <code>cle</code>, unique, à ta table.","En mode avion, envoie deux messages. Ferme l'application. Rétablis le réseau, rouvre-la.","Regarde la table : combien de lignes ?"],"voir":"deux lignes, ni plus, ni moins."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>

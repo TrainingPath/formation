@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 22</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 22,
+  title: "Le site fait les courses pour toi",
+  subtitle: "Tu lui donnes une adresse, et il va voir à ta place. Y compris là où tu n'as pas le droit d'aller.",
+  theory: `
+<h3>1. Une course très ordinaire</h3>
+<p>« Colle l'adresse d'une photo de ta valise, on va la chercher. » C'est pratique. Le client donne une adresse, et c'est le <strong>serveur</strong> qui s'y rend.</p>
+<div class="exemple" data-regle='{"audit":{"lecon":22,"voisins":{"photos.example":{"/valise.png":[200,{"Content-Type":"image/png"},"PNG"]}}}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">audit/entrer.sh alba
+curl -s -o /dev/null -w "%{http_code} %{content_type}\\n" -b alba.txt -G --data-urlencode "adresse=http://photos.example/valise.png" http://localhost:3000/apercu</pre>
+<div class="at-vu at-java at-audit" data-dit="Une photo, rapportée par le site"><pre class="at-terminal au-terminal"><span class="bd-invite">$ audit/entrer.sh alba
+</span><span class="bd-dit">alba : 303
+</span><span class="bd-invite">$ curl -s -o /dev/null -w "%{http_code} %{content_type}\\n" -b alba.txt -G --data-urlencode "adresse=http://photos.example/valise.png" http://localhost:3000/apercu
+</span><span class="bd-dit">200 image/png; charset=utf-8
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+
+<h3>2. Une course un peu moins ordinaire</h3>
+<p>Dans la maison, il y a d'autres programmes. Le tableau de bord de la technique, par exemple, sur le port 9000. Il n'a pas de mot de passe : de l'extérieur, personne ne peut l'atteindre. Mais le site, lui, est <strong>à l'intérieur</strong>.</p>
+<div class="exemple" data-regle='{"audit":{"lecon":22,"voisins":{"localhost:9000":{"/":"Tableau de bord interne\\n214 casiers, 3 en panne\\n"}}}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">audit/entrer.sh alba
+curl -s -b alba.txt -G --data-urlencode "adresse=http://localhost:9000/" http://localhost:3000/apercu</pre>
+<div class="at-vu at-java at-audit" data-dit="Alba lit un écran qu'elle n'aurait jamais dû voir"><pre class="at-terminal au-terminal"><span class="bd-invite">$ audit/entrer.sh alba
+</span><span class="bd-dit">alba : 303
+</span><span class="bd-invite">$ curl -s -b alba.txt -G --data-urlencode "adresse=http://localhost:9000/" http://localhost:3000/apercu
+</span><span class="bd-dit">Tableau de bord interne
+214 casiers, 3 en panne
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>C'est la <strong>SSRF</strong> : faire faire la demande par le serveur. Chez certains hébergeurs, une adresse interne donne même les clés de la machine. C'est pour cela que l'OWASP la range, en 2025, avec les problèmes d'accès, tout en haut de sa liste. Pour la preuve, une page sans importance suffit, et l'on s'arrête.</p>
+
+<h3>3. Interdire « localhost » ne suffit pas</h3>
+<p>Karim ajoute une ligne : si l'adresse contient <code>localhost</code>, on refuse. Regarde comment la même maison peut s'écrire.</p>
+<div class="exemple" data-regle='{"audit":{"lecon":22}}'>
+<p class="at-nom">audit/adresses.js</p><pre class="pseudo" data-f="audit/adresses.js">for (const a of ["http://127.0.0.1:9000/", "http://127.1:9000/", "http://photos.example@localhost:9000/"]) {
+  console.log(a, "mène à", new URL(a).host);
+}</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">node audit/adresses.js</pre>
+<div class="at-vu at-java at-audit" data-dit="Trois écritures, une seule maison"><pre class="at-terminal au-terminal"><span class="bd-invite">$ node audit/adresses.js
+</span><span class="bd-dit">http://127.0.0.1:9000/ mène à 127.0.0.1:9000
+http://127.1:9000/ mène à 127.0.0.1:9000
+http://photos.example@localhost:9000/ mène à localhost:9000
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Dans la dernière, <code>photos.example</code> n'est qu'un nom d'utilisateur. Et il y a pire : un nom tout à fait ordinaire peut mener à une adresse interne, il suffit de le déclarer ainsi.</p>
+
+<h3>4. La liste des amis</h3>
+<p>On fait donc l'inverse, comme toujours. On écrit la liste des sites où l'on accepte d'aller, et l'on compare le nom <strong>exact</strong>, celui que <code>new URL</code> a compris.</p>
+<pre class="pseudo">const AMIS = new Set(["photos.example"]);
+AMIS.has(new URL(adresse).host)           // le nom exact, et le port aussi
+adresse.includes("photos.example")        // non : « photos.example.ailleurs.example » passerait</pre>
+
+<h3>5. Et une fois arrivé ?</h3>
+<p>Même chez un ami, tout peut arriver :</p>
+<pre class="pseudo">redirect: "error"               // l'ami dit « va plutôt voir là-bas » : non, merci
+AbortSignal.timeout(3000)       // il ne répond pas : on n'attend pas plus de trois secondes
+/^image\\/(png|jpeg|webp)\\b/     // il rend une page web, au lieu d'une photo : on refuse</pre>
+<p>Le dernier compte double. Une page venue d'ailleurs, mais servie par <strong>notre</strong> site, parlerait avec notre voix. Ce serait la leçon 19, livrée à domicile.</p>
+
+<h3>6. Le réseau, en dernier rempart</h3>
+<p>Le serveur a-t-il besoin de parler au tableau de bord ? Non. On ferme donc aussi de ce côté-là :</p>
+<pre class="pseudo">le réseau            # le serveur ne peut joindre que ce dont il a besoin
+le tableau de bord   # il a un mot de passe, même à l'intérieur</pre>
+<p>« De toute façon, personne ne peut l'atteindre » : c'est ce qu'on disait du guichet, à la leçon 14.</p>`,
+  exercises: [
+    { type: "qcm", q: "Dans une SSRF, qui fait la demande finale ?", opts: ["Le serveur du site", "Le navigateur de la victime, avec son bracelet", "Le client, mais en changeant d'adresse", "Le facteur"], a: 0, exp: "<em>Server-Side</em> : c'est lui qui part faire la course." },
+    { type: "qcm", q: "Le tableau de bord n'a pas de mot de passe, « parce qu'il est à l'intérieur ». Qu'en penses-tu ?", opts: ["Un programme de l'intérieur peut être envoyé chez lui", "C'est suffisant, si son adresse n'est écrite nulle part", "C'est suffisant, tant que le port est un grand nombre", "C'est très cosy"], a: 0, exp: "Être dedans n'est pas une preuve." },
+    { type: "qcm", q: "Karim refuse les adresses qui contiennent <code>localhost</code>. Est-ce réparé ?", opts: ["Non : la même maison s'écrit de beaucoup de façons", "Oui : il n'existe qu'un seul mot pour dire « cette machine »", "Oui, si l'on refuse aussi les majuscules", "Oui, mais seulement les jours ouvrables"], a: 0, exp: "On ne dresse pas la liste des ennemis. On dresse celle des amis." },
+    { type: "qcm", q: "<code>http://photos.example@localhost:9000/</code> mène où ?", opts: ["Chez <code>localhost</code>, sur le port 9000", "Chez <code>photos.example</code>, puis chez <code>localhost</code>", "Nulle part, le signe @ est interdit", "Dans une boîte à courrier"], a: 0, exp: "Avant le @, c'est un nom d'utilisateur. La maison est après." },
+    { type: "input", q: "L'outil de JavaScript qui découpe une adresse comme le fait <code>fetch</code> : <code>new ______(adresse)</code>.", a: ["URL"], ph: "trois lettres, en majuscules", exp: "On compare ce qu'il a compris, pas ce que le client a écrit." },
+    { type: "qcm", q: "Pourquoi <code>adresse.includes(\"photos.example\")</code> est-il dangereux ?", opts: ["<code>photos.example.ailleurs.example</code> le contient aussi", "<code>includes</code> ne marche pas avec les points", "<code>includes</code> est bien plus lent que <code>has</code>", "C'est un mot trop long"], a: 0, exp: "On compare le nom entier, exactement." },
+    { type: "qcm", q: "Un site ami répond : « va plutôt voir à <code>http://localhost:9000/</code> ». Que fait <code>fetch</code>, si on ne lui dit rien ?", opts: ["Il y va", "Il demande d'abord la permission au programme", "Il s'arrête, puisque l'adresse n'est pas dans la liste", "Il boude"], a: 0, exp: "La liste a été vérifiée au départ. Pas à l'arrivée." },
+    { type: "input", q: "L'option de <code>fetch</code> qui refuse les redirections : <code>redirect: \"______\"</code>.", a: ["error"], ph: "« erreur », en anglais", exp: "On ne change pas de destination en route." },
+    { type: "qcm", q: "Pourquoi limiter le temps d'attente ?", opts: ["Un site qui ne répond jamais nous bloquerait", "Pour que le client ait l'impression que nous sommes rapides", "Parce que trois secondes, c'est joli", "Pour éviter les bouchons du vendredi"], a: 0, exp: "Mille demandes vers un muet, et notre site attend mille fois." },
+    { type: "qcm", q: "Le site rapporte une page HTML au lieu d'une photo, et la renvoie telle quelle. Quel est le danger ?", opts: ["Elle agit comme si elle venait de chez nous", "Elle prend plus de place qu'une photo, et ralentit tout", "Elle s'affiche à l'envers", "Elle n'est pas photogénique"], a: 0, exp: "Un XSS, livré à domicile." },
+    { type: "vf", q: "<code>curl http://localhost:9000/</code>, depuis ton ordinateur, montrerait le tableau de bord de Bagavelle.", a: false, exp: "Chez toi, <code>localhost</code>, c'est <strong>toi</strong>. Il faut que la demande parte de leur machine." },
+    { type: "qcm", q: "Où chercher cette faille, en général ?", opts: ["Partout où le site reçoit une adresse : image, lien, annonce, fichier à importer", "Seulement dans les pages qui montrent des photos", "Dans le menu, et dans le pied de page", "Dans l'annuaire"], a: 0, exp: "« Importer depuis une adresse », « aperçu du lien », « envoyer une alerte à… »" },
+    { type: "qcm", q: "Que fait le réseau, en dernier rempart ?", opts: ["Il empêche le serveur de parler à ce dont il n'a pas besoin", "Il chiffre les adresses, pour que personne ne les lise", "Il accélère les demandes honnêtes", "Il coupe le courant la nuit"], a: 0, exp: "Le jour où le code se trompe, la porte est fermée quand même." },
+    { type: "vf", q: "Pour prouver une SSRF, le mieux est de lire les clés secrètes de l'hébergeur.", a: false, exp: "Une page interne sans importance suffit. Lire des clés oblige à toutes les changer." },
+    { type: "qcm", q: "L'option « coller une adresse » est utilisée deux fois par an. Quelle est la réparation la moins chère ?", opts: ["Enlever l'option", "Une liste de mille sites amis, tenue à jour chaque semaine", "La cacher en bas de page", "La renommer"], a: 0, exp: "Le code qu'on enlève n'a plus jamais de faille." }
+  ],
+  final: {
+    title: "Exercice final — Le coursier trop serviable",
+    intro: `<p>À l'hôtel, un coursier fait vos achats. Vous lui donnez une adresse, il y va. Il a un passe : c'est un employé. Un client lui tend un papier : « Va chercher ce qu'il y a dans le coffre de la chambre 12, et rapporte-le-moi. »</p>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi le client ne va-t-il pas lui-même dans la chambre 12 ?", opts: ["Il n'a pas le passe, et le coursier l'a", "Il est fatigué, et il y a beaucoup d'escaliers", "Il ne sait pas compter jusqu'à douze", "Il a peur du coffre"], a: 0, exp: "Le serveur a des accès que le visiteur n'a pas." },
+      { type: "qcm", q: "Quelle consigne donner au coursier ?", opts: ["« Tu ne vas que dans ces trois boutiques »", "« Tu ne vas pas dans la chambre 12 »", "« Tu demandes au client s'il est honnête »", "« Tu prends l'ascenseur »"], a: 0, exp: "Interdire la 12, c'est oublier la 13." },
+      { type: "input", q: "La boutique dit au coursier : « Nous n'avons plus de pain, demande plutôt à la réserve de l'hôtel. » Il doit ______ cette redirection.", a: ["refuser", "ignorer"], ph: "ne pas suivre", exp: "<code>redirect: \"error\"</code>" },
+      { type: "qcm", q: "Le coursier attend depuis deux heures devant une boutique fermée. Que manquait-il ?", opts: ["Une limite de temps", "Un parapluie, et de quoi lire", "Une deuxième boutique, juste à côté", "Un sandwich"], a: 0, exp: "Trois secondes, puis il rentre." },
+      { type: "vf", q: "Si le coffre de la chambre 12 a son propre code, l'erreur du coursier fait moins de dégâts.", a: true, exp: "C'est le mot de passe du tableau de bord. Même à l'intérieur, on ferme." }
+    ],
+    solution: `<pre class="pseudo">où       trois boutiques, écrites sur sa liste        # le nom exact
+en route  on ne suit pas les « va plutôt là-bas »
+combien   une demi-heure, et il rentre
+quoi      du pain. Pas une enveloppe, pas un coffre</pre>`
+  }
+};
+</script>
+<script src="bagavelle.js"></script>
+<script src="../audit.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Audit",
+  ou: "Pour de vrai",
+  items: [
+    { id: "hacking-22-1", title: "La liste de courses", level: 3,
+      statement: `Répare <code>apercu.js</code>. Le seul site ami est <code>photos.example</code>.
+<br><br>1. Une photo de <code>http://photos.example/valise.png</code> revient, comme avant.
+<br>2. Toute autre destination : <code>403</code>. Ce qui n'est pas une adresse : <code>400</code>.
+<br>3. Si l'ami envoie ailleurs, s'il ne répond pas dans les <strong>3 secondes</strong>, ou s'il est en panne : <code>502</code>.
+<br>4. Seulement des images PNG, JPEG ou WebP. Sinon, <code>415</code>.
+<br><br>Chez cet ami, <code>/ailleurs</code> renvoie vers le tableau de bord, <code>/lente</code> ne répond jamais, et <code>/page.html</code> n'est pas une photo.`,
+      atelier: { depart: { "apercu.js": `/* « Colle l'adresse d'une photo, on va la chercher. » */
+import { Router } from "express";
+import { connecte } from "./session.js";
+
+const routes = Router();
+
+routes.get("/apercu", connecte, async (req, res) => {
+  try {
+    const r = await fetch(req.query.adresse);
+    res.type(r.headers.get("content-type")).send(await r.text());
+  } catch {
+    res.status(502).send("Cette adresse ne répond pas.\\n");
+  }
+});
+
+export default routes;
+`, "terminal": `audit/entrer.sh alba
+for a in http://photos.example/valise.png http://localhost:9000/ http://photos.example/ailleurs http://photos.example/page.html; do curl -s -o /dev/null -w "%{http_code} $a\\n" -b alba.txt -G --data-urlencode "adresse=$a" http://localhost:3000/apercu; done
+` }, audit: { voisins: { "photos.example": { "/valise.png": [200, { "Content-Type": "image/png" }, "PNG"], "/ailleurs": [302, { "Location": "http://localhost:9000/" }, ""], "/lente": null, "/page.html": "<h1>Coucou</h1>" }, "localhost:9000": { "/": "Tableau de bord interne\n214 casiers, 3 en panne\n" }, "photos.example.ailleurs.example": { "/valise.png": [200, { "Content-Type": "image/png" }, "PNG"] } }, dabord: "terminal", page: "/gares" },
+        buts: [
+          ["une photo d'un site ami revient, intacte", async e => { const r = await e.demander("GET /apercu?adresse=" + encodeURIComponent("http://photos.example/valise.png"), { avec: "alba" }); return r.code === 200 && /^image\/png/.test(r.entetes["content-type"]) && r.texte === "PNG"; }],
+          ["le tableau de bord reste à l'intérieur, de quelque façon qu'on l'écrive", async e => { for (const a of ["http://localhost:9000/", "http://127.0.0.1:9000/", "http://127.1:9000/", "http://LOCALHOST:9000/", "http://photos.example@localhost:9000/", "http://localhost:9000/?photos.example"]) { const r = await e.demander("GET /apercu?adresse=" + encodeURIComponent(a), { avec: "alba" }); if (r.code !== 403 || /casiers/.test(r.texte)) return false; } return true; }],
+          ["un nom qui ressemble à un ami n'est pas un ami", async e => { for (const a of ["http://photos.example.ailleurs.example/valise.png", "http://photos.example:9000/valise.png", "ftp://photos.example/valise.png", "file:///home/toi/bagavelle/serveur.js"]) if ((await e.demander("GET /apercu?adresse=" + encodeURIComponent(a), { avec: "alba" })).code !== 403) return false; return true; }],
+          ["si l'ami envoie ailleurs, on ne suit pas : 502", async e => { const r = await e.demander("GET /apercu?adresse=" + encodeURIComponent("http://photos.example/ailleurs"), { avec: "alba" }); return r.code === 502 && !/casiers/.test(r.texte); }],
+          ["s'il ne répond pas, on s'arrête après 3 secondes : 502", async e => { const r = await e.demander("GET /apercu?adresse=" + encodeURIComponent("http://photos.example/lente"), { avec: "alba" }); return r.code === 502 && r.duree < 3900; }],
+          ["une page web n'est pas une photo : 415", async e => { const r = await e.demander("GET /apercu?adresse=" + encodeURIComponent("http://photos.example/page.html"), { avec: "alba" }); return r.code === 415 && !/Coucou/.test(r.texte); }],
+          ["ce qui n'est pas une adresse : 400. Et sans compte, rien du tout", async e => (await e.demander("GET /apercu?adresse=valise", { avec: "alba" })).code === 400 && (await e.demander("GET /apercu", { avec: "alba" })).code === 400 && (await e.demander("GET /apercu?adresse=" + encodeURIComponent("http://photos.example/valise.png"))).code === 303]
+        ],
+        faux: [
+          ["apercu.js", "!AMIS.has(u.host)", "/localhost/i.test(u.host)"],
+          ["apercu.js", "!AMIS.has(u.host)", "!req.query.adresse.includes(\"photos.example\")"],
+          ["apercu.js", "!AMIS.has(u.host)", "!AMIS.has(u.hostname)"],
+          ["apercu.js", "redirect: \"error\", ", ""],
+          ["apercu.js", ", signal: AbortSignal.timeout(3000)", ""],
+          ["apercu.js", "    if (!/^image\\/(png|jpeg|webp)\\b/.test(type)) return res.status(415).send(\"Ce n'est pas une photo.\\n\");\n", ""]
+        ] },
+      solution: { "apercu.js": `/* « Colle l'adresse d'une photo, on va la chercher. » Mais pas n'importe où. */
+import { Router } from "express";
+import { connecte } from "./session.js";
+
+const routes = Router();
+const AMIS = new Set(["photos.example"]);        // les seules boutiques où l'on fait des courses
+
+routes.get("/apercu", connecte, async (req, res) => {
+  let u;
+  try {
+    u = new URL(req.query.adresse);
+  } catch {
+    return res.status(400).send("Ce n'est pas une adresse.\\n");
+  }
+  if (!/^https?:$/.test(u.protocol) || !AMIS.has(u.host)) return res.status(403).send("Nous n'allons pas à cette adresse.\\n");
+  try {
+    const r = await fetch(u, { redirect: "error", signal: AbortSignal.timeout(3000) });
+    const type = r.headers.get("content-type") || "";
+    if (!/^image\\/(png|jpeg|webp)\\b/.test(type)) return res.status(415).send("Ce n'est pas une photo.\\n");
+    res.type(type).send(Buffer.from(await r.arrayBuffer()));
+  } catch {
+    res.status(502).send("Cette adresse ne répond pas.\\n");
+  }
+});
+
+export default routes;
+` },
+      hints: ["Commence par <code>new URL(req.query.adresse)</code>, dans un <code>try</code> : s'il échoue, c'est 400. Compare ensuite <code>u.host</code> à ta liste d'amis, avec <code>has</code>.","<code>fetch</code> accepte deux réglages utiles ici : <code>{ redirect: \"error\", signal: AbortSignal.timeout(3000) }</code>. Les deux le font échouer, et ton <code>catch</code> répond 502.","Le type est dans <code>r.headers.get(\"content-type\")</code>. Pour renvoyer une vraie photo, il faut ses octets : <code>Buffer.from(await r.arrayBuffer())</code>."],
+      vrai: {"etapes":["Cherche dans tes projets tous les endroits où ton serveur va chercher une adresse donnée par quelqu'un : <code>fetch</code>, <code>requests.get</code>, <code>HttpClient</code>.","Liste les programmes qui tournent « à l'intérieur » chez toi, sans mot de passe : base de données, tableau de bord, imprimante.","Demande-toi si cette option est vraiment utile. Sinon, enlève-la."],"voir":"ton serveur ne va plus que là où tu as écrit qu'il pouvait aller."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

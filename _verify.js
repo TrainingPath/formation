@@ -15,7 +15,7 @@
               et l'énoncé doit donc dire les colonnes voulues (ordreLibre:true si aucun tri n'est demandé).
               Exercice qui modifie la base (CREATE, INSERT, UPDATE…) : query l'interroge APRÈS la réponse.
               Corrigé que SQLite ne sait pas jouer : runnable:false et moteur:"mysql" ou "postgresql".
-   - tableau, recherche, jql, workflow, message : les cours Trello et Jira (pratique.js), format dans _regles-ajout.md
+   - tableau, recherche, jql, workflow, message, maquette : exercices sans code (pratique.js), format dans _regles-ajout.md
    - atelier : du code et l'écran qu'il dessine (atelier.js), joué par _check_navigateur.js
    - autres : { solution:"…", atoi:{ cmd, expected } }  (la sortie annoncée à l'élève doit être la vraie)
    Contre-épreuve : une réponse vide ne doit jamais passer tous les tests d'un exercice. */
@@ -32,7 +32,7 @@ try { ECR = eval("(" + m[1] + ")"); } catch (e) { console.log(file, "END_VERIFY 
 
 let allOk = true;
 (ECR.items || []).forEach(function (x) {
-  if (x.tableau || x.recherche || x.jql || x.workflow || x.message) {
+  if (x.tableau || x.recherche || x.jql || x.workflow || x.message || x.maquette) {
     const r = require("./_verify_pratique.js")(x);
     if (r.length) { allOk = false; console.log(file, x.id, "END_VERIFY FAIL\n" + r.map(l => "  FAIL " + l).join("\n")); } else console.log(file, x.id, "END_VERIFY pass:1/1");
     return;

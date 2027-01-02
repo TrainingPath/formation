@@ -103,7 +103,7 @@ var Exercices = (function () {
     return true;
   }
 
-  const blocs = theorie => [...String(theorie).matchAll(/<pre[^>]*>([\s\S]*?)<\/pre>/g)].map(m => texte(m[1]).split("\n").filter(l => l.trim()));
+  const blocs = theorie => [...String(theorie).matchAll(/<pre(?![^>]*-texte)[^>]*>([\s\S]*?)<\/pre>/g)].map(m => texte(m[1]).split("\n").filter(l => l.trim()));
 
   /* Jamais deux fois le même exemple, ni la même explication : à relier, il n'y a qu'une réponse. */
   function uniques(P) {
@@ -254,10 +254,15 @@ var Exercices = (function () {
     return b;
   }
 
+  /* L'aide écrite dans une case se coupe au téléphone, et s'efface dès qu'on écrit : au-delà de vingt signes, elle passe au-dessus. */
+  function aide(champ, texte) {
+    if ((texte || "").length > 20) { champ.before(el("p", "aide-case", net(texte))); champ.placeholder = "Ta réponse…"; }
+  }
+
   function saisie(invite, valider) {
     const f = el("form", "saisie"), champ = el("input"), ok = el("button", "check", "Vérifier");
     Object.assign(champ, { type: "text", placeholder: invite, autocomplete: "off", spellcheck: false }); champ.setAttribute("aria-label", invite); champ.setAttribute("autocapitalize", "off");
-    f.append(champ, ok);
+    f.append(champ, ok); aide(champ, invite);
     f.addEventListener("submit", e => { e.preventDefault(); if (champ.value.trim() && valider(champ.value)) champ.disabled = ok.disabled = true; });
     return f;
   }
@@ -354,8 +359,8 @@ var Exercices = (function () {
     pre.classList.add("annote"); pre.textContent = "";
     const notes = [];
     lignes.forEach((l, i) => {
-      const c = C[i], code = el("span", "l"), x = el("span", "x");
-      code.textContent = c ? c[0].trimEnd() : l; code.style.setProperty("--retrait", l.search(/\S|$/)); if (c) { x.textContent = c[2]; notes.push(x); } else code.classList.add("seule");
+      const c = C[i], t = c ? c[0].trimEnd() : l, r = l.search(/\S|$/), code = el("span", "l"), x = el("span", "x");
+      code.append(el("span", "bord", net(t.slice(0, r + 1))), t.slice(r + 1)); code.style.setProperty("--retrait", r); if (c) { x.textContent = c[2].replace(/« /g, "«\u00a0").replace(/ ([»?!:;])/g, "\u00a0$1"); notes.push(x); } else code.classList.add("seule");
       pre.append(code, ...(c ? [x] : []), "\n");
     });
     if (nombre < 3) return;
@@ -394,6 +399,6 @@ var Exercices = (function () {
   /* Les données d'une autre leçon (échauffement, défi). Il faut un serveur : un fichier ouvert seul ne peut pas en lire un autre. */
   const lire = adresse => fetch(adresse).then(r => r.text()).then(h => new Function(h.match(/<script>\s*(var DAY = [\s\S]*?)<\/script>/)[1] + "; return DAY;")());
 
-  return { texte, nu, mots, lire, paires, gammes, compare, melange, annoter, el, net, bouton, question, relier, completer, ordre, memoire, carte, enchainer };
+  return { texte, nu, mots, lire, paires, gammes, compare, melange, annoter, el, net, bouton, aide, question, relier, completer, ordre, memoire, carte, enchainer };
 })();
 if (typeof module !== "undefined") module.exports = Exercices;

@@ -9924,3 +9924,143 @@ Dans « Spécialisations », après TypeScript. Fil rouge : le site d'une ludoth
 - Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 55 sur 55, trois fois. Safari a montré un défaut qu'aucun autre ne voyait : il ralentit à une seconde les minuteurs qui changent un écran hors de vue, et un exercice durait plus de trente secondes. Corrigé.
 - 1 176 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,26, aucun débordement après correction de la barre d'adresse.
 - La leçon 30 (serveur Java, relais, mise en ligne) a été suivie avec un vrai projet : `ng build`, nginx, rechargement d'une adresse profonde, dossier `dist`.
+
+## Un cours « Une application pour téléphone, avec le web » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Spécialisations », après Angular. Fil rouge : Roue Libre, l'application qui trouve un réparateur de vélos en pleine nuit, dans une ville inventée.
+
+- **Quatre semaines** : une page faite pour le pouce ; la position, la carte, les horaires et la garde ; le serveur Java, puis tout sans réseau, l'icône et les notifications ; la vie privée, la vitesse, l'accessibilité, la version Angular, les vrais téléphones et les magasins. La leçon 28 assemble le tout.
+- **`telephone.js`** (nouveau, sans réseau) : un téléphone d'essai. Le HTML, le CSS et le JavaScript y tournent pour de vrai ; le GPS et sa question, le réseau, l'horloge, les claviers, l'appel et le partage, le service worker et sa réserve, l'installation et les notifications y sont imités. Rien ne sort de la page. Il mesure aussi un contraste, et sait lire une page comme le ferait un lecteur d'écran. **`leaflet/`** : la vraie bibliothèque de cartes, 1.9.4, avec sa licence ; les cartes sont dessinées ici, aucune n'est demandée à OpenStreetMap. Le format est dans `_regles-ajout.md`, § 6.
+- Les écrans de la théorie ne sont pas des images : chaque téléphone marche, et s'allume quand on arrive dessus.
+- **Sources**, lues le 31 décembre 2026 : les données de compatibilité de MDN, les règles WCAG 2.2, le règlement des cartes d'OpenStreetMap, les tarifs et les conditions de Google et d'Apple. Les commandes d'Angular, de Capacitor et de Bubblewrap ont été lancées ou lues dans les outils eux-mêmes.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 29 ateliers. La bonne réponse est la plus longue dans 26 % des questions à choix.
+- **Le vrai Chrome refait les exercices** (`_verify_mobile.js`, nouveau) : un vrai serveur, un vrai service worker, le réseau coupé pour de bon. 97 buts atteints sur 97 ; 55 autres demandent un vrai téléphone (répondre à sa question, l'appel, le partage, l'installation, les notifications) et ne sont vérifiés que dans l'imitation. Les 88 noms que donne « Écouter la page » sont ceux de l'arbre d'accessibilité de Chrome. Trois pannes provoquées, trois vues.
+- Le code Java de la leçon 16 tourne dans un vrai Spring, sur un vrai MySQL, et répond comme le petit serveur des exercices (`_verify_mobile.js --java`, sur les machines de GitHub).
+- `_check_navigateur.js` allume chaque téléphone de la théorie. Trois pannes provoquées, trois vues. Le petit pilote de Chrome qu'il contenait est passé dans `_chrome.js`, pour servir aux deux contrôles.
+- La version Angular de la leçon 26 a été construite avec le vrai `ng build`, puis ouverte dans Chrome serveur éteint, et mise à jour : tout ce que dit la leçon s'est produit.
+- Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 29 sur 29, trois fois. Puis chaque solution rejouée dix fois, processeur quatre fois plus lent : 290 essais, aucun échec. Deux échecs de hasard, trouvés juste avant, sont corrigés.
+- 828 écrans mesurés, jusqu'à 320 pixels de large : contraste le plus bas 5,23, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, et l'arrivée d'une vraie notification.
+
+### Corrigé en passant, dans ce qui n'est pas encore en ligne
+
+- `.gitignore` écarte les `.txt` et les `.csv`. La liste à importer de la leçon 11 de Jira et les licences des bibliothèques d'Angular n'étaient donc pas dans le dépôt. Elles y sont, et `_coherence.js` vérifie maintenant qu'un fichier à télécharger existe.
+
+## Un cours « Patrons de conception et principes SOLID » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Analyse », après UML. Fil rouge : le Parc des Lanternes, un petit parc d'attractions inventé, dont la directrice a une nouvelle idée chaque lundi. Une seule question revient à chaque leçon : combien de classes faut-il rouvrir ?
+
+- **Quatre semaines** : les cinq principes SOLID et la composition ; les patrons de comportement (Itérateur, Stratégie, Observateur, Commande, État, Patron de méthode) ; ceux de création et de structure (Fabrique, Monteur, Singleton, Adaptateur, Décorateur, Façade, Mandataire, Composite) ; puis les couches et le dépôt, MVC, les patrons cachés dans Java, Spring et le navigateur, le vieux code à réparer, l'art de ne pas mettre de patron, et des choix à défendre devant un jury. Chaque patron est donné avec son problème **et son prix**.
+- **Du vrai Java dans la page** : `java.js` (nouveau) compile et lance des programmes de plusieurs fichiers, sans réseau, avec `java-moteur.js` (javac d'OpenJDK 25 et TeaVM, réunis en WebAssembly par le paquet `@live-codes/java-wasm`, licences dans `java-licences.txt`). Les messages du compilateur sont expliqués en français, et un bouton mène à la ligne fautive. Le moteur pèse 5,9 Mo, chargés au premier essai seulement. Avant de le choisir, un autre paquet a été essayé et écarté : il échouait sur du code ordinaire.
+- **La demande du lendemain** : presque chaque exercice finit par une classe que la page ajoute elle-même. Si le code est bien rangé, elle se branche sans rien rouvrir.
+- **`schema.js`** (nouveau) : un schéma de classes dessiné dans la leçon, depuis quelques lignes de texte. La classe nouvelle est en vert, la classe à rouvrir en rouge, et chaque schéma se lit aussi à voix haute.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 29 ateliers, 51 exemples, 20 schémas. La bonne réponse est la plus longue dans 21 % des questions à choix.
+- **Tout le Java refait deux fois** (`_verify_java.js`, nouveau) : par le vrai JDK, puis par le Java de la page, dans Chrome. Chaque exemple affiche ce que montre la leçon ; chaque départ perd, chacune des 124 fautes prévues perd, chaque solution gagne ; et les deux Java donnent le même verdict, but par but. Une différence a été trouvée ainsi (une liste modifiée pendant qu'on la parcourt), et l'essai réécrit pour ne pas en dépendre.
+- Chaque atelier fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 29 sur 29, trois fois.
+- 756 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone et Firefox.
+
+### Corrigé en passant
+
+- Un atelier dont le fichier ouvert est vide refusait de montrer la solution au premier clic (`parcours.js`). Les onglets de fichiers passent maintenant à la ligne au lieu de se cacher à droite, sur ordinateur aussi.
+
+## Un cours « Maquettes, ergonomie et accessibilité » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Analyse », après les patrons. Fil rouge : la commune inventée de Sart-les-Ormes refait son guichet en ligne. Six habitants servent de mesure à tout le cours : Marcel, 78 ans ; Aïcha, dans le bus ; Thomas, aveugle ; Inès, un bras dans le plâtre ; Luc, daltonien ; Yara, qui apprend le français.
+
+- **Quatre semaines** : observer, comprendre la tâche, ranger, croquer, relier un prototype et le tester avec cinq personnes ; des écrans qui répondent, des choix courts, des cibles assez grosses, des formulaires, des erreurs et des mots clairs ; hiérarchie, typographie, contraste, espace, composants, petits et grands écrans, mode sombre ; puis l'accessibilité : la structure, le clavier, les noms, les annonces, le contrôle, et comment convaincre un conseil ou un jury. La leçon 28 refait le guichet, de la maquette au code.
+- **`maquette.js`** (nouveau) : une maquette s'écrit une ligne par bloc et se dessine à côté. Chaque dessin de la théorie peut être changé sur place, et un prototype à plusieurs écrans s'essaie. L'exercice juge ce qui est écrit : l'ordre, les mots, le nombre de questions, le nombre de gestes d'un écran à l'autre.
+- **`telephone.js`** sait maintenant se servir d'un clavier (Tab, Entrée, Échap, et si l'on voit où l'on est), dire ce qu'un lecteur d'écran annonce sans qu'on le lui demande, et montrer la page floue ou comme la voit un daltonien. Le cours « Une application pour téléphone » n'a pas changé.
+- **Sources**, lues le 31 décembre 2026 : le texte des règles WCAG 2.2 du W3C (86 critères comptés dans son dépôt), le décret wallon du 2 mai 2019, la directive européenne 2019/882, le guide et la traduction française de Penpot.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 30 exercices : 9 maquettes, 4 rangements au tableau, 17 ateliers sur de vraies pages. La bonne réponse est la plus longue dans 27 % des questions à choix.
+- **Le vrai Chrome refait les ateliers** (`_verify_mobile.js`, élargi) : avec de vraies touches, le réseau coupé pour de bon et le mode sombre de Chrome. Pour les deux cours, 203 buts atteints sur 203 (49 autres demandent un vrai téléphone), 165 noms identiques à l'arbre d'accessibilité de Chrome, et 100 arrêts de la touche Tab, les mêmes et dans le même ordre. Trois écarts trouvés ainsi : au bout d'une fenêtre, le vrai Tab passe à la barre du navigateur ; il s'arrête aussi sur une zone qui défile ; et un formulaire d'exercice rechargeait la page.
+- `_verify_pratique.js` juge aussi les maquettes : le départ perd, chaque faute perd, le corrigé gagne, et chaque but doit refuser quelque chose. Un but qui ne refusait rien a été trouvé et complété.
+- `_check_navigateur.js` a trouvé une vraie panne pendant l'écriture : dans la pratique, une ligne `texte` se dessinait comme un bloc inconnu. Corrigé.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 30 sur 30, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 170 essais, aucun échec.
+- 808 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, et un vrai lecteur d'écran.
+
+## Un cours « NoSQL : MongoDB et Redis » : 28 leçons (31 décembre 2026, branche `onglet-jeu`)
+
+Dans « Spécialisations », après SGBD. Fil rouge : le Carnet des Haies, inventé, où des promeneurs notent ce qu'ils voient autour d'un étang. Trente-deux carnets de papier, et pas deux pages pareilles.
+
+- **Quatre semaines** : le document, noter, chercher, fouiller, trier, corriger ; puis imbriquer ou lier, copier sans se perdre, des règles quand même, l'agrégation, les jointures, les index ; la carte, les transactions, les trois serveurs, la sécurité, depuis Node et depuis Java ; enfin Redis (dictionnaire, structures, classement, cache, compteurs, messages), le choix d'une base, et une dernière leçon qui réunit tout.
+- **Des bases qui répondent dans la page**, sans réseau et sans rien installer : `mongo.js` (MongoDB 9 et son terminal mongosh, écrit pour ce cours autour de `mingo.js`, la bibliothèque mingo 7.2.8, licence MIT), `redis.js` (Redis 8) et `nosql.js` (le terminal, les pilotes de Node, les dépôts de Spring). Même affichage, mêmes messages d'erreur, et une aide en français sous chaque erreur. `explain`, les règles d'une collection, les transactions et les messages en direct répondent aussi.
+- **Ce que la page ne fait pas**, et le dit : tout y est petit, donc aucune vitesse ne s'y mesure, et un seul serveur y joue le rôle de trois.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 104 exemples, 31 exercices : 30 ateliers et 1 rangement au tableau. La bonne réponse est la plus longue dans 17 % des questions à choix.
+- **`_verify_nosql.js`** (nouveau) : chaque réponse montrée dans une leçon est celle de la page, sur écran large et étroit ; chaque départ perd, chacune des 149 fautes prévues perd, chaque solution gagne. Puis la même chose dans Chrome : 312 essais, mêmes réponses.
+- **Les vraies bases refont tout** (`--vrai`, sur les machines de GitHub) : MongoDB 9.0.9, Redis 8.12.2 et leurs vrais pilotes. 217 ordres, 127 commandes et 11 programmes des leçons, puis 803 essais de plus : mêmes réponses. Les commandes d'installation, de remplissage et de sauvegarde des leçons 2, 18 et 21 sont lancées telles qu'elles sont écrites.
+- **Le vrai Spring Boot 4.2.1** joue la leçon 20 (`--java`) : 12 applications, 64 méthodes, mêmes requêtes et mêmes réponses.
+- Les écarts trouvés ainsi sont corrigés. Le plus grave : avec un index, une recherche par `$in` pouvait oublier des documents. Depuis, 3 000 recherches au hasard, avec et sans index, sont comparées à chaque vérification.
+- Les dix contrôles de `_verify_nosql.js` ont chacun été vus en échec, sur une panne provoquée.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 31 sur 31, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 300 essais, aucun échec.
+- 892 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, et l'installation sur un vrai Windows.
+
+### Corrigé en passant
+
+- Pendant deux vérifications, SQL Server puis MongoDB se sont arrêtés en se réveillant, sans que les cours y soient pour rien. Ils sont maintenant relancés, et MongoDB dit pourquoi il s'est arrêté.
+
+## Un cours « Cloud et Kubernetes » : 28 leçons (1er janvier 2027, branche `onglet-jeu`)
+
+Dans « Spécialisations », après NoSQL. Fil rouge : le Festival des Péniches, inventé. Douze péniches, quarante places dans chacune, une vente qui ouvre un samedi à dix heures, et un vieil ordinateur sous un bureau.
+
+- **Quatre semaines** : louer des machines sans se ruiner (régions, clés, facture, cloud-init), puis le premier pod ; une application qui se relève, se met à jour, se règle et garde ses secrets ; les sondes, les réservations, l'autoscaler, une machine qui part ou qui tombe, les disques, la caisse, les tâches de nuit ; enfin les espaces de noms, les droits, les portes fermées, Kustomize, la livraison sans y toucher, et la question « en as-tu vraiment besoin ? ». La dernière leçon réunit tout.
+- **Un cluster qui répond dans la page**, sans réseau, sans compte et sans rien installer : trois machines, kubectl, un terminal, un port dessiné où chaque machine est un quai et chaque pod une péniche. `kube-cluster.js`, `kube-ctl.js`, `kube-yaml.js`, `kube-champs.js` et `kube.js` ont été écrits pour ce cours. Mêmes affichages et mêmes messages d'erreur que Kubernetes 1.37, et une aide en français sous chacun. La billetterie est un vrai petit programme Node, `billetterie.mjs`, que la page exécute tel quel et que l'on met aussi dans une vraie image.
+- **Ce que la page ne fait pas**, et le dit : le temps y passe plus vite que le vrai, trois images seulement existent, et la foule des leçons 17, 18 et 28 est calculée.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 60 exemples joués par le cluster, 28 exercices : 26 ateliers et 2 rangements au tableau. La bonne réponse est la plus longue dans 3 % des questions à choix.
+- **`_verify_kube.js`** (nouveau) : chaque réponse et chaque port dessiné d'une leçon est celui de la page ; chaque départ perd, chacune des 160 fautes prévues perd, chaque solution gagne sans un conseil. Puis la même chose dans Chrome : 270 exemples et essais.
+- **Un vrai cluster refait tout** (`--vrai`, sur les machines de GitHub) : Kubernetes 1.37 et ses trois machines, démarrées par kind, avec cloud-provider-kind pour la porte. 778 commandes, dont celles de toutes les leçons : mêmes réponses. Un vrai cluster a ses hasards, une mesure en retard, une image qui tarde : ce qui diffère est donc rejoué une fois, et seul compte ce qui diffère encore. Beaucoup de détails de la page ont été corrigés d'après lui. Le plus instructif : sans sonde, une version qui tombe au démarrage emporte toutes les anciennes. La leçon 11 disait le contraire, elle a été réécrite.
+- Le vrai cloud-init relit les 11 fichiers de la leçon 3 : mêmes mots.
+- Les contrôles de `_verify_kube.js` ont chacun été vus en échec, sur une panne provoquée.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 28 sur 28, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 260 essais, aucun échec.
+- 884 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, Firefox, l'installation sur un vrai Windows, et un vrai fournisseur de cloud. La foule ne peut pas être comparée à un vrai cluster.
+
+### Changé dans les fichiers communs
+
+- `nosql.js` et `kube.js` partagent maintenant le même terminal, dans `atelier.js`.
+- Une aide écrite dans une case de réponse était coupée au téléphone dès qu'elle dépassait vingt signes, et s'effaçait dès qu'on écrivait. Elle passe maintenant au-dessus de la case. 153 questions du site étaient concernées, sur un écran de 360 pixels ; il n'en reste aucune.
+- Neuf de ces aides montraient leurs balises (`<em>follow</em>`). Corrigées, et `_check_affichage.js` refuse désormais une balise à cet endroit.
+- Dans les explications en face du code, un guillemet ou un point d'interrogation ne reste plus seul en début de ligne. Et les étoiles d'un exercice ne passent plus sur le trait de son titre.
+- `schema.js` dessine aussi un simple chemin (`La porte -> Le service`), et accepte des noms en plusieurs mots.
+- Au téléphone, une ligne de code très décalée dont le premier mot ne tenait pas laissait une ligne vide devant elle. Le retrait reste maintenant avec son premier mot, dans tous les cours.
+
+## Un cours « Hacking éthique : l'audit d'un site » : 27 leçons (1er janvier 2027, branche `onglet-jeu`)
+
+Dans « Spécialisations », après Cloud et Kubernetes. Fil rouge : Bagavelle, inventée, qui loue des casiers à bagages dans les gares. Noor, la responsable technique, signe un accord et ouvre son site. Karim, qui a écrit le code, le répare avec toi.
+
+- **Quatre semaines** : le cadre, l'accord écrit, la carte du site et les notes ; la porte d'entrée (mots de passe, essais, lien oublié, bracelet, deuxième cadenas, droits) ; ce que le site croit sur parole (numéros, prix, apostrophe, texte affiché, demande venue d'ailleurs, fichiers) ; enfin les adresses qu'il va chercher, l'API, les paquets des autres, la note de gravité, le rapport et la contre-visite. La loi belge est dans les leçons 1, 2 et 27, relue sur le site du Centre pour la cybersécurité Belgique.
+- **Un vrai site répond dans la page**, sans réseau et sans rien installer : du Node.js avec Express, dans `cours-hacking/bagavelle/`, que l'on peut aussi emporter (`bagavelle.zip`) et lancer chez soi. Il y garde ses failles, et ne répond donc qu'à l'ordinateur qui le lance. À côté, un petit navigateur qui garde ses cookies, et un terminal avec `curl`, `node`, `npm` et `sha256sum`. `audit.js`, `audit-node.js` et `audit-rapport.js` ont été écrits pour ce cours. Chaque leçon reçoit le site tel que les précédentes l'ont réparé.
+- **Ce que le cours s'interdit** : ni programme malveillant, ni attaque prête à l'emploi, ni fausse page de connexion. Une faille se prouve avec deux comptes d'essai et un témoin sans danger, puis elle se répare, et la page rejoue l'essai. Aucune donnée réelle, des adresses en `.example`, et la pratique sur de vraies machines renvoyée à des sites faits pour cela.
+- **Il devait y avoir une leçon de plus** : l'audit complet d'un deuxième petit site, sans aide. Le filtre de sécurité de Claude en a arrêté l'écriture. Elle n'existe pas, et le cours finit sur la contre-visite.
+
+### Contrôles
+
+- 27 leçons, 540 questions, 71 exemples joués par le site, 27 exercices : 26 ateliers et 1 rangement au tableau. La bonne réponse est la plus longue dans 21 % des questions à choix.
+- **`_verify_audit.js`** (nouveau) : ce que montre une leçon est ce que la page répond ; chaque départ perd, chacune des 149 fautes prévues perd, chaque solution gagne. Puis la même chose dans Chrome : 258 exemples et essais.
+- **Un vrai serveur refait tout** (`--vrai`) : le même code, avec le vrai Node 24, le vrai Express 5, le vrai `curl` et le vrai npm 11. 196 commandes, mêmes réponses. 469 objectifs posés à ce vrai serveur, mêmes verdicts. C'est lui qui a trouvé une faille dans une solution du cours : Node range déjà la prise réseau dans `req.client`, et la leçon 13 laissait entrer quelqu'un à cause de cela. Corrigé, et la leçon en parle.
+- La note de gravité : 2 592 cas, mêmes notes que la bibliothèque `cvss` de Python. Le petit npm : 47 commandes, mêmes réponses que le vrai npm 11.21.3.
+- Sept pannes provoquées, toutes vues par `_verify_audit.js`.
+- Chaque exercice fait avec les vrais boutons, sur ordinateur, sur téléphone et dans le moteur de Safari : 27 sur 27, trois fois. Puis chaque solution d'atelier rejouée dix fois, processeur quatre fois plus lent : 260 essais, aucun échec.
+- 848 écrans mesurés, dans les deux thèmes, jusqu'à 320 pixels de large : contraste le plus bas 5,27, aucun débordement.
+- **Pas vérifié** : un vrai téléphone, et Firefox.
+
+### Changé dans les fichiers communs
+
+- `terminal.js` : on peut lui donner d'autres programmes, et le lancer dans un ouvrier. `atelier.js` : les cours à ouvrier (NoSQL, Kubernetes, celui-ci) passent par la même porte.

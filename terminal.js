@@ -9,8 +9,9 @@
               fichiers: { "/srv/plan.txt": "une ligne", "~/outils/": { "cle.sh": ["#!/bin/bash", "echo clic"] },
                           "/root/cabine": { t: "…", mode: "600", a: "root:root", le: "1997-05-27 03:07" }, "/var/log/passages.log": { nuits: ["1997-05-27", "2028-05-30", "%F 03:07 passage", "%F 03:07 depart"] }, "~/vers": { vers: "/srv/plan.txt" }, "~/double": { dur: "/srv/plan.txt" } },
               processus: [{ pid: 307, qui: "root", cmd: "roule.sh", le: "…", cpu: 1.2, mem: 0.4, sourd: true }],             sourd : TERM ne lui fait rien
-              services: { … }, paquets: { … }, hotes: { … }, crontab: { chef: "…" } } */
-const Terminal = (() => {
+              services: { … }, paquets: { … }, hotes: { … }, crontab: { chef: "…" },
+              programmes: { curl: (mots, x, io) => 0 } }             des programmes de plus, ou à la place des nôtres (audit.js) */
+var TERMINAL = () => {
   "use strict";
   const NON = { ENOENT: "No such file or directory", ENOTDIR: "Not a directory", EISDIR: "Is a directory", EACCES: "Permission denied", EEXIST: "File exists", ENOTEMPTY: "Directory not empty", EPERM: "Operation not permitted", ELOOP: "Too many levels of symbolic links" };
   class Non extends Error { constructor(code) { super(NON[code]); this.code = code; } }
@@ -87,7 +88,7 @@ const Terminal = (() => {
     poser(etc, "shadow", { uid: 0, gid: 42 }, 0o640, Object.entries(gens).sort((a, b) => a[1] - b[1]).map(([n, i]) => n + ":" + (i >= 1000 && i < 60000 ? "$y$j9T$" + [...n].map(c => (c.charCodeAt() * 7919 + i).toString(36)).join("") : "*") + ":19750:0:99999:7:::\n").join("")); poser(dossier("/proc"), "cpuinfo", root, 0o444, "processor\t: 0\nmodel name\t: Dragon a vapeur @ 2.10GHz\ncpu cores\t: 1\n");
     for (const [n, i] of Object.entries(gens)) if (i >= 1000 && i < 60000) dossier("/home/" + n, { uid: i, gid: i }, 0o755);
     const paquet = new Set(Object.values(d.paquets || {}).filter(p => !p.pose).flatMap(p => p.commandes || []));
-    for (const c of Object.keys(COMMANDES)) if (!paquet.has(c)) poser(dossier(/^(adduser|useradd|deluser|userdel|groupadd|groupdel|usermod)$/.test(c) ? "/usr/sbin" : "/usr/bin"), c, root, c === "sudo" || c === "su" || c === "passwd" ? 0o4755 : 0o755, "\x7fELF " + c);
+    for (const c of Object.keys({ ...COMMANDES, ...d.programmes })) if (!paquet.has(c)) poser(dossier(/^(adduser|useradd|deluser|userdel|groupadd|groupdel|usermod)$/.test(c) ? "/usr/sbin" : "/usr/bin"), c, root, c === "sudo" || c === "su" || c === "passwd" ? 0o4755 : 0o755, "\x7fELF " + c);
     const moi = identite(W, qui), abs = c => c.replace(/^~/, moi.maison);
     const remplir = (chemin, v, legs) => {
       const u0 = legs || chemin.startsWith(moi.maison) && moi || comptes(W).find(c => c.uid && chemin.startsWith(c.maison + "/")) || root, plein = typeof v === "object" && !Array.isArray(v), att = plein ? /\/$/.test(chemin) ? v["."] || {} : v : {};
@@ -319,7 +320,7 @@ const Terminal = (() => {
   /* Un programme : un des nôtres (« \x7fELF ls »), ou un script. */
   function programme(g, a, x, io) {
     const m = g.dedans.match(/^\x7fELF (\S+)/); if (!m) { if (!peut(x.u, g, "r")) { io[2].put("bash: " + a[0] + ": Permission denied\n"); return 126; } return script(g.dedans, a[0], a.slice(1), { ...x, dash: /^#! ?\/bin\/sh\b/.test(g.dedans) }, io); }
-    const c = COMMANDES[m[1]]; x.W.pid++; if (!c) ailleurs(m[1]); try { return c(a.slice(1), { ...x, nom: m[1], appel: a[0] }, io) || 0; } catch (e) { if (e instanceof Refus) { if (e.message[0] === "\uE011") io[1].put(e.message.slice(1)); else io[2].put(e.message + "\n"); return e.code_; } if (!(e instanceof Non)) throw e; io[2].put(m[1] + ": " + (e.quoi || "") + e.message + "\n"); return 1; }
+    const c = (x.W.desc.programmes || {})[m[1]] || COMMANDES[m[1]]; x.W.pid++; if (!c) ailleurs(m[1]); try { return c(a.slice(1), { ...x, nom: m[1], appel: a[0] }, io) || 0; } catch (e) { if (e instanceof Refus) { if (e.message[0] === "\uE011") io[1].put(e.message.slice(1)); else io[2].put(e.message + "\n"); return e.code_; } if (!(e instanceof Non)) throw e; io[2].put(m[1] + ": " + (e.quoi || "") + e.message + "\n"); return 1; }
   }
   function script(texte, nom, args, x, io, lire) {                                           // « lire » : on vérifie l'écriture, sans rien lancer
     const y = { ...enfant(x), env: new Map([...x.env].filter(([, v]) => v.x).map(([k, v]) => [k, { ...v }])), fonctions: new Map(), args, zero: nom, script: true, parC: false, locaux: null, ligne: 1, code: 0, pid: ++x.W.pid }, L = Lecteur(texte); if ((x.W.prof = (x.W.prof || 0) + 1) > 40) ailleurs("un script qui se lance lui-même, sans fin");
@@ -881,6 +882,9 @@ const Terminal = (() => {
   const expliquer = s => { for (const [re, dit] of SENS) { const g = s.replace(/\uE010[^\n]*/g, "").match(re); if (g) return dit.replace("$1", (g.slice(1).find(Boolean) || "").replace(/&/g, "&amp;").replace(/</g, "&lt;")); } return ""; };
   /* Deux façons d'écrire le même ordre : « ls  -la » et « ls -a -l ». */
   const nu_ = l => { const p = [[]]; for (const k of l.match(/(?:'[^']*'|"[^"]*"|\\[^]|[^\s'"|;&\\])+|\|\||&&|[|;&'"\\]/g) || []) /^(\|\|?|&&?|;)$/.test(k) ? p.push([k], []) : p[p.length - 1].push(k); return p.map(m => { const n = m.findIndex((k, i) => i && !/^-[a-zA-Z]+$/.test(k)), o = m.slice(1, n < 0 ? undefined : n); return [m[0] || "", ...[...new Set(o.join("").replace(/-/g, ""))].sort(), ...(n < 0 ? [] : m.slice(n))].join(" "); }).join(" "); };
-  return { ouvrir, taper, jouer, completer, expliquer, pareil: (p, q) => nu_(p) === nu_(q), plat, passages, cron, instant, dater, invite, COMMANDES: Object.keys(COMMANDES), BASH: Object.keys(BASH) };
-})();
-if (typeof module === "object" && module.exports) module.exports = Terminal;
+  /* Un texte, découpé en ordres complets : [{ texte, ligne }]. Une ligne mal écrite reste entière : Bash dira pourquoi. */
+  const decouper = t => { const l = []; for (let p = 0, ligne = 1; p < t.length;) { const L = Lecteur(t, p, ligne); let vide = false; try { vide = !L.uneLigne().l.length; } catch (e) { if (!(e instanceof Syntaxe) && !(e instanceof Incomplet)) throw e; L.p = e instanceof Syntaxe ? (t.indexOf("\n", p) + 1 || t.length) : t.length; } const s = t.slice(p, L.p); if (!vide) l.push({ texte: s.replace(/\n$/, ""), ligne: ligne + s.match(/^(?:[ \t]*(?:#.*)?\n)*/)[0].split("\n").length - 1 }); ligne += s.split("\n").length - 1; p = L.p; } return l; };
+  return { ouvrir, taper, jouer, decouper, completer, expliquer, outils: { lireFichier, ecrireFichier, existe, suivre, retirer, NOEUD, ajouter, enfants, octets, ailleurs, Refus }, pareil: (p, q) => nu_(p) === nu_(q), plat, passages, cron, instant, dater, invite, COMMANDES: Object.keys(COMMANDES), BASH: Object.keys(BASH) };
+};
+const Terminal = TERMINAL();
+if (typeof module === "object" && module.exports) { module.exports = Terminal; Terminal.source = TERMINAL; }

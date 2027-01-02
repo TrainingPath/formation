@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 17</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 17,
+  title: "Un casier à un centime",
+  subtitle: "Le prix est dans un champ caché. Caché à qui, exactement ?",
+  theory: `
+<h3>1. Un prix dans l'enveloppe du client</h3>
+<p>À la leçon 4, tu avais noté quelque chose d'étrange dans le formulaire de location : un champ <code>prix</code>, invisible. Le navigateur le renvoie avec le reste. Alba le renvoie aussi, à sa façon.</p>
+<div class="exemple" data-regle='{"audit":{"lecon":17}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">audit/entrer.sh alba
+curl -s -L -b alba.txt -d "gare=Mornelieu" -d "jours=3" -d "prix=0.01" http://localhost:3000/reserver | grep Montant</pre>
+<div class="at-vu at-java at-audit" data-dit="Trois jours à Mornelieu, pour trois centimes"><pre class="at-terminal au-terminal"><span class="bd-invite">$ audit/entrer.sh alba
+</span><span class="bd-dit">alba : 303
+</span><span class="bd-invite">$ curl -s -L -b alba.txt -d "gare=Mornelieu" -d "jours=3" -d "prix=0.01" http://localhost:3000/reserver | grep Montant
+</span><span class="bd-dit">&lt;p&gt;Montant : 0,03 €, à payer&lt;/p&gt;
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Le site a demandé au client combien il voulait payer. Le client a répondu.</p>
+
+<h3>2. Le visiteur propose, le site décide</h3>
+<pre class="pseudo">ce que le visiteur a le droit de dire    # la gare, le nombre de jours, un bon de remise
+ce que le site doit retrouver lui-même    # le prix, la remise, le total, et à qui est la facture</pre>
+<p>La règle est simple : on ne demande jamais au visiteur une chose que l'on sait déjà.</p>
+
+<h3>3. Moins trois jours</h3>
+<p>La page propose un champ <code>type="number" min="1" max="30"</code>. Cela aide les gens honnêtes, et n'arrête personne d'autre.</p>
+<div class="exemple" data-regle='{"audit":{"lecon":17}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">audit/entrer.sh alba
+for j in 1 -3 2.5 400; do curl -s -L -b alba.txt -d "gare=Mornelieu" -d "jours=$j" -d "prix=5.5" http://localhost:3000/reserver | grep Montant; done</pre>
+<div class="at-vu at-java at-audit" data-dit="Bagavelle doit de l'argent à Alba"><pre class="at-terminal au-terminal"><span class="bd-invite">$ audit/entrer.sh alba
+</span><span class="bd-dit">alba : 303
+</span><span class="bd-invite">$ for j in 1 -3 2.5 400; do curl -s -L -b alba.txt -d "gare=Mornelieu" -d "jours=$j" -d "prix=5.5" http://localhost:3000/reserver | grep Montant; done
+</span><span class="bd-dit">&lt;p&gt;Montant : 5,50 €, à payer&lt;/p&gt;
+&lt;p&gt;Montant : -16,50 €, à payer&lt;/p&gt;
+&lt;p&gt;Montant : 13,75 €, à payer&lt;/p&gt;
+&lt;p&gt;Montant : 2200,00 €, à payer&lt;/p&gt;
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Chaque nombre qui arrive passe par trois questions. Est-ce un nombre entier ? Est-il assez grand ? Est-il trop grand ?</p>
+<pre class="pseudo">const jours = Number(req.body.jours);
+if (!Number.isInteger(jours) || jours < 1 || jours > 30) …   // « abc » donne NaN, et NaN n'est pas un entier</pre>
+
+<h3>4. Les failles que les outils ne voient pas</h3>
+<p>Un outil automatique voit une page qui répond 200, et passe son chemin. Il ne sait pas qu'un casier à un centime est absurde. Toi, si. Ces failles s'appellent des failles de <strong>logique</strong>. Elles vivent dans les règles du métier, et pour les trouver, il faut lire les conditions de vente avec l'œil du radin de la leçon 6.</p>
+
+<h3>5. Deux clics dans la même seconde</h3>
+<p>Le bon <code>BIENVENUE</code> enlève 4 €, une seule fois par personne. Le site vérifie, attend la réponse de la banque, puis note que le bon a servi. Et s'il reçoit deux demandes <strong>pendant</strong> qu'il attend ?</p>
+<pre class="pseudo">demande A : le bon est-il libre ? oui
+demande B : le bon est-il libre ? oui        # A n'a encore rien noté
+demande A : remise de 4 €, je note « utilisé »
+demande B : remise de 4 €, je note « utilisé »   # trop tard</pre>
+<div class="exemple" data-regle='{"audit":{"lecon":17}}'>
+<p class="at-nom">audit/ensemble.js</p><pre class="pseudo" data-f="audit/ensemble.js">import { readFileSync } from "node:fs";
+
+const [nom, valeur] = readFileSync("alba.txt", "utf8").trim().split("\\t").slice(-2);
+const louer = () =&gt; fetch("http://localhost:3000/reserver", {
+  method: "POST",
+  headers: { Cookie: nom + "=" + valeur },
+  body: new URLSearchParams({ gare: "Mornelieu", jours: 1, prix: 5.5, bon: "BIENVENUE" }),
+});
+for (const reponse of await Promise.all([louer(), louer()])) {
+  console.log((await reponse.text()).match(/Montant : [^,]*,\\d+/)[0]);
+}</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">audit/entrer.sh alba
+node audit/ensemble.js</pre>
+<div class="at-vu at-java at-audit" data-dit="Un bon valable une fois, utilisé deux fois"><pre class="at-terminal au-terminal"><span class="bd-invite">$ audit/entrer.sh alba
+</span><span class="bd-dit">alba : 303
+</span><span class="bd-invite">$ node audit/ensemble.js
+</span><span class="bd-dit">Montant : 1,50
+Montant : 1,50
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>C'est une <strong>situation de course</strong>. Deux demandes suffisent pour la montrer.</p>
+
+<h3>6. Prendre d'abord, attendre ensuite</h3>
+<p>Le remède : noter que le bon est pris <strong>avant</strong> d'attendre quoi que ce soit. Celle qui arrive en deuxième le trouve déjà parti. Et si la banque refuse, on le rend.</p>
+<pre class="pseudo">client.bonUtilise = true;    // d'abord
+await banque();              // ensuite</pre>
+<p>Dans une base de données, on confie ce travail à la base : une contrainte d'unicité, ou une mise à jour qui ne réussit que si le bon était encore libre.</p>`,
+  exercises: [
+    { type: "qcm", q: "Pourquoi un prix dans un champ caché est-il une faille ?", opts: ["Le visiteur peut renvoyer le prix qu'il veut", "Le champ caché ralentit l'affichage de la page", "Le prix pourrait être écrit en anglais", "Le champ a peur de la lumière"], a: 0, exp: "Caché à l'écran, mais bien présent dans la demande." },
+    { type: "qcm", q: "Alba envoie <code>gare</code>, <code>jours</code> et <code>prix</code>. Que doit faire le site de <code>prix</code> ?", opts: ["L'ignorer, et relire le sien", "Vérifier qu'il n'est pas trop bas, puis l'accepter", "L'arrondir au centime", "Le négocier"], a: 0, exp: "On ne demande pas au visiteur ce que l'on sait déjà." },
+    { type: "qcm", q: "La page dit <code>min=\"1\" max=\"30\"</code>. Est-ce suffisant ?", opts: ["Non : le navigateur aide, mais c'est le site qui vérifie", "Oui : le navigateur empêche d'envoyer un autre nombre", "Oui, si la page est en HTML5", "Oui, pour les nombres pairs"], a: 0, exp: "curl n'a jamais lu cette page." },
+    { type: "qcm", q: "<code>Number(\"abc\")</code> donne <code>NaN</code>. Que dit <code>Number.isInteger(NaN)</code> ?", opts: ["<code>false</code>", "<code>true</code>", "Une erreur, qui arrête le site", "« Miaou »"], a: 0, exp: "<code>NaN</code> n'est pas un entier : un seul contrôle écarte aussi les mots." },
+    { type: "input", q: "La fonction qui vérifie qu'un nombre est entier : <code>Number.______(jours)</code>", a: ["isInteger"], ph: "« est un entier », en anglais", exp: "2,5 jours, c'est non." },
+    { type: "qcm", q: "Un outil automatique trouve-t-il le casier à un centime ?", opts: ["Presque jamais : la page répond 200, tout lui semble normal", "Toujours, puisque c'est un nombre", "Oui, s'il connaît la monnaie", "Oui, et il en loue dix"], a: 0, exp: "Il faut connaître les règles du métier. C'est là que tu es irremplaçable." },
+    { type: "qcm", q: "Le bon est valable une fois. Deux demandes arrivent ensemble, et les deux l'obtiennent. Pourquoi ?", opts: ["La deuxième a regardé avant que la première n'ait noté", "La banque a envoyé l'argent deux fois, par erreur", "Le bon a été imprimé recto verso", "Elles se tenaient la main"], a: 0, exp: "Entre « je regarde » et « je note », il y avait un trou." },
+    { type: "input", q: "Quand le résultat dépend de qui arrive le premier, c'est une situation de ______.", a: ["course"], ph: "prêts ? Partez !", exp: "En anglais, <em>race condition</em>." },
+    { type: "qcm", q: "Comment fermer ce trou ?", opts: ["Noter que le bon est pris avant d'attendre la banque", "Attendre la banque deux fois, pour être bien certain", "Demander aux gens de cliquer moins vite", "Cacher le bon sous le tapis"], a: 0, exp: "Prendre d'abord, attendre ensuite." },
+    { type: "qcm", q: "Combien de demandes simultanées faut-il pour montrer cette faille ?", opts: ["Deux", "Mille, sinon la preuve ne vaut rien", "Zéro, on la voit dans le code et on n'essaie pas", "Autant que de casiers"], a: 0, exp: "La plus petite preuve, encore et toujours." },
+    { type: "vf", q: "Une gare affiche « 0 casier libre ». Le bouton « Louer » a disparu : plus personne ne peut y louer.", a: false, exp: "L'adresse, elle, est toujours là. Le site doit revérifier au moment de louer." },
+    { type: "qcm", q: "Une remise de 4 €, sur une location à 3,50 €. Que doit valoir le total ?", opts: ["0 €, et pas moins", "-0,50 €, c'est la règle", "3,50 €, sans la remise, pour punir le client", "Une demi-gaufre"], a: 0, exp: "Un total n'est jamais négatif. On pose un plancher." },
+    { type: "vf", q: "Un total calculé par le JavaScript de la page peut servir à <strong>afficher</strong> le prix.", a: true, exp: "L'afficher, oui. Le facturer, non : le site recalcule." },
+    { type: "qcm", q: "Quel document aide le plus à trouver ces failles ?", opts: ["Les conditions de vente", "La licence d'Express, dans sa version anglaise", "Le plan du métro", "Le menu de la cantine"], a: 0, exp: "« Une fois par personne », « de 1 à 30 jours » : chaque règle est un essai à faire." },
+    { type: "vf", q: "Ces failles touchent seulement les boutiques.", a: false, exp: "Voter deux fois, dépasser un quota, sauter une étape : partout où il y a une règle." }
+  ],
+  final: {
+    title: "Exercice final — Le manège",
+    intro: `<p>Un petit manège vend ses tickets sur Internet. Tu lis le règlement, affiché à l'entrée : « 2 € le tour. Cinq tours au plus par enfant. Le sixième tour est offert aux anniversaires, une fois par an. »</p>`,
+    questions: [
+      { type: "qcm", q: "Combien d'essais ce règlement t'inspire-t-il, au minimum ?", opts: ["Trois : un par règle", "Aucun, puisque c'est un manège", "Un seul : le prix", "Un tour gratuit"], a: 0, exp: "Le prix, la limite de cinq, et l'anniversaire une seule fois." },
+      { type: "input", q: "Tu demandes -1 tour. Le site devrait ______.", a: ["refuser", "dire non"], ph: "un verbe", exp: "Sinon, il te rend 2 €, et le manège tourne à l'envers." },
+      { type: "qcm", q: "La page envoie <code>anniversaire=oui</code>. Comment le site devrait-il le savoir ?", opts: ["En regardant la date de naissance qu'il a déjà", "En croyant le champ, parce que les enfants ne mentent jamais", "En demandant deux fois, pour voir si la réponse change", "En comptant les bougies"], a: 0, exp: "Il le sait déjà : il ne le demande pas." },
+      { type: "qcm", q: "Deux parents cliquent ensemble sur « tour offert ». Un seul doit réussir. Que fait le site en premier ?", opts: ["Il note que le tour offert est pris", "Il imprime les deux tickets, puis il en déchire un", "Il appelle la banque", "Il fait sonner la cloche"], a: 0, exp: "Prendre d'abord. La suite après." },
+      { type: "vf", q: "Comme le manège ne coûte que 2 €, un constat serait exagéré.", a: false, exp: "Petite somme, mais mille enfants. Et le rapport dit justement combien c'est grave (leçon 25)." }
+    ],
+    solution: `<pre class="pseudo">2 € le tour         le site connaît son prix, et ignore celui qu'on lui envoie
+cinq tours au plus  entier, de 1 à 5, et l'on compte ceux d'avant
+le tour offert      la date vient du compte, et l'on note avant de servir</pre>`
+  }
+};
+</script>
+<script src="bagavelle.js"></script>
+<script src="../audit.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Audit",
+  ou: "Pour de vrai",
+  items: [
+    { id: "hacking-17-1", title: "Le juste prix", level: 3,
+      statement: `Dans <code>reserver.js</code>, le client choisit son prix, sa durée, et le nombre de fois où il profite du bon. Reprends la main.
+<br><br>1. Le prix vient de la liste des gares, jamais du formulaire. Le champ caché <code>prix</code> disparaît.
+<br>2. <strong>De 1 à 30 jours entiers</strong>. Sinon, <code>400</code>, et aucune facture.
+<br>3. Une gare inconnue : <code>404</code>. Une gare pleine : <code>409</code>. Et chaque location prend un casier libre.
+<br>4. Le bon <code>BIENVENUE</code> enlève 4 €, <strong>une seule fois</strong> par personne, même si deux demandes arrivent ensemble. Le total ne descend jamais sous zéro.`,
+      atelier: { depart: { "reserver.js": `/* Louer un casier. */
+import { Router } from "express";
+import { setTimeout as attendre } from "node:timers/promises";
+import { factures, gares } from "./donnees.js";
+import { connecte } from "./session.js";
+import { echapper, euros, page } from "./pages.js";
+
+const routes = Router();
+const BON = "BIENVENUE";                         // 4 € de remise, une fois par client
+
+routes.get("/reserver", connecte, (req, res) => {
+  const gare = gares.find(g => g.nom === req.query.gare);
+  if (!gare) return res.status(404).send(page(req, "Gare inconnue", "<p>Nous n'avons pas de casier là.</p>"));
+  res.send(page(req, gare.nom, \`<img class="gare" src="/photos/\${gare.photo}" alt="">
+<p>\${gare.libres} casier(s) libre(s), \${euros(gare.prix)} par jour.</p>
+<form method="post" action="/reserver">
+<input type="hidden" name="gare" value="\${echapper(gare.nom)}">
+<input type="hidden" name="prix" value="\${gare.prix}">
+<label>Combien de jours ? <input name="jours" type="number" min="1" max="30" value="1"></label>
+<label>Un bon de remise ? <input name="bon"></label>
+<button>Louer</button>
+</form>\`));
+});
+
+routes.post("/reserver", connecte, async (req, res) => {
+  const { gare, prix, jours, bon } = req.body;
+  let montant = Number(prix) * Number(jours);
+  if (bon === BON && !req.client.bonUtilise) {
+    await attendre(40);                          // la banque réfléchit
+    montant = montant - 4;
+    req.client.bonUtilise = true;
+  }
+  const numero = factures[factures.length - 1].numero + 1;
+  factures.push({ numero, client: req.client.id, gare, casier: "E" + numero, jours, montant, date: new Date().toISOString().slice(0, 10), etat: "à payer" });
+  res.redirect(303, "/factures/" + numero);
+});
+
+export default routes;
+`, "audit/ensemble.js": `import { readFileSync } from "node:fs";
+
+const [nom, valeur] = readFileSync("alba.txt", "utf8").trim().split("\\t").slice(-2);
+const louer = () => fetch("http://localhost:3000/reserver", {
+  method: "POST",
+  headers: { Cookie: nom + "=" + valeur },
+  body: new URLSearchParams({ gare: "Mornelieu", jours: 1, prix: 5.5, bon: "BIENVENUE" }),
+});
+for (const reponse of await Promise.all([louer(), louer()])) {
+  console.log((await reponse.text()).match(/Montant : [^,]*,\\d+/)[0]);
+}
+`, "terminal": `audit/entrer.sh alba
+curl -s -L -b alba.txt -d "gare=Mornelieu" -d "jours=3" -d "prix=0.01" http://localhost:3000/reserver | grep Montant
+curl -s -o /dev/null -w "moins trois jours : %{http_code}\\n" -b alba.txt -d "gare=Mornelieu" -d "jours=-3" http://localhost:3000/reserver
+node audit/ensemble.js
+` }, audit: { page: "/connexion", dabord: "terminal" },
+        buts: [
+          ["le prix vient du site, quoi que dise le formulaire", async e => { const v = await e.entrer("alba"); for (const prix of ["0.01", "-5", "abc", ""]) { const r = await v.demander("POST", "/reserver", { champs: { gare: "Mornelieu", jours: "3", prix } }); if (!/Montant : 16,50 €/.test(r.dit)) return false; } return !/name="prix"/.test((await v.voir("/reserver?gare=Mornelieu")).texte); }],
+          ["0, -3, 2.5, 400 ou « abc » jours : 400, et pas de facture", async e => { const v = await e.entrer("alba"), avant = (await v.voir("/factures")).texte; for (const jours of ["0", "-3", "2.5", "400", "31", "abc", ""]) if ((await v.poster("/reserver", { gare: "Mornelieu", jours, prix: "5.5" })).code !== 400) return false; return (await v.voir("/factures")).texte === avant; }],
+          ["1 et 30 jours restent possibles", async e => { const v = await e.entrer("bruno"); return /Montant : 5,50 €/.test((await v.demander("POST", "/reserver", { champs: { gare: "Mornelieu", jours: "1" } })).dit) && /Montant : 165,00 €/.test((await v.demander("POST", "/reserver", { champs: { gare: "Mornelieu", jours: "30" } })).dit); }],
+          ["une gare inconnue : 404. Une gare pleine : 409", async e => { const v = await e.entrer("alba"); return (await v.poster("/reserver", { gare: "Nulle-Part", jours: "1", prix: "1" })).code === 404 && (await v.poster("/reserver", { gare: "Saint-Elme", jours: "1", prix: "4.5" })).code === 409; }],
+          ["chaque location prend un casier : L'Étoile n'en a que quatre", async e => { const v = await e.entrer("alba"), C = []; for (let i = 0; i < 5; i++) C.push((await v.poster("/reserver", { gare: "L'Étoile", jours: "1", prix: "5" })).code); return C.join() === "303,303,303,303,409"; }],
+          ["le bon enlève 4 €, une fois, et jamais sous zéro", async e => { const v = await e.entrer("bruno"), M = []; for (const gare of ["Basse-Écluse", "Basse-Écluse"]) M.push((await v.demander("POST", "/reserver", { champs: { gare, jours: "1", prix: "3.5", bon: "BIENVENUE" } })).dit.match(/Montant : ([-\d,]+)/)[1]); return M.join(" ") === "0,00 3,50"; }],
+          ["deux demandes en même temps : une seule remise", async e => { const v = await e.entrer("alba"), R = await Promise.all([1, 2].map(() => v.demander("POST", "/reserver", { champs: { gare: "Mornelieu", jours: "1", prix: "5.5", bon: "BIENVENUE" } }))); return R.map(r => (r.dit.match(/Montant : ([-\d,]+)/) || [])[1]).sort().join(" ") === "1,50 5,50"; }]
+        ],
+        faux: [
+          ["reserver.js", "let montant = gare.prix * jours;", "let montant = Number(req.body.prix || gare.prix) * jours;"],
+          ["reserver.js", "!Number.isInteger(jours) || ", ""],
+          ["reserver.js", " || jours > 30", ""],
+          ["reserver.js", "  gare.libres--;\n", ""],
+          ["reserver.js", "    req.client.bonUtilise = true;                // on le prend d'abord…\n    await attendre(40);                          // … puis la banque réfléchit\n", "    await attendre(40);\n    req.client.bonUtilise = true;\n"],
+          ["reserver.js", "Math.max(0, montant - 4)", "montant - 4"]
+        ] },
+      solution: { "reserver.js": `/* Louer un casier. */
+import { Router } from "express";
+import { setTimeout as attendre } from "node:timers/promises";
+import { factures, gares } from "./donnees.js";
+import { connecte } from "./session.js";
+import { echapper, euros, page } from "./pages.js";
+
+const routes = Router();
+const BON = "BIENVENUE";                         // 4 € de remise, une fois par client
+
+routes.get("/reserver", connecte, (req, res) => {
+  const gare = gares.find(g => g.nom === req.query.gare);
+  if (!gare) return res.status(404).send(page(req, "Gare inconnue", "<p>Nous n'avons pas de casier là.</p>"));
+  res.send(page(req, gare.nom, \`<img class="gare" src="/photos/\${gare.photo}" alt="">
+<p>\${gare.libres} casier(s) libre(s), \${euros(gare.prix)} par jour.</p>
+<form method="post" action="/reserver">
+<input type="hidden" name="gare" value="\${echapper(gare.nom)}">
+<label>Combien de jours ? <input name="jours" type="number" min="1" max="30" value="1"></label>
+<label>Un bon de remise ? <input name="bon"></label>
+<button>Louer</button>
+</form>\`));
+});
+
+routes.post("/reserver", connecte, async (req, res) => {
+  const gare = gares.find(g => g.nom === req.body.gare), jours = Number(req.body.jours);
+  if (!gare) return res.status(404).send(page(req, "Gare inconnue", "<p>Nous n'avons pas de casier là.</p>"));
+  if (!Number.isInteger(jours) || jours < 1 || jours > 30) return res.status(400).send(page(req, "Une durée impossible", "<p>Un casier se loue de 1 à 30 jours.</p>"));
+  if (gare.libres < 1) return res.status(409).send(page(req, "Gare pleine", "<p>Plus un seul casier libre ici.</p>"));
+  gare.libres--;
+  let montant = gare.prix * jours;               // notre prix, pas celui du formulaire
+  if (req.body.bon === BON && !req.client.bonUtilise) {
+    req.client.bonUtilise = true;                // on le prend d'abord…
+    await attendre(40);                          // … puis la banque réfléchit
+    montant = Math.max(0, montant - 4);
+  }
+  const numero = factures[factures.length - 1].numero + 1;
+  factures.push({ numero, client: req.client.id, gare: gare.nom, casier: "E" + numero, jours, montant, date: new Date().toISOString().slice(0, 10), etat: "à payer" });
+  res.redirect(303, "/factures/" + numero);
+});
+
+export default routes;
+` },
+      hints: ["Commence par retrouver la gare dans <code>gares</code>, avec le nom reçu. Son prix est dedans : plus besoin de celui du formulaire.","Fais tous les contrôles <strong>avant</strong> de créer quoi que ce soit : la gare, les jours, les casiers libres. Chacun finit par <code>return res.status(…)</code>.","Pour le bon, une seule ligne change de place : <code>bonUtilise = true</code> passe avant <code>await attendre(40)</code>. Et <code>Math.max(0, …)</code> pose le plancher."],
+      vrai: {"etapes":["Sur un site à toi, fais la liste des champs <code>hidden</code>. Lesquels contiennent une chose que ton site sait déjà ?","Essaie 0, -1, 1.5 et un mot dans chaque champ qui attend un nombre.","Relis les règles de ton site comme un radin, et note un essai par règle."],"voir":"plus aucun prix, aucun rôle et aucun total ne vient du navigateur."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

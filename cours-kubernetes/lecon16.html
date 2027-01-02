@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 16</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 16,
+  title: "Assez, mais pas trop",
+  subtitle: "Combien de place pour chaque péniche ? Trop peu, elle coule. Trop, et le quai est plein pour rien.",
+  theory: `
+<h3>1. Qui va où ?</h3>
+<p>Quand un pod arrive, Kubernetes lui choisit une machine. Mais comment savoir s'il y tiendra ? Il ne devine pas. C'est à toi de dire <strong>combien de place il lui faut</strong>.</p>
+<p>Deux nombres, pour deux ressources :</p>
+<pre class="pseudo">requests   # la place réservée : elle sert à choisir la machine
+limits     # le plafond : au-delà, on intervient
+cpu        # du calcul. 1 = un processeur, 500m = un demi, 100m = un dixième
+memory     # de la mémoire. 128Mi, 1Gi : des mégaoctets, des gigaoctets</pre>
+
+<h3>2. Dans le fichier</h3>
+<div class="exemple" data-regle='{"kube":{}}'>
+<p class="at-nom">deployment.yaml</p><pre class="pseudo" data-f="deployment.yaml">apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          resources:
+            requests:
+              cpu: 100m          # je réserve un dixième de processeur
+              memory: 128Mi      # et 128 mégaoctets
+            limits:
+              memory: 256Mi      # jamais plus que ça</pre>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f deployment.yaml
+sleep 60
+kubectl top pods
+kubectl describe node quai-worker | grep -A 5 "Allocated resources"</pre>
+<div class="at-vu at-java at-kube" data-dit="Ce qu'elles consomment, et ce qu'elles ont réservé"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f deployment.yaml
+</span><span class="bd-dit">deployment.apps/billetterie created
+</span><span class="bd-invite">$ sleep 60
+</span><span class="bd-invite">$ kubectl top pods
+</span><span class="bd-dit">NAME                           CPU(cores)   MEMORY(bytes)
+billetterie-768d7fcbb8-5bsrn   1m           48Mi
+billetterie-768d7fcbb8-765kh   1m           48Mi
+billetterie-768d7fcbb8-dm58h   1m           48Mi
+</span><span class="bd-invite">$ kubectl describe node quai-worker | grep -A 5 "Allocated resources"
+</span><span class="bd-dit">Allocated resources:
+  (Total limits may be over 100 percent, i.e., overcommitted.)
+  Resource           Requests    Limits
+  --------           --------    ------
+  cpu                300m (15%)  0 (0%)
+  memory             306Mi (7%)  512Mi (12%)
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Deux vérités différentes. <code>top</code> montre ce que les pods <strong>consomment</strong> vraiment. <code>describe node</code>, ce qu'ils ont <strong>réservé</strong>. Kubernetes ne regarde que la réservation : un quai réservé à 100 % est plein, même si tout le monde y dort.</p>
+
+<h3>3. Trop de mémoire : on coupe</h3>
+<p>Cette péniche a droit à 64 mégaoctets. Il lui en faut le triple.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"pod.yaml":"apiVersion: v1\\nkind: Pod\\nmetadata: { name: gourmande }\\nspec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, env: [{ name: MEMOIRE, value: &#39;150&#39; }], resources: { limits: { memory: 64Mi } } }] }\\n"},"avant":"kubectl apply -f pod.yaml\\nsleep 20","erreur":true,"vue":false}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl get pods
+kubectl describe pod gourmande | grep -A 4 "State:"</pre>
+<div class="at-vu at-java at-kube" data-dit=" OOMKilled : morte d'avoir trop mangé"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl get pods
+</span><span class="bd-dit">NAME        READY   STATUS      RESTARTS      AGE
+gourmande   0/1     OOMKilled   2 (18s ago)   22s
+</span><span class="bd-invite">$ kubectl describe pod gourmande | grep -A 4 "State:"
+</span><span class="bd-dit">    State:          Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sat, 05 Jun 2027 09:00:18 +0200
+      Finished:     Sat, 05 Jun 2027 09:00:20 +0200
+    Last State:     Terminated
+      Reason:       OOMKilled
+      Exit Code:    137
+      Started:      Sat, 05 Jun 2027 09:00:04 +0200
+      Finished:     Sat, 05 Jun 2027 09:00:06 +0200
+</span><span class="bd-attention">⚠ Le pod « gourmande » n'est pas prêt (OOMKilled). Pour savoir pourquoi : kubectl describe pod gourmande
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p><strong>OOMKilled</strong> : <em>out of memory</em>, plus de mémoire, alors le système l'a arrêtée net. Code 137. Le journal ne dit rien : elle n'a pas eu le temps de parler. C'est une panne à reconnaître du premier coup d'œil.</p>
+<p>Et trop de calcul ? Là, pas de mort. On la <strong>freine</strong>. Elle attend son tour, et tout devient lent. C'est plus sournois : rien n'est en panne, mais tout le monde râle.</p>
+
+<h3>4. Trop réservé : on attend dehors</h3>
+<p>Nos deux machines ont deux processeurs chacune. Demandons huit péniches, à un processeur la pièce.</p>
+<div class="exemple" data-regle='{"kube":{"caches":{"deployment.yaml":"apiVersion: apps/v1\\nkind: Deployment\\nmetadata: { name: billetterie }\\nspec:\\n  replicas: 8\\n  selector: { matchLabels: { app: billetterie } }\\n  template:\\n    metadata: { labels: { app: billetterie } }\\n    spec: { containers: [{ name: web, image: &#39;billetterie:1.1&#39;, resources: { requests: { cpu: 1 } } }] }\\n"},"erreur":true}}'>
+<p class="at-nom">terminal</p><pre class="pseudo" data-f="terminal">kubectl apply -f deployment.yaml
+kubectl get deployment billetterie</pre>
+<div class="at-vu at-java at-kube" data-dit=" Deux à quai, six au large"><pre class="at-terminal kb-terminal"><span class="bd-invite">$ kubectl apply -f deployment.yaml
+</span><span class="bd-dit">deployment.apps/billetterie created
+</span><span class="bd-invite">$ kubectl get deployment billetterie
+</span><span class="bd-dit">NAME          READY   UP-TO-DATE   AVAILABLE   AGE
+billetterie   2/8     8            2           4s
+</span><span class="bd-attention">⚠ 6 pods ne sont pas prêts (Pending). Pour savoir pourquoi : kubectl describe pod billetterie-6c668444fc-65ngv
+</span></pre></div>
+<figure class="kb-port"><figcaption>Réservé, donc plein</figcaption><div class="kb-quais"><section class="kb-quai"><p class="kb-titre">quai-worker <span class="kb-zone">rive-gauche</span></p><ul><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-6c668444fc-529tc</span><span class="kb-etat">prête · billetterie:1.1</span></li></ul></section><section class="kb-quai"><p class="kb-titre">quai-worker2 <span class="kb-zone">rive-droite</span></p><ul><li class="kb-peniche kb-pret"><span class="kb-signe" aria-hidden="true">✔</span><span class="kb-nom">billetterie-6c668444fc-5bsrn</span><span class="kb-etat">prête · billetterie:1.1</span></li></ul></section><section class="kb-quai kb-large"><p class="kb-titre">au large <span class="kb-zone">aucun quai ne leur convient</span></p><ul><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-6c668444fc-65ngv</span><span class="kb-etat">Pending, pas encore prête · billetterie:1.1</span></li><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-6c668444fc-765kh</span><span class="kb-etat">Pending, pas encore prête · billetterie:1.1</span></li><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-6c668444fc-8kw8h</span><span class="kb-etat">Pending, pas encore prête · billetterie:1.1</span></li><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-6c668444fc-b85g8</span><span class="kb-etat">Pending, pas encore prête · billetterie:1.1</span></li><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-6c668444fc-c9t7k</span><span class="kb-etat">Pending, pas encore prête · billetterie:1.1</span></li><li class="kb-peniche kb-lent"><span class="kb-signe" aria-hidden="true">…</span><span class="kb-nom">billetterie-6c668444fc-dm58h</span><span class="kb-etat">Pending, pas encore prête · billetterie:1.1</span></li></ul></section></div></figure>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Une seule par machine : un processeur pour elle, et il n'en reste pas un entier, à cause de l'équipage. Elles ne consomment presque rien, mais elles ont tout réservé. Dans le cloud, tu paierais de grandes machines vides.</p>
+
+<h3>5. Choisir les bons nombres</h3>
+<pre class="pseudo">1. mesurer            # kubectl top pods, un jour normal et un jour de foule
+2. requests           # un peu plus que le jour normal
+3. limits de mémoire  # le jour de foule, avec de la marge
+4. limits de calcul   # souvent aucune : un pod peut profiter de ce qui dort à côté
+5. recommencer        # un programme change, ses besoins aussi</pre>
+<p>On ne trouve pas ces nombres dans un livre. On les mesure.</p>
+
+<h3>6. Et quand une machine déborde ?</h3>
+<p>Si la mémoire vient à manquer sur une machine, Kubernetes doit en sacrifier. Il commence par ceux qui n'ont <strong>rien réservé</strong>, puis ceux qui dépassent leur réservation. Ceux qui restent sagement dans leur réservation partent en dernier.</p>
+<p>Autrement dit : ne rien écrire, c'est se porter volontaire. Un programme important a toujours ses <code>requests</code>.</p>`,
+  exercises: [
+    { type: "qcm", q: "À quoi servent les <code>requests</code> ?", opts: ["À réserver la place, et à choisir la machine", "À limiter le nombre de visiteurs", "À demander de l'aide à un autre pod", "À fixer un prix, que le fournisseur accepte ou refuse"], a: 0, exp: "Kubernetes additionne les réservations de chaque machine." },
+    { type: "qcm", q: "À quoi servent les <code>limits</code> ?", opts: ["À fixer un plafond", "À réserver un minimum", "À choisir la couleur du pod", "À compter le nombre de fois où le pod a le droit de redémarrer"], a: 0, exp: "Au-delà : on coupe pour la mémoire, on freine pour le calcul." },
+    { type: "input", q: "Un demi-processeur s'écrit <code>cpu: ______</code>.", a: ["500m", "0.5"], ph: "trois chiffres et une lettre", exp: "Mille « m » font un processeur." },
+    { type: "qcm", q: "Un pod dépasse sa limite de <strong>mémoire</strong>. Que se passe-t-il ?", opts: ["Il est arrêté net", "Il est ralenti", "Il passe sur une autre machine", "Kubernetes lui prête un peu de mémoire, à rendre avant minuit"], a: 0, exp: "<code>OOMKilled</code>, code 137." },
+    { type: "qcm", q: "Un pod dépasse sa limite de <strong>calcul</strong>. Que se passe-t-il ?", opts: ["Il est freiné", "Il est arrêté net", "Il est effacé", "Il reçoit un deuxième processeur, le temps de finir son travail"], a: 0, exp: "Il attend son tour. Tout devient lent, sans aucune panne visible." },
+    { type: "input", q: "L'état d'un conteneur tué par manque de mémoire : <code>______</code>.", a: ["OOMKilled"], ph: "« Out Of Memory », puis « tué »", exp: "Son journal est souvent muet." },
+    { type: "qcm", q: "Une machine est réservée à 100 %, mais ses pods dorment. Un nouveau pod peut-il y aller ?", opts: ["Non : seule la réservation compte", "Oui, puisqu'il y a de la place", "Oui, mais seulement la nuit", "Oui, à condition de réveiller les autres pods d'abord"], a: 0, exp: "Kubernetes ne regarde pas ce qui est consommé." },
+    { type: "qcm", q: "Quelle commande montre ce que les pods consomment vraiment ?", opts: ["<code>kubectl top pods</code>", "<code>kubectl get pods</code>", "<code>kubectl describe node</code>", "<code>kubectl eat pods</code>, avec l'option <code>--all</code>"], a: 0, exp: "<code>top</code> mesure, <code>describe node</code> additionne les réservations." },
+    { type: "qcm", q: "Huit pods demandent un processeur chacun. Deux machines de deux processeurs. Pourquoi deux seulement démarrent-ils ?", opts: ["Une fois l'équipage servi, chaque machine n'a la place que pour un", "Parce que les autres sont trop lents", "Parce qu'il faut un pod par machine", "Parce que Kubernetes n'aime pas les nombres pairs au-delà de quatre"], a: 0, exp: "2 moins un dixième : il reste de quoi en loger un, pas deux." },
+    { type: "vf", q: "Un pod <code>Pending</code> par manque de place démarrera tout seul dès qu'une place se libère.", a: true, exp: "Il attend dehors, et Kubernetes ne l'oublie pas." },
+    { type: "qcm", q: "Comment trouver la bonne valeur pour <code>requests</code> ?", opts: ["En mesurant, puis en ajoutant une marge", "En recopiant celle d'un autre projet", "En prenant la plus grande possible", "En demandant à l'auteur du langage de programmation utilisé"], a: 0, exp: "Et on recommence quand le programme change." },
+    { type: "vf", q: "Une machine manque de mémoire. Les pods sans <code>requests</code> sont les derniers à être sacrifiés.", a: false, exp: "Les premiers. Ne rien écrire, c'est se porter volontaire." },
+    { type: "qcm", q: "Ton site est lent, aucun pod n'est en panne, et chacun est à son plafond de calcul. Que fais-tu ?", opts: ["J'augmente la limite, ou j'ajoute des pods", "J'efface les journaux", "Je baisse la limite de mémoire", "Je redémarre la machine toutes les heures, pour qu'elle se repose"], a: 0, exp: "Le frein est serré : on le desserre, ou on partage le travail." },
+    { type: "vf", q: "<code>128Mi</code> et <code>128m</code> veulent dire la même chose.", a: false, exp: "<code>128Mi</code> : des mégaoctets. <code>128m</code> : des millièmes. Pour de la mémoire, ce serait presque rien." },
+    { type: "qcm", q: "Réserver dix fois trop, quel est le prix ?", opts: ["Des machines presque vides, mais payées", "Aucun", "Des pods plus rapides", "Des pods plus lourds, qui mettent plus de temps à changer de quai"], a: 0, exp: "On loue des machines pour des réservations, pas pour du travail." }
+  ],
+  final: {
+    title: "Exercice final — La boulangerie du quartier",
+    intro: `<p>Le site de la boulangerie d'Anouk tourne sur une machine de deux processeurs et 4 Gi de mémoire. Un seul pod y est installé, avec <code>requests: { cpu: 2, memory: 4Gi }</code> : « comme ça, on est tranquilles ». Elle veut ajouter une page de commandes : <code>Pending</code>.</p>`,
+    questions: [
+      { type: "qcm", q: "Pourquoi le nouveau pod ne démarre-t-il pas ?", opts: ["Le premier a réservé toute la machine", "La page de commandes est mal écrite", "Une machine n'accepte qu'un pod", "La boulangerie est fermée le lundi, et le cluster aussi"], a: 0, exp: "Réservé, donc plein. Même s'il ne fait rien." },
+      { type: "qcm", q: "<code>kubectl top pods</code> dit : 12m et 80Mi. Que penses-tu de la réservation ?", opts: ["Elle est énormément trop grande", "Elle est juste", "Elle est trop petite", "Elle est parfaite pour un jour de galette des rois"], a: 0, exp: "Cent fois trop de calcul, cinquante fois trop de mémoire." },
+      { type: "qcm", q: "Quelle réservation proposes-tu ?", opts: ["<code>cpu: 50m</code>, <code>memory: 128Mi</code>", "<code>cpu: 1</code>, <code>memory: 2Gi</code>", "Aucune", "<code>cpu: 12m</code>, <code>memory: 80Mi</code>, sans la moindre marge"], a: 0, exp: "Un peu plus que la mesure. Jamais juste au ras." },
+      { type: "input", q: "Pour que le site ne dévore pas toute la mémoire un jour de fuite, elle ajoute une <code>______</code> de mémoire.", a: ["limits", "limite", "limit"], ph: "le mot anglais du fichier, ou le mot français", exp: "<code>limits: { memory: 256Mi }</code>" },
+      { type: "vf", q: "Avec ces nouveaux nombres, les deux pods tiendront sur la même machine.", a: true, exp: "Et il restera de la place pour une dizaine d'autres." }
+    ],
+    solution: `<pre class="pseudo">resources:
+  requests:
+    cpu: 50m           # mesuré : 12m. Une marge confortable
+    memory: 128Mi      # mesuré : 80Mi
+  limits:
+    memory: 256Mi      # un plafond, contre les fuites</pre>
+<p>Pas de plafond de calcul : le matin, à l'heure du pain, le site peut profiter de ce que les autres n'utilisent pas.</p>`
+  }
+};
+</script>
+<script src="billetterie.js"></script>
+<script src="../kube.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "Kubernetes",
+  ou: "Pour de vrai",
+  items: [
+    { id: "kubernetes-16-1", title: "Tout le monde à bord", level: 2,
+      statement: `Six billetteries demandées, et rien ne va. Certaines attendent au large. D'autres montent à bord, puis disparaissent aussitôt.
+<br><br>1. Trouve les <strong>deux</strong> problèmes, avec <code>get pods</code> et <code>describe</code>.
+<br>2. Répare <code>resources</code> dans <code>deployment.yaml</code> : les six doivent tourner, sans jamais redémarrer.
+<br>3. <strong>Mesure</strong> avec <code>kubectl top pods</code> (les mesures arrivent au bout d'une minute), et choisis tes nombres :
+<br>&nbsp;&nbsp;• réserve au moins la mémoire consommée, sans dépasser <code>300Mi</code> ;
+<br>&nbsp;&nbsp;• réserve <code>200m</code> de calcul au plus ;
+<br>&nbsp;&nbsp;• laisse à la mémoire un plafond, plus haut que la réservation.`,
+      atelier: { depart: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          env:
+            - name: MEMOIRE
+              value: "80"
+          resources:
+            requests:
+              cpu: 1
+              memory: 64Mi
+            limits:
+              memory: 64Mi
+`, "terminal": `kubectl apply -f deployment.yaml
+sleep 20
+kubectl get pods
+` }, kube: { erreur: true },
+        buts: [
+          ["les six billetteries sont prêtes", e => e.prets("app=billetterie") === 6 && e.pods("app=billetterie").length === 6],
+          ["aucune n'a redémarré", e => e.pods("app=billetterie").length > 0 && e.pods("app=billetterie").every(p => (p.status.containerStatuses || []).length && p.status.containerStatuses.every(c => c.restartCount === 0 && !c.state.terminated))],
+          ["la réservation de mémoire couvre ce qu'elles consomment, sans gaspiller", e => e.pods("app=billetterie").length > 0 && e.pods("app=billetterie").every(p => { const r = (p.spec.containers[0].resources || {}).requests || {}, m = e.W.mesures.get(p.metadata.uid); return !!r.memory && !!m && e.W.q(r.memory) >= m.memory && e.W.q(r.memory) <= 300 * 1048576; })],
+          ["la réservation de calcul est raisonnable", e => e.pods("app=billetterie").length > 0 && e.pods("app=billetterie").every(p => { const r = (p.spec.containers[0].resources || {}).requests || {}; return !!r.cpu && e.W.q(r.cpu) <= 0.2 && e.W.q(r.cpu) >= 0.01; })],
+          ["la mémoire a un plafond, plus haut que la réservation", e => e.pods("app=billetterie").length > 0 && e.pods("app=billetterie").every(p => { const s = p.spec.containers[0].resources || {}; return !!(s.limits || {}).memory && !!(s.requests || {}).memory && e.W.q(s.limits.memory) > e.W.q(s.requests.memory); })],
+          ["tu as mesuré avant de décider", e => e.dit(/kubectl top pods?/, /\d+Mi/)]
+        ],
+        faux: [
+          ["deployment.yaml", "              cpu: 100m", "              cpu: 1"],
+          ["deployment.yaml", "              memory: 192Mi", "              memory: 64Mi"],
+          ["deployment.yaml", "              memory: 192Mi\n            limits:\n              memory: 320Mi", "              memory: 64Mi\n            limits:\n              memory: 96Mi"],
+          ["deployment.yaml", "              memory: 320Mi", "              memory: 192Mi"],
+          ["deployment.yaml", "              memory: 192Mi", "              memory: 1Gi"],
+          ["terminal", "kubectl top pods", "kubectl get nodes"]
+        ] },
+      solution: { "deployment.yaml": `apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: billetterie
+spec:
+  replicas: 6
+  selector:
+    matchLabels:
+      app: billetterie
+  template:
+    metadata:
+      labels:
+        app: billetterie
+    spec:
+      containers:
+        - name: web
+          image: billetterie:1.1
+          env:
+            - name: MEMOIRE
+              value: "80"
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 320Mi
+`, "terminal": `kubectl apply -f deployment.yaml
+sleep 60
+kubectl get pods
+kubectl top pods
+` },
+      hints: ["Celles qui attendent (<code>Pending</code>) : <code>describe</code> parle de <code>Insufficient cpu</code>. Celles qui meurent : <code>OOMKilled</code>. Deux états, deux nombres à changer.","Commence large pour la mémoire (<code>limits: 512Mi</code>), attends une minute, et lis <code>kubectl top pods</code>. Puis resserre.","Un <code>top</code> autour de 130Mi ? Réserve par exemple <code>192Mi</code>, et plafonne à <code>320Mi</code>. Pour le calcul, <code>100m</code> suffit."],
+      vrai: {"etapes":["Pour que <code>kubectl top</code> marche sur ton cluster, il lui faut metrics-server. Enregistre son fichier, <code>components.yaml</code>, depuis sa page GitHub (kubernetes-sigs/metrics-server, « Releases »).","Dans la liste <code>args</code> du Deployment, ajoute la ligne <code>- --kubelet-insecure-tls</code> : avec <code>kind</code>, c'est nécessaire, et seulement là. Puis <code>kubectl apply -f components.yaml</code>.","Attends une minute, puis <code>kubectl top nodes</code> et <code>kubectl top pods</code>. Ajoute des <code>resources</code> à ta billetterie, d'après ce que tu lis."],"voir":"<code>kubectl describe node quai-worker</code> montre tes réservations, et tes pods tournent sans redémarrer."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2027-01-01">1er janvier 2027</time></p>
+</body>
+</html>

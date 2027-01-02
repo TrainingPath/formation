@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leçon 24</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="../tableau.css">
+<link rel="stylesheet" href="../atelier.css">
+<link rel="stylesheet" href="../commun.css"><script src="../commun.js"></script>
+</head>
+<body>
+<script>
+var DAY = {
+  num: 24,
+  title: "Le cache",
+  subtitle: "Garder une réponse sous la main, et savoir la jeter à temps.",
+  theory: `
+<h3>1. La même question, mille fois</h3>
+<p>La fiche du renard est lue mille fois par jour. Elle change deux fois par an. Et pourtant, à chaque visite, on dérange MongoDB. L'idée du <strong>cache</strong> : la première personne attend, on garde la réponse dans Redis, et les suivantes la reçoivent aussitôt.</p>
+<div class="exemple" data-regle='{"nosql":{"lenteurs":{"mongo":40,"redis":1}}}'>
+<p class="at-nom">app.js</p><pre class="pseudo" data-f="app.js">import { MongoClient } from "mongodb";
+import { createClient } from "redis";
+
+const mongo = new MongoClient(process.env.MONGO_URL);
+const especes = mongo.db("carnet").collection("especes");
+const redis = await createClient({ url: process.env.REDIS_URL }).connect();
+
+async function fiche(nom) {
+  const cle = "fiche:" + nom;
+  const gardee = await redis.get(cle);
+  if (gardee) return JSON.parse(gardee);
+
+  const trouvee = await especes.findOne({ _id: nom });
+  await redis.set(cle, JSON.stringify(trouvee), {
+    expiration: { type: "EX", value: 60 }
+  });
+  return trouvee;
+}
+
+for (let i = 1; i &lt;= 3; i++) {
+  const debut = performance.now();
+  await fiche("Renard roux");
+  console.log("Visite", i, ":", Math.round(performance.now() - debut), "ms");
+}
+
+await mongo.close();
+await redis.close();</pre>
+<div class="at-vu at-java at-nosql" data-dit="Une attente, puis plus rien"><pre class="at-terminal"><span class="bd-dit">Visite 1 : 42 ms
+</span><span class="bd-dit">Visite 2 : 1 ms
+</span><span class="bd-dit">Visite 3 : 1 ms
+</span></pre></div>
+<button type="button" class="at-essayer">▶ Essayer cet exemple, et le changer</button>
+</div>
+<p>Les durées de cette page sont inventées : 40 ms pour MongoDB, 1 ms pour Redis. Chez toi, mesure. L'écart, lui, est bien réel.</p>
+<pre class="pseudo">await redis.get(cle)                           // un texte, ou null
+JSON.stringify(objet), JSON.parse(texte)       // Redis ne garde que du texte
+{ expiration: { type: "EX", value: 60 } }      // le EX 60 de redis-cli
+{ condition: "NX" }                            // le NX de redis-cli</pre>
+
+<h3>2. Garder combien de temps ?</h3>
+<p>Une minute de cache, et la page a une minute de retard, au pire. Pose-toi la question : « Combien de temps une vieille réponse est-elle acceptable ? »</p>
+<ul>
+<li>Le nombre de visiteurs : dix secondes.</li>
+<li>La fiche d'une espèce : une journée.</li>
+<li>Le solde d'un compte, une place de théâtre : <strong>pas de cache</strong>.</li>
+</ul>
+
+<h3>3. Jeter au bon moment</h3>
+<p>Léonie corrige la fiche. Sans rien faire, l'ancienne s'affiche encore pendant une journée. On la jette donc nous-mêmes, <strong>après</strong> avoir écrit dans MongoDB.</p>
+<pre class="pseudo">await especes.updateOne({ _id: nom }, { $set: { points: 4 } });   // d'abord, la vérité
+await redis.del("fiche:" + nom);                                  // ensuite, on jette la copie</pre>
+<p>On la <strong>supprime</strong>, on ne la corrige pas. La prochaine visite la refera, avec les bonnes valeurs. Et s'il y a un oubli quelque part, la péremption finit par le réparer.</p>
+
+<h3>4. La ruée</h3>
+<p>La clé expire. À cette seconde, cent personnes regardent la fiche. Les cent ne trouvent rien, et les cent dérangent MongoDB. Avec une page lourde, le site tombe : c'est la <strong>ruée</strong>.</p>
+<p>Le remède : un <strong>verrou</strong>. La première personne le prend et fait le travail. Les autres patientent un instant, puis regardent de nouveau.</p>
+<pre class="pseudo">const libre = await redis.set("verrou:" + cle, "1", {
+  condition: "NX",
+  expiration: { type: "EX", value: 5 }
+});
+if (!libre) {
+  await setTimeout(20);          // 20 millisecondes
+  return fiche(nom);             // on recommence : la réponse est peut-être là
+}</pre>
+<p>Ici, <code>setTimeout</code> vient de <code>node:timers/promises</code>. Le verrou a lui aussi une péremption : si le programme tombe avant de le rendre, il se libère tout seul.</p>
+
+<h3>5. Ce qui n'existe pas</h3>
+<p>Quelqu'un demande la fiche du dragon. MongoDB répond <code>null</code>. Si on ne garde rien, chaque nouvelle demande le dérange pour rien. On garde donc <strong>aussi</strong> l'absence : le texte <code>"null"</code>, pour quelques secondes.</p>
+<p>Notre fonction le fait déjà. <code>JSON.stringify(null)</code> donne le texte <code>"null"</code>, qui n'est pas vide. Et <code>JSON.parse("null")</code> redonne <code>null</code>.</p>
+
+<h3>6. Et si Redis tombe ?</h3>
+<p>Le site doit continuer, plus lentement. Un cache est une aide, pas une béquille.</p>
+<pre class="pseudo">redis.on("error", e =&gt; console.error("Redis :", e.message));   // sans cette ligne, une coupure arrête ton programme
+try { … } catch { … }                                          // en cas d'échec, on demande directement à MongoDB</pre>`,
+  exercises: [
+    { type: "qcm", q: "Quand un cache est-il utile ?", opts: ["Quand on lit souvent, et qu'on change rarement", "Quand on écrit souvent", "Quand la base est vide", "Quand chaque personne pose une question différente"], a: 0, exp: "La fiche du renard : mille lectures, deux changements." },
+    { type: "qcm", q: "Que fait la première visite ?", opts: ["Elle attend, puis laisse la réponse dans Redis", "Elle est refusée", "Elle va aussi vite que les autres", "Elle remplit le cache avec toutes les fiches du site"], a: 0, exp: "Les suivantes en profitent." },
+    { type: "input", q: "Redis ne garde que du texte. Pour y ranger un objet : <code>JSON.______</code>.", a: ["stringify"], ph: "neuf lettres", exp: "Et <code>JSON.parse</code> pour le relire." },
+    { type: "qcm", q: "Quelle donnée ne faut-il <strong>pas</strong> mettre en cache ?", opts: ["Les places restantes d'un spectacle", "La fiche d'une espèce", "Le texte de la page d'accueil", "La liste des pays, avec leur capitale"], a: 0, exp: "Une vieille réponse ferait vendre deux fois la même place." },
+    { type: "qcm", q: "On modifie la fiche dans MongoDB. Que faire de la copie dans Redis ?", opts: ["La supprimer", "L'ignorer pour toujours", "La modifier avec les mêmes opérateurs", "La recopier sous un autre nom"], a: 0, exp: "La prochaine visite la refera." },
+    { type: "qcm", q: "Dans quel ordre ?", opts: ["Écrire dans MongoDB, puis supprimer la copie", "Supprimer la copie, puis écrire bien plus tard", "Peu importe", "Écrire dans Redis, qui préviendra MongoDB"], a: 0, exp: "La vérité d'abord." },
+    { type: "vf", q: "Avec une péremption, une suppression oubliée finit par se réparer.", a: true, exp: "C'est la ceinture, en plus des bretelles." },
+    { type: "qcm", q: "Qu'est-ce que la ruée ?", opts: ["Tout le monde recalcule en même temps, quand la clé expire", "Trop de clés dans Redis", "Une attaque de pirates", "Une file d'attente, où chacun passe à son tour"], a: 0, exp: "Cent fois le même travail, à la même seconde." },
+    { type: "qcm", q: "Quel est le remède ?", opts: ["Un verrou, pris par une seule personne", "Un serveur plus gros", "Pas de péremption du tout", "Prévenir les visiteurs de revenir demain"], a: 0, exp: "<code>SET … NX EX 5</code>" },
+    { type: "qcm", q: "Pourquoi donner une péremption au verrou ?", opts: ["Pour qu'il se libère si le programme tombe", "Pour qu'il aille plus vite", "Parce que Redis l'impose", "Pour que tout le monde le prenne à la fois"], a: 0, exp: "Sinon, plus personne ne pourrait jamais recalculer." },
+    { type: "qcm", q: "Quelqu'un demande sans cesse la fiche du dragon, qui n'existe pas. Que faire ?", opts: ["Garder aussi l'absence, peu de temps", "Ne rien garder, puisqu'il n'y a rien", "Bloquer cette personne", "Créer une fiche de dragon, pour avoir la paix"], a: 0, exp: "Le texte <code>\"null\"</code>, pour quelques secondes." },
+    { type: "vf", q: "<code>if (gardee)</code> est vrai pour le texte <code>\"null\"</code>.", a: true, exp: "Un texte de quatre lettres n'est pas vide." },
+    { type: "qcm", q: "Redis est en panne. Que doit faire le site ?", opts: ["Demander à MongoDB, plus lentement", "Afficher une page d'erreur", "Attendre le retour de Redis", "Perdre les fiches, puis les redemander à Léonie"], a: 0, exp: "Un cache est une aide." },
+    { type: "input", q: "Sans la ligne <code>redis.on(\"______\", …)</code>, une coupure arrête le programme.", a: ["error"], ph: "cinq lettres, en anglais", exp: "« Erreur »." },
+    { type: "vf", q: "Plus on garde longtemps, plus la réponse risque d'être vieille.", a: true, exp: "C'est l'échange : vitesse contre fraîcheur." }
+  ],
+  final: {
+    title: "Exercice final — Le site de la piscine",
+    intro: `<p>Le site d'une piscine affiche les horaires, la température de l'eau, mesurée chaque quart d'heure, et le nombre de places restantes pour le cours de 18 h.</p>`,
+    questions: [
+      { type: "qcm", q: "Les horaires changent deux fois par an. Quelle durée ?", opts: ["Une journée, et on efface à chaque changement", "Une seconde", "Aucune, il faut toujours relire la base", "Un an, sans jamais rien effacer"], a: 0, exp: "Longtemps, avec une suppression quand on les modifie." },
+      { type: "qcm", q: "La température de l'eau : quelle durée a du sens ?", opts: ["Quelques minutes", "Un mois", "Une demi-seconde", "Zéro : elle doit être exacte au centième"], a: 0, exp: "Elle n'est mesurée que tous les quarts d'heure." },
+      { type: "qcm", q: "Les places restantes, au moment de réserver ?", opts: ["On lit la base, sans cache", "On garde dix minutes", "On garde une heure", "On affiche toujours « il reste des places »"], a: 0, exp: "Et la réservation se fait avec la condition de la leçon 16." },
+      { type: "vf", q: "À 18 h pile, la clé des horaires expire, et 500 personnes ouvrent la page. Un verrou évite 500 calculs.", a: true, exp: "Un seul travaille, les autres reçoivent sa réponse." },
+      { type: "input", q: "La directrice change les horaires. Après l'écriture dans la base, on appelle <code>redis.______(\"horaires\")</code>.", a: ["del"], ph: "trois lettres", exp: "La copie est jetée." }
+    ],
+    solution: `<pre class="pseudo">async function horaires() {
+  const gardes = await redis.get("horaires").catch(() =&gt; null);    // Redis en panne : tant pis
+  if (gardes) return JSON.parse(gardes);
+  const vrais = await base.collection("horaires").find().toArray();
+  await redis.set("horaires", JSON.stringify(vrais), {
+    expiration: { type: "EX", value: 86400 }
+  }).catch(() =&gt; {});
+  return vrais;
+}
+
+async function changer(jour, heures) {
+  await base.collection("horaires").updateOne({ _id: jour }, { $set: { heures } });
+  await redis.del("horaires");
+}</pre>`
+  }
+};
+</script>
+<script src="carnet.js"></script>
+<script src="../nosql.js"></script>
+<script src="../tableau.js"></script>
+<script src="../schema.js"></script>
+<script src="../atelier.js"></script>
+<script src="engine.js"></script>
+<script>
+var ECRITURE = {
+  outil: "MongoDB",
+  ou: "Pour de vrai",
+  items: [
+    { id: "nosql-24-1", title: "Un cache pour tout le site", level: 3,
+      statement: `Écris <code>cache.js</code>, un petit outil que toutes les pages pourront utiliser.
+<br>• <code>avecCache(redis, cle, secondes, calculer)</code> rend la réponse gardée dans Redis, si elle existe. Sinon, elle appelle <code>calculer()</code>, garde le résultat pour <code>secondes</code>, et le rend.
+<br>• <code>oublier(redis, cle)</code> jette la copie.
+<br><br><strong>Trois exigences.</strong>
+<br>1. Une absence, <code>null</code>, se garde aussi.
+<br>2. Si dix personnes demandent la même chose <strong>au même moment</strong>, <code>calculer</code> n'est appelée <strong>qu'une fois</strong>.
+<br>3. Si Redis est en panne, la page marche quand même.
+<br><br>Commence par la version simple. Ajoute les exigences une par une.`,
+      atelier: { depart: { "app.js": `import { MongoClient } from "mongodb";
+import { createClient } from "redis";
+import { avecCache, oublier } from "./cache.js";
+
+const mongo = new MongoClient(process.env.MONGO_URL);
+const especes = mongo.db("carnet").collection("especes");
+const redis = await createClient({ url: process.env.REDIS_URL }).connect();
+
+let calculs = 0;
+const fiche = nom => avecCache(redis, "fiche:" + nom, 60, () => {
+  calculs++;
+  return especes.findOne({ _id: nom });
+});
+
+console.log((await fiche("Renard roux")).points, "points,", calculs, "calcul");
+console.log((await fiche("Renard roux")).points, "points,", calculs, "calcul");
+
+await especes.updateOne({ _id: "Renard roux" }, { $set: { points: 5 } });
+await oublier(redis, "fiche:Renard roux");
+console.log((await fiche("Renard roux")).points, "points,", calculs, "calculs");
+
+calculs = 0;
+await Promise.all(Array.from({ length: 10 }, () => fiche("Héron cendré")));
+console.log("Dix visites d'un coup :", calculs, "calcul(s)");
+
+await mongo.close();
+await redis.close();
+`, "cache.js": `import { setTimeout } from "node:timers/promises";
+
+export async function avecCache(redis, cle, secondes, calculer) {
+  return calculer();
+}
+
+export async function oublier(redis, cle) {
+
+}
+` }, lecture: ["app.js"], nosql: { lenteurs: { mongo: 40, redis: 1 } },
+        buts: [
+          ["la deuxième demande ne recalcule rien, et reçoit la même réponse", async e => { const { avecCache } = await e.importer("cache.js"), r = await e.redisNode(); let n = 0; const f = () => avecCache(r, "essai:a", 60, async () => { n++; return { nom: "Loutre", points: 9 }; }), a = await f(), b = await f(); return n === 1 && JSON.stringify(a) === JSON.stringify(b) && b.points === 9; }],
+          ["la copie disparaît à l'heure dite", async e => { const { avecCache } = await e.importer("cache.js"), r = await e.redisNode(); let n = 0; const f = () => avecCache(r, "essai:b", 30, async () => ++n); await f(); const t = e.redis("TTL", "essai:b"); await e.attendre(31); return t === 30 && await f() === 2; }],
+          ["après <code>oublier</code>, on recalcule", async e => { const { avecCache, oublier } = await e.importer("cache.js"), r = await e.redisNode(); let n = 0; const f = () => avecCache(r, "essai:c", 60, async () => ++n); await f(); await oublier(r, "essai:c"); return await f() === 2; }],
+          ["1. une absence se garde aussi", async e => { const { avecCache } = await e.importer("cache.js"), r = await e.redisNode(); let n = 0; const f = () => avecCache(r, "essai:d", 60, async () => { n++; return null; }), a = await f(), b = await f(); return a === null && b === null && n === 1; }],
+          ["2. dix demandes au même moment, un seul calcul", async e => { const { avecCache } = await e.importer("cache.js"), r = await e.redisNode(); let n = 0; const L = await Promise.all(Array.from({ length: 10 }, () => avecCache(r, "essai:e", 60, async () => { n++; await e.dormir(50); return n; }))); return n === 1 && L.length === 10 && L.every(x => x === 1); }],
+          ["et deux clés différentes ne s'attendent pas", async e => { const { avecCache } = await e.importer("cache.js"), r = await e.redisNode(), vus = []; await Promise.all(["f", "g"].map(k => avecCache(r, "essai:" + k, 60, async () => { vus.push(k); await e.dormir(50); vus.push(k); return k; }))); return vus.join("") === "fgfg" || vus.join("") === "fggf"; }],
+          ["3. Redis en panne : la réponse arrive quand même", async e => { const { avecCache } = await e.importer("cache.js"), non = async () => { throw new Error("connexion perdue"); }, r = new Proxy({}, { get: (_, k) => k === "then" ? undefined : non }); return await avecCache(r, "essai:h", 60, async () => "calculé") === "calculé"; }]
+        ],
+        faux: [
+          ["cache.js", "if (gardee) return JSON.parse(gardee);", "if (gardee && gardee !== \"null\") return JSON.parse(gardee);"],
+          ["cache.js", "      condition: \"NX\",\n", ""],
+          ["cache.js", "    return calculer();            // Redis est en panne : on s'en passe", "    throw new Error(\"Redis est en panne\");"],
+          ["cache.js", "const verrou = \"verrou:\" + cle;", "const verrou = \"verrou\";"],
+          ["cache.js", "value: secondes }", "value: 3600 }"]
+        ] },
+      solution: { "cache.js": `import { setTimeout } from "node:timers/promises";
+
+export async function avecCache(redis, cle, secondes, calculer) {
+  const verrou = "verrou:" + cle;
+  let libre;
+
+  try {
+    const gardee = await redis.get(cle);
+    if (gardee) return JSON.parse(gardee);
+
+    libre = await redis.set(verrou, "1", {
+      condition: "NX",
+      expiration: { type: "EX", value: 5 }
+    });
+  } catch {
+    return calculer();            // Redis est en panne : on s'en passe
+  }
+
+  if (!libre) {
+    await setTimeout(20);
+    return avecCache(redis, cle, secondes, calculer);
+  }
+
+  try {
+    const resultat = await calculer();
+    await redis.set(cle, JSON.stringify(resultat), {
+      expiration: { type: "EX", value: secondes }
+    });
+    return resultat;
+  } finally {
+    await redis.del(verrou);      // même si le calcul a échoué
+  }
+}
+
+export async function oublier(redis, cle) {
+  await redis.del(cle);
+}
+` },
+      hints: ["La version simple est dans la partie 1. Remplace <code>findOne</code> par <code>calculer()</code>, et <code>60</code> par <code>secondes</code>. L'exigence 1 est alors déjà remplie.","Pour l'exigence 2, ajoute le verrou de la partie 4 <strong>avant</strong> de calculer, avec le nom de la clé dedans. Si <code>set</code> rend <code>null</code>, attends 20 ms, puis rappelle <code>avecCache</code>. À la fin, dans un <code>finally</code>, rends le verrou avec <code>redis.del</code>.","Pour l'exigence 3, mets les premiers appels à Redis dans un <code>try</code>. Dans le <code>catch</code> : <code>return calculer()</code>."],
+      vrai: {"etapes":["Prends la page la plus lente d'un de tes projets. Mesure-la, avec <code>performance.now()</code>.","Ajoute un cache d'une minute, et mesure la deuxième visite.","Puis arrête Redis, et recharge la page. Marche-t-elle encore ?"],"voir":"tu connais trois nombres : sans cache, avec cache, et avec Redis éteint."} }
+  ]
+};
+</script>
+<script src="../pratique.js"></script>
+<p class="maj" style="margin:16px;text-align:center;color:var(--muted);font-size:.85rem">Dernière modification de la page : <time datetime="2026-12-31">31 décembre 2026</time></p>
+</body>
+</html>
