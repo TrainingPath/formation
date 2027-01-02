@@ -10088,3 +10088,25 @@ Dans « Spécialisations », après Hacking éthique : l'autre côté de la mêm
 
 - `terminal.js` : un monde peut vivre à l'heure UTC ; `date` comprend les dates écrites ; `grep` montre les lignes autour ; `find` cherche par date ; `<( … )`. Les 1 068 ordres du cours Linux comparés au vrai Bash donnent toujours la même chose.
 - `atelier.js` et `atelier.css` : dans un fichier de texte (`.txt`, `.md`), une phrase trop longue passe à la ligne. Au téléphone, on voit donc la fin de ce que l'on écrit. Cela vaut aussi pour quatre leçons du cours Hacking éthique.
+
+## Un cours « Python pour la sécurité » : 28 leçons (2 janvier 2027, branche `onglet-jeu`)
+
+Dans « Spécialisations », après Enquête après une attaque : monter la garde, avec ses propres outils. Fil rouge : le beffroi de Bourdonval, inventé, quarante-sept cloches, et la place laissée libre par le dernier guetteur.
+
+- **Quatre semaines** : lire un journal, compter, regrouper, repérer une rafale ; puis les fichiers, leurs empreintes, ce qui a bougé, les droits, les secrets oubliés et les sauvegardes ; puis les mots de passe, les fuites, les jetons, les codes à six chiffres, les réglages d'un site, les certificats et les comptes ; enfin tester ses outils, les régler, prévenir quelqu'un, tenir un carnet, se méfier de ce qu'on lit, et tout réunir en une commande. Un outil par leçon, écrit par l'élève, et réutilisé par les suivantes.
+- **Le vrai Python répond dans la page** (`guet.js`) : le même petit terminal que le cours Linux, et Pyodide, à la même adresse et dans la même version que les autres cours. Bash et Python partagent un disque. L'heure, le réseau, les certificats et le courrier sont ceux de l'histoire.
+- **Ce que le cours s'interdit** : aucun programme malveillant, aucun outil d'attaque. Chaque outil surveille, vérifie ou répare une machine à soi.
+- Les règles sur les mots de passe (NIST SP 800-63B-4, OWASP), la durée des certificats, et les exemples de la norme des codes à six chiffres (RFC 6238) ont été relus à la source le 2 janvier 2027.
+
+### Contrôles
+
+- 28 leçons, 560 questions, 90 exemples joués par la page, 28 ateliers. La bonne réponse est la plus longue dans 31 % des questions à choix.
+- **`_verify_guet.js`** (nouveau) : ce que montre une leçon est ce que la page répond ; chaque départ perd, chacune des 154 fautes prévues perd, chaque solution gagne. Puis dans Chrome : 146 exemples, départs et solutions, et chaque solution tapée dans la page, avec le vrai bouton.
+- **Le vrai Python refait tout** (`--vrai`) : les mêmes fichiers, à la date de l'histoire, avec le Python 3.12 d'Ubuntu 24.04 et de vrais serveurs d'essai (HTTP, TLS, courrier). 265 commandes, 265 réponses pareilles.
+
+### Changé dans les fichiers communs
+
+- `atelier.js` : un fichier `.py` garde son indentation de quatre espaces, et un outil qui vient d'Internet a sa propre attente.
+- `terminal.js` : un signe de Bash que la page ne connaît pas (`<<<`) s'explique, au lieu d'être mal lu.
+- `enquete.js`, `enquete-outils.js`, `python.js` : ce qui servait à un seul cours se partage.
+- `exercices.js` : ce qu'un terminal a répondu se montre tel quel. Quand un fichier affiché contenait des commentaires, la page les rangeait en deux colonnes et proposait de les deviner.

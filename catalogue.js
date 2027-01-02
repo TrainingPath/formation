@@ -76,6 +76,7 @@ var CATALOGUE = {
 "cours-projet-sgbd": ["🗄️","Projet de développement SGBD","projsgbd-j",31],
 "cours-projet-sgbd-csharp": ["🟣","Projet de développement SGBD (C#)","projsgbdcs31-j",31],
 "cours-python": ["🐍","Python","py21-l",21,[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21]],
+"cours-python-securite": ["🔔","Python pour la sécurité","pysec28-l",28],
 "cours-reseau-avance": ["🚀","Réseau — Réseaux avancés","netadv31-j",31],
 "cours-reseau-fondamentaux": ["🔌","Réseau — Fondamentaux & LAN","netfond31-j",31],
 "cours-reseau-ip-routage": ["🧭","Réseau — IP, adressage & routage","netip31-j",31],

@@ -349,6 +349,24 @@ Un but est `["ce qu'on doit trouver", e => …]`. `e.r` contient les réponses, 
 
 ---
 
+### Des outils en Python, lancés dans la page (cours Python pour la sécurité)
+
+La page charge `../guet.js`, avec `data-monde="cours-…/…"`, puis `../atelier.js`. Avec `guet: { … }`, le fichier `terminal` est une suite de commandes, et `python3` y est le vrai Python (Pyodide). Bash et Python voient le même disque. Le monde du cours (`cours-python-securite/beffroi.js`) rend ses fichiers, leçon après leçon (`arrive`), ses serveurs, son heure, et `V`, ce qui s'y passe vraiment.
+
+**Ce que ces cours s'interdisent** : aucun programme malveillant, aucun outil d'attaque. Chaque outil surveille, vérifie ou répare une machine à soi. Adresses réservées aux exemples, sites en `.example`.
+
+| Réglage de `guet` | Ce que c'est |
+| --- | --- |
+| `plus: { "notes.txt": "…" }` | des fichiers de plus sur le disque, sans onglet |
+| `maintenant: "2027-03-01 07:10:00"` | l'heure, en UTC (sinon, le jour de la leçon à 7 h 10) |
+| `env: { GUET_CLE: "…" }` | des variables d'environnement |
+| `openssl: true` | pour `hashlib.scrypt` et `pbkdf2_hmac`, quand le code de départ n'en parle pas encore |
+| `erreur: true` | la solution montre une erreur, exprès |
+
+Un but est `["ce que l'outil doit faire", e => …]`. `e.py("from compter import compter\ncompter(C)", { C: "a.log" }, { "a.log": "…" })` rend la valeur de la dernière ligne, sur un disque tout neuf. `e.essai("python3 compter.py a.log")` tape une commande, et rend `code`, `sortie`, `lire(fichier)`, `mode(fichier)`, `liste(dossier)`. `e.courrier` contient les lettres parties, `e.V` la vérité. `e.rate("…")` explique un refus ; une panne de Python s'explique toute seule, avec son fichier et sa ligne. Le reste est en tête de `guet.js`.
+
+`node _verify_guet.js cours-python-securite 12` refait la leçon 12 : ce qu'elle montre est ce que la page répond, le départ perd, chaque faute perd, la solution gagne. `--chrome` refait le même travail dans Chrome, puis tape la solution et presse le vrai bouton. `--vrai` rejoue tout avec le vrai `python3`, à la date de l'histoire (`faketime`), face à de vrais serveurs (`_outils/guet/serveurs.py`), puis tape les commandes de `_outils/guet/essais.txt` : il lui faut un Ubuntu 24.04, et être root.
+
 ## 7. Ajouter un jeu à une leçon
 
 Un jeu est un épisode d'histoire où l'on n'avance qu'avec le geste de la leçon. Il tient dans un seul fichier,
